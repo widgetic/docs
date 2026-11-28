@@ -219,6 +219,12 @@ Each copy of a widget (composition) has the settings of the Embed tab on widgeti
   </Accordion>
 </AccordionGroup>
 
+## Changing a widget that may have changed
+
+A widget can change while an assistant is working on it: you edit it in the editor, a teammate publishes a new version, or another chat revises it. So that an assistant never writes over a change it did not see, every tool that shows a widget, one of its copies or the saved values of a draft returns a `revision`: a short token that changes whenever what is stored changes. The tools that change one of them take it back as an optional `expected_revision`: `revise_widget`, `publish_widget`, `unpublish_widget`, `rename_widget`, `delete_widget`, `update_widget_customization`, `save_embed_settings`, `apply_embed_code` and `add_content_from_files`.
+
+When the token is still the current one, the tool does what you asked. When it is not, the tool does nothing: no build starts, no credits are used, and nothing is saved, published or deleted. It tells the assistant that the widget has changed, and the assistant reads it again, tells you what is different and asks before it goes on. A call without `expected_revision` behaves as it did before. The token is only meant to be handed back as it was given; its value says nothing else.
+
 ## Workflows
 
 A workflow chains published widgets on one embed: a visitor sees the first, and when something happens on it (an entry they send, a goal the widget reports, an event your page sends, or a wait) the embed shows the next one in place. You describe it in words and the assistant writes it as a script: a start, the steps (each a published widget) and the moves between them, with rules that choose the next step. A workflow made this way opens in the workflow editor on widgetic.com, and the other way round.
