@@ -31,6 +31,75 @@
   ],
   "paths": {
     "/embed/compositions/{compositionId}/entries/{table}": {
+      "delete": {
+        "operationId": "clearPublicCompositionEntries",
+        "summary": "Reset one table of a composition",
+        "description": "Removes every row of one table. The caller must send the composition write token (`X-Widgetic-Write-Token`), the same token a widget receives as `entries.writeToken`. No owner session. A permitted Origin is required, the same rule as appending a row.",
+        "tags": [
+          "Public Embed"
+        ],
+        "x-visibility": "public",
+        "x-access-level": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "compositionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "table",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Widgetic-Write-Token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The table was emptied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The write token is missing or does not match this composition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The composition or the table was not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "servers": [
         {
           "url": "https://api.widgetic.com",
@@ -12441,7 +12510,8 @@
               "enum": [
                 "draft",
                 "published",
-                "archived"
+                "archived",
+                "demo"
               ]
             },
             "description": "Only the compositions in this status. Without it, every status is listed."
