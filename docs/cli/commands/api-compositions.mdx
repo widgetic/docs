@@ -312,7 +312,7 @@ Get All Compositions
 | `--widget-id <uuid>` | uuid |  | Filter compositions by widget ID |
 | `--workspace <text>` | one of `true`, `false` |  | Filter by workspace |
 | `--project-folder <uuid>` | uuid |  | Only the compositions in this project (the project's id). |
-| `--status <text>` | one of `draft`, `published`, `archived` |  | Only the compositions in this status. Without it, every status is listed. |
+| `--status <text>` | one of `draft`, `published`, `archived`, `demo` |  | Only the compositions in this status. Without it, every status is listed. |
 | `--query-managed-user-id <uuid>` | uuid |  | List only the compositions made for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. |
 | `--query-managed-user-external-id <text>` | text |  | List only the compositions made for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both. |
 | `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
