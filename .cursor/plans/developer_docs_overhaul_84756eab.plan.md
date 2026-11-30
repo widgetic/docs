@@ -45,16 +45,12 @@ isProject: false
 
 ## Review of the current state
 
-
-
 - **Address.** The new docs only exist at `widgetic.mintlify.app`. `docs.widgetic.com` (Cloudflare, same zone as `widgetic.com`) still serves the old v2 "Widgetic API Reference" home and returns 404 for the new pages. Gateway error links, the MCP root redirect, SDK package metadata and the OpenAPI license URL already point at `docs.widgetic.com`. The marketing site points at the mintlify.app address ([siteNavigation.ts](../site/src/lib/marketing/siteNavigation.ts), [helpLinks.ts](../site/src/lib/settings/helpLinks.ts)).
 - **SDKs.** Eight are published (TypeScript, Python, Ruby, C#, Java, PHP, Go, Bash). [resources/sdks.mdx](resources/sdks.mdx) documents TypeScript only, tells readers other languages must use plain HTTP, and lists 12 of the 16 API classes. [scripts/generate-code-samples.js](scripts/generate-code-samples.js) repeats the same obsolete claim.
 - **API reference.** 170 operations, only 45 with a sample, all TypeScript (`x-code-samples`). Spec metadata is generic (title "Widgetic API Gateway", version 1.0.0, no tag descriptions, duplicate and unused security schemes). The spec already marks every operation with `x-access-level` (public 11, user 99, partner 60), and nothing uses it.
 - **MCP, CLI, webhooks.** Documented and in sync with the code today: MCP contract 1.26.0 with 56 tools (live `.well-known/widgetic-mcp-contract`), CLI 0.1.16 (npm), 20 partner events. Missing: MCP Events, the contract document, several agents on one account, questions before a build, CLI operational details, signature verification outside JavaScript, and a "which key do I need" page.
 - **Superhuman "MCP & CLI" pages.** An internal runbook that trails the code (contract 1.25.0 "not live", CLI 0.1.9 to 0.1.12, still describes `wgt_usr_` keys and a personal workspace). Used for topics and wording only; the code is the source of truth.
 - **Design.** [docs.json](docs.json) colors do not match the Figma tokens, logo and favicon are placeholders, `topbar` is not a key Mintlify renders (it is `navbar`), and there are no fonts, custom CSS or contextual menu.
-
-
 
 ## Decisions and principles
 
@@ -83,8 +79,6 @@ flowchart LR
 ```
 
 ## Planning
-
-
 
 ### 1. Move to docs.widgetic.com
 
