@@ -1,16 +1,11 @@
 ---
 title: Workflows
 description: Let your customers build paths of compositions in your page, and show them with one embed tag
-tag: "Preview"
 ---
 
 A workflow chains compositions together, with filters between them that decide which composition a visitor sees next. On a page it is still the `<widgetic>` tag you already use: the embed follows the workflow, so the composition on screen is replaced by the next one, in the same place.
 
 You can put the screen where workflows are built in your own page, for **one customer at a time**. Your customer makes workflows from their own compositions, tries them, publishes them and pauses them, without leaving your product and without a Widgetic account. Your server keeps your API key. The page only holds an [editor session](/docs/partners/editor-sessions). Your server can also read and change your customers' workflows itself, one customer at a time (see [From your server](#from-your-server)). And you can give your customers somewhere to start: workflows of your own that they copy and build on (see [Starting points](#starting-points)).
-
-<Note>
-  **Preview.** Workflows are new. They are built and tested, and you can try them now, but small details can still change while this label is on. Tell us what you find at [support@widgetic.com](mailto:support@widgetic.com).
-</Note>
 
 ## How it works
 
@@ -354,7 +349,7 @@ const { data: workflowList } = await workflowsApi.listWorkspaceWorkflows({
 console.log(`${workflowList.total} workflows, showing ${workflowList.items.length}`);
 ```
 
-The calls are in the [API reference](/api-reference/introduction) under Workflows. They are in **Preview**, like this page, so small details can still change. They are: the list, making a workflow, reading, saving and deleting one, duplicating, publishing, discarding changes, the versions and restoring one, pausing, resuming, archiving and unarchiving, the counts of runs, the compositions a workflow can start from, and the starting points a customer is offered and starting one from them (see [Start one](#start-one)). The calls you make about your own starting points are under Workflows too, and under Partners (see [Offer one](#offer-one)). Making, duplicating, starting from a starting point and publishing a workflow take an `Idempotency-Key`, as the reference says (see [Idempotency](/docs/reference/idempotency)). Saving a workflow takes the `revision` you read, so that two writers do not overwrite each other.
+The calls are in the [API reference](/api-reference/introduction) under Workflows. They are: the list, making a workflow, reading, saving and deleting one, duplicating, publishing, discarding changes, the versions and restoring one, pausing, resuming, archiving and unarchiving, the counts of runs, the compositions a workflow can start from, and the starting points a customer is offered and starting one from them (see [Start one](#start-one)). The calls you make about your own starting points are under Workflows too, and under Partners (see [Offer one](#offer-one)). Making, duplicating, starting from a starting point and publishing a workflow take an `Idempotency-Key`, as the reference says (see [Idempotency](/docs/reference/idempotency)). Saving a workflow takes the `revision` you read, so that two writers do not overwrite each other.
 
 Your key reaches no more through the header than the screen does through a session:
 

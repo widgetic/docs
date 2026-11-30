@@ -1,16 +1,11 @@
 ---
 title: Editor Sessions
 description: Let one of your customers use Widgetic's editors in your page, without your API key reaching the browser
-tag: "Preview"
 ---
 
 An editor session is a short-lived credential that lets the browser of **one** of your customers use Widgetic's editors on **that customer's** content, and nothing else. Your server makes it with your API key and hands only the token to the page. The key never leaves your server.
 
 You rarely call the browser side yourself: the [UI SDK](/docs/partners/ui-components) asks your page for the token and the editors use it. This page is about the server side: making sessions, what a session can and cannot do, how long it lives, and how to end it. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_su26W50c) shows where the editors fit in your build (section 7).
-
-<Note>
-  **Preview.** The editors you mount with the UI SDK are new. The calls on this page are built and tested, and you can try them now, but small details can still change while this label is on. Tell us what you find at [support@widgetic.com](mailto:support@widgetic.com).
-</Note>
 
 ## How it works
 

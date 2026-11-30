@@ -106,7 +106,7 @@
     },
     {
       "packageName": "@widgetic/ui-sdk",
-      "purpose": "Puts Widgetic's editors in your own page (Preview)",
+      "purpose": "Puts Widgetic's editors in your own page",
       "href": "/docs/partners/ui-components"
     },
     {
