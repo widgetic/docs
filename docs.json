@@ -151,7 +151,8 @@
               "docs/agents/connect",
               "docs/agents/tools",
               "docs/agents/authentication",
-              "docs/agents/build-a-client"
+              "docs/agents/build-a-client",
+              "docs/agents/docs-for-agents"
             ]
           },
           {

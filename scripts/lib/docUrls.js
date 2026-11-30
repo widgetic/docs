@@ -22,6 +22,11 @@ const RETIRED_HOSTS = ['widgetic.mintlify.app'];
 const PLATFORM_PATHS = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/robots.txt', '/skill.md', '/mcp'];
 const PLATFORM_PATH_PREFIXES = ['/.well-known/'];
 
+// The OpenAPI descriptions the API reference reads: Mintlify serves each one at its own path, so anyone can download it
+// (`/openapi/widgetic-api-public.json`). Only a file that sits directly in the folder counts, and a file that `.mintignore` lists
+// is left out of the site, so it is not served.
+const SERVED_FILE_PATTERN = /^openapi\/[^/]+\.json$/;
+
 // An address of the site: the host, an optional port and the path with its query string and fragment. The characters that end an
 // address in source text (quotes, brackets, spaces, backslashes) are not part of it, nor is the comma: no page of the site has one
 // in its path, while generator settings are written as comma-separated lists ("developerOrganizationUrl=<address>,licenseName=...").
@@ -283,6 +288,14 @@ function createDocsSiteIndex({ docsConfig, fileExists, readFileText }) {
   const navigationPages = collectNavigationPages(docsConfig.navigation ?? {});
   const redirects = Array.isArray(docsConfig.redirects) ? docsConfig.redirects : [];
   const anchorCache = new Map();
+  const mintIgnoreEntries = readMintIgnoreEntries({ fileExists, readFileText });
+
+  /** Whether a path is a data file of the repository that the site serves as it is (an OpenAPI description). */
+  function isServedFile(pathname) {
+    const relativePath = pathname.replace(/^\/+/, '');
+    if (!SERVED_FILE_PATTERN.test(relativePath) || !fileExists(relativePath)) return false;
+    return !mintIgnoreEntries.some((entry) => relativePath === entry || (entry.endsWith('/') && relativePath.startsWith(entry)));
+  }
 
   /** The page slug a path opens ("docs/agents/tools"), or `null` when no page of this site is at that path. */
   function findPageSlug(pathname) {
@@ -316,7 +329,26 @@ function createDocsSiteIndex({ docsConfig, fileExists, readFileText }) {
     return anchors;
   }
 
-  return { navigationPages, redirects, findPageSlug, readAnchors };
+  return { navigationPages, redirects, findPageSlug, readAnchors, isServedFile };
+}
+
+/**
+ * The files and folders `.mintignore` leaves out of the site: its lines without the comments, the blank lines and the patterns
+ * with a wildcard (the file lists whole files and folders, which end with a slash). Empty when the file is missing or unreadable.
+ * @param {{ fileExists: (relativePath: string) => boolean, readFileText: (relativePath: string) => string }} options
+ * @returns {string[]}
+ */
+function readMintIgnoreEntries({ fileExists, readFileText }) {
+  try {
+    if (!fileExists('.mintignore')) return [];
+    return readFileText('.mintignore')
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line !== '' && !line.startsWith('#') && !/[*?[\]!]/.test(line));
+  } catch (error) {
+    console.error(`[check-doc-urls] Could not read .mintignore: ${error.message}`);
+    return [];
+  }
 }
 
 /**
@@ -374,6 +406,7 @@ function checkDocUrl(foundUrl, siteIndex) {
   }
 
   if (isPlatformPath(foundUrl.path)) return { status: 'ok', message: 'Served by Mintlify itself.' };
+  if (siteIndex.isServedFile(foundUrl.path)) return { status: 'ok', message: 'A data file of the site.' };
 
   const resolution = resolveDocsPath(foundUrl.path, siteIndex);
 

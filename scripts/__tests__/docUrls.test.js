@@ -233,6 +233,34 @@ test('what Mintlify serves on every site is ok without a page of ours', () => {
   }
 });
 
+test('an OpenAPI description of the repository is ok: the site serves it at its own path', () => {
+  const siteWithDescriptions = siteWith({
+    files: {
+      'openapi/widgetic-api-public.json': '{}',
+      'openapi/overlays/widgetic.overlay.json': '{}',
+      'openapi/sdk-registry.json': '{}',
+      '.mintignore': '# What the site leaves out\nscripts/\n\nopenapi/sdk-registry.json\nopenapi/*.private.json\n',
+    },
+  });
+  const verdictOf = (address) => checkDocUrl(findDocUrlsInText(address)[0], siteWithDescriptions);
+
+  assert.deepEqual(verdictOf('https://docs.widgetic.com/openapi/widgetic-api-public.json'), {
+    status: 'ok',
+    message: 'A data file of the site.',
+  });
+  // A file that does not exist, a file `.mintignore` leaves out, one in a subfolder and a way out of the folder are not served.
+  assert.equal(verdictOf('https://docs.widgetic.com/openapi/not-there.json').status, 'missing-page');
+  assert.equal(verdictOf('https://docs.widgetic.com/openapi/sdk-registry.json').status, 'missing-page');
+  assert.equal(verdictOf('https://docs.widgetic.com/openapi/overlays/widgetic.overlay.json').status, 'missing-page');
+  assert.equal(verdictOf('https://docs.widgetic.com/openapi/../docs.json').status, 'missing-page');
+});
+
+test('without a .mintignore every description in the folder is served', () => {
+  const siteWithoutIgnoreFile = siteWith({ files: { 'openapi/widgetic-webhooks.json': '{}' } });
+  const [found] = findDocUrlsInText('https://docs.widgetic.com/openapi/widgetic-webhooks.json');
+  assert.equal(checkDocUrl(found, siteWithoutIgnoreFile).status, 'ok');
+});
+
 test('the old /api/errors address has no page: the message names the path', () => {
   assert.deepEqual(verdictFor('https://docs.widgetic.com/api/errors#validation-error'), {
     status: 'missing-page',
