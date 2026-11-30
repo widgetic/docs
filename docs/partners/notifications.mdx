@@ -130,7 +130,7 @@ To send one webhook delivery again, for example after you fixed your receiver, c
 | 400 | `VALIDATION_FIELD_INVALID` or `VALIDATION_FIELD_REQUIRED` | A field has the wrong form, for example an event name that does not exist, or the `Idempotency-Key` of a replay is missing | Correct it. `param` names the field |
 | 403 | `API_KEY_SCOPE_MISSING` | Your key is limited to some scopes and the call needs more (changing settings, rotating the secret and replaying need full access) | Use a key with full access |
 | 409 | `BUSINESS_STATE_CONFLICT` | The replay cannot be sent now, for example because no webhook address is set | Check the settings |
-| 503 | `WEBHOOK_SIGNING_UNAVAILABLE` | This server cannot sign webhooks yet (`webhookSigningAvailable` is `false` in the settings) | Write to [support@widgetic.com](mailto:support@widgetic.com). Email and the dashboard list work meanwhile |
+| 503 | `WEBHOOK_SIGNING_UNAVAILABLE` | This server cannot sign webhooks yet (`webhookSigningAvailable` is `false` in the settings) | Write to [the support team](/docs/introduction#need-help). Email and the dashboard list work meanwhile |
 
 <CardGroup cols={3}>
   <Card title="Partner webhooks" icon="tower-broadcast" href="/docs/webhooks/partner-webhooks">
