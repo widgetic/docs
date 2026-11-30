@@ -1,0 +1,69 @@
+{
+  "_comment": "The pages of the Widgetic site (widgetic.com: the marketing pages and the dashboard) that these docs link to. `npm run check-site-links` fails on a link to any other page, on a link that carries a parameter the site does not read, on a page that is listed and no longer linked, and (with the site checked out next to this repository) on a page whose route file is gone. `route` is the +page file under the site's src/routes that draws the page (a +server file only redirects). `settingsPages` are the values of ?settings= that the settings dialog of the site opens.",
+  "pages": [
+    {
+      "path": "/",
+      "route": "src/routes/+page.svelte",
+      "what": "The home page of the Widgetic site."
+    },
+    {
+      "path": "/workspaces",
+      "route": "src/routes/(authenticated)/workspaces/+page.svelte",
+      "what": "The dashboard: it opens the workspace the person used last, else the first one they have. With ?settings=api-keys it opens the settings on the page where API keys are made (and asks to sign in first)."
+    },
+    {
+      "path": "/signup",
+      "route": "src/routes/signup/+page.svelte",
+      "what": "Create an account."
+    },
+    {
+      "path": "/pricing",
+      "route": "src/routes/pricing/+page.svelte",
+      "what": "Plans and prices."
+    },
+    {
+      "path": "/design",
+      "route": "src/routes/(authenticated)/design/+page.svelte",
+      "what": "The Design page, where a person connects their Figma account."
+    },
+    {
+      "path": "/profile/connected-apps",
+      "route": "src/routes/(authenticated)/profile/connected-apps/+page.svelte",
+      "what": "The assistants and apps a person has allowed to use their account, each with a way to disconnect it."
+    },
+    {
+      "path": "/legal/privacy",
+      "route": "src/routes/legal/privacy/+page.svelte",
+      "what": "The privacy policy."
+    },
+    {
+      "path": "/legal/terms",
+      "route": "src/routes/legal/terms/+page.svelte",
+      "what": "The terms of service."
+    },
+    {
+      "path": "/security",
+      "route": "src/routes/security/+page.svelte",
+      "what": "The security page, with the way to report a security problem."
+    }
+  ],
+  "settingsPages": ["api-keys"],
+  "hints": {
+    "/support": "The site has no support page: write \"the support team\" and link it to /docs/introduction#need-help, which says where to find them.",
+    "/privacy": "That address only redirects: use /legal/privacy.",
+    "/terms": "That address only redirects: use /legal/terms.",
+    "/app": "The dashboard is on widgetic.com itself: use /workspaces."
+  },
+  "allowed": [
+    {
+      "file": "resources/license.mdx",
+      "path": "/terms",
+      "reason": "This page is generated from the license text of every Widgetic package (scripts/package-license/LICENSE in the gateway), word for word, and the text names the terms of service at this address, which redirects to /legal/terms. Change the license there and the page follows."
+    }
+  ],
+  "scan": {
+    "folders": ["docs", "api-reference", "resources", "snippets", "openapi"],
+    "files": ["docs.json", "skill.md", "README.md"],
+    "extensions": [".mdx", ".md", ".json"]
+  }
+}
