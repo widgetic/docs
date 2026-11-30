@@ -1,0 +1,76 @@
+{
+  "_comment": "Text that must not appear anywhere in this repository, which is public. `npm run check-forbidden-text` reads every text file and fails on a match. A rule has an id, a pattern (a regular expression written as text; wrap one letter of it in [ ] so the pattern does not match its own text, as in app[.]example), what is wrong, and what to write instead. An allowance lets one rule stand in one file and needs a reason; it is reported when it stops being used. What is skipped: dependencies, git, the plans of the editor, binary files.",
+  "rules": [
+    {
+      "id": "widgetic-mailbox",
+      "pattern": "[A-Za-z0-9._%+-]+@widgetic[.]com",
+      "flags": "i",
+      "problem": "A mailbox on the Widgetic domain. Crawlers collect addresses from public pages, and this repository is public, so the address ends up on mailing lists.",
+      "fix": "Write \"the support team\" and link it to /docs/introduction#need-help, which says where to find the way to write to them."
+    },
+    {
+      "id": "old-dashboard-host",
+      "pattern": "app[.]widgetic[.]com",
+      "flags": "i",
+      "problem": "The address of the old dashboard. It is gone: the dashboard is on widgetic.com itself, so a link to it leads nowhere.",
+      "fix": "Link https://widgetic.com/workspaces for the dashboard, https://widgetic.com/workspaces?settings=api-keys for the page where an API key is made, and https://widgetic.com/signup to create an account."
+    },
+    {
+      "id": "retired-key-prefix",
+      "pattern": "wgt_u[s]r_",
+      "flags": "i",
+      "problem": "The prefix of a key that belonged to one person, from before workspace keys. Those keys were never live, so a reader has nothing to do with them and the mention only confuses.",
+      "fix": "Do not mention them. Write workspace key (it starts with wdg_org_) or partner key (it starts with wgt_prt_)."
+    },
+    {
+      "id": "retired-key-wording",
+      "pattern": "personal (?:API )?ke[y]",
+      "flags": "i",
+      "problem": "Wording about a kind of key that belonged to one person, from before workspace keys. Those keys were never live, so a reader has nothing to do with them and the mention only confuses.",
+      "fix": "Do not mention them. Say workspace key or partner key, as API keys explains."
+    }
+  ],
+  "allowed": [
+    {
+      "rule": "widgetic-mailbox",
+      "file": "resources/license.mdx",
+      "reason": "This page is generated from the license text of every Widgetic package (scripts/package-license/LICENSE in the gateway), word for word, and the text names the address in its last section. Change the license there, apply it to the packages, and the page follows."
+    },
+    {
+      "rule": "retired-key-wording",
+      "file": "openapi/widgetic-api-public.json",
+      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the gateway still writes about keys of one person in the text of POST /users/{id}/keys and of the UserApiKey schema. The API reference shows those texts reworded through textFixes of scripts/openapi-overlay.config.json. When the gateway release has the corrected text and the file is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "retired-key-wording",
+      "file": "scripts/openapi-overlay.config.json",
+      "reason": "textFixes quotes the sentences of the gateway's description that the API reference rewords, and a fix has to quote the words it replaces. Each fix is removed once the gateway release no longer writes them (the build says so), and this allowance with the last one."
+    }
+  ],
+  "skip": {
+    "directories": [
+      "node_modules",
+      ".git",
+      ".cursor"
+    ],
+    "files": [
+      "package-lock.json"
+    ],
+    "extensions": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".gif",
+      ".webp",
+      ".ico",
+      ".woff",
+      ".woff2",
+      ".ttf",
+      ".otf",
+      ".pdf",
+      ".zip",
+      ".gz"
+    ],
+    "largerThanBytes": 5242880
+  }
+}
