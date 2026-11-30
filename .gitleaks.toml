@@ -1,0 +1,28 @@
+# Gitleaks config for this repository, which is public: a key in a commit is public once the commit is pushed.
+# Run it before a push to `main`, on the commits that are about to go out:
+#   gitleaks detect --source . --redact --no-banner --exit-code=1 --log-opts="origin/main..HEAD"
+# (add `--no-git` to scan the files on disk instead of the commits).
+#
+# It uses the default rules and allows only the invented values that the pages and the tests show on purpose:
+# a placeholder that says what it stands for, and three sample values written out in full. A real key
+# pasted into a page is still reported.
+
+title = "Widgetic docs gitleaks"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholders and invented example values that the pages, the OpenAPI description and the tests show on purpose"
+regexTarget = "secret"
+regexes = [
+  # A placeholder that names what goes there: YOUR_API_KEY, YOUR_TOKEN, wdg_org_your_api_key, wgt_ses_your_editor_session_token_here
+  '''^YOUR_[A-Z_]+$''',
+  '''^(?:wdg_org|wgt_prt|wgt_ses)_your_[a-z_]+$''',
+  # The sample editor-session token of the OpenAPI description (the gateway's example for POST /editor-sessions)
+  '''^wgt_ses_3q2-7wA9vJm5cH1xT0uY8pZkR4nLd6BfGeSoVi2tMqE$''',
+  # The sample Idempotency-Key of the pages: a random UUID that was never a key
+  '''^7b1d5a52-2f3c-4f0e-9a58-5d3b7a6a9c11$''',
+  # The webhook secret of the signature examples and their tests: the bytes 0 to 31 in base64
+  '''^whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=$''',
+]
