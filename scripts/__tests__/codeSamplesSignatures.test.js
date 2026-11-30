@@ -354,7 +354,7 @@ test('the snapshot in the repository has every language, and every language has 
   for (const languageId of SDK_LANGUAGE_IDS) assert.ok(snapshot.languages[languageId], `${languageId} is in the snapshot`);
 
   const pythonKeys = Object.keys(snapshot.languages.python).sort();
-  assert.ok(pythonKeys.length >= 170);
+  assert.ok(pythonKeys.length >= 169);
   for (const languageId of SDK_LANGUAGE_IDS) assert.deepEqual(Object.keys(snapshot.languages[languageId]).sort(), pythonKeys, `${languageId} describes the same calls as Python`);
 });
 

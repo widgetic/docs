@@ -513,7 +513,6 @@
               "GET /embed/compositions/{compositionId}/frame",
               "POST /embed/compositions/status",
               "POST /embed/compositions/{compositionId}/entries/{table}",
-              "DELETE /embed/compositions/{compositionId}/entries/{table}",
               "POST /embed/compositions/{compositionId}/adapters/{adapterId}/{operation}",
               "PUT /embed/compositions/{compositionId}/adapters/upload/files/{ticket}",
               "GET /embed/workflows/{workflowId}",

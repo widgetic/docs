@@ -231,7 +231,6 @@
     "getPublicCompositionIframe": "Get a composition frame",
     "postPublicCompositionEmbedStatus": "Check embed status in a batch",
     "createPublicCompositionEntry": "Add a visitor entry",
-    "clearPublicCompositionEntries": "Clear a table's entries",
     "callPublicCompositionAdapter": "Call an adapter",
     "uploadPublicCompositionAdapterFile": "Upload an adapter file",
     "getPublicWorkflow": "Get a published workflow",

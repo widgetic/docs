@@ -233,7 +233,7 @@ test('the real description: every endpoint has its samples, cURL first and one s
   assert.deepEqual(applyProblems, []);
 
   const operations = listSpecOperations(specification).filter((operation) => !operation.isExcluded);
-  assert.ok(operations.length >= 170);
+  assert.ok(operations.length >= 169);
   for (const operation of operations) {
     const operationNode = result.paths[operation.path][operation.method.toLowerCase()];
     const labels = operationNode['x-codeSamples'].map((sample) => sample.label);

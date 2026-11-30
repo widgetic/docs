@@ -233,24 +233,6 @@
       }
     },
     {
-      "target": "$.paths['/embed/compositions/{compositionId}/entries/{table}'].delete",
-      "description": "clearPublicCompositionEntries",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Clear a table's entries",
-            "tag": "No key"
-          }
-        },
-        "servers": [
-          {
-            "url": "https://api.widgetic.com",
-            "description": "Production server"
-          }
-        ]
-      }
-    },
-    {
       "target": "$.paths['/embed/workflows/{workflowId}'].get",
       "description": "getPublicWorkflow",
       "update": {
