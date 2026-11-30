@@ -265,7 +265,7 @@ A widget is shown on a page through a composition, and the page needs only the c
 
 ### Embed as a Pop-up
 
-`embed-target` decides where the widget appears: `site` inside the page, `overlay` as a pop-up, and `mixed` both. The overlay is the default. These attributes come from the composition's `embedSettings`, so build them from the saved settings (see [Compositions](/docs/api/compositions#embedding-compositions)):
+`embed-target` decides where the widget appears: `site` inside the page, `overlay` as a pop-up, and `mixed` inside the page and, once it has scrolled out of view, in a floating box. The **Embed code** screen starts on `overlay`, and a tag with no `embed-target` is inline. These attributes come from the composition's `embedSettings`, so build them from the saved settings (see [Compositions](/docs/api/compositions#embedding-compositions)), and see [Embedding widgets](/docs/api/embedding#choose-how-the-widget-appears) and [Embed settings](/docs/api/embed-settings) for every option:
 
 ```html
 <script src="https://cdn.widgetic.com/sdks/browser/embed-sdk.js?v=6"></script>
