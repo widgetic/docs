@@ -38,13 +38,26 @@ const SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
  * The places an agent may be sent to. The documentation site is not one of them: a skill or a prompt
  * says "the documentation site" and never writes its address. The site has moved before (from a
  * Mintlify address and an older site to docs.widgetic.com), and a prompt that somebody copies into their
- * own agent keeps the address it was copied with for good.
+ * own agent keeps the address it was copied with for good. (The one exception is a picture of the
+ * images folder that a prompt needs the agent to fetch: see DOCS_PICTURE_ADDRESS.)
  */
-const ALLOWED_HOSTS = new Set(['mcp.widgetic.com', 'api.widgetic.com', 'app.widgetic.com']);
+const ALLOWED_HOSTS = new Set(['mcp.widgetic.com', 'api.widgetic.com', 'widgetic.com']);
 const DOCS_SITE_ADDRESS = /docs\.widgetic\.com|widgetic\.com\/docs|mintlify\.app/i;
 
-/** A real key, not the prefix that names a kind of key: the prefix, then at least 8 characters. */
-const KEY_LOOKING = /\b(?:wgt_(?:usr|prt|adm|eds)|wdg_org)_[A-Za-z0-9]{8,}/;
+/**
+ * The one address of the documentation site a prompt may write: a picture of the `images` folder, in full
+ * (`https://docs.widgetic.com/images/quickstart/tom-kelich.png`). A prompt that builds a widget from pictures has to give the agent a
+ * link it can fetch, and the pictures live on the site that holds the prompt. A page is not allowed: it can be renamed or moved, and a
+ * prompt keeps the address it was copied with for good. A picture is looked up in the images folder of this repository, so a file that
+ * is renamed or deleted fails the build here and not somebody's prompt. The first group is the path of the file in the repository.
+ */
+const DOCS_PICTURE_ADDRESS = /https:\/\/docs\.widgetic\.com\/(images\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(?:png|jpe?g|webp|gif))(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])/g;
+
+/**
+ * A real key, not the prefix that names a kind of key: the prefix, then at least 8 characters. The kinds are a workspace key (`wdg_org_`),
+ * a partner key (`wgt_prt_`), a staff key (`wgt_adm_`) and an editor session token (`wgt_ses_`).
+ */
+const KEY_LOOKING = /\b(?:wgt_(?:prt|adm|ses)|wdg_org)_[A-Za-z0-9]{8,}/;
 
 /** The commands of the CLI that are not groups of the REST API or tools of the MCP server. */
 const AUTH_COMMANDS = new Set(['login', 'logout', 'status']);
@@ -151,9 +164,11 @@ function codeSpans(text) {
  * `apiPages` maps a file name (`api-widgets.mdx`) to its text. `handwrittenCliPages` is the text of
  * the pages about the CLI that are written by hand (`docs/cli/getting-started.mdx`): they say
  * things the generated pages do not yet, such as `--wait`, so their flags count. `documentationTexts`
- * is the text of every page, for the environment variables.
+ * is the text of every page, for the environment variables. `documentationImages` lists the pictures
+ * of the `images` folder by their path in the repository (`images/quickstart/tom-kelich.png`): the
+ * prompts may link to those and to no other file of the site.
  */
-function readCliReference({ indexPage, apiPages, mcpPage, handwrittenCliPages, documentationTexts }) {
+function readCliReference({ indexPage, apiPages, mcpPage, handwrittenCliPages, documentationTexts, documentationImages = [] }) {
   const topLevel = new Set();
   for (const match of indexPage.matchAll(/`widgetic ([a-z][a-z-]*)[ `]/g)) topLevel.add(match[1]);
 
@@ -181,7 +196,7 @@ function readCliReference({ indexPage, apiPages, mcpPage, handwrittenCliPages, d
     for (const name of text.matchAll(/\bWIDGETIC_[A-Z][A-Z_]*/g)) environmentVariables.add(name[0]);
   }
 
-  return { topLevel, groups, mcpCommands, mcpTools, flags, environmentVariables };
+  return { topLevel, groups, mcpCommands, mcpTools, flags, environmentVariables, images: new Set(documentationImages) };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -269,16 +284,31 @@ function checkMentions(text, reference, where) {
   return problems;
 }
 
-/** Every address in a text must be one of the places an agent may be sent to. */
-function checkAddresses(text, where) {
+/**
+ * Every address in a text must be one of the places an agent may be sent to.
+ *
+ * `pictures` is the set of pictures of the `images` folder (`reference.images`) that the text may link to through the documentation
+ * site; without it (the skill) no address of the documentation site is allowed at all.
+ */
+function checkAddresses(text, where, { pictures = null } = {}) {
   const problems = [];
-  for (const found of text.match(/https?:\/\/[^\s)`'"<>\]]+/g) || []) {
+
+  // The pictures of this site come out first, once each is found in the images folder: the rest of the text is held to the other rules.
+  const textWithoutPictures =
+    pictures === null
+      ? text
+      : text.replace(DOCS_PICTURE_ADDRESS, (address, filePath) => {
+          if (!pictures.has(filePath)) problems.push(`${where}: ${address} is not a picture of the images folder of this site.`);
+          return '';
+        });
+
+  for (const found of textWithoutPictures.match(/https?:\/\/[^\s)`'"<>\]]+/g) || []) {
     // A full stop or a comma after an address in a sentence is not part of it.
     const address = found.replace(/[.,;:]+$/, '');
     const host = new URL(address).hostname;
     if (!ALLOWED_HOSTS.has(host)) problems.push(`${where}: ${address} is not an address an agent may be sent to (${[...ALLOWED_HOSTS].join(', ')}).`);
   }
-  if (DOCS_SITE_ADDRESS.test(text)) {
+  if (DOCS_SITE_ADDRESS.test(textWithoutPictures)) {
     problems.push(`${where}: names the address of the documentation site, which can move: say "the documentation site".`);
   }
   if (KEY_LOOKING.test(text)) problems.push(`${where}: has something that looks like a real API key.`);
@@ -346,7 +376,7 @@ function checkQuickstartPrompts(mdxText, reference) {
     ...prompts.flatMap((prompt) => [
       ...checkPromptCopyText(prompt),
       ...checkMentions(prompt.text, reference, `The prompt at line ${prompt.line} of ${QUICKSTART_PAGE}`),
-      ...checkAddresses(prompt.text, `The prompt at line ${prompt.line} of ${QUICKSTART_PAGE}`),
+      ...checkAddresses(prompt.text, `The prompt at line ${prompt.line} of ${QUICKSTART_PAGE}`, { pictures: reference.images }),
       // The description is what the card shows next to the button, and it names commands too.
       ...checkMentions(prompt.description, reference, `The description of the prompt at line ${prompt.line} of ${QUICKSTART_PAGE}`),
     ]),

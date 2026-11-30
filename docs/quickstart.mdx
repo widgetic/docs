@@ -10,17 +10,17 @@ There are two ways to start: give a prompt to your AI agent and let it set Widge
 
 ## Start with your AI agent
 
-Copy a prompt into Claude Code, Cursor, Codex, VS Code or any coding agent. It sets Widgetic up and checks that it works, so you do not install or configure anything by hand. Choose how your agent reaches Widgetic:
+Copy a prompt into Claude Code, Cursor, Codex, VS Code or any coding agent. It installs Widgetic for you and checks that it works, so you do not install or configure anything by hand. Choose how your agent reaches Widgetic:
 
 <Tabs>
   <Tab title="MCP server">
     The agent connects to the Widgetic MCP server. You sign in to Widgetic in the browser, so there is no API key to copy. Best for building widgets in a conversation.
 
     <Prompt
-      description="Adds the Widgetic MCP server to your client, waits while you sign in in the browser (no API key), then checks the connection with `get_profile`."
+      description="Installs Widgetic in your assistant by adding the Widgetic MCP server to your client, waits while you sign in in the browser (no API key), then checks the connection with `get_profile`."
       icon="plug"
     >
-      Connect the Widgetic MCP server to this assistant.
+      Install Widgetic in this assistant by connecting the Widgetic MCP server.
 
       The server is remote (Streamable HTTP) at `https://mcp.widgetic.com` and signs in with OAuth in the browser, so do not ask me for an API key.
 
@@ -44,7 +44,7 @@ Copy a prompt into Claude Code, Cursor, Codex, VS Code or any coding agent. It s
       description="Installs `@widgetic/cli`, adds a short Widgetic section to `AGENTS.md`, and checks the setup with `widgetic doctor`. The API key stays in your own terminal."
       icon="terminal"
     >
-      Set up the Widgetic command line in this project.
+      Install the Widgetic command line in this project.
 
       1. Run `node --version`. The CLI needs Node 22.12 or newer: if mine is older, tell me and stop.
       2. Run `npm install -g @widgetic/cli`, then `widgetic --version`.
@@ -74,13 +74,25 @@ Copy a prompt into Claude Code, Cursor, Codex, VS Code or any coding agent. It s
 Then ask for something real:
 
 <Prompt
-  description="Builds a countdown as a draft, shows the preview, then publishes it and returns the React embed code once you approve. Uses 1 credit."
+  description="Saves four sample portraits in your media library, builds a gallery of four people from them as a draft, shows the preview, then publishes it and returns the embed code once you approve. Uses 1 credit."
   icon="wand-magic-sparkles"
 >
-  Use Widgetic to build a countdown to 14 March 2027 titled "Launch countdown". Keep it as a draft and show me the preview. When I say it looks right, publish it and give me the React embed code.
+  Use Widgetic to build a gallery of four people titled "Team gallery".
+
+  1. Save these four pictures in my Widgetic media library, in a folder called "Team gallery", and keep them in this order:
+     * `https://docs.widgetic.com/images/quickstart/tom-kelich.png`
+     * `https://docs.widgetic.com/images/quickstart/aisha-rahman.png`
+     * `https://docs.widgetic.com/images/quickstart/maya-lindgren.png`
+     * `https://docs.widgetic.com/images/quickstart/lena-hartmann.png`
+  2. Build the gallery from those four pictures, on a white card, as a grid of two by two. Each picture is a portrait drawn in blue dots on a transparent background: show it as it is, without cropping, tinting or framing it. The dots of a portrait turn black while the mouse is over it. Clicking a portrait brings it to the front, large, with the name and the role under it and a round back button at the top left. Clicking the portrait again, or the back button, returns to the grid. The people, in the order of the pictures:
+     * Tom Kelich, Product Manager
+     * Aisha Rahman, Head of Design
+     * Maya Lindgren, Customer Success
+     * Lena Hartmann, Marketing Lead
+  3. Keep it as a draft and show me the preview. When I say it looks right, publish it and give me the embed code.
 </Prompt>
 
-Change the words to the widget you need. Building a widget uses 1 credit, and the agent publishes only after you say so.
+The prompt links to four sample portraits. Swap them for links to your own pictures (they must start with `https://`) and change the words to the widget you need. Building a widget uses 1 credit, and the agent publishes only after you say so.
 
 Prefer to call the REST API yourself? Continue below.
 

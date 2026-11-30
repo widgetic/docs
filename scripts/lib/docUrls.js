@@ -22,10 +22,13 @@ const RETIRED_HOSTS = ['widgetic.mintlify.app'];
 const PLATFORM_PATHS = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/robots.txt', '/skill.md', '/mcp'];
 const PLATFORM_PATH_PREFIXES = ['/.well-known/'];
 
-// The OpenAPI descriptions the API reference reads: Mintlify serves each one at its own path, so anyone can download it
-// (`/openapi/widgetic-api-public.json`). Only a file that sits directly in the folder counts, and a file that `.mintignore` lists
-// is left out of the site, so it is not served.
-const SERVED_FILE_PATTERN = /^openapi\/[^/]+\.json$/;
+// The files of the repository that Mintlify serves as they are, each at its own path, so anyone can download them:
+//   - the OpenAPI descriptions the API reference reads (`/openapi/widgetic-api-public.json`); only a file that sits directly in the
+//     folder counts;
+//   - the pictures of the `images` folder, which may sit in subfolders (`/images/quickstart/tom-kelich.png`): the prompt of the
+//     quickstart links to four of them, so that an AI agent can fetch them into the media library.
+// A file that `.mintignore` lists is left out of the site, so it is not served.
+const SERVED_FILE_PATTERN = /^(?:openapi\/[^/]+\.json|images\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.(?:png|jpe?g|webp|gif|svg))$/;
 
 // An address of the site: the host, an optional port and the path with its query string and fragment. The characters that end an
 // address in source text (quotes, brackets, spaces, backslashes) are not part of it, nor is the comma: no page of the site has one
@@ -290,7 +293,7 @@ function createDocsSiteIndex({ docsConfig, fileExists, readFileText }) {
   const anchorCache = new Map();
   const mintIgnoreEntries = readMintIgnoreEntries({ fileExists, readFileText });
 
-  /** Whether a path is a data file of the repository that the site serves as it is (an OpenAPI description). */
+  /** Whether a path is a file of the repository that the site serves as it is (an OpenAPI description or a picture). */
   function isServedFile(pathname) {
     const relativePath = pathname.replace(/^\/+/, '');
     if (!SERVED_FILE_PATTERN.test(relativePath) || !fileExists(relativePath)) return false;
@@ -406,7 +409,7 @@ function checkDocUrl(foundUrl, siteIndex) {
   }
 
   if (isPlatformPath(foundUrl.path)) return { status: 'ok', message: 'Served by Mintlify itself.' };
-  if (siteIndex.isServedFile(foundUrl.path)) return { status: 'ok', message: 'A data file of the site.' };
+  if (siteIndex.isServedFile(foundUrl.path)) return { status: 'ok', message: 'A file of the site.' };
 
   const resolution = resolveDocsPath(foundUrl.path, siteIndex);
 
