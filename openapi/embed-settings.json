@@ -1,0 +1,622 @@
+{
+  "description": "The embed settings of the Embed panel. Made by `npm run sync-embed-settings` from Frontend/site (static/embed-schema.json, src/lib/embedContract.ts, src/lib/embedTriggerWire.ts). Do not edit by hand.",
+  "eventTriggerAttributes": {
+    "exitIntent": "exit-intent",
+    "pageLoad": "page-load",
+    "delay": "delay",
+    "scroll": "scroll",
+    "scrollPercent": "scroll-percent",
+    "manual": "manual",
+    "timesShown": "times-shown"
+  },
+  "settings": [
+    {
+      "key": "useIframe",
+      "group": "Basic options",
+      "label": "Use iframe",
+      "control": "switch",
+      "default": false,
+      "attributes": [],
+      "shownWhen": "always"
+    },
+    {
+      "key": "resizeMode",
+      "group": "Basic options",
+      "label": "Resize mode",
+      "control": "dropdown",
+      "default": "fillWidth",
+      "attributes": [
+        "resize"
+      ],
+      "shownWhen": "useIframe === false",
+      "choices": [
+        {
+          "label": "Fill width",
+          "value": "fillWidth"
+        },
+        {
+          "label": "Fixed",
+          "value": "fixed"
+        },
+        {
+          "label": "Responsive",
+          "value": "responsive"
+        },
+        {
+          "label": "Custom",
+          "value": "custom"
+        }
+      ]
+    },
+    {
+      "key": "width",
+      "group": "Basic options",
+      "label": "Width",
+      "control": "number",
+      "default": 405,
+      "attributes": [
+        "width"
+      ],
+      "shownWhen": "useIframe === true || resizeMode === 'custom' || resizeMode === 'fixed'",
+      "range": {
+        "min": 50,
+        "max": 4096
+      }
+    },
+    {
+      "key": "height",
+      "group": "Basic options",
+      "label": "Height",
+      "control": "number",
+      "default": 300,
+      "attributes": [
+        "height"
+      ],
+      "shownWhen": "always",
+      "range": {
+        "min": 50,
+        "max": 4096
+      }
+    },
+    {
+      "key": "responsive",
+      "group": "Basic options",
+      "label": "Adaptive width",
+      "control": "number",
+      "default": 480,
+      "attributes": [
+        "adaptive"
+      ],
+      "shownWhen": "useIframe === false && resizeMode === 'responsive'",
+      "range": {
+        "min": 0,
+        "max": 4096
+      }
+    },
+    {
+      "key": "autoscale",
+      "group": "Basic options",
+      "label": "Autoscale",
+      "control": "switch",
+      "default": true,
+      "attributes": [
+        "autoscale"
+      ],
+      "shownWhen": "useIframe === false"
+    },
+    {
+      "key": "embedTarget",
+      "group": "Layout & overlay",
+      "label": "Embed target",
+      "control": "dropdown",
+      "default": "overlay",
+      "attributes": [
+        "embed-target",
+        "overlay"
+      ],
+      "shownWhen": "always",
+      "choices": [
+        {
+          "label": "Inline",
+          "value": "site"
+        },
+        {
+          "label": "Overlay",
+          "value": "overlay"
+        },
+        {
+          "label": "Mixed",
+          "value": "mixed"
+        }
+      ]
+    },
+    {
+      "key": "overlayPosition",
+      "group": "Layout & overlay",
+      "label": "Overlay position",
+      "control": "fixedposition",
+      "default": "center-center",
+      "attributes": [
+        "overlay-position",
+        "overlay"
+      ],
+      "shownWhen": "embedTarget === 'overlay' || embedTarget === 'mixed'"
+    },
+    {
+      "key": "addBackgroundColor",
+      "group": "Layout & overlay",
+      "label": "Add background",
+      "control": "switch",
+      "default": false,
+      "attributes": [
+        "overlay-backdrop"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "overlayBackgroundColor",
+      "group": "Layout & overlay",
+      "label": "Overlay color",
+      "control": "colorPicker",
+      "default": "#000000",
+      "attributes": [
+        "overlay-background-color",
+        "overlay-background-opacity"
+      ],
+      "shownWhen": "addBackgroundColor === true"
+    },
+    {
+      "key": "keepDimensions",
+      "group": "Layout & overlay",
+      "label": "Keep dimensions",
+      "control": "switch",
+      "default": true,
+      "attributes": [
+        "keep-dimensions"
+      ],
+      "shownWhen": "embedTarget === 'mixed'"
+    },
+    {
+      "key": "overlayResizeMode",
+      "group": "Layout & overlay",
+      "label": "Overlay resize mode",
+      "control": "dropdown",
+      "default": "fillWidth",
+      "attributes": [
+        "overlay-resize-mode"
+      ],
+      "shownWhen": "embedTarget === 'mixed' && keepDimensions === false",
+      "choices": [
+        {
+          "label": "Fill width",
+          "value": "fillWidth"
+        },
+        {
+          "label": "Fill height",
+          "value": "fillHeight"
+        },
+        {
+          "label": "Fixed size",
+          "value": "fixedSize"
+        },
+        {
+          "label": "Fixed height",
+          "value": "fixedHeight"
+        },
+        {
+          "label": "Fixed width",
+          "value": "fixedWidth"
+        },
+        {
+          "label": "Allow scale down",
+          "value": "allowScaleDown"
+        },
+        {
+          "label": "Fill",
+          "value": "fill"
+        }
+      ]
+    },
+    {
+      "key": "overlayWidth",
+      "group": "Layout & overlay",
+      "label": "Overlay width",
+      "control": "number",
+      "default": 405,
+      "attributes": [
+        "overlay-width"
+      ],
+      "shownWhen": "embedTarget === 'mixed' && keepDimensions === false && (overlayResizeMode === 'fixedSize' || overlayResizeMode === 'fixedWidth' || overlayResizeMode === 'allowScaleDown')",
+      "range": {
+        "min": 50,
+        "max": 4096
+      }
+    },
+    {
+      "key": "overlayHeight",
+      "group": "Layout & overlay",
+      "label": "Overlay height",
+      "control": "number",
+      "default": 300,
+      "attributes": [
+        "overlay-height"
+      ],
+      "shownWhen": "embedTarget === 'mixed' && keepDimensions === false && (overlayResizeMode === 'fixedSize' || overlayResizeMode === 'fixedHeight' || overlayResizeMode === 'allowScaleDown')",
+      "range": {
+        "min": 50,
+        "max": 4096
+      }
+    },
+    {
+      "key": "eventTriggers",
+      "group": "Triggers",
+      "label": "Event triggers",
+      "control": "dropdown",
+      "default": "exitIntent",
+      "attributes": [
+        "event-trigger"
+      ],
+      "shownWhen": "embedTarget === 'overlay'",
+      "choices": [
+        {
+          "label": "Exit intent",
+          "value": "exitIntent"
+        },
+        {
+          "label": "Page load",
+          "value": "pageLoad"
+        },
+        {
+          "label": "Delay",
+          "value": "delay"
+        },
+        {
+          "label": "Scroll (pixels)",
+          "value": "scroll"
+        },
+        {
+          "label": "Scroll (percent)",
+          "value": "scrollPercent"
+        },
+        {
+          "label": "Manual",
+          "value": "manual"
+        },
+        {
+          "label": "Times page shown",
+          "value": "timesShown"
+        }
+      ]
+    },
+    {
+      "key": "triggerDelaySeconds",
+      "group": "Triggers",
+      "label": "Delay",
+      "control": "number",
+      "default": 3,
+      "attributes": [
+        "trigger-delay"
+      ],
+      "shownWhen": "embedTarget === 'overlay' && eventTriggers === 'delay'",
+      "range": {
+        "min": 0,
+        "max": 86400
+      }
+    },
+    {
+      "key": "triggerScrollDistance",
+      "group": "Triggers",
+      "label": "Scroll distance",
+      "control": "number",
+      "default": 100,
+      "attributes": [
+        "trigger-scroll-distance"
+      ],
+      "shownWhen": "embedTarget === 'overlay' && eventTriggers === 'scroll'",
+      "range": {
+        "min": 1,
+        "max": 100000
+      }
+    },
+    {
+      "key": "triggerScrollPercent",
+      "group": "Triggers",
+      "label": "Scroll percent",
+      "control": "number",
+      "default": 50,
+      "attributes": [
+        "trigger-scroll-percent"
+      ],
+      "shownWhen": "embedTarget === 'overlay' && eventTriggers === 'scrollPercent'",
+      "range": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "key": "triggerPageViews",
+      "group": "Triggers",
+      "label": "Page views",
+      "control": "number",
+      "default": 3,
+      "attributes": [
+        "trigger-page-views"
+      ],
+      "shownWhen": "embedTarget === 'overlay' && eventTriggers === 'timesShown'",
+      "range": {
+        "min": 1,
+        "max": 1000
+      }
+    },
+    {
+      "key": "excludeUrlPatterns",
+      "group": "Excludes",
+      "label": "Exclude URLs",
+      "control": "textarea",
+      "default": "",
+      "attributes": [
+        "exclude-url-patterns"
+      ],
+      "shownWhen": "embedTarget === 'overlay' || embedTarget === 'mixed'"
+    },
+    {
+      "key": "excludeAfterDismiss",
+      "group": "Excludes",
+      "label": "After close",
+      "control": "switch",
+      "default": false,
+      "attributes": [
+        "exclude-after-dismiss"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "excludeAfterInteract",
+      "group": "Excludes",
+      "label": "After open",
+      "control": "switch",
+      "default": false,
+      "attributes": [
+        "exclude-after-interact"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "visitorType",
+      "group": "Visitors",
+      "label": "Visitor type",
+      "control": "dropdown",
+      "default": "any",
+      "attributes": [
+        "visitor-type"
+      ],
+      "shownWhen": "embedTarget === 'overlay'",
+      "choices": [
+        {
+          "label": "Any",
+          "value": "any"
+        },
+        {
+          "label": "New visitor",
+          "value": "new"
+        },
+        {
+          "label": "Returning visitor",
+          "value": "returning"
+        }
+      ]
+    },
+    {
+      "key": "minTimeOnPageSeconds",
+      "group": "Visitors",
+      "label": "Time on page",
+      "control": "number",
+      "default": 0,
+      "attributes": [
+        "min-time-on-page"
+      ],
+      "shownWhen": "embedTarget === 'overlay'",
+      "range": {
+        "min": 0,
+        "max": 3600
+      }
+    },
+    {
+      "key": "minSitePageViews",
+      "group": "Visitors",
+      "label": "Site page views",
+      "control": "number",
+      "default": 0,
+      "attributes": [
+        "min-site-page-views"
+      ],
+      "shownWhen": "embedTarget === 'overlay'",
+      "range": {
+        "min": 0,
+        "max": 1000
+      }
+    },
+    {
+      "key": "scheduleStartDate",
+      "group": "Schedule",
+      "label": "Start date",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "schedule-start-date"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "scheduleEndDate",
+      "group": "Schedule",
+      "label": "End date",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "schedule-end-date"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "scheduleDaysOfWeek",
+      "group": "Schedule",
+      "label": "Weekdays",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "schedule-days"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "scheduleTimeStart",
+      "group": "Schedule",
+      "label": "From time",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "schedule-time-start"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "scheduleTimeEnd",
+      "group": "Schedule",
+      "label": "Until time",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "schedule-time-end"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "requireDirectTraffic",
+      "group": "Acquisition",
+      "label": "Direct traffic only",
+      "control": "switch",
+      "default": false,
+      "attributes": [
+        "require-direct-traffic"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "referrerInclude",
+      "group": "Acquisition",
+      "label": "Referrers",
+      "control": "textarea",
+      "default": "",
+      "attributes": [
+        "referrer-include"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "urlIncludePatterns",
+      "group": "Acquisition",
+      "label": "URL includes",
+      "control": "textarea",
+      "default": "",
+      "attributes": [
+        "url-include-patterns"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "utmSourceMatch",
+      "group": "Acquisition",
+      "label": "UTM source",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "utm-source-match"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "utmMediumMatch",
+      "group": "Acquisition",
+      "label": "UTM medium",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "utm-medium-match"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "utmCampaignMatch",
+      "group": "Acquisition",
+      "label": "UTM campaign",
+      "control": "text",
+      "default": "",
+      "attributes": [
+        "utm-campaign-match"
+      ],
+      "shownWhen": "embedTarget === 'overlay'"
+    },
+    {
+      "key": "restrictions",
+      "group": "View limits",
+      "label": "Restrictions",
+      "control": "switch",
+      "default": false,
+      "attributes": [],
+      "shownWhen": "always"
+    },
+    {
+      "key": "maxViews",
+      "group": "View limits",
+      "label": "Max # of views",
+      "control": "number",
+      "default": 10,
+      "attributes": [
+        "max-views"
+      ],
+      "shownWhen": "restrictions === true",
+      "range": {
+        "min": 1,
+        "max": 100000
+      }
+    },
+    {
+      "key": "timePeriod",
+      "group": "View limits",
+      "label": "Time period",
+      "control": "number",
+      "default": 120,
+      "attributes": [
+        "time-period"
+      ],
+      "shownWhen": "restrictions === true",
+      "range": {
+        "min": 1,
+        "max": 8760
+      }
+    },
+    {
+      "key": "displayOnMobile",
+      "group": "View limits",
+      "label": "Display on mobile",
+      "control": "switch",
+      "default": true,
+      "attributes": [
+        "device-mobile-enabled"
+      ],
+      "shownWhen": "restrictions === true"
+    },
+    {
+      "key": "displayOnDesktop",
+      "group": "View limits",
+      "label": "Display on desktop",
+      "control": "switch",
+      "default": true,
+      "attributes": [
+        "device-desktop-enabled"
+      ],
+      "shownWhen": "restrictions === true"
+    }
+  ]
+}
