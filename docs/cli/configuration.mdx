@@ -69,9 +69,9 @@ widgetic doctor
 `doctor` is the first thing to run when something does not work. It checks the CLI and Node, the contracts the CLI was built from, the key and where it comes from, the REST API, the MCP server (the tool contract it speaks and the tools it offers, compared with this CLI) and the workspace the key works in, with its plan. A check that cannot run says why, and does not fail the others. This is what it prints before any key is saved:
 
 ```text
-[ok]   CLI         @widgetic/cli/0.1.16 on Node 22.14.0 (linux)
+[ok]   CLI         @widgetic/cli/0.1.17 on Node 22.14.0 (linux)
 [ok]   Node        22.14.0 (at least 22.12.0 is needed)
-[ok]   Contracts   @widgetic/api-contracts 1.11.148: 170 REST operations, 56 MCP tools, tool contract 1.26.0
+[ok]   Contracts   @widgetic/api-contracts 3.1.1: 169 REST operations, 56 MCP tools, tool contract 1.26.0
 [warn] API key     No API key for the profile "default", so the servers can only be asked whether they answer.
                    Run `widgetic auth login`, or set WIDGETIC_API_KEY.
 [ok]   REST API    https://api.widgetic.com/v1 answers (HTTP 401 without a key, 397 ms)
@@ -137,4 +137,4 @@ Update now? (runs `npm install -g @widgetic/cli@0.2.0`) [y/N]
 
 `widgetic update` does the same whenever you ask. It asks npm itself instead of using the answer it kept. `--check` only reports, `--yes` installs without asking, and `--json` prints `{package, current, latest, updateAvailable, updated, installedWith, command}` and never asks (add `--yes` to install).
 
-In CI, pin the version you tested instead: `npm install -g @widgetic/cli@0.1.16`. A server can refuse a CLI that is too old with `426`, which the CLI reports as exit code `7`.
+In CI, pin the version you tested instead: `npm install -g @widgetic/cli@0.1.17`. A server can refuse a CLI that is too old with `426`, which the CLI reports as exit code `7`.
