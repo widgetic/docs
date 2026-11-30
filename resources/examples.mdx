@@ -22,23 +22,6 @@ const compositions = new CompositionsApi(process.env.WIDGETIC_API_KEY);
 const canvases = new CanvasesApi(process.env.WIDGETIC_API_KEY);
 ```
 
-### Using Async Token Provider
-
-For short-lived tokens that rotate (see [Authentication](/docs/authentication) for token exchange):
-
-```typescript
-import { WidgetsApi } from '@widgetic/api-sdk-ts';
-
-const widgets = new WidgetsApi({
-  accessToken: async () => {
-    // Fetch a fresh short-lived token from your backend, which makes it with token exchange
-    const response = await fetch('/api/widgetic-token');
-    const { token } = await response.json();
-    return token;
-  }
-});
-```
-
 ## Fetching Data
 
 ### List Every Widget with Pagination
@@ -180,11 +163,7 @@ To keep each customer's work apart, send `managedUserId` (or your own id as `man
 
 ### Mount an Editor in Your Page
 
-<Note>
-  **Preview.** The editors are new, and small details can still change while this label is on. See [UI Components](/docs/partners/ui-components).
-</Note>
-
-Your server makes an [editor session](/docs/partners/editor-sessions) for the customer who is on the page, and the page mounts the editor with the token. The API key stays on your server.
+Your server makes an [editor session](/docs/partners/editor-sessions) for the customer who is on the page, and the page mounts the editor with the token. The API key stays on your server. See [UI Components](/docs/partners/ui-components).
 
 ```typescript
 import { ManagedUsersApi } from '@widgetic/api-sdk-ts';

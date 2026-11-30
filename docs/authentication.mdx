@@ -40,7 +40,6 @@ Your API key prefix determines your role and what endpoints you can access. [API
 | `wdg_org_` | Workspace | `user`; `partner` in the home workspace of a partner | The key of a workspace, made in the dashboard: it acts as that workspace, in that workspace only. In a partner's home workspace it acts as the partner |
 | `wgt_usr_` | None (retired) | None | A personal key from before workspace keys. It is no longer accepted: every request that carries one is refused with `401`. Make a workspace key instead |
 | `wgt_prt_` | Partner | `partner` | White-label integrations: the key of the account that administers a partner |
-| `wgt_adm_` | Admin | `admin` | Internal administration |
 
 ## Understanding Access Levels
 
@@ -49,7 +48,6 @@ Each API endpoint specifies an `x-access-level` that determines which keys can c
 - **`public`**: No key. These are the routes a visitor's browser calls to show a published widget (the [embed routes](/docs/api/embedding)).
 - **`user`**: An organisation key or a partner key.
 - **`partner`**: A partner key: one made in your partner's home workspace, or a `wgt_prt_` key.
-- **`admin`**: Widgetic's own administration. No endpoint of the API reference has it.
 
 <Note>
   The `x-access-level` is a **role gate**, not a visibility gate. Every endpoint appears in the API reference, and your key decides which ones answer. A call with the wrong kind of key is refused with `403` and the code `AUTHZ_INSUFFICIENT_PERMISSIONS`. In the sidebar of the reference, an endpoint that needs a partner key carries a **Partner key** label. See [API keys](/docs/api-keys#what-each-key-can-call) for the calls of each group.
@@ -85,7 +83,7 @@ When a preset is not enough, name the scopes you want:
 - **Scopes only narrow.** A limited key still needs what its owner needs: the role, the plan and, for a [partner](/docs/partners/account-status), an account in force.
 - **The partner scopes (`partner:read`, `partner:write`) are for a partner's home workspace.** Only there does a workspace key act as the partner, so only there does the dialog offer them; in any other workspace they would open nothing.
 - **The limit is fixed when the key is made.** To widen it, make a new key and delete the old one.
-- **A limited key cannot make itself a bigger one.** Making, changing and deleting keys, exchanging tokens, signing in and the administration routes need full access.
+- **A limited key cannot make itself a bigger one.** Making, changing and deleting keys needs full access.
 - **Changing the Brand Kit needs full access**, because a change reshapes every widget the account makes from then on. A key with `account:read` may look at it. See [Brand Kit](/docs/partners/brand-kit).
 - **The MCP server needs full access.** `https://mcp.widgetic.com` hands an assistant every tool your account has, so only a key made with full access opens it, and a limited key is refused with `403`. See [Authentication for AI assistants](/docs/agents/authentication#api-keys).
 - **A partner's backend needs three scopes to start an editor session** for a managed user: `partner:write`, `content:write` and `generate` together. See [Editor Sessions](/docs/partners/editor-sessions#make-a-session).
@@ -123,8 +121,6 @@ A key is a credential for a paying workspace, so it follows the plan of the work
 | Deleted | Its keys are deleted with it, and so are the connections of AI assistants made for it. They stop working within a minute. |
 
 A key of a workspace that has lapsed is switched off, **not deleted**. Choose a plan (or update billing) and the same key works again within about a minute, with nothing to make again. Only the workspace's own plan counts: another workspace of the same person, paid or not, neither unlocks it nor locks it.
-
-A short-lived token from `POST /tokens/exchange` carries the workspace of the key that made it and follows the same rule: a token made before the plan ended is refused as soon as the plan has ended, not when it expires, and works again when the plan is back.
 
 <Note>
   An assistant connected through the MCP server is told in another way once its workspace has no plan: the connection is accepted, and each tool answers with the plan's words instead of doing the work. Only `get_profile`, and the tools that follow or cancel a build that started while the plan was active, answer. See [When the workspace has no plan](/docs/agents/authentication#when-the-workspace-has-no-plan). The CLI exits with code `3` when the REST API refuses a key for its plan, and with `5` when an MCP tool does.

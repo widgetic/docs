@@ -131,7 +131,7 @@ When a step fails, nothing is saved, and the answer is `422` with the step, a st
 | A file a customer uploads in a Widgetic editor: the file browser, pictures dropped on a canvas, a chat attachment in the widget creator | Your bucket, filed under that customer |
 | A file you upload with `POST /uploads` and your API key or an SDK token | Your bucket |
 | What a session makes for itself, such as a widget's code and its previews | Widgetic |
-| A file you upload signed in on widgetic.com, as a resumable upload (`POST /uploads/tus`), into your account's media library, or through an AI assistant or the MCP server | Your bucket. A resumable upload waits in Widgetic's temporary staging area while it is sent, and nothing is left there once it is finished |
+| A file you upload into your account's media library signed in on widgetic.com, or through an AI assistant or the MCP server | Your bucket. A large file waits in Widgetic's temporary staging area while it is sent, and nothing is left there once it is finished |
 
 A partner account has no storage allowance. What is kept in your bucket takes none of Widgetic's, and Widgetic does not sell extra storage to a partner account (see [Credits & Billing](/docs/partners/credits-billing#storage)). The upload call and the customer's own filing are described in [Managed Users](/docs/partners/managed-users#uploads).
 

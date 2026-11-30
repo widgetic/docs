@@ -85,7 +85,7 @@ Errors related to permissions and access control.
 
 #### Keys and the workspace plan
 
-A key, a token from `POST /tokens/exchange` and an assistant's connection are credentials of one workspace, so they are refused for that workspace's plan. A workspace with no plan answers `WORKSPACE_LOCKED`, and its `details` carry the `reason`, the day it was locked (`since`) and the day its work is deleted (`deletesAt`). A workspace in its free trial, or whose payment is overdue beyond the grace period, answers `AUTHZ_PLAN_RESTRICTION` with no `details`. The key is switched off, not deleted: see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan).
+A key and an assistant's connection are credentials of one workspace, so they are refused for that workspace's plan. A workspace with no plan answers `WORKSPACE_LOCKED`, and its `details` carry the `reason`, the day it was locked (`since`) and the day its work is deleted (`deletesAt`). A workspace in its free trial, or whose payment is overdue beyond the grace period, answers `AUTHZ_PLAN_RESTRICTION` with no `details`. The key is switched off, not deleted: see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan).
 
 #### Plan restrictions
 
