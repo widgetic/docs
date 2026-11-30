@@ -1,0 +1,3020 @@
+{
+  "overlay": "1.0.0",
+  "info": {
+    "title": "Widgetic API reference overlay",
+    "version": "1.0.0"
+  },
+  "x-generatedBy": "scripts/build-openapi-overlay.js, from scripts/openapi-overlay.config.json. Do not edit by hand.",
+  "actions": [
+    {
+      "target": "$",
+      "description": "Name the API and say where to ask",
+      "update": {
+        "info": {
+          "title": "Widgetic API",
+          "description": "Create, publish and embed Widgetic widgets from your own code. Every request goes to `https://api.widgetic.com/v1` over HTTPS, with an API key as a bearer token.",
+          "termsOfService": "https://widgetic.com/legal/terms",
+          "contact": {
+            "name": "Widgetic developer support",
+            "email": "support@widgetic.com",
+            "url": "https://docs.widgetic.com"
+          }
+        },
+        "externalDocs": {
+          "description": "Widgetic developer documentation",
+          "url": "https://docs.widgetic.com"
+        }
+      }
+    },
+    {
+      "target": "$.servers[0]",
+      "description": "One production server",
+      "update": {
+        "description": "Production server"
+      }
+    },
+    {
+      "target": "$.servers[0].variables",
+      "description": "Drop the environment variables of the generator",
+      "remove": true
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Widgets",
+      "update": {
+        "name": "Widgets",
+        "description": "The reusable pieces compositions are made from. The widgets of your account are your own library."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Compositions",
+      "update": {
+        "name": "Compositions",
+        "description": "A widget set up for one place: its content, design and embed settings, and what visitors sent to it."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Canvases",
+      "update": {
+        "name": "Canvases",
+        "description": "The editing surface where widgets are designed and configured."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Workflows",
+      "update": {
+        "name": "Workflows",
+        "description": "Compositions chained together, with filters that decide which one a visitor sees next."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Uploads",
+      "update": {
+        "name": "Uploads",
+        "description": "The files a workspace keeps, and the limits on what it accepts."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Brand Kit",
+      "update": {
+        "name": "Brand Kit",
+        "description": "The colors, fonts, icons, corner radius and style notes every widget your account makes is generated with."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Tokens",
+      "update": {
+        "name": "Tokens",
+        "description": "Check which account and workspace an API key belongs to, and what it may do."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Users",
+      "update": {
+        "name": "Users",
+        "description": "The API keys and adapter connections of an account."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Credits",
+      "update": {
+        "name": "Credits",
+        "description": "The credits an account holds, and the ledger of how they were spent."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Organizations",
+      "update": {
+        "name": "Organizations",
+        "description": "The websites a workspace lets its widgets appear on."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Operations",
+      "update": {
+        "name": "Operations",
+        "description": "Follow work that carries on after the response that started it."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Partners",
+      "update": {
+        "name": "Partners",
+        "description": "Run Widgetic for your own customers: contract, billing, presets, storage, notifications, analytics and embeds. These endpoints need a partner key."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Managed Users",
+      "update": {
+        "name": "Managed Users",
+        "description": "The customers of a partner, with their editor sessions, limits and usage."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Invoices",
+      "update": {
+        "name": "Invoices",
+        "description": "The invoices issued to a partner."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Entitlements",
+      "update": {
+        "name": "Entitlements",
+        "description": "What a partner and its managed users are entitled to."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Public Embed",
+      "update": {
+        "name": "Public Embed",
+        "description": "What a published widget calls from a visitor's browser. These endpoints take no key."
+      }
+    },
+    {
+      "target": "$.paths[*][*].security",
+      "description": "Drop the lists of security schemes of the operations; each operation names the scheme of its access level below",
+      "remove": true
+    },
+    {
+      "target": "$.components.securitySchemes['apiKeyAuth']",
+      "description": "Drop the scheme apiKeyAuth",
+      "remove": true
+    },
+    {
+      "target": "$.components.securitySchemes['bearerAuth']",
+      "description": "Drop the scheme bearerAuth",
+      "remove": true
+    },
+    {
+      "target": "$.components.securitySchemes['BearerAuth']",
+      "description": "Drop the scheme BearerAuth",
+      "remove": true
+    },
+    {
+      "target": "$.components.securitySchemes['ApiKeyAuth']",
+      "description": "Drop the scheme ApiKeyAuth",
+      "remove": true
+    },
+    {
+      "target": "$.components.securitySchemes['webhookSignature']",
+      "description": "Drop the scheme webhookSignature",
+      "remove": true
+    },
+    {
+      "target": "$.components.securitySchemes",
+      "description": "Describe the key each access level takes",
+      "update": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "API key",
+          "description": "Send your API key as a bearer token: `Authorization: Bearer <your API key>`. Make a key in the dashboard under **Settings → API keys**; a workspace key starts with `wdg_org_` and works in the workspace it was made in. See [API keys](/docs/api-keys) and [Authentication](/docs/authentication)."
+        },
+        "partnerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "Partner key",
+          "description": "For partners. Send a key that acts as your partner as a bearer token: `Authorization: Bearer <your key>`. That is a key made in your partner's home workspace (`wdg_org_…`) or a partner key (`wgt_prt_…`); any other key is refused with `403`. See [API keys](/docs/api-keys) and [Partners](/docs/partners/overview)."
+        }
+      }
+    },
+    {
+      "target": "$.paths['/embed/compositions/{compositionId}/entries/{table}'].post",
+      "description": "createPublicCompositionEntry",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add a visitor entry",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/compositions/{compositionId}/entries/{table}'].delete",
+      "description": "clearPublicCompositionEntries",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Clear a table's entries",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/workflows/{workflowId}'].get",
+      "description": "getPublicWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a published workflow",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/workflows/{workflowId}/versions/{versionId}'].get",
+      "description": "getPublicWorkflowVersion",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a published workflow version",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/workflows/{workflowId}/events'].post",
+      "description": "reportPublicWorkflowEvents",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Report workflow events",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/workflows/{workflowId}/frame'].get",
+      "description": "getPublicWorkflowFrame",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a workflow frame",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/compositions/{compositionId}'].get",
+      "description": "getPublicCompositionEmbed",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Resolve a composition embed",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/compositions/{compositionId}/frame'].get",
+      "description": "getPublicCompositionIframe",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a composition frame",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/compositions/status'].post",
+      "description": "postPublicCompositionEmbedStatus",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Check embed status in a batch",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/compositions/{compositionId}/adapters/{adapterId}/{operation}'].post",
+      "description": "callPublicCompositionAdapter",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Call an adapter",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/embed/compositions/{compositionId}/adapters/upload/files/{ticket}'].put",
+      "description": "uploadPublicCompositionAdapterFile",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Upload an adapter file",
+            "tag": "No key"
+          }
+        },
+        "servers": [
+          {
+            "url": "https://api.widgetic.com",
+            "description": "Production server"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/composition-options'].get",
+      "description": "listWorkspaceWorkflowCompositionOptions",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List compositions for a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/presets'].get",
+      "description": "listWorkspaceWorkflowPresets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List workflow starting points"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/from-preset'].post",
+      "description": "createWorkspaceWorkflowFromPreset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a workflow from a starting point"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get",
+      "description": "listWorkspaceWorkflows",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List workflows"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].post",
+      "description": "createWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}'].get",
+      "description": "getWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}'].put",
+      "description": "saveWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Save a workflow draft"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}'].delete",
+      "description": "deleteWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/duplicate'].post",
+      "description": "duplicateWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Duplicate a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/publish'].post",
+      "description": "publishWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Publish a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/discard'].post",
+      "description": "discardWorkspaceWorkflowChanges",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Discard workflow changes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/versions'].get",
+      "description": "listWorkspaceWorkflowVersions",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List workflow versions"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/versions/{versionId}'].get",
+      "description": "getWorkspaceWorkflowVersion",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a workflow version"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/versions/{versionId}/restore'].post",
+      "description": "restoreWorkspaceWorkflowVersion",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Restore a workflow version"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/pause'].post",
+      "description": "pauseWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Pause a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/resume'].post",
+      "description": "resumeWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Resume a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/archive'].post",
+      "description": "archiveWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Archive a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/unarchive'].post",
+      "description": "unarchiveWorkspaceWorkflow",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Unarchive a workflow"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/stats'].get",
+      "description": "getWorkspaceWorkflowStats",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get workflow statistics"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/workflow-presets'].get",
+      "description": "listPartnerWorkflowPresets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List workflow presets",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/workflow-presets/{key}'].put",
+      "description": "setPartnerWorkflowPreset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set a workflow preset",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/workflow-presets/{key}'].delete",
+      "description": "removePartnerWorkflowPreset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a workflow preset",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets'].get",
+      "description": "getWidgets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List widgets"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets'].post",
+      "description": "createWidget",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a widget"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets/{id}/composition'].post",
+      "description": "createCompositionFromWidget",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a composition from a widget"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets/batch'].post",
+      "description": "getWidgetsBatch",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get widgets in a batch"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{id}/keys'].get",
+      "description": "getUserApiKeys",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List API keys"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{id}/keys'].post",
+      "description": "createUserApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{id}/keys/{keyId}'].put",
+      "description": "updateUserApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{id}/keys/{keyId}'].delete",
+      "description": "deleteUserApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{id}/api-keys/{keyId}/logs'].get",
+      "description": "getUserApiKeyUsageLogs",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get API key usage logs"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads'].get",
+      "description": "listUploads",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List uploads"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads'].post",
+      "description": "uploadFile",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Upload a file"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads/limits'].get",
+      "description": "getUploadLimits",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get upload limits"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads/{id}'].get",
+      "description": "getUpload",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get an upload"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads/{id}'].delete",
+      "description": "deleteUpload",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete an upload"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/tokens/validate'].get",
+      "description": "validateToken",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Validate an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/mine'].get",
+      "description": "getMyPartners",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Find your partner account",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/credits/balance'].get",
+      "description": "getPartnerCreditBalance",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the partner credit balance",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/credits/transactions'].get",
+      "description": "getPartnerCreditTransactions",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List partner credit transactions",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/credits/extra-invoice'].post",
+      "description": "createPartnerExtraCreditsInvoice",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Buy extra credits",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/billing-overview'].get",
+      "description": "getPartnerBillingOverview",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the billing overview",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/contract'].get",
+      "description": "getPartnerContract",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a partner contract",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/storage'].get",
+      "description": "getPartnerStorageDestination",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the storage destination",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/storage'].put",
+      "description": "setPartnerStorageDestination",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set the storage destination",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/storage'].delete",
+      "description": "removePartnerStorageDestination",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove the storage destination",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/storage/verify'].post",
+      "description": "verifyPartnerStorageDestination",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Verify the storage destination",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/presets'].get",
+      "description": "listPartnerPresets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List presets",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/presets/{key}'].put",
+      "description": "setPartnerPreset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set a preset",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/presets/{key}'].delete",
+      "description": "removePartnerPreset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a preset",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/design-defaults'].get",
+      "description": "getPartnerDesignDefaults",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get partner design defaults",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/design-defaults'].put",
+      "description": "setPartnerDesignDefaults",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set partner design defaults",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/storage/usage'].get",
+      "description": "getPartnerStorageUsage",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get partner storage usage",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/analytics/summary'].get",
+      "description": "getPartnerAnalyticsSummary",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the analytics summary",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/analytics/managed-users'].get",
+      "description": "getPartnerAnalyticsByManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get analytics by managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/analytics/top-widgets'].get",
+      "description": "getPartnerAnalyticsTopWidgets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the top widgets",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/analytics/timeline'].get",
+      "description": "getPartnerAnalyticsTimeline",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the analytics timeline",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/notifications'].get",
+      "description": "listPartnerNotifications",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List notifications",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/notifications/deliveries'].get",
+      "description": "listPartnerNotificationDeliveries",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List notification deliveries",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/notifications/settings'].get",
+      "description": "getPartnerNotificationSettings",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get notification settings",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/notifications/settings'].put",
+      "description": "updatePartnerNotificationSettings",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update notification settings",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/notifications/webhook-secret'].post",
+      "description": "rotatePartnerWebhookSecret",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Rotate the webhook secret",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/notifications/deliveries/{deliveryId}/replay'].post",
+      "description": "replayPartnerNotificationDelivery",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Replay a delivery",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/notifications/test-event'].post",
+      "description": "sendPartnerNotificationTestEvent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Send a test event",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/entry-context-signing'].get",
+      "description": "getPartnerEntryContextSigning",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get entry context signing",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/entry-context-signing'].put",
+      "description": "updatePartnerEntryContextSigning",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update entry context signing",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/entry-context-signing/secret'].post",
+      "description": "rotatePartnerEntryContextSecret",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Rotate the entry context secret",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/data-database'].get",
+      "description": "getPartnerDataDatabase",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the data database",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/data-database'].put",
+      "description": "setPartnerDataDatabase",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set the data database",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/data-database'].delete",
+      "description": "removePartnerDataDatabase",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove the data database",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/data-database/verify'].post",
+      "description": "verifyPartnerDataDatabase",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Verify the data database",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/domains'].get",
+      "description": "getOrganizationDomains",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List allowed domains"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/domains'].post",
+      "description": "addOrganizationDomain",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add an allowed domain"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/domains/{domainId}'].put",
+      "description": "updateOrganizationDomain",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update an allowed domain"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/domains/{domainId}'].delete",
+      "description": "deleteOrganizationDomain",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete an allowed domain"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/operations/{id}'].get",
+      "description": "getOperation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get an operation's status"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users'].get",
+      "description": "getAllManagedUsers",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List managed users",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users'].post",
+      "description": "createManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{managerId}/managed-users'].get",
+      "description": "getManagedUsersByManagerId",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List the managed users of a manager",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}'].get",
+      "description": "getManagedUserById",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}'].put",
+      "description": "updateManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update a managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}'].delete",
+      "description": "deleteManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/editor-sessions'].post",
+      "description": "createManagedUserEditorSession",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create an editor session",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/editor-sessions'].delete",
+      "description": "revokeManagedUserEditorSessions",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "End all editor sessions",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/editor-sessions/{sessionId}'].delete",
+      "description": "revokeManagedUserEditorSession",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "End an editor session",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/usage'].get",
+      "description": "getManagedUserUsage",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a managed user's usage",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/presets/{key}/copy'].post",
+      "description": "copyPresetForManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Copy a preset for a managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/presets/{key}/composition'].post",
+      "description": "createCompositionFromPreset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a composition from a preset"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/limits'].get",
+      "description": "getManagedUserLimits",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a managed user's limits",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/limits'].put",
+      "description": "setManagedUserLimits",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set a managed user's limits",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/storage-usage'].get",
+      "description": "getManagedUserStorageUsage",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a managed user's storage usage",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/entries'].get",
+      "description": "listManagedUserEntries",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List a managed user's entries"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/design-defaults'].get",
+      "description": "getManagedUserDesignDefaults",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a managed user's design defaults",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/managed-users/{id}/design-defaults'].put",
+      "description": "setManagedUserDesignDefaults",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set a managed user's design defaults",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/invoices/partner/{partnerId}'].get",
+      "description": "getInvoicesByPartnerId",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List invoices",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/entitlements/partners/{partnerId}'].get",
+      "description": "getPartnerEntitlements",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get partner entitlements",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/entitlements/managed-users/{managedUserId}'].get",
+      "description": "getManagedUserEntitlements",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get managed user entitlements",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/credits/user/{userId}/balance'].get",
+      "description": "getUserCreditBalance",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the credit balance"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/credits/user/{userId}/transactions'].get",
+      "description": "getUserCreditTransactions",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List credit transactions"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions'].get",
+      "description": "getAllCompositions",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List compositions"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions'].post",
+      "description": "createComposition",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a composition"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/duplicate'].post",
+      "description": "duplicateComposition",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Duplicate a composition"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/versions'].get",
+      "description": "getCompositionVersions",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List composition versions"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/status'].put",
+      "description": "updateCompositionStatus",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Change a composition's status"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}'].get",
+      "description": "getCompositionById",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a composition"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}'].put",
+      "description": "updateComposition",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update a composition"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}'].delete",
+      "description": "deleteComposition",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a composition"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/design'].get",
+      "description": "getCompositionDesign",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a composition's design"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/content'].get",
+      "description": "getCompositionContent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a composition's content"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/content'].put",
+      "description": "setDynamicContent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update a composition's content"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/embed-settings'].get",
+      "description": "getCompositionEmbedSettings",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a composition's embed settings"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/preview'].get",
+      "description": "getCompositionPreview",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a composition preview"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/database/{table}'].get",
+      "description": "getCompositionDatabaseRecords",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List database records"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/database/{table}'].post",
+      "description": "createCompositionDatabaseRecord",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a database record"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/database/{table}/{recordId}'].get",
+      "description": "getCompositionDatabaseRecord",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a database record"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/database/{table}/{recordId}'].put",
+      "description": "updateCompositionDatabaseRecord",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update a database record"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/database/{table}/{recordId}'].delete",
+      "description": "deleteCompositionDatabaseRecord",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a database record"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/entries'].get",
+      "description": "describeCompositionEntries",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Describe a composition's entry tables"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/entries/{table}'].get",
+      "description": "readCompositionEntries",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Count and tally entries"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/content/{list}/items'].post",
+      "description": "createCompositionContentItem",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add a content list item"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/content/{list}/items/{itemId}'].delete",
+      "description": "deleteCompositionContentItem",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a content list item"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/content/{list}/items/{itemId}'].patch",
+      "description": "patchCompositionContentItem",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update a content list item"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/data-source'].get",
+      "description": "getCompositionDataSource",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a composition's data source"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/data-source'].put",
+      "description": "setCompositionDataSource",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Bind a data source to a composition"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/data-source'].delete",
+      "description": "deleteCompositionDataSource",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a composition's data source"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/content/validate'].post",
+      "description": "validateCompositionContent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Validate content"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/schema/content'].get",
+      "description": "getCompositionContentSchema",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the content schema"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/schema/design'].get",
+      "description": "getCompositionDesignSchema",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the design schema"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/schema/embed'].get",
+      "description": "getCompositionEmbedSchema",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the embed schema"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/access'].get",
+      "description": "checkCompositionAccess",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Check access to a composition"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/batch'].post",
+      "description": "getCompositionsBatch",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get compositions in a batch"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/entries/{table}/items'].get",
+      "description": "listCompositionEntryItems",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List entry items"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/entries/{table}/items'].delete",
+      "description": "deleteCompositionEntryItems",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete entry items"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/entries/{table}/export'].get",
+      "description": "exportCompositionEntryItems",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Export entry items"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/canvases'].get",
+      "description": "getAllCanvases",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List canvases"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/canvases'].post",
+      "description": "createCanvas",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a canvas"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/canvases/{id}'].get",
+      "description": "getCanvas",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a canvas"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/canvases/{id}'].put",
+      "description": "updateCanvas",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update a canvas"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/canvases/{id}'].delete",
+      "description": "deleteCanvas",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a canvas"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit'].get",
+      "description": "getBrandKit",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get the Brand Kit"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit'].put",
+      "description": "putBrandKit",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Save the Brand Kit"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit'].delete",
+      "description": "deleteBrandKit",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Reset the Brand Kit"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit'].patch",
+      "description": "patchBrandKit",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update the Brand Kit"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit/fonts'].post",
+      "description": "postBrandKitFont",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Upload a Brand Kit font"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit/icons'].post",
+      "description": "postBrandKitIcon",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add a Brand Kit icon"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit/assets/{assetId}'].delete",
+      "description": "deleteBrandKitAsset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a Brand Kit asset"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/brand-kit/assets/{assetId}'].patch",
+      "description": "patchBrandKitAsset",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update a Brand Kit asset"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/adapters/ai-answers/knowledge'].get",
+      "description": "getAiAnswersKnowledge",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List AI knowledge documents"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/adapters/ai-answers/knowledge/documents'].post",
+      "description": "addAiAnswersKnowledgeDocument",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add an AI knowledge document"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/adapters/ai-answers/knowledge/documents/file'].post",
+      "description": "addAiAnswersKnowledgeFile",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add an AI knowledge file"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/adapters/ai-answers/knowledge/documents/{documentId}'].delete",
+      "description": "removeAiAnswersKnowledgeDocument",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove an AI knowledge document"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{userId}/adapter-connections'].get",
+      "description": "getUserAdapterConnections",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List adapter connections"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{userId}/adapter-connections/{adapterId}/{credentialKey}'].put",
+      "description": "setUserAdapterConnection",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Connect an adapter"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{userId}/adapter-connections/{adapterId}/{credentialKey}'].delete",
+      "description": "removeUserAdapterConnection",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove an adapter connection"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/users/{userId}/adapter-connections/{adapterId}/{credentialKey}/confirm'].post",
+      "description": "confirmUserAdapterConnection",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Confirm an adapter connection"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/adapter-connections'].get",
+      "description": "getPartnerAdapterConnections",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List partner adapter connections",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}'].put",
+      "description": "setPartnerAdapterConnection",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Connect a partner adapter",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}'].delete",
+      "description": "removePartnerAdapterConnection",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a partner adapter connection",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}/confirm'].post",
+      "description": "confirmPartnerAdapterConnection",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Confirm a partner adapter connection",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    }
+  ]
+}

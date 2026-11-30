@@ -10,15 +10,20 @@
  *
  * Docs copy:
  *   Frontend/docs-site/openapi/widgetic-api-public.json
+ *
+ * The overlay the API reference applies to the copy (openapi/overlays/widgetic.overlay.json) is checked too: it has to be the one
+ * the copy and scripts/openapi-overlay.config.json produce, so a new endpoint cannot reach the docs without a title. So is the one that
+ * holds the code samples (openapi/overlays/code-samples.overlay.json): it has to be the one the copy, the SDKs and the CLI reference produce.
  */
 
 const fs = require('fs');
 const path = require('path');
 const { HOW_TO_WRITE_FOR_PRODUCTION, checkProductionServer } = require('./lib/openApiServerAddress');
+const { normalizeSpecForDrift } = require('./lib/openApiDrift');
+const { HOW_TO_REBUILD_OVERLAY, checkOverlayFile } = require('./lib/openApiOverlayFiles');
+const { HOW_TO_REGENERATE_CODE_SAMPLES, checkCodeSamplesFile } = require('./lib/codeSamples/codeSamplesOverlay');
+const { GATEWAY_ROOT } = require('./lib/gatewayLocation');
 
-const GATEWAY_ROOT = process.env.GATEWAY_ROOT
-  ? path.resolve(process.env.GATEWAY_ROOT)
-  : path.resolve(__dirname, '../../../Services/api-gateway-service');
 const localSourcePath = path.join(GATEWAY_ROOT, 'client-sdk/openapi-spec-public.json');
 
 const targetPath = path.resolve(
@@ -52,26 +57,11 @@ async function readSourceOrThrow() {
   return readFileOrThrow(localSourcePath);
 }
 
-// The docs add code samples to their copy after the sync (`npm run generate-code-samples`). They come from the
-// description itself, so they are not drift: without this, the check failed on every copy that had samples.
-const KEYS_THE_DOCS_ADD = ['x-codeSamples', 'x-code-samples'];
-
-function withoutKeysTheDocsAdd(node) {
-  if (Array.isArray(node)) return node.map(withoutKeysTheDocsAdd);
-  if (node && typeof node === 'object') {
-    const keptEntries = {};
-    for (const [key, value] of Object.entries(node)) {
-      if (KEYS_THE_DOCS_ADD.includes(key)) continue;
-      keptEntries[key] = withoutKeysTheDocsAdd(value);
-    }
-    return keptEntries;
-  }
-  return node;
-}
-
+// What the docs decide on their own (code samples, the description of a server) is not drift: see scripts/lib/openApiDrift.js.
+// Without it, the check failed on every copy that had samples, and on every description generated on a development machine.
 function normalizeJson(text) {
-  // Normalize formatting only, and leave out what the docs add themselves; preserves content semantics
-  return JSON.stringify(withoutKeysTheDocsAdd(JSON.parse(text)));
+  // Normalize formatting only, and leave out what the docs decide themselves; preserves content semantics
+  return normalizeSpecForDrift(text);
 }
 
 async function main() {
@@ -102,6 +92,30 @@ async function main() {
   }
 
   console.log('OpenAPI spec is in sync.');
+
+  // The overlay is built from the docs copy, so it is judged after the copy is known to match the gateway.
+  const overlayProblems = checkOverlayFile();
+  if (overlayProblems.length > 0) {
+    console.error('The overlay of the API reference is not current:');
+    for (const problem of overlayProblems) console.error(`  - ${problem}`);
+    console.error('');
+    for (const line of HOW_TO_REBUILD_OVERLAY) console.error(line);
+    process.exit(1);
+  }
+
+  console.log('Overlay of the API reference is current.');
+
+  // The samples are written from the docs copy, the SDK documents (or their snapshot) and the CLI reference
+  const codeSamplesProblems = checkCodeSamplesFile();
+  if (codeSamplesProblems.length > 0) {
+    console.error('The code samples of the API reference are not current:');
+    for (const problem of codeSamplesProblems) console.error(`  - ${problem}`);
+    console.error('');
+    for (const line of HOW_TO_REGENERATE_CODE_SAMPLES) console.error(line);
+    process.exit(1);
+  }
+
+  console.log('Code samples of the API reference are current.');
 }
 
 try {

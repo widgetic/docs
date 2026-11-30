@@ -1,0 +1,449 @@
+'use strict';
+
+/**
+ * The Mintlify overlay of the API reference.
+ *
+ * The OpenAPI description comes from the gateway and the docs do not edit it. What the API reference says on top of it (the name of the
+ * API, the verb-first title of each endpoint, the key each kind of endpoint takes and the badge that says so) is written down in
+ * `scripts/openapi-overlay.config.json`. This module turns that file and the description into an OpenAPI Overlay document
+ * (https://spec.openapis.org/overlay/v1.0.0.html), which `docs.json` applies through the `overlays` list of the `openapi` object.
+ *
+ * Besides building the overlay it can apply one, with the small piece of JSONPath the overlay uses. That is what the tests and
+ * `npm run build-openapi-overlay -- --check` use to prove that every action still finds what it targets and that the result is what the
+ * reference expects: Mintlify skips an action whose target matches nothing, so a typo would otherwise pass without a word.
+ *
+ * Pure functions only, so the tests can run them on small descriptions.
+ */
+
+const { listSpecOperations } = require('./navigationCoverage');
+const { PRODUCTION_SERVER_URL } = require('./openApiServerAddress');
+
+/** The version of the Overlay Specification the document is written for. Mintlify reads 1.0 and 1.1. */
+const OVERLAY_SPECIFICATION_VERSION = '1.0.0';
+
+/** The longest badge text that fits beside an endpoint title in the sidebar. */
+const MAX_BADGE_LENGTH = 20;
+
+/** Where the public embed endpoints are served: the production address without the `/v1` prefix (the gateway mounts `/embed` at the root). */
+const PUBLIC_EMBED_SERVER_URL = PRODUCTION_SERVER_URL.replace(/\/v1\/?$/, '');
+
+/**
+ * The first word of an endpoint title. A title that starts with anything else is refused, so the sidebar stays a list of things to do.
+ * Add a verb here when a new endpoint needs one.
+ */
+const ALLOWED_TITLE_VERBS = new Set([
+  'Add', 'Archive', 'Bind', 'Buy', 'Call', 'Change', 'Check', 'Clear', 'Confirm', 'Connect', 'Copy', 'Count', 'Create', 'Delete',
+  'Describe', 'Discard', 'Duplicate', 'End', 'Export', 'Find', 'Get', 'List', 'Pause', 'Publish', 'Read', 'Remove', 'Replay', 'Report',
+  'Resolve', 'Restore', 'Resume', 'Reset', 'Rotate', 'Save', 'Send', 'Set', 'Unarchive', 'Update', 'Upload', 'Validate', 'Verify',
+]);
+
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+/** A member name as a bracket selector of a JSONPath: `['/compositions/{id}']`. */
+function quoteMemberName(memberName) {
+  return `['${String(memberName).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}']`;
+}
+
+/** The JSONPath of one operation: `$.paths['/compositions'].get`. */
+function getOperationTarget(operationPath, method) {
+  return `$.paths${quoteMemberName(operationPath)}.${method.toLowerCase()}`;
+}
+
+/**
+ * What is wrong with the config as far as the description can tell, as sentences. An empty list means the overlay can be built.
+ *
+ * @param {{ spec: object, config: object }} input the parsed description and the parsed config
+ * @returns {string[]}
+ */
+function findConfigProblems({ spec, config }) {
+  const problems = [];
+  const operations = listSpecOperations(spec).filter((operation) => !operation.isExcluded);
+  const operationIds = new Set(operations.map((operation) => operation.operationId));
+  const endpointTitles = isPlainObject(config.endpointTitles) ? config.endpointTitles : {};
+
+  // 1. Every endpoint has a title that starts with a verb, and no two endpoints share one.
+  const operationIdByTitle = new Map();
+  for (const operation of operations) {
+    const title = endpointTitles[operation.operationId];
+    if (typeof title !== 'string' || title.trim() === '') {
+      problems.push(`${operation.key} (${operation.operationId}) has no title: add "${operation.operationId}" to endpointTitles in scripts/openapi-overlay.config.json (the gateway calls it "${operation.summary}").`);
+      continue;
+    }
+    const firstWord = title.trim().split(/\s+/)[0];
+    if (!ALLOWED_TITLE_VERBS.has(firstWord)) {
+      problems.push(`The title "${title}" of ${operation.operationId} starts with "${firstWord}", not a verb. Start with a verb (${[...ALLOWED_TITLE_VERBS].slice(0, 8).join(', ')}, ...) or add the verb to ALLOWED_TITLE_VERBS.`);
+    }
+    if (operationIdByTitle.has(title)) {
+      problems.push(`The title "${title}" belongs to both ${operationIdByTitle.get(title)} and ${operation.operationId}.`);
+    }
+    operationIdByTitle.set(title, operation.operationId);
+  }
+  for (const operationId of Object.keys(endpointTitles)) {
+    if (!operationIds.has(operationId)) problems.push(`endpointTitles has "${operationId}", which the specification does not have (renamed or removed?).`);
+  }
+
+  // 2. Every tag of the specification is described, and no description is left over.
+  const tagDescriptions = isPlainObject(config.tags) ? config.tags : {};
+  const tagsInUse = new Set(operations.map((operation) => operation.tag));
+  for (const tag of tagsInUse) {
+    if (!tagDescriptions[tag]) problems.push(`The tag "${tag}" has no description: add it to tags in scripts/openapi-overlay.config.json.`);
+  }
+  for (const tag of Object.keys(tagDescriptions)) {
+    if (!tagsInUse.has(tag)) problems.push(`tags describes "${tag}", which no operation uses.`);
+  }
+
+  // 3. Every access level that takes a key has a security scheme of its own, so the Authorizations block of an endpoint says which key it
+  //    takes. The level "public" takes none.
+  const securitySchemes = isPlainObject(config.securitySchemes) ? config.securitySchemes : {};
+  const levelsThatTakeAKey = new Set(operations.map((operation) => operation.accessLevel).filter((accessLevel) => accessLevel !== 'public'));
+  const accessLevelBySchemeName = new Map();
+  for (const accessLevel of levelsThatTakeAKey) {
+    const scheme = securitySchemes[accessLevel];
+    if (!isPlainObject(scheme) || !scheme.name || !scheme.description) {
+      problems.push(`No security scheme for the access level "${accessLevel || '(none)'}": add securitySchemes.${accessLevel || '(none)'} with a name and a description to scripts/openapi-overlay.config.json.`);
+      continue;
+    }
+    if (accessLevelBySchemeName.has(scheme.name)) {
+      problems.push(`The access levels "${accessLevelBySchemeName.get(scheme.name)}" and "${accessLevel}" share the security scheme "${scheme.name}". Give each its own, so an endpoint says which key it takes.`);
+    }
+    accessLevelBySchemeName.set(scheme.name, accessLevel);
+  }
+  for (const accessLevel of Object.keys(securitySchemes)) {
+    if (!levelsThatTakeAKey.has(accessLevel)) problems.push(`securitySchemes describes "${accessLevel}", which no endpoint that takes a key has.`);
+  }
+  if (!spec.components || !isPlainObject(spec.components.securitySchemes)) {
+    problems.push('The specification has no components.securitySchemes for the overlay to replace.');
+  }
+
+  // 4. A badge (the pill next to an endpoint in the sidebar) belongs to an access level that endpoints have, and is a few words.
+  const badges = isPlainObject(config.badges) ? config.badges : {};
+  const accessLevelsInUse = new Set(operations.map((operation) => operation.accessLevel));
+  for (const [accessLevel, badgeText] of Object.entries(badges)) {
+    if (!accessLevelsInUse.has(accessLevel)) problems.push(`badges has "${accessLevel}", which no endpoint has as its access level.`);
+    if (typeof badgeText !== 'string' || badgeText.trim() === '' || badgeText.length > MAX_BADGE_LENGTH) {
+      problems.push(`The badge of "${accessLevel}" must be a few words (1 to ${MAX_BADGE_LENGTH} characters): a longer one does not fit beside a title in the sidebar.`);
+    }
+  }
+  if (!config.info || !config.info.title || !config.info.description) problems.push('info needs a title and a description.');
+  if (!Array.isArray(spec.servers) || spec.servers.length === 0) problems.push('The specification has no servers, so the production server cannot be described.');
+
+  return problems;
+}
+
+/**
+ * The overlay document for a description and a config. Throws when the config does not fit the description.
+ *
+ * Order matters, because the actions apply one after the other: the gateway's schemes go first, then the docs' own are added, then each
+ * endpoint names the one of its access level.
+ *
+ * @param {{ spec: object, config: object }} input the parsed description and the parsed config
+ * @returns {object} the Overlay document
+ */
+function buildOverlay({ spec, config }) {
+  const problems = findConfigProblems({ spec, config });
+  if (problems.length > 0) {
+    throw new Error(`The overlay cannot be built:\n  - ${problems.join('\n  - ')}`);
+  }
+
+  const operations = listSpecOperations(spec).filter((operation) => !operation.isExcluded);
+  const actions = [];
+
+  // The name of the API and where to ask: the gateway's own words ("API documentation for the Widgetic API Gateway") say nothing to a reader.
+  actions.push({
+    target: '$',
+    description: 'Name the API and say where to ask',
+    update: { info: cloneJson(config.info), externalDocs: cloneJson(config.externalDocs) },
+  });
+
+  // The server: the generator writes "Development server" on a laptop and keeps three environment variables the playground shows as inputs.
+  actions.push({
+    target: '$.servers[0]',
+    description: 'One production server',
+    update: { description: config.serverDescription },
+  });
+  actions.push({ target: '$.servers[0].variables', description: 'Drop the environment variables of the generator', remove: true });
+
+  // Tag descriptions, one action each: an update on an array adds exactly one item, so no implementation has to guess how arrays merge.
+  for (const [tagName, tagDescription] of Object.entries(config.tags)) {
+    actions.push({ target: '$.tags', description: `Describe the tag ${tagName}`, update: { name: tagName, description: tagDescription } });
+  }
+
+  // Security. The gateway writes five schemes, four of which mean "a bearer token", and gives each operation two of them as alternatives,
+  // which the playground shows as a choice between identical inputs. All of them go, and each access level that takes a key gets one scheme
+  // of its own: the Authorizations block of an endpoint then says which key it takes (an organisation key, or a partner key).
+  actions.push({
+    target: '$.paths[*][*].security',
+    description: 'Drop the lists of security schemes of the operations; each operation names the scheme of its access level below',
+    remove: true,
+  });
+  for (const schemeName of Object.keys(spec.components.securitySchemes)) {
+    actions.push({
+      target: `$.components.securitySchemes${quoteMemberName(schemeName)}`,
+      description: `Drop the scheme ${schemeName}`,
+      remove: true,
+    });
+  }
+  const schemesToAdd = {};
+  for (const scheme of Object.values(config.securitySchemes)) {
+    schemesToAdd[scheme.name] = { type: 'http', scheme: 'bearer', bearerFormat: scheme.bearerFormat, description: scheme.description };
+  }
+  actions.push({ target: '$.components.securitySchemes', description: 'Describe the key each access level takes', update: schemesToAdd });
+
+  // One action for each endpoint: its title, its badge, the scheme it needs, and the server it is served from.
+  for (const operation of operations) {
+    const metadata = { title: config.endpointTitles[operation.operationId] };
+    // The pill beside the endpoint in the sidebar says which key it takes, for the access levels that have one ("Partner key", "No key").
+    const badge = isPlainObject(config.badges) ? config.badges[operation.accessLevel] : undefined;
+    if (badge) metadata.tag = badge;
+    const update = { 'x-mint': { metadata } };
+    // An endpoint of level "public" is called by a visitor's browser and takes no key.
+    const scheme = config.securitySchemes[operation.accessLevel];
+    if (scheme) update.security = [{ [scheme.name]: [] }];
+    // The public embed endpoints are mounted at the root of the host, so the `/v1` of the first server would be wrong for them.
+    if (operation.path.startsWith('/embed/')) {
+      update.servers = [{ url: PUBLIC_EMBED_SERVER_URL, description: config.serverDescription }];
+    }
+    actions.push({
+      target: getOperationTarget(operation.path, operation.method),
+      description: operation.operationId,
+      update,
+    });
+  }
+
+  return {
+    overlay: OVERLAY_SPECIFICATION_VERSION,
+    info: { title: 'Widgetic API reference overlay', version: '1.0.0' },
+    'x-generatedBy': 'scripts/build-openapi-overlay.js, from scripts/openapi-overlay.config.json. Do not edit by hand.',
+    actions,
+  };
+}
+
+/** The overlay as the text of its file: two-space JSON and a final newline, so a regenerated file shows no spurious diff. */
+function serializeOverlay(overlay) {
+  return `${JSON.stringify(overlay, null, 2)}\n`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// The piece of JSONPath the overlay uses: `$`, `.name`, `['name']`, `[0]`, `[*]` and `.*`. Anything else throws, so a path the tests cannot
+// follow can never reach the overlay unnoticed.
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/**
+ * @param {string} expression a JSONPath such as `$.paths['/widgets'].get`
+ * @returns {Array<{ kind: 'member', name: string } | { kind: 'index', index: number } | { kind: 'wildcard' }>}
+ */
+function parseJsonPath(expression) {
+  if (typeof expression !== 'string' || !expression.startsWith('$')) {
+    throw new Error(`The JSONPath "${expression}" must start with $.`);
+  }
+  const segments = [];
+  let position = 1;
+  while (position < expression.length) {
+    const rest = expression.slice(position);
+    let match = /^\.\*/.exec(rest) || /^\[\*\]/.exec(rest);
+    if (match) {
+      segments.push({ kind: 'wildcard' });
+      position += match[0].length;
+      continue;
+    }
+    match = /^\.([A-Za-z_][A-Za-z0-9_]*)/.exec(rest);
+    if (match) {
+      segments.push({ kind: 'member', name: match[1] });
+      position += match[0].length;
+      continue;
+    }
+    match = /^\[(\d+)\]/.exec(rest);
+    if (match) {
+      segments.push({ kind: 'index', index: Number(match[1]) });
+      position += match[0].length;
+      continue;
+    }
+    if (rest.startsWith("['")) {
+      let memberName = '';
+      let offset = 2;
+      let closed = false;
+      while (offset < rest.length) {
+        const character = rest[offset];
+        if (character === '\\' && offset + 1 < rest.length) {
+          memberName += rest[offset + 1];
+          offset += 2;
+          continue;
+        }
+        if (character === "'" && rest[offset + 1] === ']') {
+          closed = true;
+          offset += 2;
+          break;
+        }
+        memberName += character;
+        offset += 1;
+      }
+      if (!closed) throw new Error(`The JSONPath "${expression}" has a quoted name that is never closed.`);
+      segments.push({ kind: 'member', name: memberName });
+      position += offset;
+      continue;
+    }
+    throw new Error(`The JSONPath "${expression}" uses syntax this overlay does not (at "${rest}").`);
+  }
+  return segments;
+}
+
+/** The nodes a JSONPath selects, each with the container it sits in, so a node can be removed or merged into. */
+function selectNodes(root, expression) {
+  let nodes = [{ container: null, key: null, value: root }];
+  for (const segment of parseJsonPath(expression)) {
+    const nextNodes = [];
+    for (const node of nodes) {
+      const value = node.value;
+      if (segment.kind === 'member') {
+        if (isPlainObject(value) && Object.prototype.hasOwnProperty.call(value, segment.name)) {
+          nextNodes.push({ container: value, key: segment.name, value: value[segment.name] });
+        }
+      } else if (segment.kind === 'index') {
+        if (Array.isArray(value) && segment.index < value.length) {
+          nextNodes.push({ container: value, key: segment.index, value: value[segment.index] });
+        }
+      } else if (Array.isArray(value)) {
+        value.forEach((item, index) => nextNodes.push({ container: value, key: index, value: item }));
+      } else if (isPlainObject(value)) {
+        for (const key of Object.keys(value)) nextNodes.push({ container: value, key, value: value[key] });
+      }
+    }
+    nodes = nextNodes;
+  }
+  return nodes;
+}
+
+/** `update` as the Overlay Specification and Mintlify read it: objects merge recursively, an array takes the value as new items, a primitive is replaced. */
+function mergeUpdate(currentValue, updateValue) {
+  if (isPlainObject(currentValue) && isPlainObject(updateValue)) {
+    for (const [key, value] of Object.entries(updateValue)) {
+      currentValue[key] = Object.prototype.hasOwnProperty.call(currentValue, key) ? mergeUpdate(currentValue[key], value) : cloneJson(value);
+    }
+    return currentValue;
+  }
+  if (Array.isArray(currentValue)) {
+    if (Array.isArray(updateValue)) currentValue.push(...cloneJson(updateValue));
+    else currentValue.push(cloneJson(updateValue));
+    return currentValue;
+  }
+  return cloneJson(updateValue);
+}
+
+/**
+ * Apply an overlay to a description, the way Mintlify does, and return the result; the description given is left alone.
+ * Unlike Mintlify, an action whose target selects nothing is an error: here it means the overlay and the description have drifted apart.
+ *
+ * @param {object} spec the parsed OpenAPI description
+ * @param {{ actions: Array<{ target: string, update?: unknown, remove?: boolean, description?: string }> }} overlay
+ * @returns {{ result: object, problems: string[] }}
+ */
+function applyOverlay(spec, overlay) {
+  const result = cloneJson(spec);
+  const problems = [];
+
+  overlay.actions.forEach((action, actionIndex) => {
+    const label = `action ${actionIndex + 1} (${action.description || action.target})`;
+    let nodes;
+    try {
+      nodes = selectNodes(result, action.target);
+    } catch (error) {
+      problems.push(`${label}: ${error.message}`);
+      return;
+    }
+    if (nodes.length === 0) {
+      problems.push(`${label} targets ${action.target}, which the specification does not have.`);
+      return;
+    }
+
+    if (action.remove === true) {
+      // Remove array items from the end, so an earlier removal does not move a later one.
+      const sortedNodes = [...nodes].sort((first, second) => (Array.isArray(first.container) && Array.isArray(second.container) ? second.key - first.key : 0));
+      for (const node of sortedNodes) {
+        if (node.container === null) continue;
+        if (Array.isArray(node.container)) node.container.splice(node.key, 1);
+        else delete node.container[node.key];
+      }
+      return;
+    }
+
+    if (action.update !== undefined) {
+      for (const node of nodes) {
+        if (node.container === null) mergeUpdate(result, action.update);
+        else node.container[node.key] = mergeUpdate(node.value, action.update);
+      }
+    }
+  });
+
+  return { result, problems };
+}
+
+/**
+ * Whether the overlay does what the reference expects of it, proven on the description it is meant for: every action finds its target, and
+ * the result has only the docs' own security schemes (one for each access level that takes a key, and each endpoint names exactly one), a
+ * verb-first title on every endpoint, the badge of its access level and the right server for the public embed endpoints.
+ *
+ * @param {{ spec: object, overlay: object, config: object }} input
+ * @returns {string[]} what is wrong, as sentences; empty when the overlay is good
+ */
+function findOverlayProblems({ spec, overlay, config }) {
+  const { result, problems } = applyOverlay(spec, overlay);
+  if (problems.length > 0) return problems;
+
+  const found = [];
+  const expectedSchemeNames = Object.values(config.securitySchemes).map((scheme) => scheme.name).sort();
+  const schemeNames = Object.keys((result.components && result.components.securitySchemes) || {}).sort();
+  if (JSON.stringify(schemeNames) !== JSON.stringify(expectedSchemeNames)) {
+    found.push(`The result has the security schemes ${schemeNames.join(', ') || 'none'}; it should have exactly ${expectedSchemeNames.join(', ')}.`);
+  }
+  if (!result.info || result.info.title !== config.info.title) found.push(`The result is titled "${result.info && result.info.title}", not "${config.info.title}".`);
+  if (!Array.isArray(result.servers) || !result.servers[0] || result.servers[0].variables) found.push('The first server still has variables.');
+
+  for (const operation of listSpecOperations(result).filter((entry) => !entry.isExcluded)) {
+    const operationNode = result.paths[operation.path][operation.method.toLowerCase()];
+    const title = operationNode['x-mint'] && operationNode['x-mint'].metadata && operationNode['x-mint'].metadata.title;
+    if (!title) found.push(`${operation.key} has no title after the overlay.`);
+
+    // The badge of its access level, and no other: a pill left over from an earlier overlay would say the wrong key.
+    const expectedBadge = (isPlainObject(config.badges) && config.badges[operation.accessLevel]) || undefined;
+    const badge = operationNode['x-mint'] && operationNode['x-mint'].metadata && operationNode['x-mint'].metadata.tag;
+    if (badge !== expectedBadge) {
+      found.push(`${operation.key} should carry ${expectedBadge ? `the badge "${expectedBadge}"` : 'no badge'} (it carries ${badge ? `"${badge}"` : 'none'}).`);
+    }
+
+    // An endpoint names exactly the scheme of its access level, as the only alternative: two alternatives would be a choice in the playground.
+    const security = operationNode.security;
+    const expectedScheme = config.securitySchemes[operation.accessLevel];
+    if (!expectedScheme) {
+      if (security !== undefined) found.push(`${operation.key} takes no key and should name no security scheme.`);
+    } else if (!Array.isArray(security) || security.length !== 1 || Object.keys(security[0]).length !== 1 || !(expectedScheme.name in security[0])) {
+      found.push(`${operation.key} should name only ${expectedScheme.name} (it names ${JSON.stringify(security)}).`);
+    }
+
+    const isPublicEmbed = operation.path.startsWith('/embed/');
+    const servedFrom = operationNode.servers && operationNode.servers[0] && operationNode.servers[0].url;
+    if (isPublicEmbed && servedFrom !== PUBLIC_EMBED_SERVER_URL) found.push(`${operation.key} should be served from ${PUBLIC_EMBED_SERVER_URL}.`);
+    if (!isPublicEmbed && operationNode.servers) found.push(`${operation.key} names a server of its own, which only the public embed endpoints should.`);
+  }
+  return found;
+}
+
+module.exports = {
+  ALLOWED_TITLE_VERBS,
+  OVERLAY_SPECIFICATION_VERSION,
+  PUBLIC_EMBED_SERVER_URL,
+  applyOverlay,
+  buildOverlay,
+  findConfigProblems,
+  findOverlayProblems,
+  getOperationTarget,
+  parseJsonPath,
+  quoteMemberName,
+  selectNodes,
+  serializeOverlay,
+};

@@ -1,90 +1,147 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Widgetic",
+  "name": "Widgetic Developers",
   "logo": {
     "dark": "/brand/logo-dark.svg",
     "light": "/brand/logo-light.svg"
   },
   "favicon": "/brand/favicon.svg",
   "colors": {
-    "primary": "#324E30",
-    "light": "#75A568",
-    "dark": "#0F210F"
+    "primary": "#204427",
+    "light": "#4cbf61",
+    "dark": "#204427"
   },
-  "topbar": {
+  "background": {
+    "color": {
+      "light": "#ffffff",
+      "dark": "#152e1a"
+    }
+  },
+  "appearance": {
+    "default": "system"
+  },
+  "fonts": {
+    "family": "Inter"
+  },
+  "styling": {
+    "codeblocks": {
+      "theme": "css-variables"
+    }
+  },
+  "navbar": {
     "links": [
       {
-        "name": "Support",
-        "url": "mailto:support@widgetic.com"
+        "label": "Dashboard",
+        "href": "https://app.widgetic.com"
       }
     ],
-    "cta": {
-      "name": "Dashboard",
-      "url": "https://app.widgetic.com"
+    "primary": {
+      "type": "button",
+      "label": "Get an API key",
+      "href": "https://app.widgetic.com/signup"
     }
   },
-  "anchors": [
-    {
-      "name": "GitHub",
-      "icon": "github",
-      "url": "https://github.com/widgetic"
-    },
-    {
-      "name": "npm",
-      "icon": "npm",
-      "url": "https://www.npmjs.com/org/widgetic"
+  "contextual": {
+    "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"],
+    "display": "header"
+  },
+  "thumbnails": {
+    "preset": "classic",
+    "appearance": "light",
+    "surface": "neutral",
+    "fonts": {
+      "family": "Inter"
     }
-  ],
+  },
+  "seo": {
+    "metatags": {
+      "og:site_name": "Widgetic Developers",
+      "twitter:card": "summary_large_image",
+      "twitter:site": "@widgetic"
+    }
+  },
   "errors": {
     "404": {
       "redirect": false,
       "title": "Page not found",
-      "description": "We couldn't find the page you were looking for.\n\n<CardGroup cols={2}>\n  <Card title=\"Documentation\" icon=\"book\" href=\"/docs/introduction\">\n    Return to the home page\n  </Card>\n  <Card title=\"Quickstart\" icon=\"rocket\" href=\"/docs/quickstart\">\n    Get started in minutes\n  </Card>\n  <Card title=\"API Reference\" icon=\"code\" href=\"/api-reference/introduction\">\n    Explore API endpoints\n  </Card>\n  <Card title=\"SDKs\" icon=\"cube\" href=\"/resources/sdks\">\n    Explore our SDKs\n  </Card>\n</CardGroup>\n\n<Info>\n  Think this is a broken link? Email us at [support@widgetic.com](mailto:support@widgetic.com).\n</Info>"
+      "description": "We couldn't find the page you were looking for.\n\n<CardGroup cols={2}>\n  <Card title=\"Documentation\" icon=\"book\" href=\"/docs/introduction\">\n    Return to the home page\n  </Card>\n  <Card title=\"Quickstart\" icon=\"rocket\" href=\"/docs/quickstart\">\n    Get started in minutes\n  </Card>\n  <Card title=\"API Reference\" icon=\"code\" href=\"/api-reference/introduction\">\n    Explore API endpoints\n  </Card>\n  <Card title=\"SDKs\" icon=\"cube\" href=\"/docs/sdks/overview\">\n    Explore our SDKs\n  </Card>\n</CardGroup>\n\n<Info>\n  Think this is a broken link? Email us at [support@widgetic.com](mailto:support@widgetic.com).\n</Info>"
     }
   },
   "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "GitHub",
+          "icon": "github",
+          "href": "https://github.com/widgetic"
+        },
+        {
+          "anchor": "npm",
+          "icon": "npm",
+          "href": "https://www.npmjs.com/org/widgetic"
+        }
+      ]
+    },
     "tabs": [
       {
-        "tab": "Documentation",
+        "tab": "Guides",
         "groups": [
           {
-            "group": "Getting Started",
-            "pages": [
-              "docs/introduction",
-              "docs/quickstart",
-              "docs/authentication"
-            ]
+            "group": "Get started",
+            "pages": ["docs/introduction", "docs/quickstart", "docs/authentication", "docs/api-keys"]
           },
           {
-            "group": "Partner Integration",
-            "pages": [
-              "docs/partners/overview",
-              "docs/partners/connect",
-              "docs/partners/account-status",
-              "docs/partners/storage",
-              "docs/partners/visitor-data-database",
-              "docs/partners/managed-users",
-              "docs/partners/editor-sessions",
-              "docs/partners/ui-components",
-              "docs/partners/brand-kit",
-              "docs/partners/module-versions",
-              "docs/partners/canvas-embedding",
-              "docs/partners/workflows",
-              "docs/partners/credits-billing",
-              "docs/partners/notifications",
-              "docs/partners/dashboard",
-              "docs/partners/go-live"
-            ]
-          },
-          {
-            "group": "Self-Serve API",
+            "group": "Build",
             "pages": [
               "docs/api/overview",
               "docs/api/widgets",
               "docs/api/compositions",
               "docs/api/embedding",
-              "docs/api/canvases"
+              "docs/api/embedding-workflows",
+              "docs/api/canvases",
+              "docs/reference/rate-limits",
+              "docs/reference/idempotency"
+            ]
+          },
+          {
+            "group": "SDKs",
+            "pages": [
+              "docs/sdks/overview",
+              "docs/sdks/getting-started",
+              "docs/sdks/requests-and-errors",
+              "docs/sdks/api-classes"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "docs/cli/getting-started",
+              "docs/cli/configuration",
+              "docs/cli/keys-and-workspaces",
+              "docs/cli/scripts-and-ci",
+              {
+                "group": "Command reference",
+                "pages": [
+                  "docs/cli/commands/index",
+                  "docs/cli/commands/api-brand-kit",
+                  "docs/cli/commands/api-canvases",
+                  "docs/cli/commands/api-compositions",
+                  "docs/cli/commands/api-credits",
+                  "docs/cli/commands/api-entitlements",
+                  "docs/cli/commands/api-invoices",
+                  "docs/cli/commands/api-managed-users",
+                  "docs/cli/commands/api-operations",
+                  "docs/cli/commands/api-organizations",
+                  "docs/cli/commands/api-partners",
+                  "docs/cli/commands/api-tokens",
+                  "docs/cli/commands/api-uploads",
+                  "docs/cli/commands/api-users",
+                  "docs/cli/commands/api-widgets",
+                  "docs/cli/commands/api-workflows",
+                  "docs/cli/commands/mcp"
+                ]
+              }
             ]
           },
           {
@@ -93,54 +150,424 @@
               "docs/agents/overview",
               "docs/agents/connect",
               "docs/agents/tools",
-              "docs/agents/authentication"
+              "docs/agents/authentication",
+              "docs/agents/build-a-client"
             ]
           },
           {
-            "group": "CLI",
+            "group": "Webhooks and events",
             "pages": [
-              "docs/cli/getting-started",
-              "docs/cli/commands/index",
-              "docs/cli/commands/api-brand-kit",
-              "docs/cli/commands/api-canvases",
-              "docs/cli/commands/api-compositions",
-              "docs/cli/commands/api-credits",
-              "docs/cli/commands/api-entitlements",
-              "docs/cli/commands/api-invoices",
-              "docs/cli/commands/api-managed-users",
-              "docs/cli/commands/api-operations",
-              "docs/cli/commands/api-organizations",
-              "docs/cli/commands/api-partners",
-              "docs/cli/commands/api-tokens",
-              "docs/cli/commands/api-uploads",
-              "docs/cli/commands/api-users",
-              "docs/cli/commands/api-widgets",
-              "docs/cli/commands/api-workflows",
-              "docs/cli/commands/mcp"
+              "docs/webhooks/overview",
+              "docs/webhooks/partner-webhooks",
+              "docs/webhooks/events",
+              "docs/webhooks/mcp-events",
+              "docs/webhooks/verify-signatures"
             ]
           },
           {
-            "group": "Reference",
+            "group": "Partners",
             "pages": [
-              "docs/reference/rate-limits",
-              "docs/reference/idempotency",
-              "docs/reference/webhooks",
-              "docs/reference/changelog"
+              "docs/partners/overview",
+              "docs/partners/connect",
+              "docs/partners/account-status",
+              {
+                "group": "Customers and editing",
+                "pages": [
+                  "docs/partners/managed-users",
+                  "docs/partners/editor-sessions",
+                  "docs/partners/ui-components",
+                  "docs/partners/canvas-embedding",
+                  "docs/partners/workflows",
+                  "docs/partners/brand-kit",
+                  "docs/partners/module-versions"
+                ]
+              },
+              {
+                "group": "Data and storage",
+                "pages": ["docs/partners/storage", "docs/partners/visitor-data-database"]
+              },
+              {
+                "group": "Billing and operations",
+                "pages": [
+                  "docs/partners/credits-billing",
+                  "docs/partners/notifications",
+                  "docs/partners/dashboard"
+                ]
+              },
+              "docs/partners/go-live"
             ]
           }
         ]
       },
       {
-        "tab": "API Reference",
-        "openapi": "openapi/widgetic-api-public.json",
+        "tab": "API reference",
+        "openapi": {
+          "source": "openapi/widgetic-api-public.json",
+          "slug": "operationId",
+          "overlays": ["openapi/overlays/widgetic.overlay.json", "openapi/overlays/code-samples.overlay.json"]
+        },
         "groups": [
           {
-            "group": "API Reference",
+            "group": "Overview",
             "pages": [
               "api-reference/introduction",
               "api-reference/pagination",
               "api-reference/usage-limits",
               "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Widgets",
+            "pages": [
+              "GET /widgets",
+              "POST /widgets",
+              "POST /widgets/batch",
+              "POST /widgets/{id}/composition"
+            ]
+          },
+          {
+            "group": "Compositions",
+            "pages": [
+              "GET /compositions",
+              "POST /compositions",
+              "POST /compositions/batch",
+              "GET /compositions/{id}",
+              "PUT /compositions/{id}",
+              "DELETE /compositions/{id}",
+              "POST /compositions/{id}/duplicate",
+              "GET /operations/{id}",
+              "PUT /compositions/{id}/status",
+              "GET /compositions/{id}/versions",
+              "GET /compositions/{id}/access",
+              "GET /compositions/{id}/preview",
+              "GET /compositions/{id}/design",
+              "GET /compositions/{id}/embed-settings",
+              {
+                "group": "Content",
+                "pages": [
+                  "GET /compositions/{id}/content",
+                  "PUT /compositions/{id}/content",
+                  "POST /compositions/{id}/content/validate",
+                  "POST /compositions/{id}/content/{list}/items",
+                  "PATCH /compositions/{id}/content/{list}/items/{itemId}",
+                  "DELETE /compositions/{id}/content/{list}/items/{itemId}",
+                  "GET /compositions/{id}/data-source",
+                  "PUT /compositions/{id}/data-source",
+                  "DELETE /compositions/{id}/data-source",
+                  "GET /compositions/{id}/schema/content",
+                  "GET /compositions/{id}/schema/design",
+                  "GET /compositions/{id}/schema/embed"
+                ]
+              },
+              {
+                "group": "Entries and records",
+                "pages": [
+                  "GET /compositions/{id}/entries",
+                  "GET /compositions/{id}/entries/{table}",
+                  "GET /compositions/{id}/entries/{table}/items",
+                  "GET /compositions/{id}/entries/{table}/export",
+                  "DELETE /compositions/{id}/entries/{table}/items",
+                  "GET /compositions/{id}/database/{table}",
+                  "POST /compositions/{id}/database/{table}",
+                  "GET /compositions/{id}/database/{table}/{recordId}",
+                  "PUT /compositions/{id}/database/{table}/{recordId}",
+                  "DELETE /compositions/{id}/database/{table}/{recordId}"
+                ]
+              },
+              {
+                "group": "AI answers",
+                "pages": [
+                  "GET /compositions/{id}/adapters/ai-answers/knowledge",
+                  "POST /compositions/{id}/adapters/ai-answers/knowledge/documents",
+                  "POST /compositions/{id}/adapters/ai-answers/knowledge/documents/file",
+                  "DELETE /compositions/{id}/adapters/ai-answers/knowledge/documents/{documentId}"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Canvases",
+            "pages": [
+              "GET /canvases",
+              "POST /canvases",
+              "GET /canvases/{id}",
+              "PUT /canvases/{id}",
+              "DELETE /canvases/{id}"
+            ]
+          },
+          {
+            "group": "Workflows",
+            "pages": [
+              "GET /workspaces/{workspaceId}/workflows",
+              "POST /workspaces/{workspaceId}/workflows",
+              "GET /workspaces/{workspaceId}/workflows/{workflowId}",
+              "PUT /workspaces/{workspaceId}/workflows/{workflowId}",
+              "DELETE /workspaces/{workspaceId}/workflows/{workflowId}",
+              "POST /workspaces/{workspaceId}/workflows/{workflowId}/duplicate",
+              "POST /workspaces/{workspaceId}/workflows/{workflowId}/publish",
+              "POST /workspaces/{workspaceId}/workflows/{workflowId}/discard",
+              "POST /workspaces/{workspaceId}/workflows/{workflowId}/pause",
+              "POST /workspaces/{workspaceId}/workflows/{workflowId}/resume",
+              "POST /workspaces/{workspaceId}/workflows/{workflowId}/archive",
+              "POST /workspaces/{workspaceId}/workflows/{workflowId}/unarchive",
+              "GET /workspaces/{workspaceId}/workflows/{workflowId}/stats",
+              {
+                "group": "Versions",
+                "pages": [
+                  "GET /workspaces/{workspaceId}/workflows/{workflowId}/versions",
+                  "GET /workspaces/{workspaceId}/workflows/{workflowId}/versions/{versionId}",
+                  "POST /workspaces/{workspaceId}/workflows/{workflowId}/versions/{versionId}/restore"
+                ]
+              },
+              {
+                "group": "Starting points",
+                "pages": [
+                  "GET /workspaces/{workspaceId}/workflows/composition-options",
+                  "GET /workspaces/{workspaceId}/workflows/presets",
+                  "POST /workspaces/{workspaceId}/workflows/from-preset"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Uploads",
+            "pages": [
+              "POST /uploads",
+              "GET /uploads",
+              "GET /uploads/{id}",
+              "DELETE /uploads/{id}",
+              "GET /uploads/limits"
+            ]
+          },
+          {
+            "group": "Brand Kit",
+            "pages": [
+              "GET /brand-kit",
+              "PUT /brand-kit",
+              "PATCH /brand-kit",
+              "DELETE /brand-kit",
+              "POST /brand-kit/fonts",
+              "POST /brand-kit/icons",
+              "PATCH /brand-kit/assets/{assetId}",
+              "DELETE /brand-kit/assets/{assetId}"
+            ]
+          },
+          {
+            "group": "Account",
+            "pages": [
+              {
+                "group": "API keys",
+                "pages": [
+                  "GET /tokens/validate",
+                  "GET /users/{id}/keys",
+                  "POST /users/{id}/keys",
+                  "PUT /users/{id}/keys/{keyId}",
+                  "DELETE /users/{id}/keys/{keyId}",
+                  "GET /users/{id}/api-keys/{keyId}/logs"
+                ]
+              },
+              {
+                "group": "Credits",
+                "pages": [
+                  "GET /credits/user/{userId}/balance",
+                  "GET /credits/user/{userId}/transactions"
+                ]
+              },
+              {
+                "group": "Workspace domains",
+                "pages": [
+                  "GET /organizations/{orgId}/domains",
+                  "POST /organizations/{orgId}/domains",
+                  "PUT /organizations/{orgId}/domains/{domainId}",
+                  "DELETE /organizations/{orgId}/domains/{domainId}"
+                ]
+              },
+              {
+                "group": "Adapter connections",
+                "pages": [
+                  "GET /users/{userId}/adapter-connections",
+                  "PUT /users/{userId}/adapter-connections/{adapterId}/{credentialKey}",
+                  "DELETE /users/{userId}/adapter-connections/{adapterId}/{credentialKey}",
+                  "POST /users/{userId}/adapter-connections/{adapterId}/{credentialKey}/confirm"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Partners",
+            "pages": [
+              {
+                "group": "Partner account",
+                "pages": [
+                  "GET /partners/mine",
+                  "GET /partners/{partnerId}/contract",
+                  "GET /entitlements/partners/{partnerId}"
+                ]
+              },
+              {
+                "group": "Credits and billing",
+                "pages": [
+                  "GET /partners/{partnerId}/credits/balance",
+                  "GET /partners/{partnerId}/credits/transactions",
+                  "POST /partners/{partnerId}/credits/extra-invoice",
+                  "GET /partners/{partnerId}/billing-overview",
+                  "GET /invoices/partner/{partnerId}"
+                ]
+              },
+              {
+                "group": "Managed users",
+                "pages": [
+                  "GET /managed-users",
+                  "POST /managed-users",
+                  "GET /managed-users/{id}",
+                  "PUT /managed-users/{id}",
+                  "DELETE /managed-users/{id}",
+                  "GET /users/{managerId}/managed-users",
+                  "GET /entitlements/managed-users/{managedUserId}",
+                  "GET /managed-users/{id}/limits",
+                  "PUT /managed-users/{id}/limits",
+                  "GET /managed-users/{id}/usage",
+                  "GET /managed-users/{id}/storage-usage",
+                  "GET /managed-users/{id}/entries"
+                ]
+              },
+              {
+                "group": "Editor sessions",
+                "pages": [
+                  "POST /managed-users/{id}/editor-sessions",
+                  "DELETE /managed-users/{id}/editor-sessions/{sessionId}",
+                  "DELETE /managed-users/{id}/editor-sessions"
+                ]
+              },
+              {
+                "group": "Presets and design defaults",
+                "pages": [
+                  "GET /partners/{partnerId}/presets",
+                  "PUT /partners/{partnerId}/presets/{key}",
+                  "DELETE /partners/{partnerId}/presets/{key}",
+                  "POST /managed-users/{id}/presets/{key}/copy",
+                  "POST /managed-users/{id}/presets/{key}/composition",
+                  "GET /partners/{partnerId}/workflow-presets",
+                  "PUT /partners/{partnerId}/workflow-presets/{key}",
+                  "DELETE /partners/{partnerId}/workflow-presets/{key}",
+                  "GET /partners/{partnerId}/design-defaults",
+                  "PUT /partners/{partnerId}/design-defaults",
+                  "GET /managed-users/{id}/design-defaults",
+                  "PUT /managed-users/{id}/design-defaults"
+                ]
+              },
+              {
+                "group": "Storage and data",
+                "pages": [
+                  "GET /partners/{partnerId}/storage",
+                  "PUT /partners/{partnerId}/storage",
+                  "DELETE /partners/{partnerId}/storage",
+                  "POST /partners/{partnerId}/storage/verify",
+                  "GET /partners/{partnerId}/storage/usage",
+                  "GET /partners/{partnerId}/data-database",
+                  "PUT /partners/{partnerId}/data-database",
+                  "DELETE /partners/{partnerId}/data-database",
+                  "POST /partners/{partnerId}/data-database/verify"
+                ]
+              },
+              {
+                "group": "Notifications",
+                "pages": [
+                  "GET /partners/{partnerId}/notifications",
+                  "GET /partners/{partnerId}/notifications/deliveries",
+                  "GET /partners/{partnerId}/notifications/settings",
+                  "PUT /partners/{partnerId}/notifications/settings",
+                  "POST /partners/{partnerId}/notifications/webhook-secret",
+                  "POST /partners/{partnerId}/notifications/test-event",
+                  "POST /partners/{partnerId}/notifications/deliveries/{deliveryId}/replay"
+                ]
+              },
+              {
+                "group": "Analytics",
+                "pages": [
+                  "GET /partners/{partnerId}/analytics/summary",
+                  "GET /partners/{partnerId}/analytics/timeline",
+                  "GET /partners/{partnerId}/analytics/top-widgets",
+                  "GET /partners/{partnerId}/analytics/managed-users"
+                ]
+              },
+              {
+                "group": "Embeds and adapters",
+                "pages": [
+                  "GET /partners/{partnerId}/entry-context-signing",
+                  "PUT /partners/{partnerId}/entry-context-signing",
+                  "POST /partners/{partnerId}/entry-context-signing/secret",
+                  "GET /partners/{partnerId}/adapter-connections",
+                  "PUT /partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}",
+                  "DELETE /partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}",
+                  "POST /partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}/confirm"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Public embed",
+            "pages": [
+              "GET /embed/compositions/{compositionId}",
+              "GET /embed/compositions/{compositionId}/frame",
+              "POST /embed/compositions/status",
+              "POST /embed/compositions/{compositionId}/entries/{table}",
+              "DELETE /embed/compositions/{compositionId}/entries/{table}",
+              "POST /embed/compositions/{compositionId}/adapters/{adapterId}/{operation}",
+              "PUT /embed/compositions/{compositionId}/adapters/upload/files/{ticket}",
+              "GET /embed/workflows/{workflowId}",
+              "GET /embed/workflows/{workflowId}/versions/{versionId}",
+              "GET /embed/workflows/{workflowId}/frame",
+              "POST /embed/workflows/{workflowId}/events"
+            ]
+          },
+          {
+            "group": "Webhook events",
+            "pages": [
+              {
+                "group": "Payments",
+                "pages": [
+                  "api-reference/events/invoice-issued",
+                  "api-reference/events/invoice-due-soon",
+                  "api-reference/events/invoice-overdue",
+                  "api-reference/events/invoice-paid",
+                  "api-reference/events/invoice-failed"
+                ]
+              },
+              {
+                "group": "Credits",
+                "pages": ["api-reference/events/credits-low", "api-reference/events/credits-managed-user-cap-reached"]
+              },
+              {
+                "group": "Your account",
+                "pages": [
+                  "api-reference/events/partner-activated",
+                  "api-reference/events/partner-paused",
+                  "api-reference/events/partner-resumed"
+                ]
+              },
+              {
+                "group": "Storage",
+                "pages": ["api-reference/events/storage-check-failed"]
+              },
+              {
+                "group": "Customer activity",
+                "pages": [
+                  "api-reference/events/composition-created",
+                  "api-reference/events/composition-updated",
+                  "api-reference/events/widget-published",
+                  "api-reference/events/upload-created",
+                  "api-reference/events/entry-created",
+                  "api-reference/events/workflow-created",
+                  "api-reference/events/workflow-published",
+                  "api-reference/events/workflow-state-changed",
+                  "api-reference/events/workflow-deleted"
+                ]
+              },
+              {
+                "group": "MCP events",
+                "pages": ["api-reference/events/submission-created", "api-reference/events/verification"]
+              }
             ]
           }
         ]
@@ -152,9 +579,9 @@
             "group": "Resources",
             "pages": [
               "resources/examples",
-              "resources/sdks",
-              "resources/security",
               "resources/integrations",
+              "resources/security",
+              "docs/reference/changelog",
               "resources/license"
             ]
           }
@@ -174,18 +601,115 @@
     {
       "source": "/start-here/authentication",
       "destination": "/docs/authentication"
+    },
+    {
+      "source": "/sdk",
+      "destination": "/docs/sdks/overview"
+    },
+    {
+      "source": "/resources/sdks",
+      "destination": "/docs/sdks/overview"
+    },
+    {
+      "source": "/docs/reference/webhooks",
+      "destination": "/docs/webhooks/overview"
     }
   ],
   "footer": {
     "socials": {
       "x": "https://x.com/widgetic",
       "github": "https://github.com/widgetic"
-    }
+    },
+    "links": [
+      {
+        "header": "Build",
+        "items": [
+          {
+            "label": "Quickstart",
+            "href": "/docs/quickstart"
+          },
+          {
+            "label": "API reference",
+            "href": "/api-reference/introduction"
+          },
+          {
+            "label": "AI agents (MCP)",
+            "href": "/docs/agents/overview"
+          },
+          {
+            "label": "CLI",
+            "href": "/docs/cli/getting-started"
+          }
+        ]
+      },
+      {
+        "header": "Resources",
+        "items": [
+          {
+            "label": "Code examples",
+            "href": "/resources/examples"
+          },
+          {
+            "label": "SDKs",
+            "href": "/docs/sdks/overview"
+          },
+          {
+            "label": "Security",
+            "href": "/resources/security"
+          },
+          {
+            "label": "Changelog",
+            "href": "/docs/reference/changelog"
+          }
+        ]
+      },
+      {
+        "header": "Widgetic",
+        "items": [
+          {
+            "label": "Website",
+            "href": "https://widgetic.com"
+          },
+          {
+            "label": "Dashboard",
+            "href": "https://app.widgetic.com"
+          },
+          {
+            "label": "Pricing",
+            "href": "https://widgetic.com/pricing"
+          },
+          {
+            "label": "Support",
+            "href": "https://widgetic.com/support"
+          }
+        ]
+      },
+      {
+        "header": "Legal",
+        "items": [
+          {
+            "label": "Privacy",
+            "href": "https://widgetic.com/legal/privacy"
+          },
+          {
+            "label": "Terms",
+            "href": "https://widgetic.com/legal/terms"
+          },
+          {
+            "label": "License",
+            "href": "/resources/license"
+          }
+        ]
+      }
+    ]
   },
   "api": {
     "baseUrl": "https://api.widgetic.com/v1",
     "auth": {
       "method": "bearer"
+    },
+    "examples": {
+      "autogenerate": false
     }
   }
 }
