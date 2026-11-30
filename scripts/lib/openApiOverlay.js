@@ -4,7 +4,8 @@
  * The Mintlify overlay of the API reference.
  *
  * The OpenAPI description comes from the gateway and the docs do not edit it. What the API reference says on top of it (the name of the
- * API, the verb-first title of each endpoint, the key each kind of endpoint takes and the badge that says so) is written down in
+ * API, the verb-first title of each endpoint, the key each kind of endpoint takes and the badge that says so, and the few sentences of the
+ * description that the reference says in other words until the gateway says them so itself) is written down in
  * `scripts/openapi-overlay.config.json`. This module turns that file and the description into an OpenAPI Overlay document
  * (https://spec.openapis.org/overlay/v1.0.0.html), which `docs.json` applies through the `overlays` list of the `openapi` object.
  *
@@ -53,6 +54,69 @@ function quoteMemberName(memberName) {
 /** The JSONPath of one operation: `$.paths['/compositions'].get`. */
 function getOperationTarget(operationPath, method) {
   return `$.paths${quoteMemberName(operationPath)}.${method.toLowerCase()}`;
+}
+
+/**
+ * The sentences of the gateway's description that the reference says in other words (`textFixes` of the config), worked out on the
+ * description: what each action sets, and what is wrong with a fix.
+ *
+ * A fix names one object of the description (`target`), the text member of it (`field`), the words to replace (`from`, which must appear
+ * exactly once) and the words to put there (`to`). Fixes of one member are applied one after the other, and the member is set once, with
+ * the whole text. A fix whose `from` is no longer in the description is a problem on purpose: the gateway has been corrected at the source,
+ * and the fix has done its work.
+ *
+ * @param {{ spec: object, fixes: unknown }} input the parsed description and `textFixes` of the config
+ * @returns {{ problems: string[], actions: Array<{ target: string, field: string, text: string, reasons: string[] }> }}
+ */
+function planTextFixes({ spec, fixes }) {
+  const problems = [];
+  const plannedByMember = new Map();
+  if (fixes === undefined) return { problems, actions: [] };
+  if (!Array.isArray(fixes)) return { problems: ['textFixes must be a list.'], actions: [] };
+
+  fixes.forEach((fix, fixIndex) => {
+    const label = `textFixes[${fixIndex}]${isPlainObject(fix) && typeof fix.why === 'string' && fix.why !== '' ? ` (${fix.why})` : ''}`;
+    for (const requiredField of ['why', 'target', 'field', 'from', 'to']) {
+      if (!isPlainObject(fix) || typeof fix[requiredField] !== 'string' || fix[requiredField] === '') {
+        problems.push(`${label} has no "${requiredField}".`);
+        return;
+      }
+    }
+    if (fix.from === fix.to) {
+      problems.push(`${label} replaces text with the same text.`);
+      return;
+    }
+
+    let nodes;
+    try {
+      nodes = selectNodes(spec, fix.target);
+    } catch (error) {
+      problems.push(`${label}: ${error.message}`);
+      return;
+    }
+    if (nodes.length !== 1 || !isPlainObject(nodes[0].value) || typeof nodes[0].value[fix.field] !== 'string') {
+      problems.push(`${label} targets ${fix.target}, which the specification does not have as one object with a text "${fix.field}".`);
+      return;
+    }
+
+    const memberKey = `${fix.target}\u0000${fix.field}`;
+    const planned = plannedByMember.get(memberKey) || { target: fix.target, field: fix.field, text: nodes[0].value[fix.field], reasons: [] };
+    const occurrences = planned.text.split(fix.from).length - 1;
+    if (occurrences === 0) {
+      problems.push(`${label} replaces words that ${fix.target} no longer has in its "${fix.field}". The gateway has changed its description, so the fix has done its work: remove it from textFixes.`);
+      return;
+    }
+    if (occurrences > 1) {
+      problems.push(`${label} replaces words that appear ${occurrences} times in the "${fix.field}" of ${fix.target}. Make "from" longer, so it names one place.`);
+      return;
+    }
+    // A function, not the text itself: `$&` or `$1` in the new words must stay as written.
+    planned.text = planned.text.replace(fix.from, () => fix.to);
+    planned.reasons.push(fix.why);
+    plannedByMember.set(memberKey, planned);
+  });
+
+  return { problems, actions: [...plannedByMember.values()] };
 }
 
 /**
@@ -132,6 +196,9 @@ function findConfigProblems({ spec, config }) {
   }
   if (!config.info || !config.info.title || !config.info.description) problems.push('info needs a title and a description.');
   if (!Array.isArray(spec.servers) || spec.servers.length === 0) problems.push('The specification has no servers, so the production server cannot be described.');
+
+  // 5. Every sentence the reference says in other words is still in the description, once.
+  problems.push(...planTextFixes({ spec, fixes: config.textFixes }).problems);
 
   return problems;
 }
@@ -213,6 +280,15 @@ function buildOverlay({ spec, config }) {
       target: getOperationTarget(operation.path, operation.method),
       description: operation.operationId,
       update,
+    });
+  }
+
+  // The sentences the reference says in other words: one action for each text, set with the whole text once the fixes are made.
+  for (const fixed of planTextFixes({ spec, fixes: config.textFixes }).actions) {
+    actions.push({
+      target: fixed.target,
+      description: `Reword the ${fixed.field}: ${fixed.reasons.join('; ')}`,
+      update: { [fixed.field]: fixed.text },
     });
   }
 
@@ -430,6 +506,18 @@ function findOverlayProblems({ spec, overlay, config }) {
     if (isPublicEmbed && servedFrom !== PUBLIC_EMBED_SERVER_URL) found.push(`${operation.key} should be served from ${PUBLIC_EMBED_SERVER_URL}.`);
     if (!isPublicEmbed && operationNode.servers) found.push(`${operation.key} names a server of its own, which only the public embed endpoints should.`);
   }
+
+  // A sentence the reference says in other words has the new words and not the old ones.
+  for (const fix of Array.isArray(config.textFixes) ? config.textFixes : []) {
+    const nodes = selectNodes(result, fix.target);
+    const text = nodes.length === 1 && isPlainObject(nodes[0].value) ? nodes[0].value[fix.field] : undefined;
+    if (typeof text !== 'string') {
+      found.push(`The text "${fix.field}" of ${fix.target} is missing after the overlay.`);
+      continue;
+    }
+    if (!text.includes(fix.to)) found.push(`The "${fix.field}" of ${fix.target} does not have the new words of "${fix.why}" after the overlay.`);
+    if (text.includes(fix.from)) found.push(`The "${fix.field}" of ${fix.target} still has the old words of "${fix.why}" after the overlay.`);
+  }
   return found;
 }
 
@@ -443,6 +531,7 @@ module.exports = {
   findOverlayProblems,
   getOperationTarget,
   parseJsonPath,
+  planTextFixes,
   quoteMemberName,
   selectNodes,
   serializeOverlay,
