@@ -21,7 +21,7 @@
       "importName": "@widgetic/api-sdk-ts",
       "requirement": "Node.js 18 or later",
       "requirementEvidence": "on Node.js 18, 20 and 22; Node.js 16 fails because it has no built-in `fetch`.",
-      "requirementVerifiedWith": "3.0.0"
+      "requirementVerifiedWith": "3.1.1"
     },
     {
       "id": "python",

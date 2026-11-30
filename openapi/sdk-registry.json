@@ -4,9 +4,9 @@
     "typescript": {
       "packageName": "@widgetic/api-sdk-ts",
       "registry": "npm",
-      "latest": "3.0.0",
+      "latest": "3.1.1",
       "tags": {
-        "latest": "3.0.0",
+        "latest": "3.1.1",
         "legacy": "1.11.151",
         "next": "2.0.0"
       },
