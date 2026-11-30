@@ -15,9 +15,7 @@
     }
   },
   "_notPublishedYetComment": "Operations whose TypeScript sample calls something that the SDK built from the gateway has and the package on npm does not have yet. `npm run check-code-samples` expects these samples to fail against the package on npm (only because the call is missing), and fails when one of them passes: the package has it by now, so the entry goes. Against a package built from the gateway (`--package`) every sample has to pass.",
-  "notPublishedYet": {
-    "clearPublicCompositionEntries": "The SDK built from the gateway (3.1.0) has clearPublicCompositionEntries; @widgetic/api-sdk-ts 3.0.0 on npm does not. It arrives with the release of 3.1.0."
-  },
+  "notPublishedYet": {},
   "_bodyExamplesComment": "The body of an endpoint whose description says nothing about its shape (an object of any shape: the record of a table, an item of a content list). The sample shows this one instead of an empty object. A body the description does describe is never listed here: its example is made from its schema.",
   "bodyExamples": {
     "createCompositionDatabaseRecord": {

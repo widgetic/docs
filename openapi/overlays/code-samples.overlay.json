@@ -280,54 +280,6 @@
       }
     },
     {
-      "target": "$.paths['/embed/compositions/{compositionId}/entries/{table}'].delete",
-      "description": "clearPublicCompositionEntries",
-      "update": {
-        "x-codeSamples": [
-          {
-            "lang": "bash",
-            "label": "cURL",
-            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/embed/compositions/123e4567-e89b-12d3-a456-426614174000/entries/my_table' \\\n  --header 'X-Widgetic-Write-Token: example'"
-          },
-          {
-            "lang": "typescript",
-            "label": "TypeScript",
-            "source": "import { Configuration, PublicEmbedApi } from '@widgetic/api-sdk-ts';\n\nconst publicEmbedApi = new PublicEmbedApi(new Configuration({ basePath: 'https://api.widgetic.com' }));\n\nconst result = await publicEmbedApi.clearPublicCompositionEntries({\n  compositionId: '123e4567-e89b-12d3-a456-426614174000',\n  table: 'my_table',\n  xWidgeticWriteToken: 'example',\n});\nconsole.log(result);"
-          },
-          {
-            "lang": "python",
-            "label": "Python",
-            "source": "import api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(host=\"https://api.widgetic.com\")\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    public_embed_api = api_sdk_py.PublicEmbedApi(api_client)\n    result = public_embed_api.clear_public_composition_entries(\n        composition_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        table=\"my_table\",\n        x_widgetic_write_token=\"example\",\n    )\n    print(result)"
-          },
-          {
-            "lang": "go",
-            "label": "Go",
-            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.Background()\n\tconfiguration := widgetic.NewConfiguration()\n\tconfiguration.Servers = widgetic.ServerConfigurations{{URL: \"https://api.widgetic.com\"}}\n\tclient := widgetic.NewAPIClient(configuration)\n\n\tresult, _, err := client.PublicEmbedAPI.ClearPublicCompositionEntries(ctx, \"123e4567-e89b-12d3-a456-426614174000\", \"my_table\").\n\t\tXWidgeticWriteToken(\"example\").\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
-          },
-          {
-            "lang": "java",
-            "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PublicEmbedApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBasePath(\"https://api.widgetic.com\");\n\n        PublicEmbedApi publicEmbedApi = new PublicEmbedApi(client);\n\n        var result = publicEmbedApi.clearPublicCompositionEntries(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            \"my_table\",\n            \"example\"\n        );\n        System.out.println(result);\n    }\n}"
-          },
-          {
-            "lang": "csharp",
-            "label": "C#",
-            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    BasePath = \"https://api.widgetic.com\",\n};\nvar publicEmbedApi = new PublicEmbedApi(configuration);\n\nvar result = publicEmbedApi.ClearPublicCompositionEntries(\n    compositionId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    table: \"my_table\",\n    xWidgeticWriteToken: \"example\"\n);\nConsole.WriteLine(result);"
-          },
-          {
-            "lang": "ruby",
-            "label": "Ruby",
-            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.host = 'api.widgetic.com'\n  config.base_path = ''\nend\n\npublic_embed_api = ApiSdkRb::PublicEmbedApi.new\n\nresult = public_embed_api.clear_public_composition_entries(\n  '123e4567-e89b-12d3-a456-426614174000',\n  'my_table',\n  'example'\n)\nputs result"
-          },
-          {
-            "lang": "php",
-            "label": "PHP",
-            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PublicEmbedApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setHost('https://api.widgetic.com');\n$publicEmbedApi = new PublicEmbedApi(new GuzzleHttp\\Client(), $config);\n\n$result = $publicEmbedApi->clearPublicCompositionEntries(\n    composition_id: '123e4567-e89b-12d3-a456-426614174000',\n    table: 'my_table',\n    x_widgetic_write_token: 'example',\n);\nprint_r($result);"
-          }
-        ]
-      }
-    },
-    {
       "target": "$.paths['/embed/workflows/{workflowId}'].get",
       "description": "getPublicWorkflow",
       "update": {
