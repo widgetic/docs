@@ -50,6 +50,7 @@ test('every check script of the package is in the list, so a new check cannot be
     'sync-webhook-docs',
     'sync-cli-docs',
     'sync-brand-assets',
+    'sync-embed-settings',
     'build-openapi-overlay',
     'generate-code-samples',
   ]);
