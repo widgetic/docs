@@ -3,7 +3,8 @@
 require "json"
 require_relative "widgetic_webhook"
 
-cases = JSON.parse(File.read(ARGV.fetch(0)))["cases"]
+# The cases file is UTF-8 JSON: read it as UTF-8 whatever the locale says (in an empty environment, `env -i`, Ruby reads US-ASCII and stops at the first accent)
+cases = JSON.parse(File.read(ARGV.fetch(0), encoding: Encoding::UTF_8))["cases"]
 failure_count = 0
 
 cases.each do |test_case|
