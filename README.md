@@ -16,6 +16,7 @@ Partners also have a step-by-step guide, the [Widgetic Partner integration guide
 | `docs.json` | Mintlify configuration: theme, navigation, redirects, the OpenAPI source |
 | `style.css` | The one stylesheet (Mintlify has no other way to set what `docs.json` cannot) |
 | `brand/`, `fonts/` | The logo and favicon, and the self-hosted code font with its license |
+| `images/` | Pictures that an address has to reach. `images/quickstart/` holds the four portraits the last prompt of the quickstart tells an AI agent to save in the media library: the dots of the team gallery on the marketing site (`Frontend/site/src/lib/marketing/stipplePortraitData.ts`) drawn in `#0843B9`, four times their size (524 × 600 px, transparent). The prompt links to them by full address, and `npm test` fails when a linked file is missing or renamed |
 | `scripts/` | Node scripts that sync, generate and check the docs (never published: see `.mintignore`) |
 | `skill.md` | The agent skill the site publishes at `/skill.md` |
 

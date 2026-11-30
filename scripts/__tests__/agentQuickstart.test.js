@@ -314,26 +314,89 @@ test('checkMentions: a snake_case name that the reference lists as another thing
 // ---------------------------------------------------------------------------------------------
 
 test('checkAddresses: the places an agent may be sent to', () => {
-  const text = 'Use `https://mcp.widgetic.com`, https://api.widgetic.com/v1. And (https://app.widgetic.com), too.';
+  const text = 'Use `https://mcp.widgetic.com`, https://api.widgetic.com/v1. And (https://widgetic.com/workspaces), too.';
   assert.deepEqual(checkAddresses(text, 'A text'), []);
 });
 
 test('checkAddresses: another place, the address of the documentation site, and a key', () => {
   assert.deepEqual(checkAddresses('See https://example.com/page for more.', 'A text'), [
-    'A text: https://example.com/page is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, app.widgetic.com).',
+    'A text: https://example.com/page is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, widgetic.com).',
   ]);
   assert.deepEqual(checkAddresses('Read the pages at docs.widgetic.com first.', 'A text'), [
     'A text: names the address of the documentation site, which can move: say "the documentation site".',
   ]);
   assert.deepEqual(checkAddresses('Read https://widgetic.mintlify.app/docs/quickstart first.', 'A text'), [
-    'A text: https://widgetic.mintlify.app/docs/quickstart is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, app.widgetic.com).',
+    'A text: https://widgetic.mintlify.app/docs/quickstart is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, widgetic.com).',
     'A text: names the address of the documentation site, which can move: say "the documentation site".',
   ]);
-  assert.deepEqual(checkAddresses('The key is wgt_usr_abcdefgh12345678.', 'A text'), [
+  assert.deepEqual(checkAddresses('The key is wdg_org_abcdefgh12345678.', 'A text'), [
+    'A text: has something that looks like a real API key.',
+  ]);
+  assert.deepEqual(checkAddresses('The token is wgt_ses_abcdefgh12345678.', 'A text'), [
     'A text: has something that looks like a real API key.',
   ]);
   // The prefix that names a kind of key is not a key.
-  assert.deepEqual(checkAddresses('Keys start with `wgt_usr_` or `wdg_org_`.', 'A text'), []);
+  assert.deepEqual(checkAddresses('Keys start with `wgt_prt_` or `wdg_org_`.', 'A text'), []);
+});
+
+test('checkAddresses: a picture of the images folder is the one address of the documentation site a prompt may carry', () => {
+  const pictures = new Set(['images/quickstart/tom-kelich.png', 'images/logo.webp']);
+  const text = 'Save `https://docs.widgetic.com/images/quickstart/tom-kelich.png` and `https://docs.widgetic.com/images/logo.webp`.';
+  assert.deepEqual(checkAddresses(text, 'A text', { pictures }), []);
+  // A full stop after the address, in a sentence, is not part of the file name.
+  assert.deepEqual(checkAddresses('Save https://docs.widgetic.com/images/logo.webp.', 'A text', { pictures }), []);
+  // Without the list of pictures (the skill) the same text names the documentation site, and every address of it is refused.
+  assert.deepEqual(checkAddresses(text, 'A text'), [
+    'A text: https://docs.widgetic.com/images/quickstart/tom-kelich.png is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, widgetic.com).',
+    'A text: https://docs.widgetic.com/images/logo.webp is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, widgetic.com).',
+    'A text: names the address of the documentation site, which can move: say "the documentation site".',
+  ]);
+});
+
+test('checkAddresses: a picture that is not in the images folder, a page and a file that only looks like a picture are refused', () => {
+  const pictures = new Set(['images/quickstart/tom-kelich.png']);
+  assert.deepEqual(checkAddresses('Save `https://docs.widgetic.com/images/quickstart/ghost.png`.', 'A text', { pictures }), [
+    'A text: https://docs.widgetic.com/images/quickstart/ghost.png is not a picture of the images folder of this site.',
+  ]);
+  // A page of the documentation site is not a picture, whatever the list holds.
+  assert.deepEqual(checkAddresses('Read `https://docs.widgetic.com/docs/quickstart`.', 'A text', { pictures }), [
+    'A text: https://docs.widgetic.com/docs/quickstart is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, widgetic.com).',
+    'A text: names the address of the documentation site, which can move: say "the documentation site".',
+  ]);
+  // A name that goes on after the picture's extension is another file, so it is not the picture that the list holds.
+  assert.deepEqual(checkAddresses('Save `https://docs.widgetic.com/images/quickstart/tom-kelich.png.exe`.', 'A text', { pictures }), [
+    'A text: https://docs.widgetic.com/images/quickstart/tom-kelich.png.exe is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, widgetic.com).',
+    'A text: names the address of the documentation site, which can move: say "the documentation site".',
+  ]);
+  // The retired Mintlify address never carries a picture either.
+  assert.ok(checkAddresses('Save `https://widgetic.mintlify.app/images/quickstart/tom-kelich.png`.', 'A text', { pictures }).length > 0);
+});
+
+test('readCliReference: reads the pictures the prompts may link to', () => {
+  const withPictures = readCliReference({
+    indexPage: '',
+    apiPages: {},
+    mcpPage: '',
+    handwrittenCliPages: [],
+    documentationTexts: [],
+    documentationImages: ['images/quickstart/tom-kelich.png'],
+  });
+  assert.deepEqual([...withPictures.images], ['images/quickstart/tom-kelich.png']);
+  // No list is no picture: a prompt may not link to any.
+  assert.equal(reference.images.size, 0);
+});
+
+test('checkQuickstartPrompts: a prompt may link to a picture of the images folder, and only to one that is there', () => {
+  const lines = (pictureName) => [
+    'Do not ask me for an API key.',
+    'Never ask me to paste the key into the chat.',
+    `Save \`https://docs.widgetic.com/images/quickstart/${pictureName}\` in my media library.`,
+  ];
+  const referenceWithPicture = { ...reference, images: new Set(['images/quickstart/tom-kelich.png']) };
+  assert.deepEqual(checkQuickstartPrompts(pageWithPrompt(lines('tom-kelich.png')), referenceWithPicture), []);
+  assert.deepEqual(checkQuickstartPrompts(pageWithPrompt(lines('ghost.png')), referenceWithPicture), [
+    `The prompt at line 3 of ${QUICKSTART_PAGE}: https://docs.widgetic.com/images/quickstart/ghost.png is not a picture of the images folder of this site.`,
+  ]);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -432,7 +495,7 @@ test('checkSkillBody: a command, a flag and an address that are wrong are found 
   const body = ['# Widgetic', 'Run `widgetic frobnicate`.', 'Read https://example.com/guide.'].join('\n');
   assert.deepEqual(checkSkillBody(body, reference), [
     `${SKILL_FILE}: "widgetic frobnicate" is not a command of the CLI (in \`widgetic frobnicate\`).`,
-    `${SKILL_FILE}: https://example.com/guide is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, app.widgetic.com).`,
+    `${SKILL_FILE}: https://example.com/guide is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, widgetic.com).`,
   ]);
 });
 
@@ -493,6 +556,20 @@ function readHandwrittenCliPages() {
   return handWrittenPages.map((pageName) => readRepositoryFile(`docs/cli/${pageName}.mdx`));
 }
 
+/** The pictures of the `images` folder, by their path in the repository (`images/quickstart/tom-kelich.png`). */
+function readRealImages() {
+  const images = [];
+  const visit = (folder) => {
+    for (const entry of fs.readdirSync(path.join(repositoryRoot, folder), { withFileTypes: true })) {
+      const entryPath = `${folder}/${entry.name}`;
+      if (entry.isDirectory()) visit(entryPath);
+      else if (/\.(?:png|jpe?g|webp|gif)$/.test(entry.name)) images.push(entryPath);
+    }
+  };
+  visit('images');
+  return images;
+}
+
 /** The reference of the real CLI pages. */
 function readRealReference() {
   const commandsFolder = 'docs/cli/commands';
@@ -506,6 +583,7 @@ function readRealReference() {
     mcpPage: readRepositoryFile(`${commandsFolder}/mcp.mdx`),
     handwrittenCliPages: readHandwrittenCliPages(),
     documentationTexts: readAllPages('docs'),
+    documentationImages: readRealImages(),
   });
 }
 
@@ -541,6 +619,24 @@ test('the checks on the real files can fail: an address standing alone in a prom
   const quickstart = readRepositoryFile(QUICKSTART_PAGE).replace('`https://mcp.widgetic.com`', 'https://mcp.widgetic.com');
   const problems = checkQuickstartPrompts(quickstart, readRealReference());
   assert.ok(problems.some((problem) => problem.includes('has an address outside a code span')), problems.join('\n'));
+});
+
+test('the checks on the real files can fail: a picture in a prompt that is not in the images folder', () => {
+  const quickstart = readRepositoryFile(QUICKSTART_PAGE).replace('tom-kelich.png', 'tom-kelich-old.png');
+  const problems = checkQuickstartPrompts(quickstart, readRealReference());
+  assert.ok(
+    problems.some((problem) => problem.includes('tom-kelich-old.png is not a picture of the images folder of this site')),
+    problems.join('\n'),
+  );
+});
+
+test('the real quickstart: the gallery prompt links to four pictures that are in the images folder', () => {
+  const galleryPrompt = readPrompts(readRepositoryFile(QUICKSTART_PAGE)).find((prompt) => /gallery/i.test(prompt.text));
+  assert.ok(galleryPrompt, 'there is a prompt that builds a gallery');
+  const linked = [...galleryPrompt.text.matchAll(/https:\/\/docs\.widgetic\.com\/(images\/[^\s`]+)/g)].map((match) => match[1]);
+  assert.equal(linked.length, 4);
+  const images = new Set(readRealImages());
+  for (const picture of linked) assert.ok(images.has(picture), `${picture} is in the images folder`);
 });
 
 test('the checks on the real files can fail: a skill with a name the specification refuses', () => {

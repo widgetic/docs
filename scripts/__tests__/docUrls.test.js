@@ -246,13 +246,35 @@ test('an OpenAPI description of the repository is ok: the site serves it at its 
 
   assert.deepEqual(verdictOf('https://docs.widgetic.com/openapi/widgetic-api-public.json'), {
     status: 'ok',
-    message: 'A data file of the site.',
+    message: 'A file of the site.',
   });
   // A file that does not exist, a file `.mintignore` leaves out, one in a subfolder and a way out of the folder are not served.
   assert.equal(verdictOf('https://docs.widgetic.com/openapi/not-there.json').status, 'missing-page');
   assert.equal(verdictOf('https://docs.widgetic.com/openapi/sdk-registry.json').status, 'missing-page');
   assert.equal(verdictOf('https://docs.widgetic.com/openapi/overlays/widgetic.overlay.json').status, 'missing-page');
   assert.equal(verdictOf('https://docs.widgetic.com/openapi/../docs.json').status, 'missing-page');
+});
+
+test('a picture of the images folder is ok: the site serves it at its own path (the quickstart prompt links to four)', () => {
+  const siteWithPictures = siteWith({
+    files: {
+      'images/quickstart/tom-kelich.png': 'png',
+      'images/logo.svg': 'svg',
+      'images/notes.txt': 'not a picture',
+      '.mintignore': '# What the site leaves out\nscripts/\n\nimages/private/\n',
+      'images/private/draft.png': 'png',
+    },
+  });
+  const verdictOf = (address) => checkDocUrl(findDocUrlsInText(address)[0], siteWithPictures);
+
+  // A picture in a subfolder, and one directly in the folder.
+  assert.deepEqual(verdictOf('https://docs.widgetic.com/images/quickstart/tom-kelich.png'), { status: 'ok', message: 'A file of the site.' });
+  assert.equal(verdictOf('https://docs.widgetic.com/images/logo.svg').status, 'ok');
+  // A picture that is not there, a folder `.mintignore` leaves out, a file that is not a picture and a way out of the folder are not served.
+  assert.equal(verdictOf('https://docs.widgetic.com/images/quickstart/not-there.png').status, 'missing-page');
+  assert.equal(verdictOf('https://docs.widgetic.com/images/private/draft.png').status, 'missing-page');
+  assert.equal(verdictOf('https://docs.widgetic.com/images/notes.txt').status, 'missing-page');
+  assert.equal(verdictOf('https://docs.widgetic.com/images/../docs.json').status, 'missing-page');
 });
 
 test('without a .mintignore every description in the folder is served', () => {
