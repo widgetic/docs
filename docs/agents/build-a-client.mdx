@@ -146,7 +146,7 @@ The server checks the request in this order: the credential and the plan that go
 |---|---|---|
 | `401` | No credential, or one that is not a Bearer credential (`error` is `unauthorized`), or an access token that is expired or malformed, or an API key that is invalid or revoked (`error` is `invalid_token`). `WWW-Authenticate` names where the sign-in details are published, in `resource_metadata` | Renew the access token with its refresh token, or sign in again; for a key, check it |
 | `403` | The credential is fine and may not use the server: the workspace is in its free trial or its plan has no API access (the message says so), the key was made with a limit (the message says the endpoint needs a key made with full access), or the key names no account that can own widgets. See [Authentication](/docs/agents/authentication) | Choose a plan for the workspace, make a key with full access, or connect with OAuth |
-| `403` with `error` `access_denied` | Widgetic is not switched on for this app yet, for example while a rollout is still limited. The message reads "Widgetic is not available in this app right now." | Use another client, or try again later |
+| `403` with `error` `access_denied` | Widgetic is switched off for the app you connect from, for the moment. The message reads "Widgetic is not available in this app right now." | Use another client, or try again later |
 | `400` | The body is not valid JSON (`-32700`) | Send valid JSON |
 | `405` | The server answers `POST` only. The body is `{ "error": "method_not_allowed" }` and `Allow` lists `POST, OPTIONS` | Send requests with `POST` |
 | `406` | `Accept` does not list both `application/json` and `text/event-stream` | Send both |

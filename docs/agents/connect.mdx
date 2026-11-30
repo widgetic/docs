@@ -21,11 +21,7 @@ Prefer to let your agent do it? [Copy the setup prompt](/docs/quickstart#start-w
 
 <Tabs>
   <Tab title="ChatGPT">
-    <Note>
-      Widgetic is rolling out to ChatGPT. While the rollout is limited, a connection from ChatGPT can be refused with `access_denied` and the message "Widgetic is not available in this app right now." It is the same server every other client uses, so the other tabs work in the meantime.
-    </Note>
-
-    Use the Widgetic app from the ChatGPT app directory when it is listed for you, or add it yourself:
+    Find the Widgetic app in the ChatGPT app directory, or add it yourself:
 
     <Steps>
       <Step title="Add a custom app">
@@ -180,7 +176,7 @@ You should get back the tools listed in the [tools reference](/docs/agents/tools
 |---|---|---|
 | The client asks you to sign in again | The connection was removed, expired, or approved without a permission a tool needs | Sign in again and approve every permission |
 | A message that your plan does not include API access | The account is on a plan without API access | See the [pricing page](https://widgetic.com/pricing) or ask your team owner |
-| `403 access_denied` | Widgetic is not switched on for this app yet, for example while a rollout is still limited | Use another client, or try again later |
+| `403 access_denied` | Widgetic is switched off for the app you connect from, for the moment. The message reads "Widgetic is not available in this app right now." | Use another client, or try again later |
 | `406 Not Acceptable` (custom clients) | `Accept` does not list both `application/json` and `text/event-stream` | Send both |
 | `415 Unsupported Media Type` (custom clients) | `Content-Type` is not `application/json` | Send `application/json` |
 | `429 Too Many Requests` | Too many requests in a short time | Wait for the time in `Retry-After` |
