@@ -1,0 +1,54 @@
+---
+title: API classes
+description: The classes of the Widgetic libraries, what each one covers, which key it takes, and how a call is named in each language
+---
+
+import SdkApiClasses from '/snippets/sdk-api-classes.mdx';
+import SdkCallNaming from '/snippets/sdk-call-naming.mdx';
+
+Every group of endpoints in the [API reference](/api-reference/introduction) is a class in the libraries, and every endpoint is a method of its class. A class is named after its group, with `Api` at the end (`API` in Go): `WidgetsApi` holds the calls under Widgets.
+
+## The classes
+
+<SdkApiClasses />
+
+### Which key a class needs
+
+The last column says which key each class is meant for. It comes from the `x-access-level` of the endpoints, and the key is sent the same way for all of them: as the bearer token, whichever language you use (see [Get started](/docs/sdks/getting-started#2-make-an-api-key)).
+
+- **An organisation key** (`wdg_org_`) is made in the dashboard and acts as one workspace. Most endpoints take it.
+- **A partner key** (`wgt_prt_`) is for a platform that runs Widgetic for its own customers. The partner classes need one, or an organisation key made in your partner's home workspace.
+- **No key**: `PublicEmbedApi` is what a published widget calls from a visitor's browser. You seldom call it from a server: the [embed script](/docs/api/embedding) does it for you.
+
+[API keys](/docs/api-keys) compares the two kinds of key and says which calls of each class they can make. [Authentication](/docs/authentication#api-key-types-and-access-levels) lists the prefixes.
+
+## How a call is named
+
+A method is named after the operation id of its endpoint, written the way the language writes a name: `createWidget`, `create_widget`, `CreateWidget`. What differs is how each language takes the arguments. This is the call that creates a widget, in each of them:
+
+<SdkCallNaming />
+
+A path or query parameter is an argument, and so is a header that the endpoint takes: `Idempotency-Key` becomes `idempotencyKey`, and a partner's `X-Managed-User-Id` becomes `xManagedUserId`, in the case of each language. The body is an argument too, under the name of its model.
+
+To find the call for an endpoint, open it in the [API reference](/api-reference/introduction) and pick your language in the code sample. The samples are built from the libraries' own signatures, so a name you copy from one exists.
+
+## Public embed routes
+
+The routes behind the embed script are at `https://api.widgetic.com/embed`, and the libraries default to an address that ends in `/v1`. Build `PublicEmbedApi` with the API address without it. The samples of those endpoints in the API reference do this for each language. In TypeScript:
+
+```typescript
+import { Configuration, PublicEmbedApi } from '@widgetic/api-sdk-ts';
+
+const publicEmbedApi = new PublicEmbedApi(new Configuration({ basePath: 'https://api.widgetic.com' }));
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Requests and errors" icon="triangle-exclamation" href="/docs/sdks/requests-and-errors">
+    Page through a list, create something once, and handle an error
+  </Card>
+  <Card title="Managed users" icon="users" href="/docs/partners/managed-users">
+    The calls a partner makes for its customers
+  </Card>
+</CardGroup>

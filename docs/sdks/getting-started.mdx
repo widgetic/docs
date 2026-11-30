@@ -1,0 +1,204 @@
+---
+title: Get started with an SDK
+sidebarTitle: Get started
+description: Install a Widgetic library, set your API key and make a first call in TypeScript, Python, Go, Java, C#, Ruby or PHP
+---
+
+import SdkInstall from '/snippets/sdk-install.mdx';
+import SdkFirstCall from '/snippets/sdk-first-call.mdx';
+
+This page takes you from nothing to a first call. Pick your language in any tab: every example on the SDK pages follows it.
+
+## 1. Install the library
+
+<SdkInstall />
+
+What each library needs, and the version you get, is in [The libraries](/docs/sdks/overview#the-libraries). The Bash library is one script, not a package: its [README](https://github.com/widgetic/api-sdk-bash) says how to install it.
+
+## 2. Make an API key
+
+Open your workspace in the [dashboard](https://app.widgetic.com), go to **Settings → API keys** and make a key. It starts with `wdg_org_`, and it works in the workspace it was made in. Keep it in an environment variable, so it never lands in your code or your repository:
+
+```bash
+export WIDGETIC_API_KEY=wdg_org_your_api_key_here
+```
+
+<Note>
+  Platforms that run Widgetic for their own customers use a second kind of key, a partner key. It is sent the same way. See [API keys](/docs/api-keys) for the two kinds, and [API classes](/docs/sdks/api-classes#which-key-a-class-needs) for the classes that need a partner key.
+</Note>
+
+## 3. Make a first call
+
+This lists the widgets your workspace owns, one page of 20. A new workspace has none yet, so the list can be empty.
+
+<SdkFirstCall />
+
+<Note>
+  The Java samples use `var` and text blocks, so they need Java 15 or later. The library itself runs on Java 8.
+</Note>
+
+The call returns what the API sends: `success`, `data` and, for a list, `meta`. See [Pagination](/api-reference/pagination#response-format) for the shape. If the call fails instead, read [Requests and errors](/docs/sdks/requests-and-errors#handle-errors).
+
+## Set the address and a timeout
+
+A library sends every call to `https://api.widgetic.com/v1`, so there is nothing to set. Two things are worth setting in a service: a timeout, because the default comes from each language's HTTP client and some wait for ever, and the key, read from the environment as above. Here both are set, with the address spelled out:
+
+<CodeGroup>
+
+```typescript TypeScript
+import { Configuration, WidgetsApi } from '@widgetic/api-sdk-ts';
+
+const configuration = new Configuration({
+  basePath: 'https://api.widgetic.com/v1', // the default
+  accessToken: process.env.WIDGETIC_API_KEY,
+});
+const widgetsApi = new WidgetsApi(configuration);
+
+// Stop waiting after 10 seconds: the second argument of every call goes to fetch
+const result = await widgetsApi.getWidgets({ page: 1, size: 20 }, { signal: AbortSignal.timeout(10_000) });
+console.log(result.data.length);
+```
+
+```python Python
+import os
+
+import api_sdk_py
+
+configuration = api_sdk_py.Configuration(
+    host="https://api.widgetic.com/v1",  # the default
+    access_token=os.environ["WIDGETIC_API_KEY"],
+)
+
+with api_sdk_py.ApiClient(configuration) as api_client:
+    widgets_api = api_sdk_py.WidgetsApi(api_client)
+
+    # Stop waiting after 10 seconds
+    result = widgets_api.get_widgets(page=1, size=20, _request_timeout=10)
+    print(len(result.data))
+```
+
+```go Go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"time"
+
+	widgetic "github.com/widgetic/api-sdk-go"
+)
+
+func main() {
+	configuration := widgetic.NewConfiguration()
+	configuration.Servers = widgetic.ServerConfigurations{{URL: "https://api.widgetic.com/v1"}} // the default
+	configuration.HTTPClient = &http.Client{Timeout: 10 * time.Second}                          // the default waits for ever
+
+	client := widgetic.NewAPIClient(configuration)
+	ctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv("WIDGETIC_API_KEY"))
+
+	result, _, err := client.WidgetsAPI.GetWidgets(ctx).Page(1).Size(20).Execute()
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(len(result.Data))
+}
+```
+
+```java Java
+import com.widgetic.api.ApiClient;
+import com.widgetic.api.ApiException;
+import com.widgetic.api.Configuration;
+import com.widgetic.api.api.WidgetsApi;
+
+public class Configure {
+    public static void main(String[] args) throws ApiException {
+        ApiClient client = Configuration.getDefaultApiClient();
+        client.setBasePath("https://api.widgetic.com/v1"); // the default
+        client.setBearerToken(System.getenv("WIDGETIC_API_KEY"));
+        client.setConnectTimeout(10_000); // milliseconds
+        client.setReadTimeout(10_000);
+
+        WidgetsApi widgetsApi = new WidgetsApi(client);
+
+        var result = widgetsApi.getWidgets(1, 20, null, null, null);
+        System.out.println(result.getData().size());
+    }
+}
+```
+
+```csharp C#
+using System;
+using Widgetic.ApiSdk.Cs.Api;
+using Widgetic.ApiSdk.Cs.Client;
+
+var configuration = new Configuration
+{
+    BasePath = "https://api.widgetic.com/v1", // the default
+    AccessToken = Environment.GetEnvironmentVariable("WIDGETIC_API_KEY")!,
+    Timeout = 10_000, // milliseconds
+};
+var widgetsApi = new WidgetsApi(configuration);
+
+var result = widgetsApi.GetWidgets(page: 1, size: 20);
+Console.WriteLine(result.Data.Count);
+```
+
+```ruby Ruby
+require 'api-sdk-rb'
+
+ApiSdkRb.configure do |config|
+  config.access_token = ENV['WIDGETIC_API_KEY']
+  config.scheme = 'https'          # the default
+  config.host = 'api.widgetic.com' # the default
+  config.base_path = '/v1'         # the default
+  config.timeout = 10              # seconds; the default, 0, waits for ever
+end
+
+widgets_api = ApiSdkRb::WidgetsApi.new
+result = widgets_api.get_widgets(page: 1, size: 20)
+puts result.data.length
+```
+
+```php PHP
+<?php
+
+require_once __DIR__ . '/vendor/autoload.php';
+
+use GuzzleHttp\Client;
+use WidgeticApi\Api\WidgetsApi;
+use WidgeticApi\Configuration;
+
+$config = Configuration::getDefaultConfiguration()
+    ->setHost('https://api.widgetic.com/v1') // the default
+    ->setAccessToken(getenv('WIDGETIC_API_KEY'));
+
+// Any Guzzle client works: this one gives up after 10 seconds
+$widgetsApi = new WidgetsApi(new Client(['timeout' => 10]), $config);
+
+$result = $widgetsApi->getWidgets(page: 1, size: 20);
+echo count($result->getData()), PHP_EOL;
+```
+
+</CodeGroup>
+
+A few classes live outside `/v1`. The public embed routes (`PublicEmbedApi`) answer at `https://api.widgetic.com/embed`, so the samples of that class set the address to `https://api.widgetic.com`.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Requests and errors" icon="triangle-exclamation" href="/docs/sdks/requests-and-errors">
+    Page through a list, create something safely, and handle a failed call
+  </Card>
+  <Card title="API classes" icon="cubes" href="/docs/sdks/api-classes">
+    Find the class and the method for an endpoint
+  </Card>
+  <Card title="Authentication" icon="key" href="/docs/authentication">
+    The kinds of key, and limiting what a key can do
+  </Card>
+  <Card title="API reference" icon="code" href="/api-reference/introduction">
+    Every endpoint, with a sample in your language
+  </Card>
+</CardGroup>

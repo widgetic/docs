@@ -1,0 +1,118 @@
+{
+  "_comment": "What the SDK pages of the docs say about each package. The names and registries are the ones the gateway gives the packages when it generates and publishes them (package.json generate-sdk-* scripts, scripts/publish-public-sdks.sh); npm run check-sdk-docs-drift compares them when the gateway is checked out. The versions are not here: npm run sync-sdk-docs reads them from the registries into openapi/sdk-registry.json.",
+  "languageOrder": [
+    "typescript",
+    "python",
+    "go",
+    "java",
+    "csharp",
+    "ruby",
+    "php"
+  ],
+  "sdks": [
+    {
+      "id": "typescript",
+      "label": "TypeScript",
+      "registry": "npm",
+      "packageName": "@widgetic/api-sdk-ts",
+      "registryUrl": "https://www.npmjs.com/package/@widgetic/api-sdk-ts",
+      "installCommand": "npm install @widgetic/api-sdk-ts",
+      "installLanguage": "bash",
+      "importName": "@widgetic/api-sdk-ts",
+      "requirement": "Node.js 18 or later",
+      "requirementEvidence": "on Node.js 18, 20 and 22; Node.js 16 fails because it has no built-in `fetch`.",
+      "requirementVerifiedWith": "3.0.0"
+    },
+    {
+      "id": "python",
+      "label": "Python",
+      "registry": "PyPI",
+      "packageName": "api-sdk-py",
+      "registryUrl": "https://pypi.org/project/api-sdk-py/",
+      "installCommand": "pip install api-sdk-py",
+      "installLanguage": "bash",
+      "importName": "api_sdk_py",
+      "requirementWhenNotDeclared": "Python 3.7 or later",
+      "requirementNote": "The package declares no Python version: the table shows what its README asks for, which the package does not enforce."
+    },
+    {
+      "id": "go",
+      "label": "Go",
+      "registry": "Go modules",
+      "packageName": "github.com/widgetic/api-sdk-go",
+      "registryUrl": "https://pkg.go.dev/github.com/widgetic/api-sdk-go",
+      "installCommand": "go get github.com/widgetic/api-sdk-go",
+      "installLanguage": "bash",
+      "importName": "github.com/widgetic/api-sdk-go",
+      "ownVersionLine": true
+    },
+    {
+      "id": "java",
+      "label": "Java",
+      "registry": "Maven Central",
+      "packageName": "com.widgetic:api-sdk-java",
+      "registryUrl": "https://central.sonatype.com/artifact/com.widgetic/api-sdk-java",
+      "installLanguage": "xml",
+      "importName": "com.widgetic.api"
+    },
+    {
+      "id": "csharp",
+      "label": "C#",
+      "registry": "NuGet",
+      "packageName": "Widgetic.ApiSdk.Cs",
+      "registryUrl": "https://www.nuget.org/packages/Widgetic.ApiSdk.Cs",
+      "installCommand": "dotnet add package Widgetic.ApiSdk.Cs",
+      "installLanguage": "bash",
+      "importName": "Widgetic.ApiSdk.Cs"
+    },
+    {
+      "id": "ruby",
+      "label": "Ruby",
+      "registry": "RubyGems",
+      "packageName": "api-sdk-rb",
+      "registryUrl": "https://rubygems.org/gems/api-sdk-rb",
+      "installCommand": "gem install api-sdk-rb",
+      "installLanguage": "bash",
+      "importName": "api-sdk-rb"
+    },
+    {
+      "id": "php",
+      "label": "PHP",
+      "registry": "Packagist",
+      "packageName": "widgetic/api-sdk-php",
+      "registryUrl": "https://packagist.org/packages/widgetic/api-sdk-php",
+      "installCommand": "composer require widgetic/api-sdk-php",
+      "installLanguage": "bash",
+      "importName": "WidgeticApi"
+    },
+    {
+      "id": "bash",
+      "label": "Bash",
+      "registry": "GitHub",
+      "packageName": "widgetic/api-sdk-bash",
+      "registryUrl": "https://github.com/widgetic/api-sdk-bash",
+      "installCommand": "git clone https://github.com/widgetic/api-sdk-bash.git",
+      "installLanguage": "bash",
+      "importName": "client.sh",
+      "requirementWhenNotDeclared": "Bash 4.3 or later, and curl",
+      "requirementNote": "The client is one script, not a package: the table shows what the script checks for (Bash 4.3) and uses (curl)."
+    }
+  ],
+  "toolPackages": [
+    {
+      "packageName": "@widgetic/embed-sdk",
+      "purpose": "Shows published widgets on a page, from a project that bundles its own JavaScript",
+      "href": "/docs/api/embedding#use-the-npm-package"
+    },
+    {
+      "packageName": "@widgetic/ui-sdk",
+      "purpose": "Puts Widgetic's editors in your own page (Preview)",
+      "href": "/docs/partners/ui-components"
+    },
+    {
+      "packageName": "@widgetic/cli",
+      "purpose": "The `widgetic` command line",
+      "href": "/docs/cli/getting-started"
+    }
+  ]
+}

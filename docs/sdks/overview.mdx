@@ -1,0 +1,69 @@
+---
+title: SDKs
+sidebarTitle: Overview
+description: The Widgetic libraries for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash, what each one needs, how its version is numbered, and which tool to pick for the job
+---
+
+import SdkVersions from '/snippets/sdk-versions.mdx';
+import SdkToolPackages from '/snippets/sdk-tool-packages.mdx';
+
+Widgetic publishes a library for the API in eight languages. Each one is generated from the same [OpenAPI description](/openapi/widgetic-api-public.json) as the [API reference](/api-reference/introduction), so every public endpoint is a method with the same name and the same arguments in every language, and an answer has the same shape.
+
+<Warning>
+  A library holds your API key, so use it on a server, in a script or in a build, and never in a web page or in an app you give to others. To show a widget on a page you need no key: use the [embed script](/docs/api/embedding).
+</Warning>
+
+## The libraries
+
+<SdkVersions />
+
+To install one and make a first call, go to [Get started](/docs/sdks/getting-started).
+
+## How versions work
+
+- **Python, Java, C#, Ruby, PHP and Bash** are generated and published in the same release, and share one version number.
+- **Go** takes its version from the tags of its repository and stays on 1.x, because a Go module changes its import path when it reaches 2.0. Its number does not have to match the others.
+- **TypeScript** is numbered on its own, and its number is chosen when it is released. It is not the number of the other languages.
+
+Lock the version your project uses, so an update is something you do and not something that happens: a lock file (`package-lock.json`, `go.sum`, `Gemfile.lock`, `composer.lock`), `==` in a pip requirements file, or an exact `<version>` in Maven. A new release follows the API: it can add calls, and it can change the arguments of one, so read the [changelog](/docs/reference/changelog) before you update.
+
+## When a version is too old
+
+The API refuses a call from a version of the TypeScript library, or of the [CLI](/docs/cli/getting-started), that it no longer supports, with `426 Upgrade Required`. These clients say which version they are in a header, and the API compares it with the oldest one it still serves. The answer is the usual [error envelope](/api-reference/errors#client-version-errors-426): `code` is `UPGRADE_REQUIRED`, and `details` holds `sdk`, `currentVersion`, `minimumVersion` and `upgradeCommand`. Update the package, and send the call again.
+
+The API does not make this check for the other languages, or for a call you send yourself.
+
+## Pick the right tool
+
+| You want to | Use |
+| :-- | :-- |
+| Call the API from your own server, in your own language | A library from this page |
+| Call the API from a shell script, a terminal or a CI job | The [CLI](/docs/cli/getting-started), or the Bash library |
+| Let an AI agent build and publish widgets | The [MCP server](/docs/agents/overview) |
+| Show a published widget on a page | The [embed script](/docs/api/embedding) |
+| Put Widgetic's editors in your own product | The [UI SDK](/docs/partners/ui-components) |
+| Be told when something happens | [Webhooks and events](/docs/webhooks/overview) |
+| Call the API from a language we do not publish for | Plain HTTPS: every endpoint in the [API reference](/api-reference/introduction) has a cURL sample, and the [OpenAPI description](/openapi/widgetic-api-public.json) feeds a generator of your own |
+
+## Other packages
+
+<SdkToolPackages />
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Get started" icon="rocket" href="/docs/sdks/getting-started">
+    Install a library, set your key and make a first call
+  </Card>
+  <Card title="Requests and errors" icon="triangle-exclamation" href="/docs/sdks/requests-and-errors">
+    Paging, safe retries, and what to catch in each language
+  </Card>
+  <Card title="API classes" icon="cubes" href="/docs/sdks/api-classes">
+    Which class holds which calls, and how a call is named
+  </Card>
+  <Card title="API reference" icon="code" href="/api-reference/introduction">
+    Every endpoint, with samples in cURL, seven languages and the CLI
+  </Card>
+</CardGroup>
+
+A library is missing a call, or does something this page does not say? Write to [support@widgetic.com](mailto:support@widgetic.com) with the name and the version of the library.
