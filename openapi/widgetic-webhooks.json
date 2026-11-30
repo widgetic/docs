@@ -1,0 +1,3151 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Widgetic events",
+    "version": "1.0.0",
+    "description": "The calls Widgetic makes to your server: the events a partner account is told about, and the events and the verification call of MCP Events. Every call is signed as Standard Webhooks, with the headers `webhook-id`, `webhook-timestamp` and `webhook-signature`. See https://docs.widgetic.com/docs/webhooks/overview."
+  },
+  "tags": [
+    {
+      "name": "Payments",
+      "description": "Invoices and payments: the invoice of a billing period, and the ones you ask for to buy extra credits."
+    },
+    {
+      "name": "Credit limits",
+      "description": "Your credits running low, and a customer of yours using all of its monthly credits."
+    },
+    {
+      "name": "Account status",
+      "description": "Your partner account being activated, paused or resumed."
+    },
+    {
+      "name": "Storage",
+      "description": "Your storage destination failing its check."
+    },
+    {
+      "name": "Customer activity",
+      "description": "What your managed users do: compositions, widgets, uploads, entries and workflows. These events go to your webhook only: they are not emailed and not listed in your dashboard."
+    },
+    {
+      "name": "MCP events",
+      "description": "The calls Widgetic makes to the address you gave to `events/subscribe`. They are in preview."
+    }
+  ],
+  "webhooks": {
+    "invoice.issued": {
+      "post": {
+        "operationId": "invoiceIssued",
+        "summary": "Invoice issued",
+        "description": "Widgetic issued an invoice to you.\n\nIt is the invoice of a billing period, or one you asked for to buy extra credits: `purpose` says which. See [Credits and billing](/docs/partners/credits-billing).\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `invoice.issued`.",
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "invoice.issued"
+                    ],
+                    "description": "The type of the event. Here always `invoice.issued`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/InvoiceEventData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "invoice.issued",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "invoiceNumber": "TEST-0001",
+                  "subtotal": 100,
+                  "taxAmount": 19,
+                  "total": 119,
+                  "currency": "EUR",
+                  "dueDate": "2026-11-15T00:00:00.000Z",
+                  "hostedInvoiceUrl": "https://example.com/widgetic/invoices/TEST-0001",
+                  "purpose": "contract"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "invoice.due_soon": {
+      "post": {
+        "operationId": "invoiceDueSoon",
+        "summary": "Invoice due soon",
+        "description": "An invoice is due in three days, or today, and is not paid yet.\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `invoice.due_soon`.",
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "invoice.due_soon"
+                    ],
+                    "description": "The type of the event. Here always `invoice.due_soon`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/InvoiceDueSoonData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "invoice.due_soon",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "invoiceNumber": "TEST-0001",
+                  "subtotal": 100,
+                  "taxAmount": 19,
+                  "total": 119,
+                  "currency": "EUR",
+                  "dueDate": "2026-11-15T00:00:00.000Z",
+                  "hostedInvoiceUrl": "https://example.com/widgetic/invoices/TEST-0001",
+                  "purpose": "contract",
+                  "daysUntilDue": 3
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "invoice.overdue": {
+      "post": {
+        "operationId": "invoiceOverdue",
+        "summary": "Invoice overdue",
+        "description": "An invoice is unpaid three, seven and fourteen days after its due date.\n\nFor an invoice of your contract, your account is stopped from the day after the due date: you are told with `partner.paused`.\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `invoice.overdue`.",
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "invoice.overdue"
+                    ],
+                    "description": "The type of the event. Here always `invoice.overdue`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/InvoiceOverdueData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "invoice.overdue",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "invoiceNumber": "TEST-0001",
+                  "subtotal": 100,
+                  "taxAmount": 19,
+                  "total": 119,
+                  "currency": "EUR",
+                  "dueDate": "2026-11-15T00:00:00.000Z",
+                  "hostedInvoiceUrl": "https://example.com/widgetic/invoices/TEST-0001",
+                  "purpose": "contract",
+                  "daysOverdue": 3
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "invoice.paid": {
+      "post": {
+        "operationId": "invoicePaid",
+        "summary": "Payment received",
+        "description": "An invoice was paid, by you or by an administrator on your behalf.\n\nThe invoice may have been paid by you, or by Widgetic on your behalf (a bank transfer, for example).\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `invoice.paid`.",
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "invoice.paid"
+                    ],
+                    "description": "The type of the event. Here always `invoice.paid`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/InvoicePaidData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "invoice.paid",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "invoiceNumber": "TEST-0001",
+                  "subtotal": 100,
+                  "taxAmount": 19,
+                  "total": 119,
+                  "currency": "EUR",
+                  "dueDate": "2026-11-15T00:00:00.000Z",
+                  "hostedInvoiceUrl": "https://example.com/widgetic/invoices/TEST-0001",
+                  "purpose": "contract",
+                  "paidAt": "2026-11-10T09:30:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "invoice.failed": {
+      "post": {
+        "operationId": "invoiceFailed",
+        "summary": "Payment failed",
+        "description": "A payment for an invoice did not go through. The invoice stays open and can be paid again.\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `invoice.failed`.",
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "invoice.failed"
+                    ],
+                    "description": "The type of the event. Here always `invoice.failed`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/InvoiceFailedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "invoice.failed",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "invoiceNumber": "TEST-0001",
+                  "subtotal": 100,
+                  "taxAmount": 19,
+                  "total": 119,
+                  "currency": "EUR",
+                  "dueDate": "2026-11-15T00:00:00.000Z",
+                  "hostedInvoiceUrl": "https://example.com/widgetic/invoices/TEST-0001",
+                  "purpose": "contract",
+                  "reason": "Your card was declined."
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "credits.low": {
+      "post": {
+        "operationId": "creditsLow",
+        "summary": "Credits running low",
+        "description": "The credits of your account are running out, or have run out.\n\nIt is emailed when you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `credits.low`.",
+        "tags": [
+          "Credit limits"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "credits.low"
+                    ],
+                    "description": "The type of the event. Here always `credits.low`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/CreditsLowData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "credits.low",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "band": "low",
+                  "balance": 80,
+                  "threshold": 100
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "credits.managed_user_cap_reached": {
+      "post": {
+        "operationId": "creditsManagedUserCapReached",
+        "summary": "Managed user reached its monthly credits",
+        "description": "One of your managed users used its monthly credit allowance and a request was refused. Told once per managed user each month.\n\nThe cap is the one you set with `PUT /managed-users/{id}/limits`. The event is told again in the same month only if you change the customer's cap and the customer reaches the new one.\n\nThe request that was refused is still refused, with the same `402`, whether or not you have a webhook. If you set your address after a customer reached its cap, you may not be told about that customer until next month.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `credits.managed_user_cap_reached`.",
+        "tags": [
+          "Credit limits"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "credits.managed_user_cap_reached"
+                    ],
+                    "description": "The type of the event. Here always `credits.managed_user_cap_reached`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/ManagedUserCapReachedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "credits.managed_user_cap_reached",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "monthlyCredits": 500,
+                  "creditsUsed": 500,
+                  "resetsAt": "2026-12-01T00:00:00.000Z",
+                  "reachedAt": "2026-11-10T09:30:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "partner.activated": {
+      "post": {
+        "operationId": "partnerActivated",
+        "summary": "Account activated",
+        "description": "Widgetic activated your partner account.\n\nSee [Account status](/docs/partners/account-status).\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `partner.activated`.",
+        "tags": [
+          "Account status"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "partner.activated"
+                    ],
+                    "description": "The type of the event. Here always `partner.activated`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/PartnerStandingData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "partner.activated",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "status": "active",
+                  "previousStatus": "inactive",
+                  "reason": null
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "partner.paused": {
+      "post": {
+        "operationId": "partnerPaused",
+        "summary": "Account paused",
+        "description": "Your partner account was stopped, because Widgetic paused (suspended) it or because an invoice is past its due date and unpaid: your customers cannot see your widgets or make new ones.\n\nA stop for an unpaid invoice has `status` set to `payment_arrears`. See [Account status](/docs/partners/account-status).\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `partner.paused`.",
+        "tags": [
+          "Account status"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "partner.paused"
+                    ],
+                    "description": "The type of the event. Here always `partner.paused`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/PartnerStandingData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "partner.paused",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "status": "suspended",
+                  "previousStatus": "active",
+                  "reason": "An invoice is overdue."
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "partner.resumed": {
+      "post": {
+        "operationId": "partnerResumed",
+        "summary": "Account resumed",
+        "description": "Your partner account is active again, after Widgetic resumed it from a pause or after the overdue invoice was settled.\n\nThe one that ends a stop for an unpaid invoice has `previousStatus` set to `payment_arrears`. See [Account status](/docs/partners/account-status).\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `partner.resumed`.",
+        "tags": [
+          "Account status"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "partner.resumed"
+                    ],
+                    "description": "The type of the event. Here always `partner.resumed`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/PartnerStandingData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "partner.resumed",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "status": "active",
+                  "previousStatus": "suspended",
+                  "reason": null
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "storage.check_failed": {
+      "post": {
+        "operationId": "storageCheckFailed",
+        "summary": "Storage check failed",
+        "description": "Your storage destination failed its check, so files cannot be kept there.\n\nYou are told at most once a day, however often you run the check. See [Storage](/docs/partners/storage).\n\nIt is emailed when you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `storage.check_failed`.",
+        "tags": [
+          "Storage"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "storage.check_failed"
+                    ],
+                    "description": "The type of the event. Here always `storage.check_failed`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/StorageCheckFailedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "storage.check_failed",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "reason": "The bucket could not be reached with the saved credentials.",
+                  "checkedAt": "2026-11-10T09:30:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "composition.created": {
+      "post": {
+        "operationId": "compositionCreated",
+        "summary": "Composition created",
+        "description": "A composition was created for one of your managed users.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `composition.created`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "composition.created"
+                    ],
+                    "description": "The type of the event. Here always `composition.created`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/CompositionCreatedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "composition.created",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "compositionId": "11111111-1111-4111-8111-111111111111",
+                  "widgetId": "33333333-3333-4333-8333-333333333333",
+                  "name": "Customer rating page",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "createdAt": "2026-11-10T09:30:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "composition.updated": {
+      "post": {
+        "operationId": "compositionUpdated",
+        "summary": "Composition saved",
+        "description": "A composition belonging to one of your managed users was saved. Told for the first save in each five minutes, for each composition.\n\nIt is told for the **first save** of a composition in each five minutes, so one composition is told at most 12 times an hour, whatever the number of saves. It does not carry the content: read the composition for its current state. Changing only the status of a composition is not a save.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `composition.updated`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "composition.updated"
+                    ],
+                    "description": "The type of the event. Here always `composition.updated`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/CompositionUpdatedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "composition.updated",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "compositionId": "11111111-1111-4111-8111-111111111111",
+                  "widgetId": "33333333-3333-4333-8333-333333333333",
+                  "name": "Customer rating page",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "contentVersion": 7,
+                  "savedAt": "2026-11-10T09:45:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "widget.published": {
+      "post": {
+        "operationId": "widgetPublished",
+        "summary": "Widget published",
+        "description": "A widget belonging to one of your managed users was published.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `widget.published`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "widget.published"
+                    ],
+                    "description": "The type of the event. Here always `widget.published`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/WidgetPublishedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "widget.published",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "widgetId": "33333333-3333-4333-8333-333333333333",
+                  "name": "Customer rating widget",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "version": 1,
+                  "publishedAt": "2026-11-10T09:30:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "upload.created": {
+      "post": {
+        "operationId": "uploadCreated",
+        "summary": "Upload created",
+        "description": "A file upload for one of your managed users finished.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `upload.created`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "upload.created"
+                    ],
+                    "description": "The type of the event. Here always `upload.created`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/UploadCreatedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "upload.created",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "uploadId": "44444444-4444-4444-8444-444444444444",
+                  "name": "logo.png",
+                  "mimeType": "image/png",
+                  "sizeBytes": 20480,
+                  "address": "https://example.com/widgetic/uploads/logo.png",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "purpose": null,
+                  "createdAt": "2026-11-10T09:30:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "entry.created": {
+      "post": {
+        "operationId": "entryCreated",
+        "summary": "Entry created",
+        "description": "A visitor saved an entry in one of your managed users' compositions.\n\nIt carries none of the values the visitor entered: read those with the entries routes.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `entry.created`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "entry.created"
+                    ],
+                    "description": "The type of the event. Here always `entry.created`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/EntryCreatedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "entry.created",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "compositionId": "11111111-1111-4111-8111-111111111111",
+                  "table": "submissions",
+                  "entryId": "1042",
+                  "createdAt": "2026-11-10T09:30:00.000Z",
+                  "context": {
+                    "page": "checkout",
+                    "locale": "en"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "workflow.created": {
+      "post": {
+        "operationId": "workflowCreated",
+        "summary": "Workflow created",
+        "description": "A workflow was created for one of your managed users: new, copied from another of theirs, or started from one of your starting points (presetKey says which).\n\nIt is told for a copy of a workflow too. See [Workflows](/docs/partners/workflows).\n\nThe workflow events are about the workflows your customers make, with the Workflows screen in an editor session or with your key and their header. A workflow you make yourself, in your own account, is not told, and neither is a save or a read. They carry the ids and the names, and none of the workflow's blocks.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `workflow.created`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "workflow.created"
+                    ],
+                    "description": "The type of the event. Here always `workflow.created`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/WorkflowCreatedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "workflow.created",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "workflowId": "55555555-5555-4555-8555-555555555555",
+                  "name": "Welcome series",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "createdAt": "2026-11-10T09:30:00.000Z",
+                  "presetKey": "welcome-series"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "workflow.published": {
+      "post": {
+        "operationId": "workflowPublished",
+        "summary": "Workflow published",
+        "description": "A workflow belonging to one of your managed users was published as a new version. A paused workflow stays paused.\n\nIt carries no graph: read the workflow for what that version holds.\n\nThe workflow events are about the workflows your customers make, with the Workflows screen in an editor session or with your key and their header. A workflow you make yourself, in your own account, is not told, and neither is a save or a read. They carry the ids and the names, and none of the workflow's blocks.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `workflow.published`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "workflow.published"
+                    ],
+                    "description": "The type of the event. Here always `workflow.published`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/WorkflowPublishedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "workflow.published",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "workflowId": "55555555-5555-4555-8555-555555555555",
+                  "name": "Welcome series",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "versionId": "66666666-6666-4666-8666-666666666666",
+                  "versionNumber": 1,
+                  "publishedAt": "2026-11-10T09:45:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "workflow.state_changed": {
+      "post": {
+        "operationId": "workflowStateChanged",
+        "summary": "Workflow state changed",
+        "description": "A workflow belonging to one of your managed users was paused, resumed, archived or unarchived.\n\nThe workflow events are about the workflows your customers make, with the Workflows screen in an editor session or with your key and their header. A workflow you make yourself, in your own account, is not told, and neither is a save or a read. They carry the ids and the names, and none of the workflow's blocks.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `workflow.state_changed`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "workflow.state_changed"
+                    ],
+                    "description": "The type of the event. Here always `workflow.state_changed`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/WorkflowStateChangedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "workflow.state_changed",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "workflowId": "55555555-5555-4555-8555-555555555555",
+                  "name": "Welcome series",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "action": "pause",
+                  "previousStatus": "live",
+                  "status": "paused",
+                  "changedAt": "2026-11-10T10:00:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "workflow.deleted": {
+      "post": {
+        "operationId": "workflowDeleted",
+        "summary": "Workflow deleted",
+        "description": "A workflow belonging to one of your managed users was deleted, in whatever state it was, with its versions and counts.\n\nA deleted workflow can no longer be read, so the event says which one it was and the state it was in. Drop what you kept about it.\n\nThe workflow events are about the workflows your customers make, with the Workflows screen in an editor session or with your key and their header. A workflow you make yourself, in your own account, is not told, and neither is a save or a read. They carry the ids and the names, and none of the workflow's blocks.\n\nIt goes to your webhook only: it is not emailed and not listed in your dashboard. Your webhook is sent it when `webhookEvents` is `null` or lists `workflow.deleted`.",
+        "tags": [
+          "Customer activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "workflow.deleted"
+                    ],
+                    "description": "The type of the event. Here always `workflow.deleted`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/WorkflowDeletedData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "workflow.deleted",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "workflowId": "55555555-5555-4555-8555-555555555555",
+                  "name": "Welcome series",
+                  "managedUserId": "22222222-2222-4222-8222-222222222222",
+                  "externalId": "customer-42",
+                  "previousStatus": "paused",
+                  "deletedAt": "2026-11-10T10:15:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
+    "submission.created": {
+      "post": {
+        "operationId": "submissionCreated",
+        "summary": "Submission created",
+        "description": "A visitor sent a new entry (a vote, an RSVP, a form answer) into a published Widgetic widget that keeps entries. The event says that an entry arrived and in which table, not what it contains: read the entries with get_widget_data.\n\nThe event says that an entry arrived and in which table, never what it holds: what a visitor typed is untrusted text, and an event may be handed to a model without a person reading it first. Read the entries with the `get_widget_data` tool.\n\nThis event is part of MCP Events, in preview: see [MCP events](/docs/webhooks/mcp-events).\n\nIt is sent to the address you gave to `events/subscribe` for the widget (and the table) you subscribed to, and to no other.",
+        "tags": [
+          "MCP events"
+        ],
+        "x-mint": {
+          "metadata": {
+            "tag": "Preview"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/McpWebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/McpSubscriptionId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "eventId",
+                  "name",
+                  "timestamp",
+                  "data",
+                  "cursor"
+                ],
+                "properties": {
+                  "eventId": {
+                    "type": "string",
+                    "description": "The id of the event: the same as the `webhook-id` header, and the same on every try and every replay."
+                  },
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "submission.created"
+                    ],
+                    "description": "The name of the event."
+                  },
+                  "timestamp": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the entry arrived."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/SubmissionCreatedData"
+                  },
+                  "cursor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Where this event is in the log of events. Save the latest one you handled and send it back as `cursor` to `events/subscribe` or `events/poll` to get what came after. `null` when the event was not logged: it cannot be fetched again."
+                  }
+                }
+              },
+              "example": {
+                "eventId": "evt_7b1d4f0a9c2e4d6f8a3b5c7d9e1f2a4b",
+                "name": "submission.created",
+                "timestamp": "2026-11-10T09:30:00.000Z",
+                "data": {
+                  "composition_id": "11111111-1111-4111-8111-111111111111",
+                  "table": "votes",
+                  "read_with": "get_widget_data",
+                  "entry_id": "42"
+                },
+                "cursor": "128"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short."
+          },
+          "410": {
+            "description": "Gone. The subscription is removed and nothing more is sent to this address."
+          },
+          "413": {
+            "description": "Payload too large. This delivery is not tried again; the subscription stays."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again after 2 seconds, 15 seconds and 1 minute 30 seconds. After 20 failed deliveries in a row the subscription is removed. See [MCP events](/docs/webhooks/mcp-events#deliveries)."
+          }
+        }
+      }
+    },
+    "verification": {
+      "post": {
+        "operationId": "subscriptionVerification",
+        "summary": "Subscription verification",
+        "description": "Before Widgetic delivers anything to a new address, it sends this call once and waits for your address to give the `challenge` back. It is signed like every other call. A subscription is made only when your answer is a `2xx` JSON body with the same `challenge`; otherwise `events/subscribe` fails with the code `-32015`.\n\nA success for the same address and secret is remembered for 10 minutes, so refreshing a subscription does not send it again at once.\n\nYour address has 5 seconds to answer.",
+        "tags": [
+          "MCP events"
+        ],
+        "x-mint": {
+          "metadata": {
+            "tag": "Preview"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/McpWebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/McpSubscriptionId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "challenge"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "verification"
+                    ],
+                    "description": "Always `verification`."
+                  },
+                  "challenge": {
+                    "type": "string",
+                    "description": "A random text for this call alone. Give it back unchanged."
+                  }
+                }
+              },
+              "example": {
+                "type": "verification",
+                "challenge": "r7Qm1h8n0Wc5Yt3bZk2Xv9LdPe4JaUoS"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The challenge, unchanged. Any other answer fails the subscription.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "challenge"
+                  ],
+                  "properties": {
+                    "challenge": {
+                      "type": "string",
+                      "description": "The `challenge` of the call, unchanged."
+                    }
+                  }
+                },
+                "example": {
+                  "challenge": "r7Qm1h8n0Wc5Yt3bZk2Xv9LdPe4JaUoS"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer in time: `events/subscribe` fails with the code `-32015` and no subscription is made."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "WebhookId": {
+        "name": "webhook-id",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The id of the call: the same as `id` in the body (`evt_` and 32 hexadecimal characters). It is the same on every try of one event, so keep the ids you handled and drop a repeat. A test event has an id that starts with `evt_test_`."
+      },
+      "WebhookTimestamp": {
+        "name": "webhook-timestamp",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "When the call was signed, in seconds since 1970. Refuse a call more than five minutes away from your clock."
+      },
+      "WebhookSignature": {
+        "name": "webhook-signature",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "One or more signatures, separated by a space: `v1,` and the base64 HMAC-SHA256 of `<webhook-id>.<webhook-timestamp>.<raw body>` under your secret. A second signature is there while a rotated secret overlaps. See [Verify signatures](/docs/webhooks/verify-signatures)."
+      },
+      "WidgeticEvent": {
+        "name": "x-widgetic-event",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The event type, the same as `type` in the body: it lets you route a call before you read it."
+      },
+      "McpWebhookId": {
+        "name": "webhook-id",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The id of the call. For an event it is the same as `eventId` in the body, and it is the same on every try and every replay: keep the ids you handled and drop a repeat. For the verification call it is a new `msg_verification_…` id."
+      },
+      "McpSubscriptionId": {
+        "name": "x-mcp-subscription-id",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The id of the subscription the call is for: `id` in the answer of `events/subscribe`."
+      }
+    },
+    "schemas": {
+      "InvoiceEventData": {
+        "type": "object",
+        "description": "What every invoice event says of the invoice. Amounts are in the invoice's currency, to the cent, and not in cents.",
+        "required": [
+          "invoiceNumber",
+          "subtotal",
+          "taxAmount",
+          "total",
+          "currency",
+          "dueDate",
+          "hostedInvoiceUrl"
+        ],
+        "properties": {
+          "invoiceNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number printed on the invoice, the one that names it in your invoice list."
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "The price, before tax."
+          },
+          "taxAmount": {
+            "type": "number",
+            "description": "The tax on it. Zero when there is none."
+          },
+          "total": {
+            "type": "number",
+            "description": "What you pay: the price and the tax."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The upper-case ISO 4217 code of the currency, such as `EUR`."
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the invoice is due, or `null` when it has no due date."
+          },
+          "hostedInvoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The page where the invoice is paid, or `null` when it has none."
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "contract",
+              "extra_credits"
+            ],
+            "description": "What the invoice is for. `contract` is what your agreement asks you to pay, the invoice of a billing period: left unpaid past its due day it stops your account. `extra_credits` is credits you chose to buy on top of the contract: it stops nothing when it is unpaid, the credits are simply not added until it is paid. An event told before this field existed has none, so read a missing one as `contract`."
+          }
+        }
+      },
+      "InvoiceDueSoonData": {
+        "type": "object",
+        "description": "The invoice, and how soon it is due.",
+        "required": [
+          "invoiceNumber",
+          "subtotal",
+          "taxAmount",
+          "total",
+          "currency",
+          "dueDate",
+          "hostedInvoiceUrl",
+          "daysUntilDue"
+        ],
+        "properties": {
+          "invoiceNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number printed on the invoice, the one that names it in your invoice list."
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "The price, before tax."
+          },
+          "taxAmount": {
+            "type": "number",
+            "description": "The tax on it. Zero when there is none."
+          },
+          "total": {
+            "type": "number",
+            "description": "What you pay: the price and the tax."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The upper-case ISO 4217 code of the currency, such as `EUR`."
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the invoice is due, or `null` when it has no due date."
+          },
+          "hostedInvoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The page where the invoice is paid, or `null` when it has none."
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "contract",
+              "extra_credits"
+            ],
+            "description": "What the invoice is for. `contract` is what your agreement asks you to pay, the invoice of a billing period: left unpaid past its due day it stops your account. `extra_credits` is credits you chose to buy on top of the contract: it stops nothing when it is unpaid, the credits are simply not added until it is paid. An event told before this field existed has none, so read a missing one as `contract`."
+          },
+          "daysUntilDue": {
+            "type": "integer",
+            "description": "Whole days from the reminder to the due date: three, or zero on the day it is due."
+          }
+        }
+      },
+      "InvoiceOverdueData": {
+        "type": "object",
+        "description": "The invoice, and how long it has been overdue.",
+        "required": [
+          "invoiceNumber",
+          "subtotal",
+          "taxAmount",
+          "total",
+          "currency",
+          "dueDate",
+          "hostedInvoiceUrl",
+          "daysOverdue"
+        ],
+        "properties": {
+          "invoiceNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number printed on the invoice, the one that names it in your invoice list."
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "The price, before tax."
+          },
+          "taxAmount": {
+            "type": "number",
+            "description": "The tax on it. Zero when there is none."
+          },
+          "total": {
+            "type": "number",
+            "description": "What you pay: the price and the tax."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The upper-case ISO 4217 code of the currency, such as `EUR`."
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the invoice is due, or `null` when it has no due date."
+          },
+          "hostedInvoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The page where the invoice is paid, or `null` when it has none."
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "contract",
+              "extra_credits"
+            ],
+            "description": "What the invoice is for. `contract` is what your agreement asks you to pay, the invoice of a billing period: left unpaid past its due day it stops your account. `extra_credits` is credits you chose to buy on top of the contract: it stops nothing when it is unpaid, the credits are simply not added until it is paid. An event told before this field existed has none, so read a missing one as `contract`."
+          },
+          "daysOverdue": {
+            "type": "integer",
+            "description": "Whole days since the due date: three, seven or fourteen."
+          }
+        }
+      },
+      "InvoicePaidData": {
+        "type": "object",
+        "description": "The invoice, and when it was paid.",
+        "required": [
+          "invoiceNumber",
+          "subtotal",
+          "taxAmount",
+          "total",
+          "currency",
+          "dueDate",
+          "hostedInvoiceUrl",
+          "paidAt"
+        ],
+        "properties": {
+          "invoiceNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number printed on the invoice, the one that names it in your invoice list."
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "The price, before tax."
+          },
+          "taxAmount": {
+            "type": "number",
+            "description": "The tax on it. Zero when there is none."
+          },
+          "total": {
+            "type": "number",
+            "description": "What you pay: the price and the tax."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The upper-case ISO 4217 code of the currency, such as `EUR`."
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the invoice is due, or `null` when it has no due date."
+          },
+          "hostedInvoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The page where the invoice is paid, or `null` when it has none."
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "contract",
+              "extra_credits"
+            ],
+            "description": "What the invoice is for. `contract` is what your agreement asks you to pay, the invoice of a billing period: left unpaid past its due day it stops your account. `extra_credits` is credits you chose to buy on top of the contract: it stops nothing when it is unpaid, the credits are simply not added until it is paid. An event told before this field existed has none, so read a missing one as `contract`."
+          },
+          "paidAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the payment was received, or `null` when the payment provider named no time."
+          }
+        }
+      },
+      "InvoiceFailedData": {
+        "type": "object",
+        "description": "The invoice, and why the payment did not go through.",
+        "required": [
+          "invoiceNumber",
+          "subtotal",
+          "taxAmount",
+          "total",
+          "currency",
+          "dueDate",
+          "hostedInvoiceUrl",
+          "reason"
+        ],
+        "properties": {
+          "invoiceNumber": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The number printed on the invoice, the one that names it in your invoice list."
+          },
+          "subtotal": {
+            "type": "number",
+            "description": "The price, before tax."
+          },
+          "taxAmount": {
+            "type": "number",
+            "description": "The tax on it. Zero when there is none."
+          },
+          "total": {
+            "type": "number",
+            "description": "What you pay: the price and the tax."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The upper-case ISO 4217 code of the currency, such as `EUR`."
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the invoice is due, or `null` when it has no due date."
+          },
+          "hostedInvoiceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "The page where the invoice is paid, or `null` when it has none."
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "contract",
+              "extra_credits"
+            ],
+            "description": "What the invoice is for. `contract` is what your agreement asks you to pay, the invoice of a billing period: left unpaid past its due day it stops your account. `extra_credits` is credits you chose to buy on top of the contract: it stops nothing when it is unpaid, the credits are simply not added until it is paid. An event told before this field existed has none, so read a missing one as `contract`."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the payment did not go through, in the card holder's words."
+          }
+        }
+      },
+      "CreditsLowData": {
+        "type": "object",
+        "description": "How much you can spend, and the level the warning was raised at.",
+        "required": [
+          "band",
+          "balance",
+          "threshold"
+        ],
+        "properties": {
+          "band": {
+            "type": "string",
+            "enum": [
+              "low",
+              "empty"
+            ],
+            "description": "`low` when what you can spend fell below the warning level, `empty` when nothing is left."
+          },
+          "balance": {
+            "type": "number",
+            "description": "What you can spend now: the credits you hold less the ones committed to a running job."
+          },
+          "threshold": {
+            "type": "number",
+            "description": "The level the warning was raised at."
+          }
+        }
+      },
+      "ManagedUserCapReachedData": {
+        "type": "object",
+        "description": "Which managed user used its monthly credits, and what it had.",
+        "required": [
+          "managedUserId",
+          "externalId",
+          "monthlyCredits",
+          "creditsUsed",
+          "resetsAt",
+          "reachedAt"
+        ],
+        "properties": {
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user that reached its cap."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "monthlyCredits": {
+            "type": "number",
+            "description": "The monthly allowance you set for the managed user, in credits."
+          },
+          "creditsUsed": {
+            "type": "number",
+            "description": "What the managed user had spent in the UTC month when the request was refused."
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the month ends and the counter starts again, so when the managed user can use credits again."
+          },
+          "reachedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The instant of the refusal that was told: the first one of the month."
+          }
+        }
+      },
+      "PartnerStandingData": {
+        "type": "object",
+        "description": "Where your account is now, where it was, and for a stop the reason.",
+        "required": [
+          "status",
+          "previousStatus",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "payment_arrears"
+            ],
+            "description": "Where your account is now. `suspended` is a pause made by Widgetic. `payment_arrears` is a stop caused by an unpaid invoice of your contract: nobody paused the account, and it comes back when the invoice is settled."
+          },
+          "previousStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "active",
+              "inactive",
+              "suspended",
+              "payment_arrears",
+              null
+            ],
+            "description": "Where it was before, or `null` when there was no earlier state. The `partner.resumed` that ends a stop for an unpaid invoice has `payment_arrears` here."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For a pause, the reason Widgetic wrote; for `payment_arrears`, a sentence that names the overdue invoice. `null` otherwise."
+          }
+        }
+      },
+      "StorageCheckFailedData": {
+        "type": "object",
+        "description": "Why the check of your storage failed.",
+        "required": [
+          "reason",
+          "checkedAt"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Why the check failed, in words that are safe to show. It never holds a key."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the check ran."
+          }
+        }
+      },
+      "CompositionCreatedData": {
+        "type": "object",
+        "description": "The composition that was created, and the managed user it belongs to.",
+        "required": [
+          "compositionId",
+          "widgetId",
+          "name",
+          "managedUserId",
+          "externalId",
+          "createdAt"
+        ],
+        "properties": {
+          "compositionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The composition that was created."
+          },
+          "widgetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The widget it is made from."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the composition."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belongs to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was created."
+          }
+        }
+      },
+      "CompositionUpdatedData": {
+        "type": "object",
+        "description": "The composition that was saved, and the managed user it belongs to.",
+        "required": [
+          "compositionId",
+          "widgetId",
+          "name",
+          "managedUserId",
+          "externalId",
+          "contentVersion",
+          "savedAt"
+        ],
+        "properties": {
+          "compositionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The composition that was saved."
+          },
+          "widgetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The widget it is made from."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the composition."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belongs to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "contentVersion": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The version of the composition's content after the save, or `null` when it could not be read."
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The save that was told: the first one of its five minutes."
+          }
+        }
+      },
+      "WidgetPublishedData": {
+        "type": "object",
+        "description": "The widget that was published, and the managed user it belongs to.",
+        "required": [
+          "widgetId",
+          "name",
+          "managedUserId",
+          "externalId",
+          "version",
+          "publishedAt"
+        ],
+        "properties": {
+          "widgetId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The widget that was published."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the widget."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belongs to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "version": {
+            "type": "integer",
+            "description": "The version that was published."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was published."
+          }
+        }
+      },
+      "UploadCreatedData": {
+        "type": "object",
+        "description": "The file that was uploaded, and the managed user it belongs to.",
+        "required": [
+          "uploadId",
+          "name",
+          "mimeType",
+          "sizeBytes",
+          "address",
+          "managedUserId",
+          "externalId",
+          "purpose",
+          "createdAt"
+        ],
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The upload."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the file."
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "The type of the file, such as `image/png`."
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "description": "The size of the file, in bytes."
+          },
+          "address": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the file can be read."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belongs to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "purpose": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the upload is for, when it was said when the file was uploaded, or `null`."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the upload finished."
+          }
+        }
+      },
+      "EntryCreatedData": {
+        "type": "object",
+        "description": "Where an entry was saved. It carries none of the values the visitor entered.",
+        "required": [
+          "compositionId",
+          "table",
+          "entryId",
+          "createdAt",
+          "context"
+        ],
+        "properties": {
+          "compositionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The composition the entry was saved in."
+          },
+          "table": {
+            "type": "string",
+            "description": "The table the entry was saved in."
+          },
+          "entryId": {
+            "type": "string",
+            "description": "The id of the entry in that table."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the entry was saved."
+          },
+          "context": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "description": "What the embedding page attached to the entry, as text and numbers, or `null` when the entry was found by a sweep of direct writes. Use it as a label, never to decide what someone may do."
+          }
+        }
+      },
+      "WorkflowCreatedData": {
+        "type": "object",
+        "description": "The workflow that was created, and the managed user it belongs to.",
+        "required": [
+          "workflowId",
+          "name",
+          "managedUserId",
+          "externalId",
+          "createdAt",
+          "presetKey"
+        ],
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The workflow that was created."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the workflow."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belongs to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was created."
+          },
+          "presetKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key of your starting point when the workflow was started from one, `null` for a workflow drawn new or copied."
+          }
+        }
+      },
+      "WorkflowPublishedData": {
+        "type": "object",
+        "description": "The workflow that went live in a new version.",
+        "required": [
+          "workflowId",
+          "name",
+          "managedUserId",
+          "externalId",
+          "versionId",
+          "versionNumber",
+          "publishedAt"
+        ],
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The workflow that was published."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the workflow."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belongs to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The version that went live: what a visitor now gets, and what the counts of runs are kept by."
+          },
+          "versionNumber": {
+            "type": "integer",
+            "description": "Its number: 1 for the first time the workflow is published."
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was published."
+          }
+        }
+      },
+      "WorkflowStateChangedData": {
+        "type": "object",
+        "description": "What was done to a workflow's state, where it was and where it is now.",
+        "required": [
+          "workflowId",
+          "name",
+          "managedUserId",
+          "externalId",
+          "action",
+          "previousStatus",
+          "status",
+          "changedAt"
+        ],
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The workflow that changed state."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the workflow."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belongs to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "pause",
+              "resume",
+              "archive",
+              "unarchive"
+            ],
+            "description": "What was done to it."
+          },
+          "previousStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "live",
+              "paused",
+              "archived"
+            ],
+            "description": "The state it was in before."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "live",
+              "paused",
+              "archived"
+            ],
+            "description": "The state it is in now. An archived workflow that was published comes back `paused`, and one that never was comes back `draft`."
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the state changed."
+          }
+        }
+      },
+      "WorkflowDeletedData": {
+        "type": "object",
+        "description": "The workflow that was deleted. It can no longer be read.",
+        "required": [
+          "workflowId",
+          "name",
+          "managedUserId",
+          "externalId",
+          "previousStatus",
+          "deletedAt"
+        ],
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The workflow that was deleted."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name it had."
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The managed user it belonged to."
+          },
+          "externalId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "previousStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "live",
+              "paused",
+              "archived"
+            ],
+            "description": "The state it was in when it was deleted: `draft` for one that was never published, otherwise what it had been left at."
+          },
+          "deletedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was deleted."
+          }
+        }
+      },
+      "SubmissionCreatedData": {
+        "type": "object",
+        "properties": {
+          "composition_id": {
+            "type": "string",
+            "description": "The widget the entry was sent to."
+          },
+          "table": {
+            "type": "string",
+            "description": "The table that holds the entry."
+          },
+          "entry_id": {
+            "type": "string",
+            "description": "The id of the new entry in that table, when it has one."
+          },
+          "read_with": {
+            "type": "string",
+            "description": "The tool that reads the entries."
+          }
+        },
+        "required": [
+          "composition_id",
+          "table",
+          "read_with"
+        ],
+        "additionalProperties": false,
+        "description": "What the event says about the entry: where it is, never what it holds."
+      }
+    }
+  }
+}

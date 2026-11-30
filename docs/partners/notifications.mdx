@@ -7,72 +7,17 @@ Widgetic tells you what happens to your partner account: an invoice, a payment, 
 
 - **Email**, to the addresses you choose.
 - **Your dashboard**, as a list (see [Partner Dashboard](/docs/partners/dashboard)). The API returns the same list.
-- **Your own system**, as a signed `POST` to an address you set (a [webhook](#your-own-webhook)), so that your code can act on it: mark an invoice paid, warn your team that credits are low.
+- **Your own system**, as a signed `POST` to an address you set (a [webhook](/docs/webhooks/partner-webhooks)), so that your code can act on it: mark an invoice paid, warn your team that credits are low.
 
-## The Events
+[Events](/docs/webhooks/events) lists every event, when it happens, and whether it is emailed. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sufIff3d) covers webhooks and partner notifications in section 4, and how a failed delivery is retried in [section 11](https://docs.superhuman.com/d/_do4kTYR8IRR/_su6FYM6T).
 
-| Event | When it happens | Email |
-|-------|-----------------|-------|
-| `invoice.issued` | Widgetic issued an invoice to you: the one of a billing period, or the one you asked for to buy extra credits | Always |
-| `invoice.due_soon` | An invoice is due in three days, or today, and is not paid yet | Always |
-| `invoice.overdue` | An invoice is unpaid three, seven and fourteen days after its due date. For an invoice of your contract, your account is stopped from the day after the due date | Always |
-| `invoice.paid` | An invoice was paid, by you or by Widgetic on your behalf (a bank transfer, for example) | Always |
-| `invoice.failed` | A payment did not go through. The invoice stays open and can be paid again | Always |
-| `credits.low` | Your credits are running out (`low`), or have run out (`empty`) | Your choice |
-| `credits.managed_user_cap_reached` | One of your managed users used all of its monthly credits (the cap you set with `PUT /managed-users/{id}/limits`), and a request was refused | Never |
-| `partner.activated` | Widgetic activated your account | Always |
-| `partner.paused` | Your account was stopped: Widgetic paused it, with a reason, or an invoice of your contract is unpaid after its due date | Always |
-| `partner.resumed` | Your account is served again: Widgetic resumed it after a pause, or the overdue invoice was paid | Always |
-| `storage.check_failed` | Your [storage](/docs/partners/storage) failed its check, so files cannot be kept there | Your choice |
-| `composition.created` | A composition was created for one of your managed users | Never |
-| `composition.updated` | A composition of one of your managed users was saved | Never |
-| `widget.published` | A widget of one of your managed users was published | Never |
-| `upload.created` | A file upload for one of your managed users finished | Never |
-| `entry.created` | A visitor saved an entry in a composition of one of your managed users | Never |
-| `workflow.created` | A workflow was created for one of your managed users: new, copied from another of theirs, or started from one of your [starting points](/docs/partners/workflows#starting-points) | Never |
-| `workflow.published` | A workflow of one of your managed users was published as a new version (a paused workflow stays paused) | Never |
-| `workflow.state_changed` | A workflow of one of your managed users was paused, resumed, archived or unarchived | Never |
-| `workflow.deleted` | A workflow of one of your managed users was deleted, in whatever state it was, with its versions and counts | Never |
-
-Money and the standing of your account are never silent: the events marked **Always** are emailed whatever you choose, and you can narrow only what your own system receives. The ten events about your managed users are for your webhook only. They are not emailed and not in the dashboard list, so a busy account is not flooded.
-
-Each event is told once. An invoice that Stripe reports twice, or a reminder that is checked again, does not reach you twice.
-
-Two events about your managed users are told sparingly, so that one busy customer does not flood your system:
-
-- `composition.updated` is told for the **first save** of a composition in each five minutes, so one composition is told at most 12 times an hour, whatever the number of saves. It does not carry the content: read the composition for its current state. Changing only the status of a composition is not a save.
-- `credits.managed_user_cap_reached` is told **once for each customer each month**. It is told again in the same month only if you change the customer's cap and the customer reaches the new one. The request that was refused is still refused, with the same `402`, whether or not you have a webhook. If you set your address after a customer reached its cap, you may not be told about that customer until next month.
-
-The four workflow events are about the workflows your customers make, with the [Workflows screen](/docs/partners/workflows) in an editor session or with your key and their header. A workflow you make yourself, in your own account, is not told, and neither is a save or a read. Each one is told when it happens and carries no graph: read the workflow for what it holds now. A deleted workflow can no longer be read, so `workflow.deleted` says which one it was and the state it was in.
-
-Widgetic adds events from time to time. **Ignore an event type your code does not know**: answer `2xx` and drop it.
-
-## What Each Event Carries
+## What a notification holds
 
 Every notification has a `title` (one line), a `body` (a few sentences that say what happened and what to do about it), a `tone` (`info`, `success`, `warning` or `error`) and its facts in `data`, named in camelCase.
 
-| Events | What is in `data` |
-|--------|-------------------|
-| `invoice.*` | `invoiceNumber`, `subtotal` (the price before tax), `taxAmount` (zero when there is none), `total` (what you pay), `currency` (upper-case ISO 4217 code), `dueDate` and `hostedInvoiceUrl` (the page where it is paid) and `purpose` (`contract` for the invoice of a billing period, `extra_credits` for one you asked for to buy extra credits, which stops nothing when it is unpaid; an event told before this field existed has none, so read a missing one as `contract`). Amounts are in the invoice's currency, not in cents |
-| `invoice.due_soon` | The invoice facts and `daysUntilDue` (three, or zero on the day) |
-| `invoice.overdue` | The invoice facts and `daysOverdue` (three, seven or fourteen) |
-| `invoice.paid` | The invoice facts and `paidAt` |
-| `invoice.failed` | The invoice facts and `reason`, in the card holder's words |
-| `credits.low` | `band` (`low` or `empty`), `balance` (what you can spend now: the credits you hold less the ones committed to a running job) and `threshold` (the level the warning was raised at) |
-| `credits.managed_user_cap_reached` | `managedUserId`, `externalId`, `monthlyCredits` (the customer's cap), `creditsUsed` (what the customer had spent this month when the request was refused), `resetsAt` (the start of the next month, in UTC, when the customer can use credits again) and `reachedAt` (the first refusal of the month) |
-| `partner.activated`, `partner.paused`, `partner.resumed` | `status` (`active`, `suspended` or `payment_arrears`), `previousStatus` (`active`, `inactive`, `suspended`, `payment_arrears` or `null`) and `reason` (set for a stop: the one written for a pause, or a sentence that names the overdue invoice). A stop for an unpaid invoice has `status` set to `payment_arrears`, and the `partner.resumed` that ends it has `previousStatus` set to `payment_arrears` |
-| `storage.check_failed` | `reason` and `checkedAt` |
-| `composition.created` | `compositionId`, `widgetId`, `name`, `managedUserId`, `externalId`, `createdAt` |
-| `composition.updated` | `compositionId`, `widgetId`, `name`, `managedUserId`, `externalId`, `contentVersion` (the version of the content after the save, or `null` when it could not be read) and `savedAt` (the save that was told: the first one of its five minutes) |
-| `widget.published` | `widgetId`, `name`, `managedUserId`, `externalId`, `version`, `publishedAt` |
-| `upload.created` | `uploadId`, `name`, `mimeType`, `sizeBytes`, `address`, `managedUserId`, `externalId`, `purpose`, `createdAt` |
-| `entry.created` | `compositionId`, `table` (the table the entry was saved in), `entryId`, `createdAt` and `context` (what the embedding page attached to the entry, as text and numbers, or `null`; use it as a label, never to decide what someone may do). It carries none of the values the visitor entered: read those with the entries routes |
-| `workflow.created` | `workflowId`, `name`, `managedUserId`, `externalId`, `createdAt` and `presetKey` (the key of your starting point when the workflow was started from one, `null` for a workflow drawn new or copied). It is told for a copy of a workflow too |
-| `workflow.published` | `workflowId`, `name`, `managedUserId`, `externalId`, `versionId`, `versionNumber` (1 for the first time the workflow is published) and `publishedAt` |
-| `workflow.state_changed` | `workflowId`, `name`, `managedUserId`, `externalId`, `action` (`pause`, `resume`, `archive` or `unarchive`), `previousStatus` and `status` (each `draft`, `live`, `paused` or `archived`) and `changedAt`. An archived workflow that was published comes back `paused`, and one that never was comes back `draft` |
-| `workflow.deleted` | `workflowId`, `name`, `managedUserId`, `externalId`, `previousStatus` (the state it was in: `draft`, `live`, `paused` or `archived`) and `deletedAt` |
+What is in `data` depends on the event. Each event has a page in the API reference with its fields and an example: for instance [`invoice.paid`](/api-reference/events/invoice-paid), [`credits.low`](/api-reference/events/credits-low) and [`partner.paused`](/api-reference/events/partner-paused).
 
-## Read Your Notifications
+## Read your notifications
 
 `GET /partners/{partnerId}/notifications` lists them, the newest first. A page holds `limit` notifications (20 by default, at most 100). When there are older ones, `nextBefore` is set: ask again with it as `before`.
 
@@ -113,7 +58,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 
 Reading needs the `partner:read` scope when your key is limited to some scopes (see [Authentication](/docs/authentication#limit-what-a-key-can-do)).
 
-## Choose Where They Go
+## Choose where they go
 
 `GET /partners/{partnerId}/notifications/settings` returns where your notifications go now, and `events`, every kind of event there is, for a settings screen. `PUT` on the same address changes it. A key you leave out of the body stays as it was, so send only what changes.
 
@@ -132,164 +77,15 @@ curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/notif
 | Field | What it does |
 |-------|--------------|
 | `emailRecipients` | The addresses the emails go to, at most five. While the list is empty, the emails about invoices go to the billing emails of your billing profile (your contact email when there are none), and the others to your contact email |
-| `emailEvents` | The events you want by email. `null` means every event. It narrows the events marked **Your choice** above; the others are emailed whatever it says |
-| `webhookUrl` | Where the signed calls go. `null`, or an empty text, switches the webhook off |
+| `emailEvents` | The events you want by email. `null` means every event. It narrows the events marked **Your choice** in [Events](/docs/webhooks/events); the others are emailed whatever it says |
+| `webhookUrl` | Where the signed calls go. `null`, or an empty text, switches the webhook off. See [Partner webhooks](/docs/webhooks/partner-webhooks#set-up-a-webhook) |
 | `webhookEvents` | The events sent to your webhook. `null` means every event, those about your managed users included and those added later. A list names exactly the events you get, so add a new event to it to receive it |
 
 Changing the settings needs an API key with full access, because they decide where your notifications go. Reading them does not.
 
-## Your Own Webhook
+The first time you set a webhook address, the answer carries the signing secret. [Partner webhooks](/docs/webhooks/partner-webhooks) shows what a call looks like, how it is answered and tried again, and how to rotate the secret.
 
-Set `webhookUrl` and Widgetic sends a signed `POST` for each event you subscribed to. The address must be `https` on the standard port, on a public site, and it must not redirect.
-
-The first time you set an address, Widgetic makes a **signing secret** and the answer carries it as `webhookSecret`. **It is shown once, so keep it now.** It looks like `whsec_...`, and it cannot be read again.
-
-```json
-{
-  "success": true,
-  "data": {
-    "settings": {
-      "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
-      "webhookUrl": "https://yourcompany.com/widgetic/events",
-      "webhookSecretSet": true
-    },
-    "webhookSecret": "whsec_EXAMPLE_SHOWN_ONCE_KEEP_IT_SAFE"
-  }
-}
-```
-
-(The answer also holds the other settings. This one shows only what matters here.)
-
-### What a call looks like
-
-The body is JSON: `{ "id", "type", "createdAt", "partnerId", "data" }`, where `data` is the `data` of the notification.
-
-```json
-{
-  "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
-  "type": "invoice.paid",
-  "createdAt": "2026-10-20T09:15:00.000Z",
-  "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
-  "data": {
-    "invoiceNumber": "2026-0042",
-    "subtotal": 1000,
-    "taxAmount": 190,
-    "total": 1190,
-    "currency": "USD",
-    "dueDate": "2026-10-31T00:00:00.000Z",
-    "hostedInvoiceUrl": "https://invoice.stripe.com/i/acct_example/test_example",
-    "paidAt": "2026-10-20T09:14:52.000Z"
-  }
-}
-```
-
-The headers are the ones of the [Standard Webhooks](https://www.standardwebhooks.com) scheme, so any of its libraries verifies a call. Widgetic adds `x-widgetic-event` (the event type) and a `user-agent` of `WidgeticPartnerEvents/1.0`.
-
-| Header | What it holds |
-|--------|---------------|
-| `webhook-id` | The event's `id`. It is the same on every retry, so use it to drop an event you already handled |
-| `webhook-timestamp` | When the call was signed, in seconds since 1970 |
-| `webhook-signature` | `v1,` and the base64 HMAC-SHA256 of the text `<webhook-id>.<webhook-timestamp>.<the raw body>`, under your secret. While a rotated secret overlaps, two signatures are listed, separated by a space |
-
-### Verify it
-
-Check every call before you trust it, and refuse a `webhook-timestamp` that is more than five minutes old. Take your secret without the `whsec_` prefix and decode it from base64: those bytes are the key. Sign the **raw body**, exactly as it arrived, and not a copy that your framework parsed and wrote out again.
-
-```javascript
-import crypto from 'node:crypto';
-
-const TOLERANCE_IN_SECONDS = 5 * 60;
-
-/**
- * Checks that a call really comes from Widgetic, and throws when it does not.
- * `rawBody` is the exact text that arrived, before any JSON parsing.
- */
-export function verifyWidgeticWebhook(rawBody, headers, webhookSecret) {
-  const eventId = headers['webhook-id'];
-  const timestamp = headers['webhook-timestamp'];
-  const signatureHeader = headers['webhook-signature'];
-  if (!eventId || !timestamp || !signatureHeader) {
-    throw new Error('The call has no webhook headers');
-  }
-
-  // A copied call cannot be sent again later: refuse anything older than five minutes.
-  const ageInSeconds = Math.abs(Date.now() / 1000 - Number(timestamp));
-  if (!Number.isFinite(ageInSeconds) || ageInSeconds > TOLERANCE_IN_SECONDS) {
-    throw new Error('The webhook timestamp is outside the allowed window');
-  }
-
-  // The secret is "whsec_" followed by the key in base64.
-  const signingKey = Buffer.from(webhookSecret.replace(/^whsec_/, ''), 'base64');
-  const expectedSignature = crypto
-    .createHmac('sha256', signingKey)
-    .update(`${eventId}.${timestamp}.${rawBody}`, 'utf8')
-    .digest('base64');
-  const expected = Buffer.from(`v1,${expectedSignature}`);
-
-  // While a rotated secret overlaps, the header holds two signatures separated by a space.
-  const matches = signatureHeader.split(' ').some((candidate) => {
-    const received = Buffer.from(candidate);
-    return received.length === expected.length && crypto.timingSafeEqual(received, expected);
-  });
-  if (!matches) {
-    throw new Error('The webhook signature does not match');
-  }
-}
-```
-
-Here it is in a receiver. It keeps the body as it arrived, verifies it, drops an event it has already handled, and answers quickly:
-
-```javascript
-import express from 'express';
-
-const app = express();
-const handledEventIds = new Set(); // Use your database in production
-
-// Keep the body as bytes: the signature covers exactly what was sent.
-app.post('/widgetic/events', express.raw({ type: 'application/json' }), (request, response) => {
-  const rawBody = request.body.toString('utf8');
-
-  try {
-    verifyWidgeticWebhook(rawBody, request.headers, process.env.WIDGETIC_WEBHOOK_SECRET);
-  } catch (error) {
-    console.warn('Rejected a call to /widgetic/events:', error.message);
-    return response.status(400).send('Invalid signature');
-  }
-
-  const event = JSON.parse(rawBody);
-
-  // Delivery is at least once, so the same event can arrive again with the same id.
-  if (handledEventIds.has(event.id)) {
-    return response.status(200).send('Already handled');
-  }
-  handledEventIds.add(event.id);
-
-  if (event.type === 'invoice.paid') {
-    console.log(`Invoice ${event.data.invoiceNumber} was paid at ${event.data.paidAt}`);
-  } else if (event.type === 'credits.low') {
-    console.log(`Credits are ${event.data.band}: ${event.data.balance} left`);
-  }
-  // Any other type: answer 2xx and move on. Widgetic adds event types from time to time.
-
-  return response.status(200).send('ok');
-});
-```
-
-### Answer and retries
-
-Answer with a `2xx` within ten seconds. Anything else, and no answer, is tried again after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours, 12 hours and a day: eight attempts in all, over about two days. Your address is read again at each attempt, so a receiver you mend in the meantime still gets the event. Two answers end the delivery at once: `410 Gone` and `413 Payload Too Large`.
-
-Delivery is **at least once**. If your answer is lost, the same event arrives again with the same `id`. An event is never lost to a slow receiver, but your code has to be able to meet it twice.
-
-An email counts as delivered when it was handed to the mail service. A webhook call counts as delivered when your endpoint answered `2xx`.
-
-### Rotate the secret
-
-`POST /partners/{partnerId}/notifications/webhook-secret` makes a new secret and returns it once as `webhookSecret`. Use it when the secret was lost or may have leaked. The old secret keeps signing for a day, next to the new one, so that your receiver can switch without a call being rejected: for that day each call carries two signatures, and the code above accepts either. Rotating again within the day ends the overlap with the first secret.
-
-Send an `Idempotency-Key` with it, and retry with the **same** key if the answer was lost: you get the same answer, secret included, and no second secret is made. The call needs an API key with full access.
-
-## See What Was Sent
+## See what was sent
 
 `GET /partners/{partnerId}/notifications/deliveries` lists the sends of your notifications, the newest first: each email to one address and each call to your webhook. It tells you whether it was delivered, when it is tried again, how many attempts it had, the HTTP status your webhook answered with, and why the last attempt failed. Use it to find out why an event did not reach you.
 
@@ -322,17 +118,24 @@ Send an `Idempotency-Key` with it, and retry with the **same** key if the answer
 
 `status` is `pending`, `delivered`, `failed` or `cancelled`. `target` is the address of an email, or only the **host** of your webhook, because the whole address may hold a token. `lastError` is a few words from Widgetic, never what your endpoint replied.
 
-To send one webhook delivery again, for example after you fixed your receiver, call `POST /partners/{partnerId}/notifications/deliveries/{deliveryId}/replay`. It sends the event to your **current** address with the same `webhook-id` as the original, so a receiver that remembers ids can ignore a duplicate, with a new `createdAt` and a signature made with your current secret. The attempt is recorded as a new row that points at the delivery you replayed. A handful of replays a minute is enough for this, and more are refused with `429`. It needs an API key with full access.
+An email counts as delivered when it was handed to the mail service. A webhook call counts as delivered when your endpoint answered `2xx`.
+
+To send one webhook delivery again, for example after you fixed your receiver, call `POST /partners/{partnerId}/notifications/deliveries/{deliveryId}/replay`, with an `Idempotency-Key`. It sends the event to your **current** address with the same `webhook-id` as the original, so a receiver that remembers ids can ignore a duplicate, with a new `createdAt` and a signature made with your current secret. The attempt is recorded as a new row that points at the delivery you replayed. A handful of replays a minute is enough for this, and more are refused with `429`. It needs an API key with full access.
 
 ## Errors
 
 | Status | Code | When | What to do |
 |--------|------|------|------------|
-| 400 | `VALIDATION_ERROR` | A setting is not valid: an address is not `https` on the standard port, there are more than five recipients, or an event name is unknown | Correct it. `param` names the field |
+| 400 | `INVALID_NOTIFICATION_SETTINGS` | A setting is refused: the webhook address does not meet the [rules](/docs/webhooks/partner-webhooks#set-up-a-webhook), or there are more than five email recipients. `details.problems` lists what is wrong | Correct it |
+| 400 | `VALIDATION_FIELD_INVALID` or `VALIDATION_FIELD_REQUIRED` | A field has the wrong form, for example an event name that does not exist, or the `Idempotency-Key` of a replay is missing | Correct it. `param` names the field |
 | 403 | `API_KEY_SCOPE_MISSING` | Your key is limited to some scopes and the call needs more (changing settings, rotating the secret and replaying need full access) | Use a key with full access |
+| 409 | `BUSINESS_STATE_CONFLICT` | The replay cannot be sent now, for example because no webhook address is set | Check the settings |
 | 503 | `WEBHOOK_SIGNING_UNAVAILABLE` | This server cannot sign webhooks yet (`webhookSigningAvailable` is `false` in the settings) | Write to [support@widgetic.com](mailto:support@widgetic.com). Email and the dashboard list work meanwhile |
 
-<CardGroup cols={2}>
+<CardGroup cols={3}>
+  <Card title="Partner webhooks" icon="tower-broadcast" href="/docs/webhooks/partner-webhooks">
+    Set an address, answer a call, rotate the secret
+  </Card>
   <Card title="Credits & Billing" icon="credit-card" href="/docs/partners/credits-billing">
     How invoices, tax and reminders work
   </Card>

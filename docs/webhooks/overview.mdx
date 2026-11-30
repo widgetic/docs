@@ -1,0 +1,54 @@
+---
+title: Webhooks and events
+sidebarTitle: Overview
+description: When Widgetic calls your server, with partner webhooks for your account and your customers and MCP events for the entries visitors send
+---
+
+import { partnerWebhook, mcpWebhook } from '/snippets/webhook-numbers.mdx';
+
+Instead of asking Widgetic again and again whether something happened, let it tell you. Widgetic sends a signed `POST` with a JSON body to an address on your server, and your code does the rest. There are two sources. They are for different accounts and are turned on in different ways, but a call from either one looks alike and is checked in the same way.
+
+<CardGroup cols={2}>
+  <Card title="Partner webhooks" icon="tower-broadcast" href="/docs/webhooks/partner-webhooks">
+    For partner accounts. Invoices, credits, the standing of your account, and what your customers make: compositions, widgets, uploads, entries and workflows.
+  </Card>
+  <Card title="MCP events (preview)" icon="bolt" href="/docs/webhooks/mcp-events">
+    For any workspace on a plan with API access. Be called when a visitor sends an entry (a vote, an RSVP, a form answer) into one of your published widgets.
+  </Card>
+</CardGroup>
+
+## Which one do you need?
+
+| | Partner webhooks | MCP events (preview) |
+|---|------------------|----------------------|
+| Who can use it | A [partner account](/docs/api-keys#what-makes-a-key-a-partner-key) | Any workspace on a plan with API access |
+| How you turn it on | Save a `webhookUrl` in your notification settings, with the API | Call `events/subscribe` on the [MCP server](/docs/agents/overview) |
+| What you are told | [The events of a partner account](/docs/webhooks/events): invoices, credits, standing, storage, and what your customers do | `submission.created`: an entry arrived in one of your widgets |
+| Who makes the secret | Widgetic, and it shows it to you once | You |
+| How long it lasts | Until you switch it off | {mcpWebhook.defaultLifetime} unless you ask for another time. Refresh it before it ends |
+| Tries for a call | {partnerWebhook.attempts}, over {partnerWebhook.retryWindow} | The first try and {mcpWebhook.retries} retries |
+| Time to answer | {partnerWebhook.timeout} | {mcpWebhook.deliveryTimeout} |
+| If you miss events | Send a delivery again from the delivery log | Catch up with the `cursor` |
+| Page | [Partner webhooks](/docs/webhooks/partner-webhooks) | [MCP events](/docs/webhooks/mcp-events) |
+
+A workspace that is not a partner has no webhook for its own invoices, credits or widgets: read them with the [API](/api-reference/introduction). It can be told when a visitor sends an entry, with MCP events.
+
+## What both have in common
+
+- **The same signature.** Every call carries `webhook-id`, `webhook-timestamp` and `webhook-signature`, made as the [Standard Webhooks](https://www.standardwebhooks.com) scheme says, so any of its libraries can check it. [Verify signatures](/docs/webhooks/verify-signatures) has the check in TypeScript, Python, Go, Java, C#, Ruby and PHP.
+- **At least once.** If your answer is lost, the same event arrives again with the same `webhook-id`. Keep the ids you handled and drop a repeat.
+- **A quick `2xx`.** Answer with any `2xx` status and do the work afterwards. Anything else, and no answer in time, counts as a failure and is tried again.
+- **A safe address.** `https`, on the standard port, the name of a public website, no redirect. Widgetic refuses an address that does not meet these terms.
+- **Facts, not content.** A call tells you what happened and where to read it. The values a visitor entered are not in it.
+
+<CardGroup cols={3}>
+  <Card title="Verify signatures" icon="shield-check" href="/docs/webhooks/verify-signatures">
+    Check a call before you trust it.
+  </Card>
+  <Card title="Events" icon="list" href="/docs/webhooks/events">
+    Every event of a partner account.
+  </Card>
+  <Card title="Event reference" icon="book-open" href="/api-reference/events/invoice-paid">
+    The fields of each call, with an example.
+  </Card>
+</CardGroup>

@@ -1,0 +1,23 @@
+---
+title: Events
+description: Every event a partner account can be told about, when it happens, and whether it is also emailed
+---
+
+import PartnerEvents from '/snippets/partner-events.mdx';
+
+An event is something that happened to your partner account or to one of your customers. Widgetic tells your [webhook](/docs/webhooks/partner-webhooks) about it, and some events are also emailed and listed in your [notifications](/docs/partners/notifications). Choose the events your webhook gets with `webhookEvents` in your [notification settings](/docs/webhooks/partner-webhooks#set-up-a-webhook).
+
+Select an event to open its page in the API reference: the fields of its call, an example, and the answer Widgetic expects.
+
+<PartnerEvents />
+
+## How the events behave
+
+- **Each event is told once.** An invoice that the payment provider reports twice, or a reminder that is checked again, does not reach you twice. A retry of one event carries the same `id`: see [Answer and retries](/docs/webhooks/partner-webhooks#answer-and-retries).
+- **Money and the standing of your account are never silent.** The events marked **Always** are emailed whatever you choose, and you can narrow only what your own system receives. The events marked **Your choice** are emailed unless you leave them out of `emailEvents`.
+- **The events about your customers are for your webhook only.** They are not emailed and not in the dashboard list, so a busy account is not flooded.
+- **An event carries facts, not content.** `composition.updated` does not carry the composition and the workflow events carry no graph: read it with the API when you need its current state. `entry.created` carries none of the values a visitor entered.
+- **The workflow events** are about the workflows your customers make, with the [Workflows screen](/docs/partners/workflows) in an editor session or with your key and their header. A workflow you make yourself, in your own account, is not told, and neither is a save or a read.
+- **Widgetic adds events from time to time.** Ignore an event type your code does not know: answer `2xx` and drop it.
+
+A workspace that is not a partner has no webhook for its own invoices, credits or widgets. It can be called when a visitor sends an entry: see [MCP events](/docs/webhooks/mcp-events).
