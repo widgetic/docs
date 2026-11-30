@@ -1,0 +1,16 @@
+{
+  "ignoredFiles": [
+    {
+      "path": "Services/api-gateway-service/src/utils/documentationEnhancer.ts",
+      "reason": "No file imports it (nothing in src, scripts, tests or package.json). Its RESPONSE_EXAMPLES still carry the old /api/errors anchors; delete the file or point them at /api-reference/errors."
+    },
+    {
+      "path": "Services/api-gateway-service/scripts/enhancePublicEndpoints.js",
+      "reason": "No npm script or CI step runs it (only a note in __docs mentions it). It writes the same old /api/errors anchors; delete it or point them at /api-reference/errors."
+    },
+    {
+      "path": "Services/api-gateway-service/src/swagger/schemas.ts",
+      "reason": "The ErrorResponse example uses a problem type URI (errors#validation) as an identifier in the private specification. No response carries it and no page is meant to open."
+    }
+  ]
+}
