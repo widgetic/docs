@@ -4,9 +4,10 @@
  * Tests for the links from these docs to the dashboard: "Get an API key" opens the API keys page of the settings, not the sign-up page, and
  * every page that tells you to make a key links to that same address.
  *
- * The address is workspace-free on purpose: a page of the settings is `/workspaces/<workspace>/settings/api-keys`, and a reader's workspace
- * is not known here. `/workspaces` opens the workspace the person used last and keeps `?settings=api-keys` on the way (the site does this in
- * `src/routes/(authenticated)/workspaces/+page.ts`), so the dialog opens on the API keys.
+ * The address is workspace-free on purpose: the settings are a dialog over a page of a workspace (`/workspaces/<workspace>/home?settings=api-keys`),
+ * and a reader's workspace is not known here. `/workspaces` opens the workspace the person used last, else the first one they have, and keeps
+ * `?settings=api-keys` on the way (the site does this in `src/routes/(authenticated)/workspaces/+page.ts`), so the dialog opens on the API keys.
+ * The dashboard is on widgetic.com itself: the old address on the `app` subdomain is gone (`check-forbidden-text` keeps it out of the repository).
  *
  * Run with: node --test scripts/__tests__/dashboardLinks.test.js
  */
@@ -17,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 
 const REPOSITORY_ROOT = path.resolve(__dirname, '../..');
-const API_KEYS_ADDRESS = 'https://app.widgetic.com/workspaces?settings=api-keys';
+const API_KEYS_ADDRESS = 'https://widgetic.com/workspaces?settings=api-keys';
 const SKIPPED_FOLDERS = new Set(['node_modules', '.git', '.cursor', 'scripts', 'openapi', 'fonts', 'brand']);
 
 /** Every page, snippet and the agent skill of the site: the files a reader (or an agent) is shown. */
@@ -42,7 +43,7 @@ test('every address of the settings in the pages is the API keys page, written o
   const settingsAddresses = [];
   for (const file of listReaderFiles()) {
     const text = fs.readFileSync(file, 'utf8');
-    for (const match of text.matchAll(/https:\/\/app\.widgetic\.com\/[^\s)"'`<>]*\?[^\s)"'`<>]*settings=[^\s)"'`<>]*/g)) {
+    for (const match of text.matchAll(/https:\/\/widgetic\.com\/[^\s)"'`<>]*\?[^\s)"'`<>]*settings=[^\s)"'`<>]*/g)) {
       settingsAddresses.push({ file: path.relative(REPOSITORY_ROOT, file), address: match[0].replace(/[.,;;]+$/, '') });
     }
   }
@@ -63,7 +64,7 @@ test('no page sends a reader who wants a key to the sign-up page', () => {
   for (const file of listReaderFiles()) {
     const text = fs.readFileSync(file, 'utf8');
     for (const line of text.split('\n')) {
-      if (/api key/i.test(line) && line.includes('app.widgetic.com/signup') && /get an? (api )?key|make a key|create a key/i.test(line)) {
+      if (/api key/i.test(line) && line.includes('widgetic.com/signup') && /get an? (api )?key|make a key|create a key/i.test(line)) {
         assert.fail(`${path.relative(REPOSITORY_ROOT, file)} sends a reader who wants a key to the sign-up page: ${line.trim()}`);
       }
     }

@@ -33,13 +33,13 @@
     "links": [
       {
         "label": "Dashboard",
-        "href": "https://app.widgetic.com"
+        "href": "https://widgetic.com/workspaces"
       }
     ],
     "primary": {
       "type": "button",
       "label": "Get an API key",
-      "href": "https://app.widgetic.com/workspaces?settings=api-keys"
+      "href": "https://widgetic.com/workspaces?settings=api-keys"
     }
   },
   "contextual": {
@@ -674,7 +674,7 @@
           },
           {
             "label": "Dashboard",
-            "href": "https://app.widgetic.com"
+            "href": "https://widgetic.com/workspaces"
           },
           {
             "label": "Pricing",

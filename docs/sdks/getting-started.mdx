@@ -17,7 +17,7 @@ What each library needs, and the version you get, is in [The libraries](/docs/sd
 
 ## 2. Make an API key
 
-Open [**Settings → API keys**](https://app.widgetic.com/workspaces?settings=api-keys) in the workspace you want to work in (the link opens the one you used last) and make a key. It starts with `wdg_org_`, and it works in the workspace it was made in. Keep it in an environment variable, so it never lands in your code or your repository:
+Open [**Settings → API keys**](https://widgetic.com/workspaces?settings=api-keys) in the workspace you want to work in (the link opens the one you used last, or your first) and select **Create key**. Give it a name and choose what it may do: Full access, or a limit to what your application needs (see [Choose how much a key may do](/docs/api-keys#choose-how-much-a-key-may-do)). The key starts with `wdg_org_`, and it works in the workspace it was made in. Keep it in an environment variable, so it never lands in your code or your repository:
 
 ```bash
 export WIDGETIC_API_KEY=wdg_org_your_api_key_here
