@@ -10,7 +10,7 @@ import McpEventLimits from '/snippets/mcp-event-limits.mdx';
 When a visitor sends an entry into one of your published widgets (a vote, an RSVP, a form answer), Widgetic can call your server. You ask once, over [MCP](/docs/agents/overview), with `events/subscribe`. From then on each entry is announced to the address you gave, with a signed `POST`. The call says which widget and table the entry went to, never what the visitor wrote: your code, or your assistant, reads the entry with the `get_widget_data` tool.
 
 <Note>
-  **Preview.** MCP events follow the [Events extension](https://modelcontextprotocol.io/extensions/events/overview) of the Model Context Protocol, which is in beta itself. Widgetic offers one event, `submission.created`, and one way to receive it, a webhook. Small changes are possible while the extension settles.
+  **Preview.** MCP events follow the [Events extension](https://modelcontextprotocol.io/extensions/events/overview) of the Model Context Protocol, which is still in beta, so small changes are possible while it settles. Two things are open. Widgetic offers one event, `submission.created`, and one way to receive it, a webhook: the push mode of the extension (`events/stream`) is not offered. And `events/poll` does not return the `nextPollMs` of the extension, and has not yet been tried against a client that polls.
 </Note>
 
 Any workspace on a plan with API access can use MCP events: you do not have to be a partner. A partner account is also told about the entries of its customers' widgets by the [`entry.created`](/api-reference/events/entry-created) webhook.
