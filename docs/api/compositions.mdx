@@ -160,7 +160,7 @@ Showing a composition needs only its id. There is no key in the page, and a chan
 ```
 
 - The attributes come from the composition's `embedSettings`: `resize` from `resizeMode` (`fillWidth` becomes `fill-width`), `width` and `height` in pixels, and `embed-target` from `embedTarget`.
-- **The default embed target is `overlay`**, which shows the widget as a pop-up. Save `"embedTarget": "site"` for a widget that sits inside the page.
+- **The default `embedTarget` is `overlay`**, which shows the widget as a pop-up. Save `"embedTarget": "site"` for a widget that sits inside the page, or `"mixed"` for one that sits in the page and follows the visitor in a floating box. [Embed settings](/docs/api/embed-settings) lists every key, with its attribute, its default and when it applies.
 - When you cannot load a script, use the frame: `<iframe src="https://api.widgetic.com/embed/compositions/COMPOSITION_ID/frame" width="800" height="450" frameborder="0" allowfullscreen></iframe>`.
 - The status of a composition does not decide whether it is shown. Delete the composition, or remove the code from your page, to stop showing it.
 - The widget the composition is built on needs a published version. Until then the public address answers `404`.
