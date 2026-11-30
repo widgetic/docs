@@ -39,7 +39,7 @@
     "primary": {
       "type": "button",
       "label": "Get an API key",
-      "href": "https://app.widgetic.com/signup"
+      "href": "https://app.widgetic.com/workspaces?settings=api-keys"
     }
   },
   "contextual": {
