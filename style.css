@@ -1,0 +1,306 @@
+/*
+ * Widgetic developer docs: the look of the "Site - Dashboard" Figma file (GCC2aXrh3PEHlMWFaAOisR) on top of the Mint theme.
+ *
+ * Mintlify has no way to style the site without a stylesheet, so this is the one CSS file of the project. Everything that can be
+ * set in `docs.json` is set there (colours, fonts, the code theme, the navbar); this file only holds what it cannot say:
+ * the radii, the lines, the one soft shadow, the code panel and the focus ring of the design system.
+ *
+ * The colours are the ten primitives of the design system (`Frontend/design-system/src/lib/styles/tokens.css`); a new colour is a
+ * design decision that goes into Figma first. The selectors are the stable hooks Mintlify documents (`data-layout-item`,
+ * `data-component-part`, `data-search-item`, the IDs and the class names of its components), never the generated class names.
+ */
+
+/* JetBrains Mono (SIL Open Font License, fonts/JetBrainsMono-OFL.txt): the code font of the design system. Inter is loaded by Mintlify from docs.json. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* The palette: neutrals, the brand greens and the one red. */
+  --widgetic-white: #ffffff;
+  --widgetic-neutral-100: #f5f5f5;
+  --widgetic-neutral-200: #e5e5e5;
+  --widgetic-neutral-550: #676767;
+  --widgetic-ink: #152e1a;
+  --widgetic-deep-forest: #204427;
+  --widgetic-sage: #4cbf61;
+  --widgetic-light-green: #d5fadb;
+  --widgetic-lightest-green: #edfbef;
+
+  /* Radii of the design system: control 8, field 12, card 18. */
+  --widgetic-radius-control: 8px;
+  --widgetic-radius-field: 12px;
+  --widgetic-radius-card: 18px;
+
+  /* The one shadow of the design system: a floating surface (a menu, a hovered card). */
+  --widgetic-shadow-floating: 0 4px 12px 0 rgb(21 46 26 / 8%);
+
+  /* The code panel of the Code Card: a muted panel with blue keywords and maroon strings, comments muted. */
+  --mint-foreground: var(--widgetic-ink);
+  --mint-background: var(--widgetic-neutral-100);
+  --mint-token-keyword: #2b5fc2;
+  --mint-token-constant: #2b5fc2;
+  --mint-token-function: #2b5fc2;
+  --mint-token-string: #8d2a1b;
+  --mint-token-string-expression: #8d2a1b;
+  --mint-token-parameter: var(--widgetic-ink);
+  --mint-token-comment: var(--widgetic-neutral-550);
+  --mint-token-punctuation: var(--widgetic-ink);
+  --mint-token-link: #2b5fc2;
+
+  /* A text column of about 46 characters per rem: easier to read than the whole width of the screen. */
+  --content-width: 46rem;
+}
+
+/* The dark mode of the Code Card: the same words in the lighter tints of the file. */
+.dark {
+  --mint-foreground: var(--widgetic-white);
+  --mint-background: var(--widgetic-deep-forest);
+  --mint-token-keyword: #8ab4ff;
+  --mint-token-constant: #8ab4ff;
+  --mint-token-function: #8ab4ff;
+  --mint-token-string: #f0a89a;
+  --mint-token-string-expression: #f0a89a;
+  --mint-token-parameter: var(--widgetic-white);
+  --mint-token-comment: #b9c9bc;
+  --mint-token-punctuation: var(--widgetic-white);
+  --mint-token-link: #8ab4ff;
+}
+
+/* Code: JetBrains Mono, as in the editor of the product. */
+code,
+pre,
+kbd,
+samp {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/*
+ * A table cell keeps an error code, a field name or an event in one piece. Mintlify lets inline code break anywhere
+ * (`word-break: break-word`), which cut `AUTHZ_PLAN_RESTRICTION` and `invoice.issued` in two whenever their column was the narrowest, even
+ * when the page had room; a code inside a link (the events table) was out of reach of a rule for `td > code`. A code that does not
+ * break makes the table give its column the width it needs, and the columns of prose take what is left. A code still wraps where it
+ * has a space, a hyphen or a slash. It holds at every width: measured on every page that has a table, at 390, 768, 1024, 1280 and
+ * 1440px, no table gets wider than its column, and the cuts inside a word go from several hundred to none.
+ */
+#content-area table td code {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/*
+ * The first column of a table is the name of the row: a field, a flag, an error code, a header (`webhook-signature`,
+ * `x-mcp-subscription-id`). It stays on one line, because a name that is cut at a hyphen reads as two names. Measured on 53 pages and
+ * 333 tables at 390, 768, 1024, 1280, 1440 and 1920px: the names of the first column that were cut across two lines (5 to 16, by width)
+ * go to none, no table gets wider than its column at any width, and the codes of the other columns wrap at most 4 more times in all.
+ */
+#content-area table td:first-child code {
+  white-space: nowrap;
+}
+
+/*
+ * On a wide screen the columns are also as wide as their content: Mintlify gives every cell a minimum width of 150px, so a short column
+ * ("Status", "Latest") takes as much room as a long one, and here the width goes to the description instead. Below 1440px the text
+ * column is narrow and Mintlify's minimum stays, so that a column of prose is not squeezed.
+ */
+@media (min-width: 1440px) {
+  #content-area table td {
+    min-width: 0;
+  }
+}
+
+/*
+ * A code block is the Code Card of the product: a hairline, a 12px radius, and inside it the muted panel (`--mint-background`).
+ * The panel keeps 1px less of radius than the block so the two curves are concentric.
+ */
+.code-block {
+  border: 1px solid var(--widgetic-neutral-200);
+  border-radius: var(--widgetic-radius-field);
+}
+.code-block [data-component-part="code-block-root"] {
+  border-radius: calc(var(--widgetic-radius-field) - 1px);
+}
+.dark .code-block {
+  border-color: rgb(255 255 255 / 12%);
+}
+
+/*
+ * A code group (the language tabs) is the same card with its tabs in the header. Mintlify frames it in black with white tabs; here
+ * the frame is white, the tabs are the quiet grey, and the selected tab is the deep forest green with its line under it.
+ * The dark mode keeps Mintlify's own frame, which already reads well on the dark canvas.
+ */
+div.code-group {
+  border-radius: var(--widgetic-radius-field);
+}
+.code-group [data-component-part="code-block-root"] {
+  border-radius: calc(var(--widgetic-radius-field) - 2px);
+}
+.code-group .code-block {
+  border: 0;
+}
+:root:not(.dark) div.code-group {
+  background-color: var(--widgetic-white);
+  border-color: var(--widgetic-neutral-200);
+  color: var(--widgetic-ink);
+}
+:root:not(.dark) .code-group [role="tab"] {
+  color: var(--widgetic-neutral-550);
+}
+:root:not(.dark) .code-group [role="tab"][data-active] {
+  color: var(--widgetic-deep-forest);
+}
+:root:not(.dark) .code-group [role="tab"]:hover > div {
+  background-color: var(--widgetic-neutral-100);
+  color: var(--widgetic-ink);
+}
+
+/* The copy button sits on the light panel: a white chip with a hairline and a grey icon instead of Mintlify's dark chip. */
+:root:not(.dark) .code-block-copy-button button {
+  background-color: var(--widgetic-white) !important;
+  border: 1px solid var(--widgetic-neutral-200);
+}
+:root:not(.dark) .code-block-copy-button svg {
+  color: var(--widgetic-neutral-550);
+}
+:root:not(.dark) .code-block-copy-button button:hover svg {
+  color: var(--widgetic-ink);
+}
+
+/* A card: the 18px radius of the design system and its one shadow, which appears when the card is hovered. */
+.card {
+  border-radius: var(--widgetic-radius-card);
+  box-shadow: none;
+  transition: box-shadow 160ms ease;
+}
+.card:hover {
+  box-shadow: var(--widgetic-shadow-floating);
+}
+
+/* A callout: 12px radius, like the fields of the product. */
+.callout {
+  border-radius: var(--widgetic-radius-field);
+}
+
+/*
+ * Callout colours follow the palette: a note and an info box are quiet grey panels, a tip and a check are the light green of a selected
+ * row, and a warning and a danger keep Mintlify's amber and red because the colour is the message there.
+ * Mintlify paints each type with Tailwind utilities (one class), so an attribute selector on top of `.callout` wins without `!important`.
+ */
+.callout[data-callout-type="note"],
+.callout[data-callout-type="info"] {
+  background-color: var(--widgetic-neutral-100);
+  border-color: var(--widgetic-neutral-200);
+}
+.callout[data-callout-type="note"] [data-component-part="callout-content"],
+.callout[data-callout-type="info"] [data-component-part="callout-content"],
+.callout[data-callout-type="note"] [data-component-part="callout-icon"] svg,
+.callout[data-callout-type="info"] [data-component-part="callout-icon"] svg {
+  color: var(--widgetic-ink);
+}
+.callout[data-callout-type="tip"],
+.callout[data-callout-type="check"] {
+  background-color: var(--widgetic-lightest-green);
+  border-color: var(--widgetic-light-green);
+}
+.callout[data-callout-type="tip"] [data-component-part="callout-content"],
+.callout[data-callout-type="check"] [data-component-part="callout-content"],
+.callout[data-callout-type="tip"] [data-component-part="callout-icon"] svg,
+.callout[data-callout-type="check"] [data-component-part="callout-icon"] svg {
+  color: var(--widgetic-deep-forest);
+}
+.dark .callout[data-callout-type="note"],
+.dark .callout[data-callout-type="info"] {
+  background-color: rgb(255 255 255 / 6%);
+  border-color: rgb(255 255 255 / 12%);
+}
+.dark .callout[data-callout-type="note"] [data-component-part="callout-content"],
+.dark .callout[data-callout-type="info"] [data-component-part="callout-content"],
+.dark .callout[data-callout-type="note"] [data-component-part="callout-icon"] svg,
+.dark .callout[data-callout-type="info"] [data-component-part="callout-icon"] svg {
+  color: var(--widgetic-neutral-200);
+}
+.dark .callout[data-callout-type="tip"],
+.dark .callout[data-callout-type="check"] {
+  background-color: rgb(76 191 97 / 12%);
+  border-color: rgb(76 191 97 / 30%);
+}
+.dark .callout[data-callout-type="tip"] [data-component-part="callout-content"],
+.dark .callout[data-callout-type="check"] [data-component-part="callout-content"],
+.dark .callout[data-callout-type="tip"] [data-component-part="callout-icon"] svg,
+.dark .callout[data-callout-type="check"] [data-component-part="callout-icon"] svg {
+  color: var(--widgetic-light-green);
+}
+
+/* The search dialog and the page menu are floating surfaces: 18px radius and the one shadow. */
+[data-search-item="dialog"] {
+  border-radius: var(--widgetic-radius-card);
+  box-shadow: var(--widgetic-shadow-floating);
+}
+
+/* The sidebar: the selected page is the "selected row" of the product (light green), and a hovered row is the quiet grey. */
+#sidebar-content li[data-active] > a,
+#sidebar-content li[data-active] > div {
+  background-color: var(--widgetic-light-green);
+  color: var(--widgetic-ink);
+}
+.dark #sidebar-content li[data-active] > a,
+.dark #sidebar-content li[data-active] > div {
+  background-color: var(--widgetic-deep-forest);
+  color: var(--widgetic-white);
+}
+
+/*
+ * The primary buttons (the "Get an API key" call to action and the "Try it" of the API pages) are the primary button of the product:
+ * the deep forest green with white text and the 8px radius of a control. On the dark canvas they turn sage with ink text, as in Figma.
+ * Mintlify paints "Try it" with a fixed blue, so it needs `!important` to follow the palette.
+ */
+#topbar-cta-button a > span:first-child {
+  border-radius: var(--widgetic-radius-control);
+}
+.tryit-button {
+  background-color: var(--widgetic-deep-forest) !important;
+  border-radius: var(--widgetic-radius-control);
+}
+.dark #topbar-cta-button a > span:first-child,
+.dark .tryit-button {
+  background-color: var(--widgetic-sage) !important;
+}
+.dark #topbar-cta-button a span,
+.dark #topbar-cta-button a svg,
+.dark .tryit-button {
+  color: var(--widgetic-ink) !important;
+}
+
+/* Inter at display sizes is set a little tighter, as the headings of the site are: -0.02em for the page title, -0.01em below it. */
+#page-title {
+  letter-spacing: -0.02em;
+}
+#content-area h2,
+#content-area h3 {
+  letter-spacing: -0.01em;
+}
+
+/* The keyboard focus ring of the design system: the deep forest green, and the sage on a dark canvas. */
+:focus-visible {
+  outline: 2px solid var(--widgetic-deep-forest);
+  outline-offset: 2px;
+}
+.dark :focus-visible {
+  outline-color: var(--widgetic-sage);
+}
+
+/* People who ask for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

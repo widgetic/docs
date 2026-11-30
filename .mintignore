@@ -1,0 +1,11 @@
+# What Mintlify leaves out of the published site.
+#
+# Mintlify adds every .js file in the project to every page of the site, so the Node scripts that
+# maintain these docs (and their tests) would be downloaded and run by every visitor's browser.
+# They stay out. Nothing a page needs lives in this folder.
+scripts/
+
+# Snapshots the scripts read to write the SDK and webhook pages; the site does not use them
+openapi/sdk-registry.json
+openapi/sdk-signatures.json
+openapi/webhook-events.json
