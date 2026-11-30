@@ -299,6 +299,16 @@ test('checkMentions: a variable the documentation does not name, and a tool that
   ]);
 });
 
+test('checkMentions: a snake_case name that the reference lists as another thing (npm\'s variable) is accepted', () => {
+  const text = 'Set `npm_config_registry` outside a `node_modules` folder.';
+  assert.deepEqual(checkMentions(text, reference, 'A text'), [
+    'A text: `npm_config_registry` is neither an MCP tool nor an argument of one.',
+    'A text: `node_modules` is neither an MCP tool nor an argument of one.',
+  ]);
+  const withOtherNames = { ...reference, otherNames: new Set(['npm_config_registry', 'node_modules']) };
+  assert.deepEqual(checkMentions(text, withOtherNames, 'A text'), []);
+});
+
 // ---------------------------------------------------------------------------------------------
 // Addresses
 // ---------------------------------------------------------------------------------------------
@@ -313,11 +323,11 @@ test('checkAddresses: another place, the address of the documentation site, and 
     'A text: https://example.com/page is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, app.widgetic.com).',
   ]);
   assert.deepEqual(checkAddresses('Read the pages at docs.widgetic.com first.', 'A text'), [
-    'A text: names the address of the documentation site, which is not decided yet: say "the documentation site".',
+    'A text: names the address of the documentation site, which can move: say "the documentation site".',
   ]);
   assert.deepEqual(checkAddresses('Read https://widgetic.mintlify.app/docs/quickstart first.', 'A text'), [
     'A text: https://widgetic.mintlify.app/docs/quickstart is not an address an agent may be sent to (mcp.widgetic.com, api.widgetic.com, app.widgetic.com).',
-    'A text: names the address of the documentation site, which is not decided yet: say "the documentation site".',
+    'A text: names the address of the documentation site, which can move: say "the documentation site".',
   ]);
   assert.deepEqual(checkAddresses('The key is wgt_usr_abcdefgh12345678.', 'A text'), [
     'A text: has something that looks like a real API key.',
@@ -477,6 +487,12 @@ function readAllPages(relativeFolder) {
   return texts;
 }
 
+/** The pages about the CLI that people write (the ones `scripts/cli-docs.config.json` lists), as text. */
+function readHandwrittenCliPages() {
+  const { handWrittenPages } = JSON.parse(readRepositoryFile('scripts/cli-docs.config.json'));
+  return handWrittenPages.map((pageName) => readRepositoryFile(`docs/cli/${pageName}.mdx`));
+}
+
 /** The reference of the real CLI pages. */
 function readRealReference() {
   const commandsFolder = 'docs/cli/commands';
@@ -488,7 +504,7 @@ function readRealReference() {
     indexPage: readRepositoryFile(`${commandsFolder}/index.mdx`),
     apiPages,
     mcpPage: readRepositoryFile(`${commandsFolder}/mcp.mdx`),
-    handwrittenCliPages: [readRepositoryFile('docs/cli/getting-started.mdx')],
+    handwrittenCliPages: readHandwrittenCliPages(),
     documentationTexts: readAllPages('docs'),
   });
 }

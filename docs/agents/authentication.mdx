@@ -87,7 +87,7 @@ If a workspace's plan ends, its connections are not removed, but they stop worki
 
 ## When the workspace has no plan
 
-A connection and a key are credentials for a paying workspace, so both follow the plan of the workspace they were made for, the same way [the REST API and the CLI do](/docs/authentication#keys-and-your-workspaces-plan).
+A connection and a key are credentials for a paying workspace, so both follow the plan of the workspace they were made for, the same way [the REST API and the CLI do](/docs/authentication#keys-and-your-workspace-plan).
 
 | The workspace is... | What the server does |
 |---------------------|----------------------|
@@ -98,19 +98,11 @@ A connection and a key are credentials for a paying workspace, so both follow th
 
 Only the plan of that workspace counts. Another workspace of the same person, paid or not, neither unlocks a connection nor locks it.
 
-## Errors
+## When a request is refused
 
-| Status | Meaning | What to do |
-|---|---|---|
-| `401 Unauthorized` | No credentials, or they are invalid or expired. The response names where the sign-in details are published (`WWW-Authenticate` with `resource_metadata`) | Sign in again, or check the API key |
-| `403 forbidden` | The workspace's plan does not include API access or is still a free trial (the message says so), the key was made with a limit (the message says the endpoint needs a key made with full access), or the credential may not use the Widgetic MCP endpoint | Choose a plan for the workspace, ask its owner, or make a key with full access |
-| A tool result that says `Widgetic needs your permission for this` | The connection was approved without a permission this one tool needs. The request itself succeeds (it is not an HTTP error): the result is marked as an error and carries a `WWW-Authenticate` challenge in its `_meta`, with `error="insufficient_scope"` and the missing permission in `scope`. That is how ChatGPT knows to show its connect screen again | Connect again and approve every permission |
-| `403 access_denied` | Widgetic is not available in this assistant right now | Use another client, or try again later |
-| `405 Method Not Allowed` | The server answers `POST` only | Send requests with `POST` |
-| `406 Not Acceptable` | `Accept` does not list both `application/json` and `text/event-stream` | Send both |
-| `413 Payload Too Large` | The request body is over 1 MiB | Send less |
-| `429 Too Many Requests` | Too many requests for your account or network address in a short time | Wait for the time in `Retry-After` |
-| `503 Service Unavailable` | Widgetic could not check the credential just now | Try again after the time in `Retry-After` |
+A credential that is missing, expired or not valid is refused at the door with `401`, before any tool runs. A credential that is fine and may not use the server is refused with `403`: the workspace is in its free trial or has no plan with API access, the key was made with a limit, or the app is not open to Widgetic yet (`access_denied`). A tool called without a permission it needs is not an HTTP error: the tool answers with an error that carries a challenge, which is how ChatGPT knows to show its connect screen again, and the fix is to connect again and approve every permission.
+
+Every status, what it means and what to do about it, and how a tool error differs from an HTTP error, are in [Errors](/docs/agents/build-a-client#errors).
 
 ## Privacy
 

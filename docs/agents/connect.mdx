@@ -21,7 +21,11 @@ Prefer to let your agent do it? [Copy the setup prompt](/docs/quickstart#start-w
 
 <Tabs>
   <Tab title="ChatGPT">
-    Use the Widgetic app from the ChatGPT app directory, or add it yourself:
+    <Note>
+      Widgetic is rolling out to ChatGPT. While the rollout is limited, a connection from ChatGPT can be refused with `access_denied` and the message "Widgetic is not available in this app right now." It is the same server every other client uses, so the other tabs work in the meantime.
+    </Note>
+
+    Use the Widgetic app from the ChatGPT app directory when it is listed for you, or add it yourself:
 
     <Steps>
       <Step title="Add a custom app">
@@ -144,7 +148,7 @@ Prefer to let your agent do it? [Copy the setup prompt](/docs/quickstart#start-w
     - Sign-in: OAuth 2.1 with automatic client registration, which most clients do for you. The server publishes its discovery documents at `https://mcp.widgetic.com/.well-known/oauth-protected-resource` and `https://mcp.widgetic.com/.well-known/oauth-authorization-server`.
     - Or send `Authorization: Bearer <your Widgetic API key>` on every request.
 
-    The server is stateless: it keeps no session between requests, and each request is answered with one JSON document.
+    The server is stateless: it keeps no session between requests, and each request is answered with one JSON document. If you write the client yourself, [Build your own client](/docs/agents/build-a-client) covers what it has to handle: questions before a build, progress, files, errors and several agents on one account.
   </Tab>
 </Tabs>
 
@@ -176,8 +180,9 @@ You should get back the tools listed in the [tools reference](/docs/agents/tools
 |---|---|---|
 | The client asks you to sign in again | The connection was removed, expired, or approved without a permission a tool needs | Sign in again and approve every permission |
 | A message that your plan does not include API access | The account is on a plan without API access | See the [pricing page](https://widgetic.com/pricing) or ask your team owner |
-| `403 access_denied` | Widgetic is not available in this assistant right now, for example while a rollout is still limited | Use another client, or try again later |
+| `403 access_denied` | Widgetic is not switched on for this app yet, for example while a rollout is still limited | Use another client, or try again later |
 | `406 Not Acceptable` (custom clients) | `Accept` does not list both `application/json` and `text/event-stream` | Send both |
+| `415 Unsupported Media Type` (custom clients) | `Content-Type` is not `application/json` | Send `application/json` |
 | `429 Too Many Requests` | Too many requests in a short time | Wait for the time in `Retry-After` |
 
-More in [Authentication](/docs/agents/authentication).
+Every status the server answers with is in [Errors](/docs/agents/build-a-client#errors), and how a connection is signed in or ended in [Authentication](/docs/agents/authentication).

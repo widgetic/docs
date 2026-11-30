@@ -35,9 +35,10 @@ const SKILL_BODY_MAX_LINES = 500;
 const SKILL_NAME_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * The places an agent may be sent to. The documentation site is not one of them: its address is
- * still to be decided (the new site is on a Mintlify address and the old one on docs.widgetic.com),
- * so a skill or a prompt that named it would be wrong in one of the two places.
+ * The places an agent may be sent to. The documentation site is not one of them: a skill or a prompt
+ * says "the documentation site" and never writes its address. The site has moved before (from a
+ * Mintlify address and an older site to docs.widgetic.com), and a prompt that somebody copies into their
+ * own agent keeps the address it was copied with for good.
  */
 const ALLOWED_HOSTS = new Set(['mcp.widgetic.com', 'api.widgetic.com', 'app.widgetic.com']);
 const DOCS_SITE_ADDRESS = /docs\.widgetic\.com|widgetic\.com\/docs|mintlify\.app/i;
@@ -236,10 +237,14 @@ function commandProblem(words, reference) {
  *
  * A flag is only checked where it is `widgetic`'s: in a command that starts with `widgetic`, or alone
  * in a code span. The flags of another program (`claude mcp add --transport`) are not ours to check.
+ *
+ * A page about the CLI names a few `snake_case` things that are neither (npm's `npm_config_registry`, the
+ * `node_modules` folder): the reference may list them in `otherNames`.
  */
 function checkMentions(text, reference, where) {
   const problems = [];
   const flagNames = new Set([...reference.flags].map((flag) => flag.slice(2).replace(/-/g, '_')));
+  const otherNames = reference.otherNames || new Set();
 
   for (const span of codeSpans(text)) {
     if (/^widgetic(?:\s|$)/.test(span)) {
@@ -252,7 +257,7 @@ function checkMentions(text, reference, where) {
       const flag = /^--[a-z][a-z0-9-]*/.exec(span)[0];
       if (!reference.flags.has(flag)) problems.push(`${where}: ${flag} is not a flag of the CLI.`);
     } else if (/^[a-z]+(?:_[a-z]+)+$/.test(span)) {
-      if (!reference.mcpTools.has(span) && !flagNames.has(span)) {
+      if (!reference.mcpTools.has(span) && !flagNames.has(span) && !otherNames.has(span)) {
         problems.push(`${where}: \`${span}\` is neither an MCP tool nor an argument of one.`);
       }
     }
@@ -274,7 +279,7 @@ function checkAddresses(text, where) {
     if (!ALLOWED_HOSTS.has(host)) problems.push(`${where}: ${address} is not an address an agent may be sent to (${[...ALLOWED_HOSTS].join(', ')}).`);
   }
   if (DOCS_SITE_ADDRESS.test(text)) {
-    problems.push(`${where}: names the address of the documentation site, which is not decided yet: say "the documentation site".`);
+    problems.push(`${where}: names the address of the documentation site, which can move: say "the documentation site".`);
   }
   if (KEY_LOOKING.test(text)) problems.push(`${where}: has something that looks like a real API key.`);
   return problems;

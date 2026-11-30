@@ -15,146 +15,36 @@ const assert = require('node:assert/strict');
 const {
   AGENT_NAVIGATION_GROUP,
   AGENT_PAGES,
+  CONTRACT_EXAMPLE_HEADING,
   DOCS_ORIGIN,
   checkAgentDocs,
   checkAuthenticationPage,
+  checkContractExample,
   checkGatewayLinks,
   checkNavigation,
+  checkToolNamesMentioned,
   checkToolsPage,
+  readContractIdentity,
+  readDocumentedScopes,
   readScopeDescriptions,
   readToolContract,
 } = require('../lib/agentDocsDrift');
 
-// ---------------------------------------------------------------------------------------------
-// Fixtures: a three-tool contract and the pages that agree with it.
-// ---------------------------------------------------------------------------------------------
-
-/** A tool as the contract snapshot stores it. */
-function contractTool(name, scope, annotations, description) {
-  return {
-    name,
-    description,
-    annotations,
-    securitySchemes: [{ type: 'oauth2', scopes: [scope] }],
-  };
-}
-
-const READ_TOOL = contractTool(
-  'get_thing',
-  'widgetic.read',
-  { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-  'Use this to read a thing. It uses no credits.',
-);
-const WRITE_TOOL = contractTool(
-  'make_thing',
-  'widgetic.write',
-  { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
-  'Use this to make a thing. Each call uses 20 credits, charged up front.',
-);
-const PUBLISH_TOOL = contractTool(
-  'publish_thing',
-  'widgetic.publish',
-  { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
-  'Use this to publish a thing.',
-);
-
-const snapshotText = (tools = [READ_TOOL, WRITE_TOOL, PUBLISH_TOOL]) => JSON.stringify({ tools });
-
-/** A tools page that agrees with the three tools above. */
-const TOOLS_PAGE = [
-  '---',
-  'title: Tools reference',
-  '---',
-  '',
-  '## At a glance',
-  '',
-  '| Tool | What it does | Permission | Credits |',
-  '|---|---|---|---|',
-  '| `get_thing` | Reads a thing | `widgetic.read` | 0 |',
-  '| `make_thing` | Makes a thing | `widgetic.write` | 20 |',
-  '| `publish_thing` | Publishes a thing | `widgetic.publish` | 0 |',
-  '',
-  '<Accordion title="get_thing" icon="eye">',
-  '  Reads.',
-  '</Accordion>',
-  '<Accordion title="make_thing" icon="pen">',
-  '  Makes.',
-  '</Accordion>',
-  '<Accordion title="publish_thing" icon="rocket">',
-  '  Publishes.',
-  '</Accordion>',
-  '',
-  '## What the tool flags mean',
-  '',
-  '| Tool | Reads only | Can change or replace | Interacts with the outside world |',
-  '|---|---|---|---|',
-  '| `get_thing` | yes | no | no |',
-  '| `make_thing` | no | no (it adds a draft) | no |',
-  '| `publish_thing` | no | yes (it replaces what embeds show) | yes (it is public) |',
-  '',
-].join('\n');
-
-const SCOPE_DESCRIPTIONS = {
-  openid: 'Confirm that you are signed in to Widgetic',
-  'widgetic.read': 'See your things',
-  'widgetic.write': "Make things. It uses your plan's credits",
-};
-
-/** The gateway source the scope descriptions are read from. */
-const SCOPE_SOURCE = [
-  'export const MCP_SCOPE_DESCRIPTIONS = {',
-  "  openid: 'Confirm that you are signed in to Widgetic',",
-  "  'widgetic.read': 'See your things',",
-  '  \'widgetic.write\': "Make things. It uses your plan\'s credits",',
-  '} as const satisfies Record<string, string>;',
-  '',
-  '/** The page that explains to a developer how a client connects to Widgetic. */',
-  "export const MCP_AUTHENTICATION_DOCS_URL = 'https://docs.widgetic.com/docs/agents/authentication';",
-  '',
-].join('\n');
-
-/** The gateway source the address the bare MCP host redirects to is read from. */
-const HOST_SOURCE = [
-  '/** Where a browser that opens the bare MCP host lands. */',
-  "export const DEFAULT_MCP_DOCS_URL = 'https://docs.widgetic.com/docs/agents/overview';",
-  '',
-].join('\n');
-
-/** An authentication page that agrees with the descriptions above. */
-const AUTHENTICATION_PAGE = [
-  '## Sign in with Widgetic',
-  '',
-  '### Permissions',
-  '',
-  '| Permission | What you are told you are approving |',
-  '|---|---|',
-  '| `openid` | Confirm that you are signed in to Widgetic |',
-  '| `widgetic.read` | See your things |',
-  "| `widgetic.write` | Make things. It uses your plan's credits |",
-  '',
-  '## Errors',
-  '',
-  '| Status | Meaning | What to do |',
-  '|---|---|---|',
-  '| `403 forbidden` | Not on the plan | Change plan |',
-  '',
-].join('\n');
-
-const NAVIGATION = JSON.stringify({
-  navigation: {
-    tabs: [
-      {
-        tab: 'Documentation',
-        groups: [
-          { group: 'Getting Started', pages: ['docs/introduction'] },
-          { group: AGENT_NAVIGATION_GROUP, pages: [...AGENT_PAGES] },
-        ],
-      },
-    ],
-  },
-});
-
-const everyPageExists = () => true;
+const {
+  AUTHENTICATION_PAGE,
+  BUILD_A_CLIENT_PAGE,
+  CONTRACT_VERSION,
+  HOST_SOURCE,
+  MENTION_PAGES,
+  NAVIGATION,
+  READ_TOOL,
+  SCOPE_DESCRIPTIONS,
+  SCOPE_SOURCE,
+  TOOLS_PAGE,
+  contractTool,
+  everyPageExists,
+  snapshotText,
+} = require('./fixtures/agentDocsFixtures');
 
 // ---------------------------------------------------------------------------------------------
 // readToolContract
@@ -421,6 +311,23 @@ test('checkToolsPage can be run more than once on pages with sections (the title
   assert.deepEqual(checkToolsPage(TOOLS_PAGE, TOOLS), []);
 });
 
+test('checkToolsPage with namesOnly checks that every tool has a row in both tables and a section, and nothing about the rows', () => {
+  const names = TOOLS.map((tool) => ({ name: tool.name }));
+  assert.deepEqual(checkToolsPage(TOOLS_PAGE, names, { namesOnly: true }), []);
+
+  // What the tables say about a tool is not checked: another permission, other credits and other flags.
+  const changedPage = TOOLS_PAGE.replace('`widgetic.write` | 20', '`widgetic.delete` | 99').replace('| `get_thing` | yes | no | no |', '| `get_thing` | no | yes | yes |');
+  assert.notEqual(changedPage, TOOLS_PAGE);
+  assert.deepEqual(checkToolsPage(changedPage, names, { namesOnly: true }), []);
+  assert.ok(checkToolsPage(changedPage, TOOLS).length >= 3, 'the same page differs from the full contract');
+
+  // A tool with no row, a row of an unknown tool and a section of an unknown tool are still reported.
+  const problems = checkToolsPage(TOOLS_PAGE, [...names, { name: 'new_thing' }].slice(1), { namesOnly: true });
+  assert.ok(problems.includes('tools.mdx: the "At a glance" table lists get_thing, which is not in the contract.'), problems.join('\n'));
+  assert.ok(problems.includes('tools.mdx: there is a section for get_thing, which is not in the contract.'), problems.join('\n'));
+  assert.ok(problems.includes('tools.mdx: the flags table has no row for new_thing.'), problems.join('\n'));
+});
+
 // ---------------------------------------------------------------------------------------------
 // checkAuthenticationPage
 // ---------------------------------------------------------------------------------------------
@@ -500,17 +407,27 @@ test('checkAuthenticationPage reads the section when it is the last thing on the
   assert.deepEqual(checkAuthenticationPage(page, { openid: 'Confirm that you are signed in to Widgetic' }), []);
 });
 
+test('readDocumentedScopes gives the rows of the permissions table, and null when the page has none', () => {
+  assert.deepEqual([...readDocumentedScopes(AUTHENTICATION_PAGE)], [
+    ['openid', 'Confirm that you are signed in to Widgetic'],
+    ['widgetic.read', 'See your things'],
+    ['widgetic.write', "Make things. It uses your plan's credits"],
+  ]);
+  assert.equal(readDocumentedScopes('## No permissions here'), null);
+});
+
 // ---------------------------------------------------------------------------------------------
 // checkNavigation
 // ---------------------------------------------------------------------------------------------
 
-test('checkNavigation accepts the group with its four pages, all present', () => {
+test('checkNavigation accepts the group with its five pages, all present', () => {
   assert.deepEqual(checkNavigation(NAVIGATION, everyPageExists), []);
   assert.deepEqual(AGENT_PAGES, [
     'docs/agents/overview',
     'docs/agents/connect',
     'docs/agents/tools',
     'docs/agents/authentication',
+    'docs/agents/build-a-client',
   ]);
 });
 
@@ -675,6 +592,141 @@ test('checkGatewayLinks reads a constant by its whole name, not as the tail of a
 });
 
 // ---------------------------------------------------------------------------------------------
+// readContractIdentity and checkContractExample
+// ---------------------------------------------------------------------------------------------
+
+const IDENTITY = readContractIdentity(snapshotText());
+
+function buildAClientPageWith(from, to) {
+  assert.ok(BUILD_A_CLIENT_PAGE.includes(from), `fixture does not contain: ${from}`);
+  return BUILD_A_CLIENT_PAGE.replace(from, to);
+}
+
+test('readContractIdentity reads the version and the names of the tools in the contract order', () => {
+  assert.deepEqual(IDENTITY, { contractVersion: CONTRACT_VERSION, toolNames: ['get_thing', 'make_thing', 'publish_thing'] });
+});
+
+test('readContractIdentity takes the version of the server when the snapshot has no top-level one, and refuses one with none', () => {
+  const nested = JSON.stringify({ server: { version: '9.9.9' }, tools: [READ_TOOL] });
+  assert.equal(readContractIdentity(nested).contractVersion, '9.9.9');
+  assert.throws(() => readContractIdentity(JSON.stringify({ tools: [READ_TOOL] })), /no contractVersion/);
+  assert.throws(() => readContractIdentity(JSON.stringify({ contractVersion: '', tools: [READ_TOOL] })), /no contractVersion/);
+  assert.throws(() => readContractIdentity(JSON.stringify({ contractVersion: '1.0.0', tools: [] })), /no tools/);
+});
+
+test('checkContractExample accepts an example that agrees with the contract', () => {
+  assert.deepEqual(checkContractExample(BUILD_A_CLIENT_PAGE, IDENTITY), []);
+});
+
+test('checkContractExample reports a version that is not the contract\'s', () => {
+  const page = buildAClientPageWith(`"contractVersion": "${CONTRACT_VERSION}"`, '"contractVersion": "1.2.2"');
+  assert.deepEqual(checkContractExample(page, IDENTITY), [
+    'build-a-client.mdx: the example of the contract document says contractVersion 1.2.2 but the contract is at 1.2.3.',
+  ]);
+});
+
+test('checkContractExample reports a count that is not the contract\'s', () => {
+  const page = buildAClientPageWith('"toolCount": 3', '"toolCount": 2');
+  assert.deepEqual(checkContractExample(page, IDENTITY), [
+    'build-a-client.mdx: the example of the contract document says toolCount 2 but the contract has 3 tools.',
+  ]);
+});
+
+test('checkContractExample reports a list that does not start with the contract\'s tools, at the first difference', () => {
+  const swapped = buildAClientPageWith('["get_thing", "make_thing", "..."]', '["get_thing", "publish_thing", "..."]');
+  assert.deepEqual(checkContractExample(swapped, IDENTITY), [
+    'build-a-client.mdx: the example of the contract document lists get_thing, publish_thing but the contract starts with get_thing, make_thing.',
+  ]);
+  const unknown = buildAClientPageWith('["get_thing", "make_thing", "..."]', '["old_thing", "..."]');
+  assert.deepEqual(checkContractExample(unknown, IDENTITY), [
+    'build-a-client.mdx: the example of the contract document lists old_thing but the contract starts with get_thing.',
+  ]);
+  const tooMany = buildAClientPageWith('["get_thing", "make_thing", "..."]', '["get_thing", "make_thing", "publish_thing", "extra_thing"]');
+  assert.deepEqual(checkContractExample(tooMany, IDENTITY), [
+    'build-a-client.mdx: the example of the contract document lists extra_thing, which comes after the last tool of the contract.',
+  ]);
+});
+
+test('checkContractExample lets the example list none of the tools, or all of them', () => {
+  assert.deepEqual(checkContractExample(buildAClientPageWith('["get_thing", "make_thing", "..."]', '["..."]'), IDENTITY), []);
+  assert.deepEqual(checkContractExample(buildAClientPageWith('["get_thing", "make_thing", "..."]', '["get_thing", "make_thing", "publish_thing"]'), IDENTITY), []);
+});
+
+test('checkContractExample reports every difference of one example together, version first', () => {
+  const page = buildAClientPageWith(`"contractVersion": "${CONTRACT_VERSION}",\n  "toolCount": 3,`, '"contractVersion": "0.0.1",\n  "toolCount": 99,');
+  assert.deepEqual(checkContractExample(page, IDENTITY), [
+    'build-a-client.mdx: the example of the contract document says contractVersion 0.0.1 but the contract is at 1.2.3.',
+    'build-a-client.mdx: the example of the contract document says toolCount 99 but the contract has 3 tools.',
+  ]);
+});
+
+test('checkContractExample reads only the section under its heading, up to the next heading', () => {
+  // A stale example under another heading is not the contract document's.
+  const page = BUILD_A_CLIENT_PAGE.replace('## Questions before a build', '## Questions before a build\n\n```json\n{ "contractVersion": "0.0.1", "toolCount": 1 }\n```');
+  assert.deepEqual(checkContractExample(page, IDENTITY), []);
+});
+
+test('checkContractExample says so when the section, the example or its JSON is missing, instead of passing', () => {
+  assert.deepEqual(checkContractExample('## Something else\n', IDENTITY), [
+    `build-a-client.mdx: there is no "${CONTRACT_EXAMPLE_HEADING}" section.`,
+  ]);
+  assert.deepEqual(checkContractExample(`${CONTRACT_EXAMPLE_HEADING}\n\nNo example here.\n`, IDENTITY), [
+    `build-a-client.mdx: the "${CONTRACT_EXAMPLE_HEADING}" section has no JSON example of the contract document.`,
+  ]);
+  assert.deepEqual(checkContractExample(`${CONTRACT_EXAMPLE_HEADING}\n\n\`\`\`json\n{ "contractVersion": \n\`\`\`\n`, IDENTITY), [
+    'build-a-client.mdx: the example of the contract document is not valid JSON.',
+  ]);
+});
+
+// ---------------------------------------------------------------------------------------------
+// checkToolNamesMentioned
+// ---------------------------------------------------------------------------------------------
+
+test('checkToolNamesMentioned accepts pages that name only tools of the contract and words that are not tool names', () => {
+  assert.deepEqual(checkToolNamesMentioned(MENTION_PAGES, IDENTITY), []);
+});
+
+test('checkToolNamesMentioned reports a tool that is not in the contract, once for each page, in order, with the file name', () => {
+  const pages = {
+    'a.mdx': 'Use `publish_things` and `get_thngs` and `get_thngs` again. `get_thing` is real.',
+    'b.mdx': 'Call `get_thngs`.',
+  };
+  assert.deepEqual(checkToolNamesMentioned(pages, IDENTITY), [
+    'a.mdx: `get_thngs` looks like a tool name but is not in the contract.',
+    'a.mdx: `publish_things` looks like a tool name but is not in the contract.',
+    'b.mdx: `get_thngs` looks like a tool name but is not in the contract.',
+  ]);
+});
+
+test('checkToolNamesMentioned takes the verbs from the contract it is given, so a verb that no tool uses is not a tool', () => {
+  // `list_` is not a verb of this three-tool contract; it would be one for the real contract, which has `list_widgets`.
+  assert.deepEqual(checkToolNamesMentioned({ 'a.mdx': 'Call `list_things`.' }, IDENTITY), []);
+});
+
+test('checkToolNamesMentioned takes only a word that starts with a verb of the contract for a tool name', () => {
+  // `media_ids` and `status_text` have the shape of a tool name and no verb of the contract in front, so they are fields.
+  assert.deepEqual(checkToolNamesMentioned({ 'a.mdx': 'Pass `media_ids`, read `status_text` and `error_description`.' }, IDENTITY), []);
+  // `make_` is a verb the contract's tools start with, so a name that begins with it is taken for a tool.
+  assert.deepEqual(checkToolNamesMentioned({ 'a.mdx': 'Call `make_stuff`.' }, IDENTITY), [
+    'a.mdx: `make_stuff` looks like a tool name but is not in the contract.',
+  ]);
+});
+
+test('checkToolNamesMentioned leaves code blocks out and reads prose only', () => {
+  const page = ['Call `get_thing`.', '', '```json', '{ "method": "`get_nothing`" }', '```', '', 'After the block: `get_thing`.'].join('\n');
+  assert.deepEqual(checkToolNamesMentioned({ 'a.mdx': page }, IDENTITY), []);
+});
+
+test('checkToolNamesMentioned does not read a name with a capital or a digit as a tool name, nor a name with no underscore', () => {
+  assert.deepEqual(checkToolNamesMentioned({ 'a.mdx': 'Not tools: `get_Thing`, `get_thing2`, `getthing` and `get-thing`.' }, IDENTITY), []);
+});
+
+test('checkToolNamesMentioned can be run more than once on the same pages (the pattern keeps no state)', () => {
+  const pages = { 'a.mdx': 'Call `get_thngs`.' };
+  assert.deepEqual(checkToolNamesMentioned(pages, IDENTITY), checkToolNamesMentioned(pages, IDENTITY));
+});
+
+// ---------------------------------------------------------------------------------------------
 // checkAgentDocs
 // ---------------------------------------------------------------------------------------------
 
@@ -685,6 +737,8 @@ function checkAll(overrides = {}) {
     mcpPublicHostText: HOST_SOURCE,
     toolsPage: TOOLS_PAGE,
     authenticationPage: AUTHENTICATION_PAGE,
+    buildAClientPage: BUILD_A_CLIENT_PAGE,
+    mentionPages: MENTION_PAGES,
     navigationText: NAVIGATION,
     pageExists: everyPageExists,
     ...overrides,
@@ -720,6 +774,21 @@ test('checkAgentDocs reports the links of the gateway last, from the file that h
     'docs.json: docs/agents/overview is a page of the group but docs/agents/overview.mdx does not exist.',
     'oauthConstants.ts: MCP_AUTHENTICATION_DOCS_URL is "https://docs.widgetic.com/agents/authentication" but the page it opens is "https://docs.widgetic.com/docs/agents/authentication".',
     'mcpPublicHost.ts: DEFAULT_MCP_DOCS_URL is "https://docs.widgetic.com/overview" but the page it opens is "https://docs.widgetic.com/docs/agents/overview".',
+  ]);
+});
+
+test('checkAgentDocs puts the contract example and the tool names after the permissions and before the navigation', () => {
+  const problems = checkAll({
+    authenticationPage: authenticationPageWith('See your things', 'Look at things'),
+    buildAClientPage: buildAClientPageWith('"toolCount": 3', '"toolCount": 4'),
+    mentionPages: { ...MENTION_PAGES, 'overview.mdx': 'Call `get_thngs`.' },
+    pageExists: (relativePath) => relativePath !== 'docs/agents/overview.mdx',
+  });
+  assert.deepEqual(problems, [
+    'authentication.mdx: widgetic.read is described as "See your things" on the consent page but the table says "Look at things".',
+    'build-a-client.mdx: the example of the contract document says toolCount 4 but the contract has 3 tools.',
+    'overview.mdx: `get_thngs` looks like a tool name but is not in the contract.',
+    'docs.json: docs/agents/overview is a page of the group but docs/agents/overview.mdx does not exist.',
   ]);
 });
 

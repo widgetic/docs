@@ -39,7 +39,7 @@ That address is the whole setup: every supported assistant uses the same one.
 
 <Steps>
   <Step title="Describe the widget">
-    The assistant calls `create_widget` with your description. The build starts and returns at once, usually finishing within a few minutes.
+    The assistant calls `create_widget` with your description. The build starts and returns at once, usually finishing within a few minutes. If your description is very open ("a widget for my bakery"), the assistant asks a few short questions first, and nothing is started or charged until you have answered.
   </Step>
   <Step title="Watch and review">
     `show_widget` displays the build progress and then the live preview (as a card in assistants that can show one, as text otherwise). Ask for changes with `revise_widget`.
@@ -56,7 +56,7 @@ For a page or a workflow made of several widgets, ask which widgets the assistan
 
 With published widgets you can also ask for a **workflow**: widgets chained on one embed, so that a visitor who sends a form sees the thank-you card next, in the same place. The assistant writes it for you, tries it with made-up visitors, and publishes it only after you have seen it tried. See [Workflows](/docs/agents/tools#workflows).
 
-On plans that include them, you can **A/B test** two to four published widgets on one embed and read which reaches a goal, or **translate** a widget into several languages on one embed. Both work in this connection's workspace (Teams, or a partner agreement). Turn on **Always translate** and every new widget in the workspace is translated into the languages you chose, and kept up to date when its original changes. See [A/B tests](/docs/agents/tools#ab-tests) and [Translations](/docs/agents/tools#translations).
+On plans that include them, you can **A/B test** two to four published widgets on one embed and read which reaches a goal, or **translate** a widget into several languages on one embed. Both work in this connection's workspace (Teams, or a partner agreement). Turn on **Always translate** and every new widget in the workspace is translated into the languages you chose, and kept up to date when its original changes. See [A/B tests](/docs/agents/tools#a/b-tests) and [Translations](/docs/agents/tools#translations).
 
 The full list of tools is in the [tools reference](/docs/agents/tools).
 
@@ -100,6 +100,17 @@ The full list of tools is in the [tools reference](/docs/agents/tools).
     Requests to create or revise a widget are checked with a content moderation service before they are acted on, and so are the words you use to ask which widgets to build. Those words are also sent to a language model, which writes the suggestions. See the [privacy policy](https://widgetic.com/privacy) for what is sent and why.
   </Accordion>
 </AccordionGroup>
+
+## Build on it
+
+<CardGroup cols={2}>
+  <Card title="Build your own client" icon="code" href="/docs/agents/build-a-client">
+    The tool contract you can check without a key, questions before a build, progress, files, errors, and several agents on one account.
+  </Card>
+  <Card title="MCP events (Preview)" icon="bell" href="/docs/webhooks/mcp-events">
+    Be called at your own address when a visitor sends an entry into one of your published widgets.
+  </Card>
+</CardGroup>
 
 <CardGroup cols={3}>
   <Card title="Connect your assistant" icon="plug" href="/docs/agents/connect">
