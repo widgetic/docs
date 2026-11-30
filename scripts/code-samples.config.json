@@ -1,0 +1,44 @@
+{
+  "_comment": "What scripts/generate-code-samples.js may leave out. Every endpoint has a cURL sample and a sample in each SDK language; an endpoint missing from a language has to be listed here with its reason, so a gap never opens unnoticed. An entry that is no longer a gap is reported, so this list does not outlive its reason.",
+  "knownGaps": {
+    "uploadPublicCompositionAdapterFile": {
+      "languages": [
+        "typescript",
+        "python",
+        "go",
+        "java",
+        "csharp",
+        "ruby",
+        "php"
+      ],
+      "reason": "The body is the bytes of a file, sent under the media type of that file (the route refuses any other). The description lists 17 media types for the body, and the generated SDKs send the first of them (application/pdf) whatever the file is, so an SDK sample would send a wrong request. Only cURL shows it. The route is for the upload adapter of a published widget, not for calls by hand."
+    }
+  },
+  "_notPublishedYetComment": "Operations whose TypeScript sample calls something that the SDK built from the gateway has and the package on npm does not have yet. `npm run check-code-samples` expects these samples to fail against the package on npm (only because the call is missing), and fails when one of them passes: the package has it by now, so the entry goes. Against a package built from the gateway (`--package`) every sample has to pass.",
+  "notPublishedYet": {
+    "clearPublicCompositionEntries": "The SDK built from the gateway (3.1.0) has clearPublicCompositionEntries; @widgetic/api-sdk-ts 3.0.0 on npm does not. It arrives with the release of 3.1.0."
+  },
+  "_bodyExamplesComment": "The body of an endpoint whose description says nothing about its shape (an object of any shape: the record of a table, an item of a content list). The sample shows this one instead of an empty object. A body the description does describe is never listed here: its example is made from its schema.",
+  "bodyExamples": {
+    "createCompositionDatabaseRecord": {
+      "name": "Ada Lovelace",
+      "email": "ada@example.com"
+    },
+    "updateCompositionDatabaseRecord": {
+      "email": "ada@lovelace.dev"
+    },
+    "patchCompositionContentItem": {
+      "title": "Spring sale"
+    },
+    "validateCompositionContent": {
+      "content": {
+        "title": "Spring sale"
+      }
+    },
+    "createPublicCompositionEntry": {
+      "values": {
+        "email": "ada@example.com"
+      }
+    }
+  }
+}

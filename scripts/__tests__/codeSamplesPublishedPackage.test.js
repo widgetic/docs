@@ -1,0 +1,109 @@
+'use strict';
+
+/**
+ * Tests for the judgement of a type check against the package that is published (`judgeErrorsAgainstPublishedPackage`): the operations the
+ * SDK built from the gateway has and the package on npm has not yet are expected to fail, anything else is a problem, and an entry that
+ * is out of date is a problem too.
+ *
+ * Run with: node --test scripts/__tests__/codeSamplesPublishedPackage.test.js
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { CODE_SAMPLES_OVERLAY_PATH, CONFIG_PATH, SPEC_PATH } = require('../lib/codeSamples/codeSamplesOverlay');
+const { collectTypeScriptSamples, groupCompilerErrors, judgeErrorsAgainstPublishedPackage } = require('../lib/codeSamples/typeCheck');
+
+/** What `tsc` printed for a sample that calls something the package does not have (taken from the real run against SDK 3.0.0). */
+const MISSING_CALL_OUTPUT = "samples/clearPublicCompositionEntries.ts(5,15): error TS2551: Property 'clearPublicCompositionEntries' does not exist on type 'PublicEmbedApi'. Did you mean 'createPublicCompositionEntry'?";
+
+const NOT_PUBLISHED_YET = { clearPublicCompositionEntries: 'the build has it, the package on npm does not' };
+const SAMPLE_NAMES = ['clearPublicCompositionEntries', 'createWidget', 'getWidgets'];
+
+test('a listed operation that fails because the call is missing is expected, and the check has nothing to complain about', () => {
+  const errorsByOperation = groupCompilerErrors(MISSING_CALL_OUTPUT);
+  const verdict = judgeErrorsAgainstPublishedPackage({ errorsByOperation, notPublishedYet: NOT_PUBLISHED_YET, sampleNames: SAMPLE_NAMES });
+  assert.deepEqual(verdict.expected, ['clearPublicCompositionEntries']);
+  assert.equal(verdict.unexpected.size, 0);
+  assert.deepEqual(verdict.stale, []);
+});
+
+test('an error in a sample that is not listed is a problem, whatever else is listed', () => {
+  const errorsByOperation = groupCompilerErrors(`${MISSING_CALL_OUTPUT}\nsamples/createWidget.ts(7,3): error TS2322: Type 'string' is not assignable to type 'Date'.`);
+  const verdict = judgeErrorsAgainstPublishedPackage({ errorsByOperation, notPublishedYet: NOT_PUBLISHED_YET, sampleNames: SAMPLE_NAMES });
+  assert.deepEqual([...verdict.unexpected.keys()], ['createWidget']);
+  assert.deepEqual(verdict.expected, ['clearPublicCompositionEntries']);
+});
+
+test('a listed operation excuses a missing call and nothing else: a wrong value in the same sample is still a problem', () => {
+  const errorsByOperation = groupCompilerErrors(`${MISSING_CALL_OUTPUT}\nsamples/clearPublicCompositionEntries.ts(6,9): error TS2322: Type 'string' is not assignable to type 'number'.`);
+  const verdict = judgeErrorsAgainstPublishedPackage({ errorsByOperation, notPublishedYet: NOT_PUBLISHED_YET, sampleNames: SAMPLE_NAMES });
+  assert.deepEqual([...verdict.unexpected.keys()], ['clearPublicCompositionEntries']);
+  assert.equal(verdict.unexpected.get('clearPublicCompositionEntries').length, 1, 'only the error of the other kind is kept');
+  assert.match(verdict.unexpected.get('clearPublicCompositionEntries')[0], /^line 6: TS2322 /);
+  assert.deepEqual(verdict.expected, [], 'a sample with a real error is not "expected"');
+});
+
+test('the property of a missing call is told from every message the compiler gives for it (TS2339 and TS2551)', () => {
+  const output = [
+    "samples/clearPublicCompositionEntries.ts(5,15): error TS2339: Property 'clearPublicCompositionEntries' does not exist on type 'PublicEmbedApi'.",
+    "samples/getWidgets.ts(5,15): error TS2551: Property 'listAll' does not exist on type 'WidgetsApi'. Did you mean 'listWidgets'?",
+  ].join('\n');
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(output),
+    notPublishedYet: { clearPublicCompositionEntries: 'a reason', getWidgets: 'another reason' },
+    sampleNames: SAMPLE_NAMES,
+  });
+  assert.deepEqual(verdict.expected.sort(), ['clearPublicCompositionEntries', 'getWidgets']);
+  assert.equal(verdict.unexpected.size, 0);
+});
+
+test('a listed operation whose sample type-checks is out of date: the package has the call now', () => {
+  const verdict = judgeErrorsAgainstPublishedPackage({ errorsByOperation: new Map(), notPublishedYet: NOT_PUBLISHED_YET, sampleNames: SAMPLE_NAMES });
+  assert.deepEqual(verdict.stale, [{ operationId: 'clearPublicCompositionEntries', why: 'type-checks against the published package now' }]);
+  assert.deepEqual(verdict.expected, []);
+  assert.equal(verdict.unexpected.size, 0);
+});
+
+test('a listed operation that has no TypeScript sample any more is out of date too, whether or not anything fails', () => {
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: new Map(),
+    notPublishedYet: { removedFromTheApi: 'it was in the build once' },
+    sampleNames: SAMPLE_NAMES,
+  });
+  assert.deepEqual(verdict.stale, [{ operationId: 'removedFromTheApi', why: 'has no TypeScript sample in the API reference any more' }]);
+});
+
+test('nothing listed and nothing failing is a clean check; nothing listed and something failing is all a problem', () => {
+  const clean = judgeErrorsAgainstPublishedPackage({ errorsByOperation: new Map(), notPublishedYet: {}, sampleNames: SAMPLE_NAMES });
+  assert.deepEqual({ unexpected: clean.unexpected.size, expected: clean.expected, stale: clean.stale }, { unexpected: 0, expected: [], stale: [] });
+
+  const failing = judgeErrorsAgainstPublishedPackage({ errorsByOperation: groupCompilerErrors(MISSING_CALL_OUTPUT), notPublishedYet: {}, sampleNames: SAMPLE_NAMES });
+  assert.deepEqual([...failing.unexpected.keys()], ['clearPublicCompositionEntries']);
+  assert.deepEqual(failing.expected, []);
+});
+
+test('a name such as "constructor" in the list is not mistaken for something the object already has', () => {
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors("samples/constructor.ts(1,1): error TS2322: Type 'string' is not assignable to type 'number'."),
+    notPublishedYet: {},
+    sampleNames: ['constructor'],
+  });
+  assert.deepEqual([...verdict.unexpected.keys()], ['constructor']);
+});
+
+test('the real configuration: every operation it lists has a TypeScript sample today, and says why it is not published', () => {
+  const configuration = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+  const specification = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
+  const overlay = JSON.parse(fs.readFileSync(CODE_SAMPLES_OVERLAY_PATH, 'utf8'));
+  const { samples, problems } = collectTypeScriptSamples(specification, overlay);
+  assert.deepEqual(problems, []);
+
+  // The list may be empty: once the SDK is released, the entry goes
+  const sampleNames = new Set(samples.map((sample) => sample.operationId));
+  const listed = Object.entries(configuration.notPublishedYet || {});
+  for (const [operationId, reason] of listed) {
+    assert.ok(sampleNames.has(operationId), `${operationId} is listed as not published yet, and has no TypeScript sample`);
+    assert.ok(typeof reason === 'string' && reason.length > 20, `${operationId} needs a reason that says what is missing and when it arrives`);
+  }
+});
