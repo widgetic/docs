@@ -6,14 +6,18 @@
  *   - copies the command reference the CLI generates (`docs/commands/*.mdx` in the CLI repository, made by `npm run docs` there) into
  *     `docs/cli/commands`, and removes the pages the CLI no longer generates;
  *   - lists those pages in the group "Command reference" of `docs.json`;
- *   - writes the release of the CLI that the pages written by hand pin (the release that `openapi/sdk-registry.json` says is on npm).
+ *   - writes, as variables of `docs.json`, what the reference says about the CLI that the pages written by hand repeat: how many commands
+ *     there are, the tool contract, the contracts it is built from (`{{cliRestOperations}}`, `{{cliMcpTools}}`, ...). Mintlify puts them
+ *     on the pages when it builds the site.
  *
- * What it cannot write is what the pages say in words: the number of commands, the constants that the pages quote. `npm run
- * check-cli-docs-drift` finds those after this has run, and says which sentence to look at.
+ * The release of the CLI (`{{cliVersion}}`) is a variable too, and `npm run sync-sdk-docs` writes it with the release of every package.
+ *
+ * What it cannot write is what the pages say in words: the constants that the pages quote. `npm run check-cli-docs-drift` finds those
+ * after this has run, and says which sentence to look at.
  *
  * Order of a release of the CLI:
  *   1. publish the CLI (its own repository: `npm run docs`, then publish);
- *   2. `npm run sync-sdk-docs`      here: reads npm, so the SDK pages and the snapshot know the new release;
+ *   2. `npm run sync-sdk-docs`      here: reads npm, so the SDK pages, the snapshot and the `cliVersion` variable know the new release;
  *   3. `npm run sync-cli-docs`      here: this script;
  *   4. `npm run check-cli-docs-drift`, then edit what it names.
  *
@@ -27,16 +31,13 @@ const path = require('path');
 
 const { CLI_ROOT, SITE_REFERENCE_DIRECTORY } = require('./lib/cliLocation');
 const { readCliRepository, readFolder, readRegistryVersion, readText } = require('./lib/cliDocs/files');
-const { orderReferencePages, planReferenceCopy, rewritePinnedVersions, updateReferenceNavigation } = require('./lib/cliDocs/sync');
+const { orderReferencePages, planReferenceCopy, updateReferenceNavigation } = require('./lib/cliDocs/sync');
+const { buildCliVariables } = require('./lib/cliDocs/variables');
+const { writeSiteVariables } = require('./lib/docsVariablesFiles');
 const { compareVersions } = require('./lib/sdkDocs/versions');
 
 const DOCS_ROOT = path.resolve(__dirname, '..');
-const CONFIG_PATH = path.join(__dirname, 'cli-docs.config.json');
 const NAVIGATION_PATH = path.join(DOCS_ROOT, 'docs.json');
-
-function relativeToDocs(filePath) {
-  return path.relative(DOCS_ROOT, filePath);
-}
 
 function syncReference(cli) {
   const sitePages = readFolder(SITE_REFERENCE_DIRECTORY, '.mdx');
@@ -65,18 +66,15 @@ function syncReference(cli) {
   }
 }
 
-function syncPinnedVersions(config, registryVersion) {
-  let totalChanges = 0;
-  for (const name of config.handWrittenPages) {
-    const pagePath = path.join(DOCS_ROOT, 'docs', 'cli', `${name}.mdx`);
-    const { text, changes } = rewritePinnedVersions(readText(pagePath), registryVersion);
-    if (changes > 0) {
-      fs.writeFileSync(pagePath, text);
-      totalChanges += changes;
-      console.log(`📌 ${relativeToDocs(pagePath)}: ${changes} place${changes === 1 ? '' : 's'} now pin CLI ${registryVersion}`);
-    }
-  }
-  if (totalChanges === 0) console.log(`✅ The pages written by hand pin CLI ${registryVersion}.`);
+/** What the reference says about the CLI, as the variables of docs.json that the pages written by hand use. */
+function syncVariables(cli) {
+  const variables = buildCliVariables({ indexPage: cli.referencePages['index.mdx'], contractsVersion: cli.contractsVersion });
+  const { changes } = writeSiteVariables(variables, DOCS_ROOT);
+  console.log(
+    changes.length > 0
+      ? `📌 docs.json variables written: ${changes.join(', ')}`
+      : `✅ The ${Object.keys(variables).length} CLI variables of docs.json (${Object.keys(variables).join(', ')}) are already current.`,
+  );
 }
 
 function run() {
@@ -84,18 +82,17 @@ function run() {
   if (cli === undefined) {
     throw new Error(`The CLI repository is not at ${CLI_ROOT}. Check it out there, or point CLI_ROOT at it.`);
   }
-  const config = JSON.parse(readText(CONFIG_PATH));
   const registryVersion = readRegistryVersion(DOCS_ROOT);
 
   syncReference(cli);
-  syncPinnedVersions(config, registryVersion);
+  syncVariables(cli);
 
   if (compareVersions(cli.packageVersion, registryVersion) > 0) {
     console.warn(
-      `⚠️  The CLI is at ${cli.packageVersion} and the snapshot of npm says ${registryVersion}. The pages pin ${registryVersion}: once ${cli.packageVersion} is published, run \`npm run sync-sdk-docs\` and this again.`,
+      `⚠️  The CLI is at ${cli.packageVersion} and the snapshot of npm says ${registryVersion}. The pages say ${registryVersion}: once ${cli.packageVersion} is published, run \`npm run sync-sdk-docs\` and this again.`,
     );
   }
-  console.log('➡️  Next: `npm run check-cli-docs-drift` names the sentences that need a person (counts, constants).');
+  console.log('➡️  Next: `npm run check-cli-docs-drift` names the sentences that need a person (the constants a page quotes).');
 }
 
 try {

@@ -39,6 +39,7 @@ const CHECKS = [
   { script: 'check-forbidden-text', purpose: 'no mailbox, old dashboard address or retired key prefix is written anywhere in the repository' },
   { script: 'check-site-links', purpose: 'every link to widgetic.com opens a page the site has (the dashboard, the API keys, sign up, the legal pages)' },
   { script: 'check-doc-urls', purpose: 'the other repositories link to pages that exist', liveArguments: ['--live'] },
+  { script: 'check-doc-variables', purpose: 'every {{variable}} on a page is defined in docs.json, and none sits where Mintlify does not replace it' },
   { script: 'check-code-samples', purpose: 'the TypeScript of the docs compiles against the SDK (installs it the first time)' },
 ];
 

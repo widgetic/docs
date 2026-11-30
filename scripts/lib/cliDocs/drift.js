@@ -8,8 +8,11 @@
  * reads, what its exit codes mean, how often it retries. Each of those is checked here against the place it comes from:
  *
  *   - the copy of the reference against the CLI's own (when the CLI is checked out beside this repository);
- *   - the version the pages pin against the version of the package on npm (the snapshot `sync-sdk-docs` keeps) and the CLI's own;
- *   - the numbers the pages state (operations, tools, tool contract, partner commands) against the generated index and groups;
+ *   - the release of the CLI: a page writes `{{cliVersion}}`, never the number (a number typed in is wrong after the next release), and the
+ *     CLI's own version against the one on npm (the snapshot `sync-sdk-docs` keeps);
+ *   - the variables of docs.json that the generated reference decides (`{{cliMcpTools}}`, ...) against the reference;
+ *   - the numbers the pages state, as the reader gets them once Mintlify has put the variables in (operations, tools, tool contract,
+ *     partner commands), against the generated index and groups;
  *   - the environment variables of the configuration page against the ones the code reads, in both directions;
  *   - the exit codes of the scripts page against the ones the code defines;
  *   - the constants a page quotes (retries, waits, timeouts, file modes) against the constants of the code, through the list in
@@ -22,6 +25,8 @@
 
 const { compareVersions } = require('../sdkDocs/versions');
 const { checkMentions, readCliReference } = require('../agentQuickstart');
+const { findStaleVariables, renderWithVariables } = require('../docsVariables');
+const { buildCliVariables } = require('./variables');
 const {
   OTHER_ENVIRONMENT_VARIABLES,
   collapseWhiteSpace,
@@ -43,8 +48,9 @@ function pagePath(pageName) {
 }
 
 /**
- * The places where a page says which release of the CLI it was written for. The first number of each is the version. The question that
- * the CLI asks when a newer version exists ("runs `npm install -g @widgetic/cli@0.2.0`") shows an example, so it is not one of them.
+ * The places where a page writes the release of the CLI as a number. The first number of each is the version. A page says it as
+ * `{{cliVersion}}`, which follows the release. The question that the CLI asks when a newer version exists ("runs
+ * `npm install -g @widgetic/cli@0.2.0`") shows an example, so it is not one of them.
  */
 const PINNED_VERSION_PATTERNS = [
   /current release \*\*(\d+\.\d+\.\d+)\*\*/g,
@@ -81,7 +87,7 @@ function checkReferenceCopy({ cliPages, sitePages }) {
 // The version
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-/** Every version a page pins, as `{ version, mention }`. */
+/** Every version a page writes as a number, as `{ version, mention }`. */
 function findPinnedVersions(pageText) {
   const pins = [];
   for (const pattern of PINNED_VERSION_PATTERNS) {
@@ -91,17 +97,17 @@ function findPinnedVersions(pageText) {
 }
 
 /**
- * The pages pin the release that is on npm now (`registryVersion`, from the snapshot of the registries). When the CLI is checked out its
- * own version (`cliVersion`) is compared too: a CLI that is ahead has a release the snapshot does not know yet, and one that is behind
- * is an old checkout.
+ * No page writes the release of the CLI as a number: it says `{{cliVersion}}`, and `npm run sync-sdk-docs` writes the release that is on npm
+ * now (`registryVersion`, from the snapshot of the registries) into docs.json. A number typed in is right until the next release.
+ *
+ * When the CLI is checked out its own version (`cliVersion`) is compared with the release on npm too: a CLI that is ahead has a release
+ * the snapshot does not know yet, and one that is behind is an old checkout.
  */
 function checkPinnedVersions({ pages, registryVersion, cliVersion }) {
   const problems = [];
   for (const [pageName, pageText] of Object.entries(pages)) {
     for (const { version, mention } of findPinnedVersions(pageText)) {
-      if (version !== registryVersion) {
-        problems.push(`${pagePath(pageName)} is written for CLI ${version} ("${mention}"), and the release on npm is ${registryVersion}. Run \`npm run sync-cli-docs\`.`);
-      }
+      problems.push(`${pagePath(pageName)} writes the release of the CLI as a number, ${version} ("${mention}"): write {{cliVersion}} there, which follows the release.`);
     }
   }
   if (cliVersion !== undefined && cliVersion !== registryVersion) {
@@ -389,9 +395,10 @@ function checkNamedThings({ pages, siteReferencePages, sourceTexts }) {
  * @param {{ writtenFor: object[], systemVariables: string[] }} input.config `scripts/cli-docs.config.json`
  * @param {object} [input.cli] the CLI, when it is checked out: `{ packageVersion, contractsVersion, referencePages, sourceFiles }`
  *        where `sourceFiles` maps a path in the CLI (`src/constants.ts`) to its text
+ * @param {Object<string,string>} [input.variables] the variables of docs.json: what Mintlify puts in place of `{{cliMcpTools}}` on a page
  * @returns {{ problems: string[], notices: string[] }}
  */
-function checkCliDocs({ pages, siteReferencePages, registryVersion, config, cli }) {
+function checkCliDocs({ pages, siteReferencePages, registryVersion, config, cli, variables = {} }) {
   const problems = [];
   const notices = [];
 
@@ -405,21 +412,38 @@ function checkCliDocs({ pages, siteReferencePages, registryVersion, config, cli 
     problems.push(...checkReferenceCopy({ cliPages: cli.referencePages, sitePages: siteReferencePages }));
   }
 
+  // The variables the reference decides are written by `npm run sync-cli-docs`: the ones in docs.json are the reference's, or they are a problem.
+  const expectedVariables = buildCliVariables({ indexPage: siteReferencePages['index.mdx'], contractsVersion: cli === undefined ? undefined : cli.contractsVersion });
+  problems.push(
+    ...findStaleVariables({
+      variables,
+      expected: expectedVariables,
+      source: 'the reference (docs/cli/commands/index.mdx)',
+      sources: { cliContractsVersion: 'the CLI (its package-lock.json)' },
+      fix: 'npm run sync-cli-docs',
+    }),
+  );
+
+  // What the sentences are checked on is the page as the reader gets it, with the variables put in. A variable that is stale (or not
+  // written yet) was reported just above, once: here it has the value the sources give, so the sentence is checked, not the variable twice.
+  const published = (pageText) => renderWithVariables(pageText, { ...variables, ...expectedVariables, cliVersion: registryVersion });
+  const publishedPages = Object.fromEntries(Object.entries(pages).map(([pageName, pageText]) => [pageName, published(pageText)]));
+
   problems.push(...checkPinnedVersions({ pages, registryVersion, cliVersion: cli === undefined ? undefined : cli.packageVersion }));
-  problems.push(...checkStatedNumbers({ pages, siteReferencePages, contractsVersion: cli === undefined ? undefined : cli.contractsVersion }));
-  problems.push(...checkWrittenFor({ entries: config.writtenFor, pages, readCliFile }));
+  problems.push(...checkStatedNumbers({ pages: publishedPages, siteReferencePages, contractsVersion: cli === undefined ? undefined : cli.contractsVersion }));
+  problems.push(...checkWrittenFor({ entries: config.writtenFor, pages: publishedPages, readCliFile }));
   problems.push(
     ...checkExitCodes({
-      scriptsPage: pages['scripts-and-ci'],
+      scriptsPage: publishedPages['scripts-and-ci'],
       indexPage: siteReferencePages['index.mdx'],
       errorsSource: sourceFiles === undefined ? undefined : sourceFiles['src/errors.ts'],
     }),
   );
   if (sourceTexts !== undefined) {
-    problems.push(...checkEnvironmentVariables({ configurationPage: pages.configuration, sourceTexts, systemVariables: config.systemVariables }));
+    problems.push(...checkEnvironmentVariables({ configurationPage: publishedPages.configuration, sourceTexts, systemVariables: config.systemVariables }));
   }
 
-  const named = checkNamedThings({ pages, siteReferencePages, sourceTexts });
+  const named = checkNamedThings({ pages: publishedPages, siteReferencePages, sourceTexts });
   problems.push(...named.problems);
   notices.push(...named.notices);
 

@@ -34,7 +34,7 @@ npm test           # the tests of the scripts
 
 In the Widgetic code base, the `docs` session of Terminal Keeper (`.vscode/sessions.json` of the code base folder, next to `api` and the others) opens a terminal here and runs `npm run dev`.
 
-Mintlify's v4 CLI has no `build` command; `npm run build` is `mintlify validate`. The preview does not serve `/llms.txt`, `/mcp`, `/skill.md` or the OpenAPI files, and a change to `docs.json`, `style.css`, an overlay or `.mintignore` needs the preview restarted.
+Mintlify's v4 CLI has no `build` command; `npm run build` is `mintlify validate`. The preview does not serve `/llms.txt`, `/mcp`, `/skill.md` or the OpenAPI files (`/openapi/widgetic-api-public.json`, which the API pages and the SDK overview link to, answers 404 in it and 200 on the published site: see "Deployment and the address"), and a change to `docs.json`, `style.css`, an overlay or `.mintignore` needs the preview restarted.
 
 ## What is generated and what is written by hand
 
@@ -45,9 +45,9 @@ Do not edit a generated file: change its source, run its command, and commit bot
 | `openapi/widgetic-api-public.json` | The gateway: `Services/api-gateway-service/client-sdk/openapi-spec-public.json` | `npm run sync-openapi` |
 | `openapi/overlays/widgetic.overlay.json`: the name of the API, a verb-first title and a **Partner key** or **No key** label for every endpoint, the security schemes | The copy above and `scripts/openapi-overlay.config.json` | `npm run build-openapi-overlay` (also run by `sync-openapi`) |
 | `openapi/overlays/code-samples.overlay.json`: cURL, TypeScript, Python, Go, Java, C#, Ruby, PHP and CLI samples | The copy, `openapi/sdk-signatures.json` (how each SDK names a call) and the CLI reference | `npm run generate-code-samples` (also run by `sync-openapi`) |
-| `openapi/sdk-registry.json`, `snippets/sdk-*.mdx`, `snippets/key-access.mdx` | The package registries (npm, PyPI, Go modules, Maven Central, NuGet, RubyGems, Packagist, GitHub), the samples, the specification and `scripts/sdk-docs.config.json` | `npm run sync-sdk-docs` (`-- --offline` writes the snippets from the snapshot) |
+| `openapi/sdk-registry.json`, `snippets/sdk-*.mdx`, `snippets/key-access.mdx`, and the release variables of `docs.json` (`typescriptSdkVersion`, `cliVersion` and the others) | The package registries (npm, PyPI, Go modules, Maven Central, NuGet, RubyGems, Packagist, GitHub), the samples, the specification and `scripts/sdk-docs.config.json` | `npm run sync-sdk-docs` (`-- --offline` writes the snippets and the variables from the snapshot) |
 | `openapi/webhook-events.json`, `openapi/widgetic-webhooks.json`, `api-reference/events/*.mdx`, `snippets/partner-*.mdx`, `snippets/mcp-event-limits.mdx`, `snippets/webhook-numbers.mdx` | The gateway (`partnerEventCatalog.ts` and the files that hold the numbers of delivery) and `scripts/webhook-docs.config.json` | `npm run sync-webhook-docs` (also run by `sync-openapi`) |
-| `docs/cli/commands/*.mdx`, the CLI version pinned on the CLI pages | The CLI repository (`Frontend/cli/docs/commands`, made by `npm run docs` there) and the registry snapshot | `npm run sync-cli-docs` |
+| `docs/cli/commands/*.mdx`, and the numbers of the CLI in the variables of `docs.json` (`cliRestOperations`, `cliMcpTools` and the others) | The CLI repository (`Frontend/cli/docs/commands`, made by `npm run docs` there, and its lock file) | `npm run sync-cli-docs` |
 | `brand/logo-light.svg`, `brand/logo-dark.svg`, `brand/favicon.svg` | The marketing site: the outlines of `Frontend/site/src/lib/components/marketing/Logo.svelte` in the colours of the design tokens (`Frontend/design-system`), and `Frontend/site/static/favicon.svg` byte for byte | `npm run sync-brand-assets` |
 
 Written by hand, and checked against the code by a script: `docs/agents/tools.mdx` and `docs/agents/authentication.mdx` (the gateway's tool contract and consent page), the CLI pages `docs/cli/*.mdx` (the CLI: its variables, exit codes and constants are listed in `scripts/cli-docs.config.json`), and every TypeScript example (the SDK).
@@ -55,9 +55,23 @@ Written by hand, and checked against the code by a script: `docs/agents/tools.md
 ### After a release
 
 1. **Gateway:** a public endpoint has `x-visibility: public` and an `x-access-level` (`public`, `user` or `partner`) in its Swagger annotation; the access level becomes its **No key** or **Partner key** label. In `Services/api-gateway-service` run `npm run generate-schema-docs`; here run `npm run sync-openapi`. It needs a title for each new endpoint in `scripts/openapi-overlay.config.json` and stops with the line to add. Then add the endpoint to a group of `docs.json` (`npm run check-navigation -- --list-missing` prints the line) and a new event to `scripts/webhook-docs.config.json`.
-2. **SDKs or the CLI:** publish them first. Then `npm run sync-sdk-docs` (versions, tags, install commands), `npm run sync-cli-docs` (the reference, and the version pinned on the CLI pages), `npm run check-cli-docs-drift`.
+2. **SDKs or the CLI:** publish them first. Then `npm run sync-sdk-docs` (the versions table, the install commands and the release variables of `docs.json`), `npm run sync-cli-docs` (the reference, and the numbers of the CLI in the variables of `docs.json`), `npm run check-cli-docs-drift`. No page needs an edit for a new release number: the pages say `{{cliVersion}}`, `{{typescriptSdkVersion}}` and so on (see "A number that a release changes").
 3. **A tool or a permission of the MCP server:** `npm run check-agent-docs-drift`, and edit the page it names.
-4. `npm run check`, then `npm run check -- --live` once the release is out.
+4. **What the release removed, changed or added**, in the pages that are written by hand: search them for the name (`git grep -n "<name>" -- docs api-reference resources`), take out what is gone, correct what changed, and add what is new where a reader looks for it. For a name that must not come back, add a rule to `scripts/forbidden-text.config.json`. A field or a call that only Widgetic's own apps use is not for the docs: the gateway marks it `x-internal: true` (a field) or `x-visibility: private` (a route), and the public description leaves it out.
+5. **The changelog:** a line in `docs/reference/changelog.mdx` for everything a developer can see that was removed, changed or added (see "Writing pages").
+6. `npm run check`, then `npm run check -- --live` once the release is out.
+
+### A number that a release changes
+
+A package release, a count of commands or tools: it is written **once**, in the `variables` object of `docs.json`, and a page says `{{name}}`. Mintlify puts the value in when it builds the page, in a paragraph, in inline code and in a code block alike (`npm install -g @widgetic/cli@{{cliVersion}}`), in the pages and in the snippets. The site cannot read a registry while it builds, and a package does not push its number here, so the numbers are read by the two sync commands and written into the object. Nobody edits it by hand: each script owns its own keys, and the drift checks fail when a value is not what the registry or the CLI says.
+
+| Variable | Is | Written by |
+| --- | --- | --- |
+| `typescriptSdkVersion`, `pythonSdkVersion`, `goSdkVersion`, `javaSdkVersion`, `csharpSdkVersion`, `rubySdkVersion`, `phpSdkVersion`, `bashSdkVersion` | The release of each SDK on its registry | `npm run sync-sdk-docs` |
+| `embedSdkVersion`, `uiSdkVersion`, `cliVersion` | The release of the embed script, the UI components and the CLI on npm | `npm run sync-sdk-docs` |
+| `cliRestOperations`, `cliContractOperations`, `cliMcpTools`, `cliToolContractVersion`, `cliContractsVersion` | The operations and the tools of the CLI, the version of the tool contract and the release of the contracts it was built with (what `widgetic doctor` prints) | `npm run sync-cli-docs` |
+
+A variable is replaced in the body of a page and of a snippet. It is **not** replaced in the front matter (`title`, `description`), in `docs.json` or in an OpenAPI file, so a number that has to be there is written out, or left out. A name that is not defined stays as it was written in a code block, and stops the page from building in a paragraph. `npm run check-doc-variables` reports both before Mintlify does, and a typo with the name it is nearest to. A new number goes in the generator that owns it (`scripts/lib/sdkDocs/build.js` or `scripts/lib/cliDocs/variables.js`), not in `docs.json`, so the next sync keeps it.
 
 ## The checks
 
@@ -78,17 +92,18 @@ npm run check -- --skip check-code-samples     # for example offline
 | `validate-links` | An internal link, or its `#anchor`, does not open a page and a heading (Mintlify's own rule makes the anchor) | Nothing |
 | `check-navigation` | An endpoint or a page is in no group of `docs.json`, or a group names one that does not exist | Nothing |
 | `check-openapi-drift` | The OpenAPI copy, the overlay or the code samples are not what the gateway's description produces | The gateway checkout (`GATEWAY_ROOT`) |
-| `check-sdk-docs-drift` | The SDK pages are not what the snapshot and the samples produce, or the gateway builds a package under another name. With `--live`: a registry has a release, a tag or a requirement the pages do not show | Registries for `--live` |
+| `check-sdk-docs-drift` | The SDK pages are not what the snapshot and the samples produce, or a release variable of `docs.json` is not the one of the snapshot, or the gateway builds a package under another name. With `--live`: a registry has a release or a requirement the pages do not show | Registries for `--live` |
 | `check-webhook-docs-drift` | An event, a field, a type or a number of delivery differs from the gateway, or a generated page is stale | The gateway checkout, otherwise it says what it did not compare |
 | `check-webhook-verify-examples` | A signature example accepts a call it should refuse, refuses one it should accept, or does not compile (TypeScript, Python, Go, Java, C#, Ruby, PHP: the ones installed; `-- --require-all` for all) | The toolchains |
 | `check-agent-docs-drift` | The tools or authentication page differs from the gateway's tool contract or consent page, or an address the gateway sends people to opens another page. With `--live`: also from what the MCP server publishes (`/.well-known/widgetic-mcp-contract`, the OAuth metadata, the redirect of the bare host) | The gateway checkout, or `--live` |
-| `check-cli-docs-drift` | The CLI pages say a number, a variable, an exit code, a constant, a command or a flag that the CLI does not have | The CLI checkout (`CLI_ROOT`), otherwise it says what it did not compare |
+| `check-cli-docs-drift` | The CLI pages say a number, an environment variable, an exit code, a constant, a command or a flag that the CLI does not have, a number variable of `docs.json` is not what the CLI reference says, or a page writes the release of the CLI as a number instead of `{{cliVersion}}` | The CLI checkout (`CLI_ROOT`), otherwise it says what it did not compare |
 | `check-embed-settings` | `docs/api/embed-settings.mdx` or the snapshot `openapi/embed-settings.json` does not list every setting of the Embed panel, with its attribute, its default and when it applies. `npm run sync-embed-settings` rewrites the snapshot from the site | Nothing for the page against the snapshot; the marketing site checkout (`SITE_ROOT`) for the snapshot against the panel, otherwise it says what it did not compare |
 | `check-brand-assets` | The logo or the favicon in `brand/` is not the one the marketing site draws now, or `docs.json` points at another file | The marketing site and design system checkouts (`SITE_ROOT`, `DESIGN_SYSTEM_ROOT`), otherwise it says what it did not compare |
 | `check-endpoint-mentions` | A page (or `docs.json`) names a call, such as `POST /tokens/exchange`, that is not an operation of the public OpenAPI description, or a route that only Widgetic's own apps use. What a page may name on purpose, with the reason, is in `scripts/endpoint-mentions.config.json` | Nothing; the gateway checkout adds the routes named without a method |
-| `check-forbidden-text` | Any file of the repository holds text that must not be public: a mailbox on the Widgetic domain (crawlers collect addresses, and this repository is public), or the address of the old dashboard. The rules, why, what to write instead and the one file allowed to keep a rule's text are in `scripts/forbidden-text.config.json` | Nothing |
+| `check-forbidden-text` | Any file of the repository holds text that must not be public, or that the docs no longer say: a mailbox on the Widgetic domain (crawlers collect addresses, and this repository is public), the address of the old dashboard, a kind of key or of workspace that does not exist, the older rate limit headers, or a field that only Widgetic's own apps read. The rules, why, what to write instead and the files allowed to keep a rule's text are in `scripts/forbidden-text.config.json`. A name that was removed from the product goes there, so that no page can bring it back | Nothing |
 | `check-site-links` | A page links to an address on widgetic.com that is not a page of the site, carries a parameter the site does not read, or opens a settings page the dialog does not have. The pages the docs link to, with the file of the site that draws each, are in `scripts/site-links.config.json` | Nothing for the list; the marketing site checkout (`SITE_ROOT`) for the list against its routes, otherwise it says what it did not compare |
 | `check-doc-urls` | Another repository (marketing site, gateway, CLI, SDKs) links to a page of this site that does not exist. With `--live`: docs.widgetic.com does not answer a page they link to | The other checkouts; `--live` for the network |
+| `check-doc-variables` | A page or a snippet uses `{{name}}` for a variable that `docs.json` does not define (Mintlify stops building the page), or puts one in the front matter, where it is not replaced | Nothing |
 | `check-code-samples` | A TypeScript sample, or a TypeScript block on a page that imports `@widgetic/api-sdk-ts`, does not compile against the SDK | The compiler and the SDK, installed in `node_modules/.cache/code-samples-check` the first time |
 
 The docs repository has no CI yet. Run `npm run check` locally, and `npm run check -- --live` after a release and on a schedule: a release does not touch this repository, so only the live run notices it. Before the site is deployed (or while its address still points at the old one), `--live` fails on `check-doc-urls`: that is the check saying the pages are not there yet.
@@ -122,10 +137,11 @@ Two things about the code samples:
 
 - **Examples run as they are.** Declare the values an example stands in for, import what it uses, and read an answer from `data`, as the SDK returns it. Write request fields in camelCase (`externalId`, `expiresInSeconds`): the answers and the libraries do, and the snake_case spellings are only read for compatibility.
 - **Say which key.** Use "organisation key" and "partner key" as [API keys](docs/api-keys.mdx) does, and link to it instead of explaining the difference again. The key table of that page is generated from the specification.
-- **Numbers that the code owns are not typed.** A retry count, a timeout, a count of tools or commands comes from a snippet, or is listed in `scripts/cli-docs.config.json` with the phrase that states it, so a change in the code fails a check instead of leaving a wrong sentence.
+- **Numbers that the code owns are not typed.** A package release is a variable (`{{cliVersion}}`, see "A number that a release changes"). A retry count, a timeout, a count of tools or commands is one as well, or comes from a snippet, or is listed in `scripts/cli-docs.config.json` with the phrase that states it, so a change in the code fails a check instead of leaving a wrong sentence.
 - **Tables:** a code name in a table cell stays in one piece, and the first column keeps its name on one line (`style.css`). Put the name in code, in the first column.
 - **A heading is an address.** Other pages and other repositories link to `#its-heading`. After a rename, `npm run validate-links` lists the pages to fix and `npm run check-doc-urls` the other repositories.
 - A new page goes in a group of `docs.json`; `npm run check-navigation` fails on a page that no group lists, unless `scripts/navigation-coverage.config.json` hides it on purpose, with the reason.
+- **The changelog is part of the change.** A page that is added, removed or corrected, and a release that changes what a page says, get a line in `docs/reference/changelog.mdx` (`/docs/reference/changelog`), in the same commit, at the top of the current month, newest first. The line starts with a bold lead-in, the thing that changed and its version when it has one (`**CLI 0.1.17:**`), then says what a developer notices: what was removed, changed or added, the names they will see (the route, field, header, tool or command, the error code, the limit), what they have to do, if anything, and a link to the page that explains it. A correction to the docs alone says "documentation only; the API did not change". Leave out what a developer cannot use. The version of the tool contract in the first paragraph of the page moves with each contract. No check can tell that a line is missing: look at the diff before you push.
 
 ## Navigation
 
@@ -153,6 +169,18 @@ The address of the site is `docs.widgetic.com`: the custom domain of the Mintlif
 ```bash
 PROJECT_HOST=widgetic.mintlify.app      # docs.widgetic.com once the CNAME points at Mintlify
 curl -s "https://$PROJECT_HOST/docs/introduction" | grep -o 'rel="canonical" href="[^"]*"'
+```
+
+The JSON files of `openapi/` are served from their path in the repository, and the API pages and the SDK overview link to the description of the API at `/openapi/widgetic-api-public.json`. The preview of `npm run dev` does not serve them (it answers 404 there), so the published site is where to look. This prints `200 application/json` and the size of the file (about a megabyte):
+
+```bash
+curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download} bytes\n' "https://$PROJECT_HOST/openapi/widgetic-api-public.json"
+```
+
+The numbers of a release are variables (see "A number that a release changes"), and the published page has to show the value, not the name. Mintlify reads the variables of `docs.json` when it builds, so look at the first deploy that carries them, and at every deploy that changes `docs.json`. This prints `0`, and prints more when a `{{name}}` reached a page without its value (the page does not use the braces for anything else; the one that does, Scripts and CI, has the GitHub Actions expression `${{ secrets.WIDGETIC_API_KEY }}`):
+
+```bash
+curl -s "https://$PROJECT_HOST/docs/cli/getting-started" | grep -c '{{'
 ```
 
 Redirects for pages that moved are in `docs.json`.

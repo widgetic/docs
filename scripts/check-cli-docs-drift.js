@@ -16,7 +16,7 @@
  *   npm run check-cli-docs-drift
  *   CLI_ROOT=/path/to/cli npm run check-cli-docs-drift
  *
- * To fix a page of the reference or a pinned version:  npm run sync-cli-docs
+ * To fix a page of the reference or a variable of docs.json:  npm run sync-cli-docs (and npm run sync-sdk-docs for the release of the CLI)
  * To fix a sentence: edit the page the problem names (never the CLI).
  */
 
@@ -25,6 +25,7 @@ const path = require('path');
 const { CLI_ROOT, SITE_REFERENCE_DIRECTORY } = require('./lib/cliLocation');
 const { checkCliDocs } = require('./lib/cliDocs/drift');
 const { readCliRepository, readFolder, readHandWrittenPages, readRegistryVersion, readText } = require('./lib/cliDocs/files');
+const { readSiteVariables } = require('./lib/docsVariablesFiles');
 
 const DOCS_ROOT = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join(__dirname, 'cli-docs.config.json');
@@ -39,19 +40,20 @@ function run() {
     registryVersion: readRegistryVersion(DOCS_ROOT),
     config,
     cli,
+    variables: readSiteVariables(DOCS_ROOT),
   });
 
   for (const notice of notices) console.log(`ℹ️  ${notice}`);
 
   if (problems.length > 0) {
     console.error(`❌ The CLI pages are out of step with the CLI (${problems.length}):\n  - ${problems.join('\n  - ')}`);
-    console.error('\nFix the pages (never the CLI): `npm run sync-cli-docs` for the reference and the pinned version, an edit for a sentence.');
+    console.error('\nFix the pages (never the CLI): `npm run sync-cli-docs` for the reference and its variables, `npm run sync-sdk-docs` for the release, an edit for a sentence.');
     process.exit(1);
   }
   console.log(
     cli === undefined
       ? '✅ The CLI pages agree with the reference they are written from (the CLI itself was not checked).'
-      : `✅ The CLI pages match the CLI ${cli.packageVersion}: its reference, its version, its variables, its exit codes, its constants, and every command and flag they name.`,
+      : `✅ The CLI pages match the CLI ${cli.packageVersion}: its reference, its version, its numbers, its environment variables, its exit codes, its constants, and every command and flag they name.`,
   );
 }
 

@@ -1,9 +1,10 @@
 'use strict';
 
 /**
- * What the package registries say about the Widgetic SDKs: the newest release, the npm tags and what the package declares it needs to
- * run. The SDK pages show this (snippets/sdk-versions.mdx), so the numbers on them cannot go stale: `npm run sync-sdk-docs` reads
- * them here, writes openapi/sdk-registry.json, and `npm run check-sdk-docs-drift -- --live` fails when a registry has moved on.
+ * What the package registries say about the Widgetic SDKs: the newest release and what the package declares it needs to run. The pages
+ * show this (snippets/sdk-versions.mdx and the variables of docs.json), so the numbers on them cannot go stale: `npm run
+ * sync-sdk-docs` reads them here, writes openapi/sdk-registry.json, and `npm run check-sdk-docs-drift -- --live` fails when a registry
+ * has moved on. How a registry tags a release (npm's `legacy` and `next`) is not recorded: no page says it, so moving a tag is not drift.
  *
  * Every registry has its own answer, so each has a small pure parser (tested on the real shapes) and a fetcher that only builds the
  * address and hands the answer to it. The network goes through `io` (`getJson`, `getText`), so the tests never touch it.
@@ -45,19 +46,17 @@ function describeJavaVersion(javaVersion) {
   return `Java ${legacy ? legacy[1] : javaVersion} or later`;
 }
 
-// --- Parsers: one registry answer in, `{ latest, tags, declaredRequirement }` out ------------------------------------------
+// --- Parsers: one registry answer in, `{ latest, declaredRequirement }` out ------------------------------------------------
 
 /**
  * @param {object} packument what `registry.npmjs.org/<package>` answers (the full or the abbreviated form)
- * @returns {{ latest: string|null, tags: Object<string,string>, declaredRequirement: string|null }}
+ * @returns {{ latest: string|null, declaredRequirement: string|null }} `latest` is what `npm install` gives (the `latest` tag)
  */
 function parseNpmPackument(packument) {
-  // Sorted, so the snapshot does not change when npm lists the same tags in another order
-  const tags = Object.fromEntries(Object.entries(packument['dist-tags'] || {}).sort(([firstTag], [secondTag]) => firstTag.localeCompare(secondTag)));
-  const latest = tags.latest || null;
+  const latest = (packument['dist-tags'] || {}).latest || null;
   const latestManifest = latest ? (packument.versions || {})[latest] : null;
   const nodeRange = latestManifest && latestManifest.engines && latestManifest.engines.node;
-  return { latest, tags, declaredRequirement: nodeRange ? describeLowerBound('Node.js', nodeRange) : null };
+  return { latest, declaredRequirement: nodeRange ? describeLowerBound('Node.js', nodeRange) : null };
 }
 
 /** @param {object} projectJson what `pypi.org/pypi/<package>/json` answers */
@@ -66,7 +65,7 @@ function parsePypiProject(projectJson) {
   const releases = Object.keys(projectJson.releases || {});
   // `info.version` is what pip installs; the highest plain release is the fallback for a project that yanked it.
   const latest = info.version || highestPlainVersion(releases);
-  return { latest: latest || null, tags: {}, declaredRequirement: info.requires_python ? describeLowerBound('Python', info.requires_python) : null };
+  return { latest: latest || null, declaredRequirement: info.requires_python ? describeLowerBound('Python', info.requires_python) : null };
 }
 
 /**
@@ -78,12 +77,12 @@ function parseRubyGemVersions(versionsJson) {
   const latest = highestPlainVersion(releases.map((release) => release.number));
   const latestRelease = releases.find((release) => release.number === latest);
   const rubyRange = latestRelease && latestRelease.ruby_version;
-  return { latest, tags: {}, declaredRequirement: rubyRange ? describeLowerBound('Ruby', rubyRange) : null };
+  return { latest, declaredRequirement: rubyRange ? describeLowerBound('Ruby', rubyRange) : null };
 }
 
 /** @param {object} indexJson what `api.nuget.org/v3-flatcontainer/<id>/index.json` answers: `{ versions: [...] }` */
 function parseNugetIndex(indexJson) {
-  return { latest: highestPlainVersion(indexJson.versions), tags: {}, declaredRequirement: null };
+  return { latest: highestPlainVersion(indexJson.versions), declaredRequirement: null };
 }
 
 /** The target framework named in the first dependency group of a `.nuspec`, as a person writes it. */
@@ -95,7 +94,7 @@ function parseNuspecTargetFramework(nuspecText) {
 /** @param {string} metadataXml a `maven-metadata.xml` */
 function parseMavenMetadata(metadataXml) {
   const versions = [...metadataXml.matchAll(/<version>([^<]+)<\/version>/g)].map((match) => match[1]);
-  return { latest: highestPlainVersion(versions), tags: {}, declaredRequirement: null };
+  return { latest: highestPlainVersion(versions), declaredRequirement: null };
 }
 
 /** The Java release a POM compiles for: its `java.version` property. */
@@ -131,12 +130,12 @@ function parsePackagistPackage(packagistJson, packageName) {
   const latestRelease = releases.find((release) => latest && stripVersionPrefix(release.version) === latest);
   const phpConstraint = latestRelease && latestRelease.require && latestRelease.require.php;
   // Composer writes "or" as `||`, which would also cut a table cell in two: the words say the same.
-  return { latest, tags: {}, declaredRequirement: phpConstraint ? `PHP ${phpConstraint.replace(/\s*\|\|?\s*/g, ' or ')}` : null };
+  return { latest, declaredRequirement: phpConstraint ? `PHP ${phpConstraint.replace(/\s*\|\|?\s*/g, ' or ')}` : null };
 }
 
 /** @param {string} listText what the Go module proxy answers at `<module>/@v/list`: one version per line */
 function parseGoVersionList(listText) {
-  return { latest: highestPlainVersion(listText.split('\n').map((line) => line.trim()).filter(Boolean)), tags: {}, declaredRequirement: null };
+  return { latest: highestPlainVersion(listText.split('\n').map((line) => line.trim()).filter(Boolean)), declaredRequirement: null };
 }
 
 /** The Go release a module asks for: the `go` line of its `go.mod`. */
@@ -147,7 +146,7 @@ function parseGoModGoVersion(goModText) {
 
 /** @param {Array<{name: string}>} tags what `api.github.com/repos/<owner>/<repo>/tags` answers */
 function parseGitHubTags(tags) {
-  return { latest: highestPlainVersion(tags.map((tag) => tag.name)), tags: {}, declaredRequirement: null };
+  return { latest: highestPlainVersion(tags.map((tag) => tag.name)), declaredRequirement: null };
 }
 
 // --- Fetchers ---------------------------------------------------------------------------------------------------------------
@@ -229,7 +228,7 @@ async function fetchRegistrySnapshot(config, io) {
     try {
       const answer = await fetcher(sdk.packageName, io);
       if (!answer.latest) throw new Error(`${sdk.registry} lists no plain release of ${sdk.packageName}.`);
-      sdks[sdk.id] = { packageName: sdk.packageName, registry: sdk.registry, latest: answer.latest, tags: answer.tags, declaredRequirement: answer.declaredRequirement };
+      sdks[sdk.id] = { packageName: sdk.packageName, registry: sdk.registry, latest: answer.latest, declaredRequirement: answer.declaredRequirement };
     } catch (error) {
       throw new Error(`Could not read ${sdk.packageName} from ${sdk.registry}: ${error.message}`);
     }

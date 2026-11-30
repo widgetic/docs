@@ -4,10 +4,10 @@ sidebarTitle: 'Get started'
 description: 'Install the widgetic CLI, sign in, make a first call and build a widget from your terminal.'
 ---
 
-The [`@widgetic/cli`](https://www.npmjs.com/package/@widgetic/cli) package (current release **0.1.17**) is the whole of Widgetic in one command, `widgetic`, with two halves:
+The [`@widgetic/cli`](https://www.npmjs.com/package/@widgetic/cli) package (current release **{{cliVersion}}**) is the whole of Widgetic in one command, `widgetic`, with two halves:
 
-- `widgetic api <group> <command>` runs one operation of the public REST API: 159 of them today.
-- `widgetic mcp <command>` runs one AI build tool of the [MCP server](/docs/agents/overview): 56 today, at tool contract **1.26.0**.
+- `widgetic api <group> <command>` runs one operation of the public REST API: {{cliRestOperations}} of them today.
+- `widgetic mcp <command>` runs one AI build tool of the [MCP server](/docs/agents/overview): {{cliMcpTools}} today, at tool contract **{{cliToolContractVersion}}**.
 
 Nobody writes the commands by hand. Each one is generated from the contracts that the API and the MCP server publish, so the CLI knows an operation or a tool the day it is released, and every command takes `--json` and `--dry-run`.
 

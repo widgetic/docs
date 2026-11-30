@@ -69,7 +69,7 @@ const workflows = await mountModule('workflows', {
 await workflows.unmount();
 ```
 
-- **`workspaceId` is the id of your partner workspace.** It is where your customers' workflows are filed, and it is the `workspaceId` that the answer of every [editor session](/docs/partners/editor-sessions#make-a-session) carries, the same for all your customers. Keep it in your page's configuration, or have your endpoint send it with the token. An editor session can make only the workflow calls of that workspace: the id of any other workspace is refused with `404` and `RESOURCE_WORKSPACE_NOT_FOUND`, and a word where the id belongs (`personal`, say, which is not a workspace) with `403` and `EDITOR_SESSION_ROUTE_NOT_ALLOWED`. The screen then says that something went wrong, with a **Try again** button, and does not show an empty list in its place.
+- **`workspaceId` is the id of your partner workspace.** It is where your customers' workflows are filed, and it is the `workspaceId` that the answer of every [editor session](/docs/partners/editor-sessions#make-a-session) carries, the same for all your customers. Keep it in your page's configuration, or have your endpoint send it with the token. An editor session can make only the workflow calls of that workspace: the id of any other workspace is refused with `404` and `RESOURCE_WORKSPACE_NOT_FOUND`, and a word where the id belongs (`me`, say, which is not a workspace) with `403` and `EDITOR_SESSION_ROUTE_NOT_ALLOWED`. The screen then says that something went wrong, with a **Try again** button, and does not show an empty list in its place.
 - **`getToken` gives the session's token.** It is called when the screen starts and again shortly before the token runs out, as in [Tokens](/docs/partners/ui-components#tokens). When the session ends, the screen tells your page with an `error` event (`SESSION_ENDED`).
 - **The options, the events and the methods are the ones in [UI Components](/docs/partners/ui-components#workflows).** `theme`, `locale` and `messages` work as for the other pieces.
 
@@ -312,7 +312,7 @@ async function showMyEmbedCodeDialog(workflowId) {
 
 ## From your server
 
-Everything the screen does, your server can do with your API key, for one customer at a time: the same calls, on the same addresses, with the customer named in a header. Send `X-Managed-User-Id` (Widgetic's id for the managed user) or `X-Managed-User-External-Id` (your own `externalId`), one of the two, and the id of your partner workspace as the workspace (`$WIDGETIC_PARTNER_WORKSPACE_ID` below). There is no `personal` workspace: everything your customers make is filed in your partner workspace, and its id is the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions) carries.
+Everything the screen does, your server can do with your API key, for one customer at a time: the same calls, on the same addresses, with the customer named in a header. Send `X-Managed-User-Id` (Widgetic's id for the managed user) or `X-Managed-User-External-Id` (your own `externalId`), one of the two, and the id of your partner workspace as the workspace (`$WIDGETIC_PARTNER_WORKSPACE_ID` below). Everything your customers make is filed in your partner workspace, and its id is the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions) carries.
 
 ```bash
 # The customer's workflows
@@ -355,8 +355,8 @@ Your key reaches no more through the header than the screen does through a sessi
 
 - **The customer is the one in the header, and nothing else.** A body or a query that names a customer, an organization or another owner changes nothing: the workflow is filed under the customer in the header, for good.
 - **The customer's workflows only.** A workflow of another customer, one you made without a header, one of another account and one that does not exist all answer `404` with `RESOURCE_WORKFLOW_NOT_FOUND`, so you cannot tell them apart. A workflow chains the compositions filed under that customer only: another composition answers `404` with `RESOURCE_COMPOSITION_NOT_FOUND`, and a draft that holds one cannot be published.
-- **The workspace is your partner workspace.** The id of another workspace answers `404` with `RESOURCE_WORKSPACE_NOT_FOUND`, and a word where the id belongs (`personal`, say) answers `403` with `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`, as does any call that does not take the header.
-- **The customer must be yours.** An id that is not one of your managed users, or is another partner's, answers `404` with `MANAGED_USER_NOT_FOUND`. An empty, repeated or malformed header is `400` with `MANAGED_USER_SCOPE_INVALID`, and only an API key may send the header (`403` with `MANAGED_USER_SCOPE_NOT_ALLOWED`).
+- **The workspace is your partner workspace.** The id of another workspace answers `404` with `RESOURCE_WORKSPACE_NOT_FOUND`, and a word where the id belongs (`me`, say) answers `403` with `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`, as does any call that does not take the header.
+- **The customer must be yours, and the key a partner's.** An id that is not one of your managed users, or is another partner's, answers `404` with `MANAGED_USER_NOT_FOUND`, and so does any API key that is not a partner's, because only a partner has managed users. A call that is not made with an API key (a signed-in person, say) answers `403` with `MANAGED_USER_SCOPE_NOT_ALLOWED`. An empty, repeated or malformed header is `400` with `MANAGED_USER_SCOPE_INVALID`.
 - **A customer you switched off** keeps its workflows, and you can still read and change them, but you cannot make, copy or start one for it: `409` with `MANAGED_USER_INACTIVE`.
 - **The limits are the same.** Up to 50 workflows for each customer, archived ones included, and no credits (see [Limits and cost](#limits-and-cost)).
 
@@ -383,20 +383,21 @@ The screen handles these for you and tells your page (`error` event). The ones o
 
 | Status | Code | Meaning | What to do |
 |--------|------|---------|------------|
-| 403 | `EDITOR_SESSION_ROUTE_NOT_ALLOWED` | The call is not one a session may make: a `workspaceId` that is not an id (`personal`, for one), or a path that is not one of the workflow calls | Mount the screen with the id of your partner workspace, the `workspaceId` an editor session answers with |
+| 403 | `EDITOR_SESSION_ROUTE_NOT_ALLOWED` | The call is not one a session may make: a `workspaceId` that is not an id (`me`, for one), or a path that is not one of the workflow calls | Mount the screen with the id of your partner workspace, the `workspaceId` an editor session answers with |
 | 403 | `EDITOR_SESSION_FIELD_NOT_ALLOWED` | The request sets a field a session may not set | Not caused by the screen. Remove the field when you call the API yourself |
 | 403 | `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE` | Your key named a customer on a call that is not a workflow call of your partner workspace (or put a word where the workspace id belongs) | Use the id of your partner workspace, or leave the header out for a call that is not about one customer |
+| 403 | `MANAGED_USER_SCOPE_NOT_ALLOWED` | A customer header came with a credential that is not an API key, such as a signed-in person's | Send the header from your server, with your partner key |
 | 404 | `RESOURCE_WORKSPACE_NOT_FOUND` | The workspace id in the path is not your partner workspace (the one an editor session answers with) | Use your partner workspace's id |
 | 404 | `RESOURCE_WORKFLOW_NOT_FOUND` | The workflow is not this customer's, or does not exist | Check which customer the session was made for |
 | 404 | `RESOURCE_COMPOSITION_NOT_FOUND` | A workflow was started from a composition that is not this customer's | File the composition under the customer (see [Filing Content Under a Managed User](/docs/partners/managed-users#filing-content-under-a-managed-user)) |
 | 404 | `RESOURCE_WORKFLOW_PRESET_NOT_FOUND` | A start named a starting point that is not offered to this customer, or that can no longer be started | Read the list again and start one of those (see [Start one](#start-one)) |
-| 404 | `MANAGED_USER_NOT_FOUND` | The customer in the header is not one of your managed users | Check the id, or the `externalId` |
+| 404 | `MANAGED_USER_NOT_FOUND` | The customer in the header is not one of your managed users, or the key is not a partner's (only a partner has managed users) | Check the id or the `externalId`, and send your partner key |
 | 409 | `MANAGED_USER_INACTIVE` | You tried to make, copy or start a workflow for a customer you switched off | Switch the customer on, or make the workflow without the header |
 | 409 | `BUSINESS_STATE_CONFLICT` | You offered a workflow that cannot be offered now (archived, never published, already offered), or you already offer 50 (`details.reason` says which) | See [When an offer is refused](#when-an-offer-is-refused) |
 | 422 | `BUSINESS_OPERATION_INVALID` | The customer has 50 workflows already, the draft cannot be published as it is (`details.issues` names what to fix), or the workflow you offered cannot be given away as it is (`details.reason` says why) | Archive or delete a workflow, fix the block, or see [When an offer is refused](#when-an-offer-is-refused) |
 | 503 | `SERVICE_UNAVAILABLE` | A start could not set up the starting point right now (`details.reason` is `preset_copy_failed`) | Ask again: nothing was left that you must clean up (see [Start one](#start-one)) |
 
-`MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`, `MANAGED_USER_NOT_FOUND` and `MANAGED_USER_INACTIVE` come only to a call made with your key and a customer header: the screen cannot cause them.
+`MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`, `MANAGED_USER_SCOPE_NOT_ALLOWED`, `MANAGED_USER_NOT_FOUND` and `MANAGED_USER_INACTIVE` come only to a call made with a customer header, which your server sends with your key: the screen cannot cause them.
 
 ## Next Steps
 

@@ -3,7 +3,8 @@
 /**
  * The overlay that gives every endpoint of the API reference its code samples.
  *
- * It is built from three things that already exist: the OpenAPI description (the call), the API documents of the SDKs (how each SDK names
+ * It is built from three things that already exist: the OpenAPI description as the reference shows it (the call; see
+ * `describeAsTheReferenceShowsIt`), the API documents of the SDKs (how each SDK names
  * the call) and the command reference of the CLI (the command that runs it). Nothing is typed by hand per endpoint, so a new endpoint gets
  * its samples when `npm run sync-openapi` runs, and one the SDKs cannot take is reported instead of shown wrong.
  *
@@ -13,7 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const { OVERLAY_SPECIFICATION_VERSION, applyOverlay, getOperationTarget, serializeOverlay } = require('../openApiOverlay');
+const { OVERLAY_SPECIFICATION_VERSION, applyOverlay, buildOverlay, getOperationTarget, serializeOverlay } = require('../openApiOverlay');
 const { listSpecOperations } = require('../navigationCoverage');
 const { buildCallModels } = require('./callModel');
 const { readCliCommands } = require('./cliCommands');
@@ -23,6 +24,8 @@ const { checkSdkSignatureSnapshot, loadSdkSignatures } = require('./sdkSignature
 const DOCS_ROOT = path.resolve(__dirname, '../../..');
 const SPEC_PATH = path.join(DOCS_ROOT, 'openapi/widgetic-api-public.json');
 const CONFIG_PATH = path.join(DOCS_ROOT, 'scripts/code-samples.config.json');
+/** The config of the overlay that titles the endpoints and leaves out the fields only Widgetic's own apps read (`openApiOverlay.js`). */
+const REFERENCE_OVERLAY_CONFIG_PATH = path.join(DOCS_ROOT, 'scripts/openapi-overlay.config.json');
 /** The overlay as `docs.json` writes its path. */
 const CODE_SAMPLES_OVERLAY_DOCS_PATH = 'openapi/overlays/code-samples.overlay.json';
 const CODE_SAMPLES_OVERLAY_PATH = path.join(DOCS_ROOT, CODE_SAMPLES_OVERLAY_DOCS_PATH);
@@ -148,12 +151,37 @@ function findCodeSamplesProblems({ spec, overlay, report, config }) {
 }
 
 /**
+ * The description as the reference shows it: the gateway's, with the overlay of the reference applied (`docs.json` applies that overlay
+ * first, and this one after it).
+ *
+ * The samples are written for THIS description, not for the gateway's own. A field the reference leaves out (the creator that a new
+ * composition ignores, say) would otherwise be in the body of a sample, and a developer who copies the sample would send it.
+ *
+ * @param {object} publishedSpec the gateway's description, as `npm run sync-openapi` copied it
+ * @param {string} referenceConfigPath the config of the overlay of the reference
+ * @returns {object} the description with that overlay applied
+ */
+function describeAsTheReferenceShowsIt(publishedSpec, referenceConfigPath) {
+  let referenceOverlay;
+  try {
+    referenceOverlay = buildOverlay({ spec: publishedSpec, config: readJsonFile(referenceConfigPath) });
+  } catch (error) {
+    throw new Error(`The overlay of the reference could not be built, so the samples cannot be written for it: ${error.message}\n  Fix scripts/openapi-overlay.config.json (npm run build-openapi-overlay says what).`);
+  }
+  const { result, problems } = applyOverlay(publishedSpec, referenceOverlay);
+  if (problems.length > 0) {
+    throw new Error(`The overlay of the reference does not apply, so the samples cannot be written for it:\n  - ${problems.join('\n  - ')}\n  Fix scripts/openapi-overlay.config.json (npm run build-openapi-overlay says what).`);
+  }
+  return result;
+}
+
+/**
  * The overlay the description, the SDK documents and the CLI reference produce: its text, what is wrong with it, and the report.
  *
- * @param {{ specPath?: string, configPath?: string }} [options]
+ * @param {{ specPath?: string, configPath?: string, referenceConfigPath?: string }} [options]
  */
-function generateCodeSamples({ specPath = SPEC_PATH, configPath = CONFIG_PATH } = {}) {
-  const spec = readJsonFile(specPath);
+function generateCodeSamples({ specPath = SPEC_PATH, configPath = CONFIG_PATH, referenceConfigPath = REFERENCE_OVERLAY_CONFIG_PATH } = {}) {
+  const spec = describeAsTheReferenceShowsIt(readJsonFile(specPath), referenceConfigPath);
   const config = readJsonFile(configPath);
   const { languages: signatureLanguages, source: signatureSource, problems: signatureProblems } = loadSdkSignatures();
   const cliCommands = readCliCommands();

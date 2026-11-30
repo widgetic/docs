@@ -1,5 +1,5 @@
 {
-  "_comment": "What the API reference says about the specification that the gateway does not: the name of the API, the key each kind of endpoint takes, the description of every tag and the title of every endpoint. `npm run build-openapi-overlay` turns this file and openapi/widgetic-api-public.json into openapi/overlays/widgetic.overlay.json, which docs.json applies. `textFixes` are the few sentences of the gateway's description that the reference says in other words until the gateway says them so itself: each names the object (`target`), its text member (`field`), the words to replace (`from`, found once) and the words that take their place (`to`); when the gateway has been changed at the source and its next description no longer has `from`, the build says so and the fix is removed. Edit this file, not the overlay. `badges` is the pill next to an endpoint in the sidebar, by access level: only the levels that differ from the usual one get one, because an organisation key (level user) opens most of the API and a pill on 99 endpoints would hide the 60 that need a partner key.",
+  "_comment": "What the API reference says about the specification that the gateway does not: the name of the API, the key each kind of endpoint takes, the description of every tag and the title of every endpoint. `npm run build-openapi-overlay` turns this file and openapi/widgetic-api-public.json into openapi/overlays/widgetic.overlay.json, which docs.json applies. `textFixes` are the few sentences of the gateway's description that the reference says in other words until the gateway says them so itself: each names the object (`target`), its text member (`field`), the words to replace (`from`, found once) and the words that take their place (`to`); when the gateway has been changed at the source and its next description no longer has `from`, the build says so and the fix is removed. Edit this file, not the overlay. `badges` is the pill next to an endpoint in the sidebar, by access level: only the levels that differ from the usual one get one, because an organisation key (level user) opens most of the API and a pill on 99 endpoints would hide the 60 that need a partner key. `textSweeps` do the same for words that the gateway repeats in many descriptions: `from` is replaced by `to` (which may be empty, so the words are left out) in every description that has it. `removals` name members of the description (`target`) that the reference leaves out, such as a field that is no longer offered. `accessLevelFixes` name the operations (`operationId`) whose access level the gateway gives wrongly (`from`) and the level the reference gives them (`to`): the pill, the key named in Authorizations and the tables of keys follow it. The build reports every one of these four that the gateway no longer needs, and it is then removed.",
   "info": {
     "title": "Widgetic API",
     "description": "Create, publish and embed Widgetic widgets from your own code. Every request goes to `https://api.widgetic.com/v1` over HTTPS, with an API key as a bearer token.",
@@ -23,7 +23,7 @@
     "partner": {
       "name": "partnerAuth",
       "bearerFormat": "Partner key",
-      "description": "For partners. Send a key that acts as your partner as a bearer token: `Authorization: Bearer <your key>`. That is a key made in your partner's home workspace (`wdg_org_…`) or a partner key (`wgt_prt_…`); any other key is refused with `403`. See [API keys](/docs/api-keys) and [Partners](/docs/partners/overview)."
+      "description": "For partners. Send your partner key as a bearer token: `Authorization: Bearer <your partner key>`. It starts with `wgt_prt_` and you make it in your partner's home workspace, under **Settings → API keys**; any other key is refused with `403`. See [API keys](/docs/api-keys) and [Partners](/docs/partners/overview)."
     }
   },
   "badges": {
@@ -33,7 +33,7 @@
   "tags": {
     "Widgets": "The reusable pieces compositions are made from. The widgets of your account are your own library.",
     "Compositions": "A widget set up for one place: its content, design and embed settings, and what visitors sent to it.",
-    "Canvases": "The editing surface where widgets are designed and configured.",
+    "Canvases": "The editing surface where a widget is designed and configured. A canvas holds one widget.",
     "Workflows": "Compositions chained together, with filters that decide which one a visitor sees next.",
     "Uploads": "The files a workspace keeps, and the limits on what it accepts.",
     "Brand Kit": "The colors, fonts, icons, corner radius and style notes every widget your account makes is generated with.",
@@ -43,7 +43,7 @@
     "Organizations": "The websites a workspace lets its widgets appear on.",
     "Operations": "Follow work that carries on after the response that started it.",
     "Partners": "Run Widgetic for your own customers: contract, billing, presets, storage, notifications, analytics and embeds. These endpoints need a partner key.",
-    "Managed Users": "The customers of a partner, with their editor sessions, limits and usage.",
+    "Managed Users": "The customers of a partner, with their editor sessions, limits and usage. Only partners can make and work with managed users, with an active partner API key.",
     "Invoices": "The invoices issued to a partner.",
     "Entitlements": "What a partner and its managed users are entitled to.",
     "Public Embed": "What a published widget calls from a visitor's browser. These endpoints take no key."
@@ -240,6 +240,520 @@
       "field": "description",
       "from": "Only on a key a customer made before workspace keys replaced them: the workspace it was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which are the only personal keys made now",
       "to": "The workspace the key was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which acts as the account"
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.paths['/widgets'].get",
+      "field": "description",
+      "from": "Pass `canvasId` to list only the widgets on one of your canvases. That list is always returned whole,\nwhatever `page` and `size` say.",
+      "to": "Pass `canvasId` to find the widget on one of your canvases. A canvas holds one widget, so that list has one\nwidget, or none while the canvas is empty. It is always returned whole, whatever `page` and `size` say."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.paths['/widgets'].get.parameters[2]",
+      "field": "description",
+      "from": "List only the widgets on this canvas. The list is returned whole.",
+      "to": "Find the widget on this canvas. A canvas holds one widget, so the list has one widget, or none while the canvas is empty. The list is returned whole."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.paths['/widgets'].post",
+      "field": "description",
+      "from": "its own (or one of yours that you name). It costs no credits and has no code yet; the code is generated for",
+      "to": "its own (or on an empty canvas of yours that you name: a canvas holds one widget, and one that already has a\nwidget is refused with 409 and `CANVAS_ALREADY_HAS_WIDGET`). It costs no credits and has no code yet; the code is generated for"
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.paths['/widgets'].post.responses['409']",
+      "field": "description",
+      "from": "The managed user is switched off, so nothing new can be made for it (`MANAGED_USER_INACTIVE`).",
+      "to": "The managed user is switched off, so nothing new can be made for it (`MANAGED_USER_INACTIVE`), or the canvas named by `canvasId` already has a widget (`CANVAS_ALREADY_HAS_WIDGET`)."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.components.schemas.NewWidget.properties.canvasId",
+      "field": "description",
+      "from": "Put the widget on this existing canvas instead of a new one. You must own the canvas.",
+      "to": "Put the widget on this existing canvas instead of a new one. You must own the canvas, and it must have no widget yet: a canvas holds one widget, and one that already has a widget is refused with 409 (`CANVAS_ALREADY_HAS_WIDGET`)."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.paths['/canvases/{id}'].delete",
+      "field": "description",
+      "from": "Deletes a canvas together with every widget on it.",
+      "to": "Deletes a canvas together with its widget."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.paths['/canvases/{id}'].delete",
+      "field": "description",
+      "from": "only a canvas whose widgets were all made for the session's managed user can\nbe deleted; one that also holds somebody else's widgets is refused with 409 and `CANVAS_HAS_OTHER_WIDGETS`,\nand nothing is deleted.",
+      "to": "only a canvas whose widget was made for the session's managed user can be\ndeleted; one that holds somebody else's widget is refused with 409 and `CANVAS_HAS_OTHER_WIDGETS`, and\nnothing is deleted."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.paths['/canvases/{id}'].delete.responses['409']",
+      "field": "description",
+      "from": "A widget on the canvas could not be deleted (`WIDGET_DELETE_FAILED`), or an editor session tried to delete a canvas that also holds somebody else's widgets (`CANVAS_HAS_OTHER_WIDGETS`).",
+      "to": "The widget on the canvas could not be deleted (`WIDGET_DELETE_FAILED`), or an editor session tried to delete a canvas that holds somebody else's widget (`CANVAS_HAS_OTHER_WIDGETS`)."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.components.schemas.Canvas.properties.primaryWidgetId",
+      "field": "description",
+      "from": "Primary widget for My widgets list and canvas-only deep-link (Convert per shape may add secondary widgets on the same canvas)",
+      "to": "The widget on this canvas. A canvas holds one widget, so this is its id, or null while the canvas has none."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.components.schemas.CreateCanvasRequest.properties.primaryWidgetId",
+      "field": "description",
+      "from": "Optional primary widget id (usually set after widget create)",
+      "to": "Optional. The widget the canvas is for. A canvas holds one widget, and making a widget on the canvas sets this by itself."
+    },
+    {
+      "why": "A canvas holds one widget at a time",
+      "target": "$.components.schemas.UpdateCanvasRequest.properties.primaryWidgetId",
+      "field": "description",
+      "from": "Primary widget for list/deep-link; omit to leave unchanged",
+      "to": "The widget the canvas is for. A canvas holds one widget. Omit to leave unchanged."
+    },
+    {
+      "why": "Only workspaces exist, so the text does not describe one that belongs to a single person",
+      "target": "$.components.parameters.WorkflowWorkspaceId",
+      "field": "description",
+      "from": "There is no personal workspace: everything you make lives in\na workspace, and `personal` is refused with 400. A call made for one of your managed users (`X-Managed-User-Id`, or\nan editor session) always names your partner workspace, the one an editor session answers with (`workspaceId`): a\nmanaged user has no workspace of their own, and a call that names any other workspace is refused (403 for the\nkey, 404 for an editor session).",
+      "to": "A call made for one of your managed users\n(`X-Managed-User-Id`, or an editor session) always names your partner workspace, the one an editor session\nanswers with (`workspaceId`): a managed user has no workspace of their own, and the id of any other workspace is\nanswered 404 (`RESOURCE_WORKSPACE_NOT_FOUND`)."
+    },
+    {
+      "why": "Only workspaces exist, so the text does not describe one that belongs to a single person",
+      "target": "$.paths['/uploads'].post",
+      "field": "description",
+      "from": "For a person signed in on widgetic.com that is the workspace they are currently\nworking in: inside a team, the team's shared storage; inside their own workspace, their own allowance. An\norganization API key, and a Shopify store's session, always work in that team's shared storage. A personal\nAPI key or an SDK token always uses the account's own allowance. The two never add up and one never lends\nroom to the other. A",
+      "to": "An API key always uploads to the workspace it was made for, and so does a\nShopify store's session; a person signed in on widgetic.com uploads to the workspace they are currently\nworking in. The storage of one workspace never adds to another's, and one never lends room to the other.\nA"
+    },
+    {
+      "why": "Only workspaces exist, so the text does not describe one that belongs to a single person",
+      "target": "$.paths['/compositions/{id}'].get",
+      "field": "description",
+      "from": "A composition in a personal project\nleaves both out, and so does an answer given to an editor session or to a call made for one managed user: only\na person is told who a teammate is.",
+      "to": "A composition that belongs to no\nworkspace (one from before workspaces) leaves both out, and so does an answer given to an editor session or to\na call made for one managed user: only a person is told who a teammate is."
+    },
+    {
+      "why": "Only workspaces exist, so the text does not describe one that belongs to a single person",
+      "target": "$.paths['/credits/user/{userId}/transactions'].get",
+      "field": "description",
+      "from": "newest first: the\nentries a team's allowance and spending wrote when it is a team's workspace, the rest when it is the\nperson's own. A credential that belongs to a team acts in that team, a person signed in on widgetic.com\nacts in the workspace they last switched to, and any other credential acts in the person's own workspace.",
+      "to": "newest first. A\ncredential that belongs to a team acts in that team, a person signed in on widgetic.com acts in the\nworkspace they last switched to, and any other credential acts in the person's default workspace (the\noldest workspace they own, and for the person who administers a partner, the partner's own workspace)."
+    },
+    {
+      "why": "Only workspaces exist, so the text does not describe one that belongs to a single person",
+      "target": "$.paths['/uploads'].post",
+      "field": "description",
+      "from": "Any\nother team, and a person's own workspace, get the shorter message.",
+      "to": "Any\nother workspace gets the shorter message."
+    },
+    {
+      "why": "Keys of one person from before workspace keys were never live, so the page does not speak of them",
+      "target": "$.paths['/partners/{partnerId}/adapter-connections'].get",
+      "field": "description",
+      "from": "and never the personal key\nof the person who administers the partner.",
+      "to": "and never the keys the person\nwho administers the partner has connected to their own account."
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/widgets'].get",
+      "field": "description",
+      "from": "managed user. The widgets of your other\nmanaged users, and your own, are left out. It combines with `page`, `size` and `canvasId`. A managed user\nthat is not yours, or does not exist, is answ",
+      "to": "managed user. Only a partner has managed\nusers, so this needs an active partner API key. The widgets of your other managed users, and your own, are\nleft out. It combines with `page`, `size` and `canvasId`. A managed user that is not yours, or does not\nexist, is answ"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/widgets'].get.parameters[3]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/widgets'].get.parameters[4]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/widgets'].post",
+      "field": "description",
+      "from": "rExternalId`. The widget\nstays in your account and is yours to edit; the tag lets you list one user's widgets with `getWidgets`. The\nmanaged user must be yours and active: one that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set\nhere and does not change afterwards.\n\nT",
+      "to": "rExternalId`. Only a\npartner has managed users, so this needs an active partner API key. The widget stays in your account and is\nyours to edit; the tag lets you list one user's widgets with `getWidgets`. The managed user must be yours\nand active: one that is not yours, or does not exist, is answered with 404 and `MANAGED_USER_NOT_FOUND`,\nand one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set here and does not change\nafterwards.\n\nT"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/widgets/{id}/composition'].post",
+      "field": "description",
+      "from": "atch that tag.\n\nA widget tha",
+      "to": "atch that tag. Only a partner has managed users, so `managedUserId` needs an active partner API key.\n\nA widget tha"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/uploads'].post",
+      "field": "description",
+      "from": "r), not both. The file stays in your account and\ncounts against its allowance; the tag lets you list one user's files with `listUploads`. The managed user\nmust be yours ",
+      "to": "r), not both. Only a partner has managed users, so\nthis needs an active partner API key. The file stays in your account and counts against its allowance; the\ntag lets you list one user's files with `listUploads`. The managed user must be yours "
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/uploads'].post.requestBody.content['multipart/form-data'].schema.properties.managedUserId",
+      "field": "description",
+      "from": "for the user. Send this or `",
+      "to": "for the user. Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/uploads'].post.requestBody.content['multipart/form-data'].schema.properties.managedUserExternalId",
+      "field": "description",
+      "from": "managed user. Send this or `",
+      "to": "managed user. Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/uploads'].get",
+      "field": "description",
+      "from": "serExternalId`. The files th",
+      "to": "serExternalId` (only a partner has managed users, so those two need an active partner API key). The files th"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/uploads'].get.parameters[1]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/uploads'].get.parameters[2]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/compositions'].get",
+      "field": "description",
+      "from": "managed user. The compositions of\nyour other managed users, and your own, are left out. It combines with the other filters and with paging.\nA managed user that is not yours, or does",
+      "to": "managed user. Only a partner has\nmanaged users, so this needs an active partner API key. The compositions of your other managed users, and\nyour own, are left out. It combines with the other filters and with paging. A managed user that is not\nyours, or does"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/compositions'].get.parameters[7]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/compositions'].get.parameters[8]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/compositions'].post",
+      "field": "description",
+      "from": "rExternalId`.\nThe composition stays in your account and is yours to edit; the tag lets you list one user's compositions\nwith `getAllCompositions`. The managed user must be yours and active: one that is not yours, or does not\nexist, is answered with 404 and `MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and\n`MANAGED_USER_INACTIVE`. The tag is set here and does not change afterwards. A copy made with\n`duplicateComp",
+      "to": "rExternalId`.\nOnly a partner has managed users, so this needs an active partner API key. The composition stays in your\naccount and is yours to edit; the tag lets you list one user's compositions with `getAllCompositions`. The\nmanaged user must be yours and active: one that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set\nhere and does not change afterwards. A copy made with `duplicateComp"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/canvases'].get",
+      "field": "description",
+      "from": "managed user. The canvases of your other\nmanaged users, and your own, are left out. A managed user that is not yours, or does not exist, is answered\nwith 404 and `MANAGED_USER_NOT_FOUND`. Called with an editor session, the list is always the session's\nmanaged user's",
+      "to": "managed user. Only a partner has managed\nusers, so this needs an active partner API key. The canvases of your other managed users, and your own, are\nleft out. A managed user that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`. Called with an editor session, the list is always the session's managed user's"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/canvases'].get.parameters[7]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/canvases'].get.parameters[8]",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/canvases'].post",
+      "field": "description",
+      "from": "rExternalId`. The canvas\nstays in your account and is yours to edit; the tag lets you list one user's canvases with `getAllCanvases`.\nThe managed user must be yours and acti",
+      "to": "rExternalId`. Only a\npartner has managed users, so this needs an active partner API key. The canvas stays in your account and is\nyours to edit; the tag lets you list one user's canvases with `getAllCanvases`. The managed user must be\nyours and acti"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.components.schemas.NewComposition.properties.managedUserId",
+      "field": "description",
+      "from": "for the user. Send this or `",
+      "to": "for the user. Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.components.schemas.NewComposition.properties.managedUserExternalId",
+      "field": "description",
+      "from": "externalId`). Send this or `",
+      "to": "externalId`). Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.components.schemas.CreateCanvasRequest.properties.managedUserId",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.components.schemas.CreateCanvasRequest.properties.managedUserExternalId",
+      "field": "description",
+      "from": "or the user). Send this or `",
+      "to": "or the user). Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.components.schemas.NewWidget.properties.managedUserId",
+      "field": "description",
+      "from": "for the user. Send this or `",
+      "to": "for the user. Partners only, with an active partner API key. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.components.schemas.NewWidget.properties.managedUserExternalId",
+      "field": "description",
+      "from": "externalId`). Send this or `",
+      "to": "externalId`). Partners only. Send this or `"
+    },
+    {
+      "why": "Only a partner has managed users, so the scope header says which key can send it and what any other key gets",
+      "target": "$.components.parameters.ManagedUserScopeId",
+      "field": "description",
+      "from": " header. Only your API key can send it. The header i",
+      "to": " header. Only a partner's API key can send it, because only a partner has managed users: a call that is not made with an API key is refused with `403` and `MANAGED_USER_SCOPE_NOT_ALLOWED`, and an API key that is not a partner's finds no managed user (`404` with `MANAGED_USER_NOT_FOUND`). The header i"
+    },
+    {
+      "why": "Only a partner has managed users, so the scope header says which key can send it and what any other key gets",
+      "target": "$.components.parameters.ManagedUserScopeExternalId",
+      "field": "description",
+      "from": " header. Only your API key can send it. The header i",
+      "to": " header. Only a partner's API key can send it, because only a partner has managed users: a call that is not made with an API key is refused with `403` and `MANAGED_USER_SCOPE_NOT_ALLOWED`, and an API key that is not a partner's finds no managed user (`404` with `MANAGED_USER_NOT_FOUND`). The header i"
+    },
+    {
+      "why": "What a code generation tells its editor is read by Widgetic's own apps only, so the reference tells only what a finished duplication says",
+      "target": "$.components.schemas.GetOperationResponse.properties.data.properties.metadata",
+      "field": "description",
+      "from": "(absent when there is none). A code generation whose request declared `clientCapabilities` also tells what that client asked to show: `plan` while it builds, `outcome` `needs_answers` with the card in `clarification` when it asked before building, `nextSteps` once it is done, and `codeChanges` (what the build changed in the files) with it. A key whose part the client did not declare is never present. During code generation, `stage` is a short status line. While the model streams code, `streamTail` holds the last portion of generated source (replaced periodically, cleared when streaming ends). While the model streams reasoning before code, `thinkingTail` holds the last portion of reasoning text (same cadence; cleared when code streaming starts or the run ends). Clients may read `thinkingTail` or `thinking_tail`.",
+      "to": "(absent when there is none)."
+    }
+  ],
+  "accessLevelFixes": [
+    {
+      "why": "Only a partner has managed users: any other key is refused, so the reference lists the call under a partner key, like the rest of its group",
+      "operationId": "createCompositionFromPreset",
+      "from": "user",
+      "to": "partner"
+    },
+    {
+      "why": "Only a partner has managed users: any other key is refused, so the reference lists the call under a partner key, like the rest of its group",
+      "operationId": "listManagedUserEntries",
+      "from": "user",
+      "to": "partner"
+    }
+  ],
+  "textSweeps": [
+    {
+      "why": "Only workspaces exist, so the answers do not explain what the word `personal` would name",
+      "from": "; `personal` no longer names one",
+      "to": ""
+    }
+  ],
+  "removals": [
+    {
+      "why": "Every widget lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.Widget.properties.workspaceType"
+    },
+    {
+      "why": "Every widget lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.Widget.example.workspaceType"
+    },
+    {
+      "why": "Every widget lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.NewWidget.properties.workspaceType"
+    },
+    {
+      "why": "Every widget lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.NewWidget.example.workspaceType"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.creatorId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.creatorId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.shareId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.shareId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.jsPath"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.jsPath"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.thumbnailSvg"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.thumbnailSvg"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.repoId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.repoId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.databaseId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.databaseId"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.version"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.version"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.lastCommitSha"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.lastCommitSha"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.properties.projectFolder"
+    },
+    {
+      "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Widget.example.projectFolder"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.properties.creatorId"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.example.creatorId"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.properties.databaseId"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.example.databaseId"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.properties.direct"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.example.direct"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.properties.lastEditedBy"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.example.lastEditedBy"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.properties.lastEditedAt"
+    },
+    {
+      "why": "Who made the composition and which of its parts the editor shows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Composition.example.lastEditedAt"
+    },
+    {
+      "why": "The composition is made for the account of the key and the body's creatorId is ignored, so the reference does not offer it",
+      "target": "$.components.schemas.NewComposition.properties.creatorId"
+    },
+    {
+      "why": "The composition is made for the account of the key and the body's creatorId is ignored, so the reference does not offer it",
+      "target": "$.components.schemas.NewComposition.example.creatorId"
+    },
+    {
+      "why": "Who made the canvas and the build the editor follows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Canvas.properties.creatorId"
+    },
+    {
+      "why": "Who made the canvas and the build the editor follows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Canvas.example.creatorId"
+    },
+    {
+      "why": "Who made the canvas and the build the editor follows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Canvas.properties.activeOperation"
+    },
+    {
+      "why": "Who made the canvas and the build the editor follows are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",
+      "target": "$.components.schemas.Canvas.example.activeOperation"
+    },
+    {
+      "why": "What a code generation tells its editor is read by Widgetic's own apps only, so the reference tells only what a finished duplication says",
+      "target": "$.components.schemas.GetOperationResponse.properties.data.properties.metadata.properties.plan"
+    },
+    {
+      "why": "What a code generation tells its editor is read by Widgetic's own apps only, so the reference tells only what a finished duplication says",
+      "target": "$.components.schemas.GetOperationResponse.properties.data.properties.metadata.properties.outcome"
+    },
+    {
+      "why": "What a code generation tells its editor is read by Widgetic's own apps only, so the reference tells only what a finished duplication says",
+      "target": "$.components.schemas.GetOperationResponse.properties.data.properties.metadata.properties.clarification"
+    },
+    {
+      "why": "What a code generation tells its editor is read by Widgetic's own apps only, so the reference tells only what a finished duplication says",
+      "target": "$.components.schemas.GetOperationResponse.properties.data.properties.metadata.properties.nextSteps"
+    },
+    {
+      "why": "What a code generation tells its editor is read by Widgetic's own apps only, so the reference tells only what a finished duplication says",
+      "target": "$.components.schemas.GetOperationResponse.properties.data.properties.metadata.properties.codeChanges"
+    },
+    {
+      "why": "What a code generation tells its editor is read by Widgetic's own apps only, so the reference tells only what a finished duplication says",
+      "target": "$.components.schemas.GetOperationResponse.properties.data.properties.metadata.properties.startedBy"
     }
   ]
 }

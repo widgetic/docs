@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { describe, it } = require('node:test');
 
-const { orderReferencePages, planReferenceCopy, rewritePinnedVersions, updateReferenceNavigation } = require('../lib/cliDocs/sync');
+const { orderReferencePages, planReferenceCopy, updateReferenceNavigation } = require('../lib/cliDocs/sync');
 
 const NAVIGATION = `{
   "navigation": {
@@ -82,36 +82,6 @@ describe('updateReferenceNavigation', () => {
 
   it('says what changed when the group is not there', () => {
     assert.throws(() => updateReferenceNavigation('{"navigation": {}}', pages), /no group "Command reference"/);
-  });
-});
-
-describe('rewritePinnedVersions', () => {
-  const page = [
-    'The package (current release **0.1.15**) is one command.',
-    '',
-    '    [ok]   CLI         @widgetic/cli/0.1.15 on Node 22.14.0 (linux)',
-    '',
-    'In CI: `npm install -g @widgetic/cli@0.1.15`.',
-    '',
-    'Update now? (runs `npm install -g @widgetic/cli@0.2.0`) [y/N]',
-  ].join('\n');
-
-  it('writes the release in every place that pins one and counts them', () => {
-    const { text, changes } = rewritePinnedVersions(page, '0.1.16');
-    assert.equal(changes, 3);
-    assert.match(text, /current release \*\*0\.1\.16\*\*/);
-    assert.match(text, /@widgetic\/cli\/0\.1\.16 on Node/);
-    assert.match(text, /In CI: `npm install -g @widgetic\/cli@0\.1\.16`/);
-  });
-
-  it('leaves the example of the question the CLI asks', () => {
-    assert.match(rewritePinnedVersions(page, '0.1.16').text, /\(runs `npm install -g @widgetic\/cli@0\.2\.0`\)/);
-  });
-
-  it('changes nothing when the release is the one already written', () => {
-    const { text, changes } = rewritePinnedVersions(rewritePinnedVersions(page, '0.1.16').text, '0.1.16');
-    assert.equal(changes, 0);
-    assert.equal(text, rewritePinnedVersions(page, '0.1.16').text);
   });
 });
 

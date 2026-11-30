@@ -2,7 +2,7 @@
 
 | Language | Package | Registry | Latest | Needs |
 | :-- | :-- | :-- | :-- | :-- |
-| TypeScript | [`@widgetic/api-sdk-ts`](https://www.npmjs.com/package/@widgetic/api-sdk-ts) | npm | `3.0.0` | Node.js 18 or later |
+| TypeScript | [`@widgetic/api-sdk-ts`](https://www.npmjs.com/package/@widgetic/api-sdk-ts) | npm | `3.1.1` | Node.js 18 or later |
 | Python | [`api-sdk-py`](https://pypi.org/project/api-sdk-py/) | PyPI | `1.11.151` | Python 3.7 or later |
 | Go | [`github.com/widgetic/api-sdk-go`](https://pkg.go.dev/github.com/widgetic/api-sdk-go) | Go modules | `1.11.151` | Go 1.18 or later |
 | Java | [`com.widgetic:api-sdk-java`](https://central.sonatype.com/artifact/com.widgetic/api-sdk-java) | Maven Central | `1.11.151` | Java 8 or later |
@@ -10,8 +10,3 @@
 | Ruby | [`api-sdk-rb`](https://rubygems.org/gems/api-sdk-rb) | RubyGems | `1.11.151` | Ruby 2.7 or later |
 | PHP | [`widgetic/api-sdk-php`](https://packagist.org/packages/widgetic/api-sdk-php) | Packagist | `1.11.151` | PHP ^7.4 or ^8.0 |
 | Bash | [`widgetic/api-sdk-bash`](https://github.com/widgetic/api-sdk-bash) | GitHub | `1.11.151` | Bash 4.3 or later, and curl |
-
-- **TypeScript tags.** `latest` (3.0.0) is what `npm install @widgetic/api-sdk-ts` gives you. The package has other tags too: `legacy` points at 1.11.151 and `next` points at 2.0.0. Install `latest` unless you know why you need another.
-- **TypeScript and its `engines` field.** The 3.0.0 package declares Node.js 26.12.1 or later, which is stricter than the code needs. We ran 3.0.0 on Node.js 18, 20 and 22; Node.js 16 fails because it has no built-in `fetch`. npm only warns about it on an older Node.js, and refuses to install only when `engine-strict` is on.
-- **Python.** The package declares no Python version: the table shows what its README asks for, which the package does not enforce.
-- **Bash.** The client is one script, not a package: the table shows what the script checks for (Bash 4.3) and uses (curl).

@@ -102,13 +102,9 @@ Who the pop-up is for. Overlay only.
 
 | Setting | Key and attribute | Default | What it does |
 |---------|------------------|---------|--------------|
-| Visitor type | `visitorType` → `visitor-type` | `any` | `any`, `new` or `returning`. `new` is a visitor's first visit with Widgetic in this browser, and `returning` any later one. The browser remembers it in its own storage. |
+| Visitor type | `visitorType` → `visitor-type` | `any` | `any`, `new` or `returning`. `new` is the first page a visitor loads on a site that runs the Widgetic script, in this browser. `returning` is every page load after that, a reload included. The browser remembers it in its own storage, so clearing the site's data makes the visitor new again, and a browser that keeps no storage counts as returning. |
 | Time on page | `minTimeOnPageSeconds` → `min-time-on-page` | 0, from 0 to 3600 | Seconds the visitor must have been on the page before the pop-up may open. 0 turns the rule off. |
 | Site page views | `minSitePageViews` → `min-site-page-views` | 0, from 0 to 1000 | Page loads, on your site, of any page that runs the script, before the pop-up may open. Counted in the visitor's browser. 0 turns the rule off. |
-
-<Warning>
-  **Known issue:** a pop-up set to **New** visitors does not open today. Use **Any** or **Returning** until this is fixed.
-</Warning>
 
 ## Schedule
 

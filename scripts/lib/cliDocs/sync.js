@@ -4,11 +4,11 @@
  * What `sync-cli-docs` changes, as functions of text, so that each part is tested without touching the disk:
  *
  *   - which pages of the generated reference are copied and which are removed;
- *   - the "Command reference" group of the navigation, which lists one page for each file of the reference;
- *   - the release of the CLI that the pages written by hand pin.
+ *   - the "Command reference" group of the navigation, which lists one page for each file of the reference.
+ *
+ * The numbers the pages written by hand say about the CLI are variables of docs.json (`variables.js` builds them, `docsVariables.js` writes
+ * them), so there is no sentence to rewrite here any more.
  */
-
-const { PINNED_VERSION_PATTERNS } = require('./drift');
 
 /**
  * The reference pages in the order the sidebar shows them: the index, then the groups of the REST API by name, then what is left (the
@@ -55,22 +55,4 @@ function updateReferenceNavigation(navigationText, pagePaths) {
   return updated;
 }
 
-/**
- * The page with every place that pins the release of the CLI (see `PINNED_VERSION_PATTERNS`) written for `version`.
- *
- * @returns {{ text: string, changes: number }} the new text and how many places were not at `version`
- */
-function rewritePinnedVersions(pageText, version) {
-  let changes = 0;
-  let text = pageText;
-  for (const pattern of PINNED_VERSION_PATTERNS) {
-    text = text.replace(pattern, (mention, pinned) => {
-      if (pinned === version) return mention;
-      changes += 1;
-      return mention.replace(pinned, version);
-    });
-  }
-  return { text, changes };
-}
-
-module.exports = { orderReferencePages, planReferenceCopy, rewritePinnedVersions, updateReferenceNavigation };
+module.exports = { orderReferencePages, planReferenceCopy, updateReferenceNavigation };
