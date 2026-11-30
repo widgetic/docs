@@ -42,7 +42,17 @@ test('every check is an npm script of the package, listed once', () => {
 
 test('every check script of the package is in the list, so a new check cannot be left out of the run', () => {
   const packageScripts = Object.keys(JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8')).scripts);
-  const notChecks = new Set(['dev', 'check', 'sync-openapi', 'sync-sdk-docs', 'sync-webhook-docs', 'sync-cli-docs', 'build-openapi-overlay', 'generate-code-samples']);
+  const notChecks = new Set([
+    'dev',
+    'check',
+    'sync-openapi',
+    'sync-sdk-docs',
+    'sync-webhook-docs',
+    'sync-cli-docs',
+    'sync-brand-assets',
+    'build-openapi-overlay',
+    'generate-code-samples',
+  ]);
   const unlisted = packageScripts.filter((name) => !notChecks.has(name) && !KNOWN_SCRIPTS.includes(name));
   assert.deepEqual(unlisted, [], 'add the script to CHECKS in scripts/lib/checkPlan.js, or to the list of what is not a check in this test');
 });

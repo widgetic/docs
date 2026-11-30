@@ -33,6 +33,8 @@ const CHECKS = [
     liveArguments: ['--live'],
   },
   { script: 'check-cli-docs-drift', purpose: 'the CLI pages match the CLI' },
+  { script: 'check-brand-assets', purpose: 'the logo and the favicon are the ones of the marketing site' },
+  { script: 'check-endpoint-mentions', purpose: 'the pages name no call that is outside the public API' },
   { script: 'check-doc-urls', purpose: 'the other repositories link to pages that exist', liveArguments: ['--live'] },
   { script: 'check-code-samples', purpose: 'the TypeScript of the docs compiles against the SDK (installs it the first time)' },
 ];
