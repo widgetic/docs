@@ -1,0 +1,28 @@
+'use strict';
+
+/**
+ * Where the marketing site and the design system sit next to this repository.
+ *
+ * The logo and the favicon of this site are the ones of the marketing site, not a redrawing of them: `npm run sync-brand-assets` copies them
+ * from `Frontend/site`, and `npm run check-brand-assets` fails when the copy is behind. A checkout of the whole monorepo has both folders
+ * beside this one; a docs-only checkout sets `SITE_ROOT` and `DESIGN_SYSTEM_ROOT` or goes without (the check then says what it did not compare).
+ */
+
+const path = require('path');
+
+/** "Frontend": the folder this site sits in, next to the site and the design system. */
+const FRONTEND_ROOT = path.resolve(__dirname, '../../..');
+
+const SITE_ROOT = process.env.SITE_ROOT ? path.resolve(process.env.SITE_ROOT) : path.join(FRONTEND_ROOT, 'site');
+const DESIGN_SYSTEM_ROOT = process.env.DESIGN_SYSTEM_ROOT ? path.resolve(process.env.DESIGN_SYSTEM_ROOT) : path.join(FRONTEND_ROOT, 'design-system');
+
+/** The component that draws the logo of the header and the footer of the marketing site: the mark and the word "widgetic" as outlines. */
+const SITE_LOGO_COMPONENT = path.join(SITE_ROOT, 'src/lib/components/marketing/Logo.svelte');
+
+/** The favicon of the marketing site (`app.html` links it next to a 48x48 `favicon.ico` made from the same drawing). */
+const SITE_FAVICON = path.join(SITE_ROOT, 'static/favicon.svg');
+
+/** The design tokens the logo's colours are named in (`fill-primary` is `--color-primary`, and so on). */
+const DESIGN_TOKENS_FILE = path.join(DESIGN_SYSTEM_ROOT, 'src/lib/styles/tokens.css');
+
+module.exports = { SITE_ROOT, DESIGN_SYSTEM_ROOT, SITE_LOGO_COMPONENT, SITE_FAVICON, DESIGN_TOKENS_FILE };
