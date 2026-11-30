@@ -35,7 +35,7 @@ The user signs in to Widgetic in the browser and chooses **Allow**. You cannot d
 
 ## Use the command line
 
-It needs Node 22.12 or later. Run `npm install -g @widgetic/cli`, then `widgetic doctor`. If its API key line is not ok, tell the user to make a key under Settings > API Keys in the dashboard (https://app.widgetic.com/workspaces?settings=api-keys; a key with full access if they want `widgetic mcp`) and to run `widgetic auth login` in their own terminal, or to start you with `WIDGETIC_API_KEY` set.
+It needs Node 22.12 or later. Run `npm install -g @widgetic/cli`, then `widgetic doctor`. If its API key line is not ok, tell the user to make a key under Settings > API Keys in the dashboard (https://widgetic.com/workspaces?settings=api-keys; a key with full access if they want `widgetic mcp`) and to run `widgetic auth login` in their own terminal, or to start you with `WIDGETIC_API_KEY` set.
 
 - `widgetic --help` is the menu. `widgetic schema api GROUP COMMAND` and `widgetic schema mcp COMMAND` print everything one command takes: read it before you run a command you do not know.
 - `--json` prints the result alone, as one line of JSON on stdout, and an error as one line of JSON on stderr. `--dry-run` prints the request and sends nothing.
