@@ -25,4 +25,26 @@ const SITE_FAVICON = path.join(SITE_ROOT, 'static/favicon.svg');
 /** The design tokens the logo's colours are named in (`fill-primary` is `--color-primary`, and so on). */
 const DESIGN_TOKENS_FILE = path.join(DESIGN_SYSTEM_ROOT, 'src/lib/styles/tokens.css');
 
-module.exports = { SITE_ROOT, DESIGN_SYSTEM_ROOT, SITE_LOGO_COMPONENT, SITE_FAVICON, DESIGN_TOKENS_FILE };
+/**
+ * The three files that define the embed settings of the Embed panel: the schema (labels, controls, defaults, the condition that shows each
+ * one), the table of the attribute that carries each one, and the `event-trigger` value of each trigger. `npm run sync-embed-settings` reads
+ * them and `docs/api/embed-settings.mdx` lists what they define.
+ */
+const SITE_EMBED_SCHEMA = path.join(SITE_ROOT, 'static/embed-schema.json');
+const SITE_EMBED_CONTRACT = path.join(SITE_ROOT, 'src/lib/embedContract.ts');
+const SITE_EMBED_TRIGGER_WIRE = path.join(SITE_ROOT, 'src/lib/embedTriggerWire.ts');
+
+/** The routes of the marketing site and the dashboard (SvelteKit's file-based routing): which addresses of widgetic.com are real pages. */
+const SITE_ROUTES_DIRECTORY = path.join(SITE_ROOT, 'src/routes');
+
+module.exports = {
+  SITE_ROOT,
+  DESIGN_SYSTEM_ROOT,
+  SITE_LOGO_COMPONENT,
+  SITE_FAVICON,
+  DESIGN_TOKENS_FILE,
+  SITE_EMBED_SCHEMA,
+  SITE_EMBED_CONTRACT,
+  SITE_EMBED_TRIGGER_WIRE,
+  SITE_ROUTES_DIRECTORY,
+};
