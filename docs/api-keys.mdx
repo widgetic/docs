@@ -1,6 +1,6 @@
 ---
 title: API keys
-description: Organisation keys and partner keys, which one you need, what each can call, and how to tell which one you hold
+description: Organisation keys and partner keys, which one you need, what each can call, how much a key may do (full access, content, read only or custom), and how to tell which one you hold
 ---
 
 import KeyAccess from '/snippets/key-access.mdx';
@@ -54,7 +54,25 @@ Every endpoint in the [API reference](/api-reference/introduction) has an access
 
 An endpoint that needs a partner key carries a **Partner key** label in the sidebar of the API reference, and an endpoint that takes no key carries **No key**. Every other endpoint takes either key.
 
-The table follows the access level of each endpoint. Other rules still apply on top of it: what the key was limited to when it was made (see [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do)), the plan, and the few calls that need a person signed in on widgetic.com, such as making a key.
+The table follows the access level of each endpoint. Other rules still apply on top of it: how much the key may do (see [Choose how much a key may do](#choose-how-much-a-key-may-do)), the plan, and the few calls that need a person signed in on widgetic.com, such as making a key.
+
+## Choose how much a key may do
+
+Whichever kind it is, a key also has an **access**, which you choose when you make it. Give a key only what its application needs: a leaked key can then do no more than that. The dialog **Create API key** in the dashboard offers four choices:
+
+| Choice | What the key may do | Use it for |
+|--------|---------------------|------------|
+| **Full access** | Everything the workspace can do, including managing its keys. A key can never make a new key. | Your own servers and scripts. The [MCP server](/docs/agents/authentication#api-keys) and `widgetic mcp` need it |
+| **Content** | Builds and manages widgets and compositions, and runs the AI. No billing, no people, no partner settings. | A build server, a publishing job, an integration that makes widgets |
+| **Read only** | Looks at everything the workspace holds and changes nothing. | Reports, monitoring and dashboards of your own |
+| **Custom** | You choose, area by area: widgets and compositions, billing and account (and, in a partner's home workspace, the partner area). Each is set to nothing, read, or read and change, and AI generation is on or off. | A key that needs a mix, such as the one your server uses to make [editor sessions](/docs/partners/editor-sessions#make-a-session) |
+
+- **The access is fixed when the key is made.** To give a key more or less, make a new one and delete the old one: see [Make a key](#make-a-key).
+- **A call outside the access is refused** with `403` and the code `API_KEY_SCOPE_MISSING`. `error.details.missingScopes` lists what a new key needs.
+- **Access only narrows.** A limited key still needs what its kind needs: the role of a partner key, the plan of the workspace.
+- **The list of keys shows the access of each key**, as a tag between its name and the date it was made: **Full access**, **Content**, **Read only** or **Custom**. Hover over the tag to see what a key may do.
+
+The scopes behind each choice, and what each one lets a key do, are in [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 
 ## Check which key you hold
 
@@ -101,7 +119,6 @@ try {
 Branch on `error.code` (see [Errors](/api-reference/errors)). These are the refusals that come from the key itself:
 
 - **`401` `AUTH_TOKEN_INVALID`**: There is no key, or it is not one of ours: mistyped, deleted or switched off. Check the key, or make a new one.
-- **`401` `AUTH_API_KEY_INVALID`**: The key is a personal key (`wgt_usr_`) from before workspace keys. They are retired. Make an organisation key and send that.
 - **`403` `AUTHZ_INSUFFICIENT_PERMISSIONS`**: The endpoint needs a partner key and the key is an organisation key. Use a partner key: make one in your partner's home workspace.
 - **`403` `API_KEY_SCOPE_MISSING`**: The key was limited when it was made, and this call is outside the limit. Make a new key that includes the scope (`error.details.missingScopes` lists what it needs).
 - **`403` `AUTHZ_PLAN_RESTRICTION` or `WORKSPACE_LOCKED`**: An organisation key's workspace is in its free trial, has no plan, or is overdue. Choose a plan or update billing, and the same key works again (see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan)).

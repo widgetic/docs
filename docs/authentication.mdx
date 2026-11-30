@@ -9,7 +9,7 @@ The Widgetic API uses Bearer token authentication. Send an `Authorization` heade
 
 ### API Keys (Server-Side)
 
-API keys are the recommended authentication method for server-side applications. They provide persistent access without expiration.
+API keys are the recommended authentication method for server-side applications. They give long-lived access: a key made in the dashboard works for ten years, or until you delete it.
 
 ```bash
 Authorization: Bearer wdg_org_your_api_key_here
@@ -18,10 +18,6 @@ Authorization: Bearer wdg_org_your_api_key_here
 You make a key in the dashboard: open the workspace, then **Settings → API keys** (the owner of a workspace opens that page). A key you make there is a **workspace key**. It starts with `wdg_org_`, acts as that workspace and works in it only, and it does not follow the workspace you have open afterwards, so make one key for each workspace you work in. `GET /tokens/validate` says which workspace a key works in (`data.workspace`: its `id` and `name`).
 
 A key can be limited to what its application needs, a build server for example: see [Limit what a key can do](#limit-what-a-key-can-do). Only a person signed in on widgetic.com can make a key (a key cannot make another key), and the workspace needs a paid plan to hold keys (the home workspace of a [partner](/docs/partners/overview#partner-api-key) needs none: it pays by the invoices of its contract).
-
-<Note>
-  A key that starts with `wgt_usr_` is a personal key from before workspace keys. Personal keys are retired and deleted: a request that still carries one is refused with `401`, and the message says to make a workspace key. Make a workspace key and send that instead.
-</Note>
 
 ### Editor Sessions (For Customer Browsers)
 
@@ -38,7 +34,6 @@ Your API key prefix determines your role and what endpoints you can access. [API
 | Key Prefix | Role | Access Level | Use Case |
 |------------|------|--------------|----------|
 | `wdg_org_` | Workspace | `user`; `partner` in the home workspace of a partner | The key of a workspace, made in the dashboard: it acts as that workspace, in that workspace only. In a partner's home workspace it acts as the partner |
-| `wgt_usr_` | None (retired) | None | A personal key from before workspace keys. It is no longer accepted: every request that carries one is refused with `401`. Make a workspace key instead |
 | `wgt_prt_` | Partner | `partner` | White-label integrations: the key of the account that administers a partner |
 
 ## Understanding Access Levels
@@ -83,7 +78,7 @@ When a preset is not enough, name the scopes you want:
 - **Scopes only narrow.** A limited key still needs what its owner needs: the role, the plan and, for a [partner](/docs/partners/account-status), an account in force.
 - **The partner scopes (`partner:read`, `partner:write`) are for a partner's home workspace.** Only there does a workspace key act as the partner, so only there does the dialog offer them; in any other workspace they would open nothing.
 - **The limit is fixed when the key is made.** To widen it, make a new key and delete the old one.
-- **A limited key cannot make itself a bigger one.** Making, changing and deleting keys needs full access.
+- **A limited key cannot make itself a bigger one.** No key can make a key: only a person signed in on widgetic.com can, and only that person can switch a key back on. A key with `account:read` can list the keys of its account, and renaming, switching off and deleting them needs full access.
 - **Changing the Brand Kit needs full access**, because a change reshapes every widget the account makes from then on. A key with `account:read` may look at it. See [Brand Kit](/docs/partners/brand-kit).
 - **The MCP server needs full access.** `https://mcp.widgetic.com` hands an assistant every tool your account has, so only a key made with full access opens it, and a limited key is refused with `403`. See [Authentication for AI assistants](/docs/agents/authentication#api-keys).
 - **A partner's backend needs three scopes to start an editor session** for a managed user: `partner:write`, `content:write` and `generate` together. See [Editor Sessions](/docs/partners/editor-sessions#make-a-session).
@@ -165,7 +160,6 @@ Response:
   <Accordion title="Use Appropriate Key Types">
     - Make one workspace key (`wdg_org_`) for each workspace you work in, and one for each application
     - Limit a key to what its application needs: Read only for a report, Content for a build server
-    - A personal `wgt_usr_` key from before workspace keys no longer works and has been deleted: make a workspace key and switch your servers over to it
     - For a partner integration, make the key in your partner's home workspace (`wdg_org_`): it acts as your partner. A `wgt_prt_` key does the same
   </Accordion>
   
@@ -183,7 +177,6 @@ When authentication fails, you'll receive one of these responses:
 | Status | Code | Description |
 |--------|------|-------------|
 | 401 | `AUTH_TOKEN_INVALID` | No key, or one that is not valid: mistyped, deleted or switched off |
-| 401 | `AUTH_API_KEY_INVALID` | A retired personal key (`wgt_usr_`). Make a workspace key instead |
 | 403 | `AUTHZ_INSUFFICIENT_PERMISSIONS` | The key is valid, but this endpoint needs another kind of key, such as a partner key. See [API keys](/docs/api-keys#when-a-call-is-refused) |
 | 403 | `API_KEY_SCOPE_MISSING` | The key was limited when it was made, and this call is outside the limit. See [Limit what a key can do](#limit-what-a-key-can-do) |
 | 403 | `WORKSPACE_LOCKED` | The key is valid, but its workspace has no plan. [Choose a plan](#keys-and-your-workspace-plan) and the same key works again |

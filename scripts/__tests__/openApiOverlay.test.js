@@ -62,7 +62,7 @@ function smallSpecification() {
 
 function smallConfig() {
   return {
-    info: { title: 'Widgetic API', description: 'Create, publish and embed widgets.', contact: { email: 'support@widgetic.com' } },
+    info: { title: 'Widgetic API', description: 'Create, publish and embed widgets.', contact: { name: 'Widgetic developer support', url: 'https://docs.widgetic.com' } },
     externalDocs: { description: 'Developer documentation', url: 'https://docs.widgetic.com' },
     serverDescription: 'Production server',
     securitySchemes: {
@@ -374,6 +374,98 @@ test('an endpoint a hand edit left without a title is caught after the overlay i
   const [widgetsAction] = findAction(overlay, "$.paths['/widgets'].get");
   delete widgetsAction.update['x-mint'];
   assert.match(findOverlayProblems({ spec, overlay, config }).join('\n'), /GET \/widgets has no title after the overlay/);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Sentences the reference says in other words
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** A description in which `GET /widgets` has a text of three sentences, and a config that rewords the middle one. */
+function specificationWithText() {
+  const spec = smallSpecification();
+  spec.paths['/widgets'].get.description = 'Lists widgets. An old sentence. The last one.';
+  spec.paths['/widgets'].get.responses = { 403: { description: 'Refused (an old reason)' } };
+  return spec;
+}
+
+function configWithTextFix(fix) {
+  return {
+    ...smallConfig(),
+    textFixes: [{ why: 'The old sentence says what is not true', target: "$.paths['/widgets'].get", field: 'description', from: 'An old sentence.', to: 'A new sentence.', ...fix }],
+  };
+}
+
+test('a sentence the reference says in other words is set in one action, with the whole new text', () => {
+  const spec = specificationWithText();
+  const config = configWithTextFix({});
+  const overlay = buildOverlay({ spec, config });
+
+  const textActions = findAction(overlay, "$.paths['/widgets'].get").filter((action) => action.update && action.update.description !== undefined);
+  assert.equal(textActions.length, 1);
+  assert.deepEqual(textActions[0].update, { description: 'Lists widgets. A new sentence. The last one.' });
+  assert.match(textActions[0].description, /The old sentence says what is not true/);
+
+  assert.deepEqual(findOverlayProblems({ spec, overlay, config }), []);
+  const { result } = applyOverlay(spec, overlay);
+  assert.equal(result.paths['/widgets'].get.description, 'Lists widgets. A new sentence. The last one.');
+  assert.equal(spec.paths['/widgets'].get.description, 'Lists widgets. An old sentence. The last one.', 'the description the gateway wrote is left alone');
+});
+
+test('two fixes of one text are made one after the other and set once, and a fix can target a response', () => {
+  const spec = specificationWithText();
+  const config = configWithTextFix({});
+  config.textFixes.push({ why: 'The last one is not true either', target: "$.paths['/widgets'].get", field: 'description', from: 'The last one.', to: 'The new end.' });
+  config.textFixes.push({ why: 'The reason is gone', target: "$.paths['/widgets'].get.responses['403']", field: 'description', from: '(an old reason)', to: '(a new reason)' });
+  const overlay = buildOverlay({ spec, config });
+
+  const { result } = applyOverlay(spec, overlay);
+  assert.equal(result.paths['/widgets'].get.description, 'Lists widgets. A new sentence. The new end.');
+  assert.equal(result.paths['/widgets'].get.responses['403'].description, 'Refused (a new reason)');
+  assert.equal(findAction(overlay, "$.paths['/widgets'].get").filter((action) => action.update && action.update.description !== undefined).length, 1);
+  assert.deepEqual(findOverlayProblems({ spec, overlay, config }), []);
+});
+
+test('the new words are written as they are, even when they hold what a replacement would read as a pattern', () => {
+  const spec = specificationWithText();
+  const config = configWithTextFix({ to: 'It costs $& or $1 dollars.' });
+  const overlay = buildOverlay({ spec, config });
+  const { result } = applyOverlay(spec, overlay);
+  assert.equal(result.paths['/widgets'].get.description, 'Lists widgets. It costs $& or $1 dollars. The last one.');
+});
+
+test('a fix whose words the gateway no longer writes is reported, so it is removed once the gateway is corrected', () => {
+  const spec = specificationWithText();
+  spec.paths['/widgets'].get.description = 'Lists widgets. A new sentence. The last one.';
+  const problems = findConfigProblems({ spec, config: configWithTextFix({}) });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /replaces words that \$\.paths\['\/widgets'\]\.get no longer has in its "description"/);
+  assert.match(problems[0], /remove it from textFixes/);
+  assert.throws(() => buildOverlay({ spec, config: configWithTextFix({}) }), /The overlay cannot be built/);
+});
+
+test('a fix has to name one place: words that appear twice, a missing reason and a target that is not a text are refused', () => {
+  const spec = specificationWithText();
+  spec.paths['/widgets'].get.description = 'An old sentence. An old sentence.';
+  assert.match(findConfigProblems({ spec, config: configWithTextFix({}) }).join('\n'), /appear 2 times in the "description"/);
+
+  assert.match(findConfigProblems({ spec: specificationWithText(), config: configWithTextFix({ why: '' }) }).join('\n'), /textFixes\[0\] has no "why"/);
+  assert.match(findConfigProblems({ spec: specificationWithText(), config: configWithTextFix({ to: 'An old sentence.' }) }).join('\n'), /replaces text with the same text/);
+  assert.match(findConfigProblems({ spec: specificationWithText(), config: configWithTextFix({ field: 'summary' }) }).join('\n'), /no longer has in its "summary"/);
+  assert.match(findConfigProblems({ spec: specificationWithText(), config: configWithTextFix({ target: "$.paths['/gone'].get" }) }).join('\n'), /which the specification does not have as one object with a text "description"/);
+  assert.match(findConfigProblems({ spec: specificationWithText(), config: { ...smallConfig(), textFixes: 'no' } }).join('\n'), /textFixes must be a list/);
+});
+
+test('an overlay that leaves the old words in, or loses the text, is caught after it is applied', () => {
+  const spec = specificationWithText();
+  const config = configWithTextFix({});
+  const overlay = buildOverlay({ spec, config });
+  const textAction = findAction(overlay, "$.paths['/widgets'].get").find((action) => action.update && action.update.description !== undefined);
+
+  textAction.update.description = 'Lists widgets. An old sentence. A new sentence. The last one.';
+  assert.match(findOverlayProblems({ spec, overlay, config }).join('\n'), /still has the old words of "The old sentence says what is not true"/);
+
+  textAction.update.description = 'Lists widgets.';
+  assert.match(findOverlayProblems({ spec, overlay, config }).join('\n'), /does not have the new words of "The old sentence says what is not true"/);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------

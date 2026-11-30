@@ -1,5 +1,5 @@
 {
-  "_comment": "What the API reference says about the specification that the gateway does not: the name of the API, the key each kind of endpoint takes, the description of every tag and the title of every endpoint. `npm run build-openapi-overlay` turns this file and openapi/widgetic-api-public.json into openapi/overlays/widgetic.overlay.json, which docs.json applies. Edit this file, not the overlay. `badges` is the pill next to an endpoint in the sidebar, by access level: only the levels that differ from the usual one get one, because an organisation key (level user) opens most of the API and a pill on 99 endpoints would hide the 60 that need a partner key.",
+  "_comment": "What the API reference says about the specification that the gateway does not: the name of the API, the key each kind of endpoint takes, the description of every tag and the title of every endpoint. `npm run build-openapi-overlay` turns this file and openapi/widgetic-api-public.json into openapi/overlays/widgetic.overlay.json, which docs.json applies. `textFixes` are the few sentences of the gateway's description that the reference says in other words until the gateway says them so itself: each names the object (`target`), its text member (`field`), the words to replace (`from`, found once) and the words that take their place (`to`); when the gateway has been changed at the source and its next description no longer has `from`, the build says so and the fix is removed. Edit this file, not the overlay. `badges` is the pill next to an endpoint in the sidebar, by access level: only the levels that differ from the usual one get one, because an organisation key (level user) opens most of the API and a pill on 99 endpoints would hide the 60 that need a partner key.",
   "info": {
     "title": "Widgetic API",
     "description": "Create, publish and embed Widgetic widgets from your own code. Every request goes to `https://api.widgetic.com/v1` over HTTPS, with an API key as a bearer token.",
@@ -53,7 +53,6 @@
     "createWidget": "Create a widget",
     "getWidgetsBatch": "Get widgets in a batch",
     "createCompositionFromWidget": "Create a composition from a widget",
-
     "getAllCompositions": "List compositions",
     "createComposition": "Create a composition",
     "getCompositionsBatch": "Get compositions in a batch",
@@ -68,7 +67,6 @@
     "getCompositionPreview": "Get a composition preview",
     "getCompositionDesign": "Get a composition's design",
     "getCompositionEmbedSettings": "Get a composition's embed settings",
-
     "getCompositionContent": "Get a composition's content",
     "setDynamicContent": "Update a composition's content",
     "validateCompositionContent": "Validate content",
@@ -81,7 +79,6 @@
     "getCompositionContentSchema": "Get the content schema",
     "getCompositionDesignSchema": "Get the design schema",
     "getCompositionEmbedSchema": "Get the embed schema",
-
     "describeCompositionEntries": "Describe a composition's entry tables",
     "readCompositionEntries": "Count and tally entries",
     "listCompositionEntryItems": "List entry items",
@@ -92,18 +89,15 @@
     "getCompositionDatabaseRecord": "Get a database record",
     "updateCompositionDatabaseRecord": "Update a database record",
     "deleteCompositionDatabaseRecord": "Delete a database record",
-
     "getAiAnswersKnowledge": "List AI knowledge documents",
     "addAiAnswersKnowledgeDocument": "Add an AI knowledge document",
     "addAiAnswersKnowledgeFile": "Add an AI knowledge file",
     "removeAiAnswersKnowledgeDocument": "Remove an AI knowledge document",
-
     "getAllCanvases": "List canvases",
     "createCanvas": "Create a canvas",
     "getCanvas": "Get a canvas",
     "updateCanvas": "Update a canvas",
     "deleteCanvas": "Delete a canvas",
-
     "listWorkspaceWorkflows": "List workflows",
     "createWorkspaceWorkflow": "Create a workflow",
     "getWorkspaceWorkflow": "Get a workflow",
@@ -123,13 +117,11 @@
     "listWorkspaceWorkflowCompositionOptions": "List compositions for a workflow",
     "listWorkspaceWorkflowPresets": "List workflow starting points",
     "createWorkspaceWorkflowFromPreset": "Create a workflow from a starting point",
-
     "uploadFile": "Upload a file",
     "listUploads": "List uploads",
     "getUpload": "Get an upload",
     "deleteUpload": "Delete an upload",
     "getUploadLimits": "Get upload limits",
-
     "getBrandKit": "Get the Brand Kit",
     "putBrandKit": "Save the Brand Kit",
     "patchBrandKit": "Update the Brand Kit",
@@ -138,7 +130,6 @@
     "postBrandKitIcon": "Add a Brand Kit icon",
     "patchBrandKitAsset": "Update a Brand Kit asset",
     "deleteBrandKitAsset": "Remove a Brand Kit asset",
-
     "validateToken": "Validate an API key",
     "getUserApiKeys": "List API keys",
     "createUserApiKey": "Create an API key",
@@ -155,7 +146,6 @@
     "setUserAdapterConnection": "Connect an adapter",
     "removeUserAdapterConnection": "Remove an adapter connection",
     "confirmUserAdapterConnection": "Confirm an adapter connection",
-
     "getMyPartners": "Find your partner account",
     "getPartnerContract": "Get a partner contract",
     "getPartnerEntitlements": "Get partner entitlements",
@@ -164,7 +154,6 @@
     "createPartnerExtraCreditsInvoice": "Buy extra credits",
     "getPartnerBillingOverview": "Get the billing overview",
     "getInvoicesByPartnerId": "List invoices",
-
     "getAllManagedUsers": "List managed users",
     "createManagedUser": "Create a managed user",
     "getManagedUserById": "Get a managed user",
@@ -177,11 +166,9 @@
     "getManagedUserUsage": "Get a managed user's usage",
     "getManagedUserStorageUsage": "Get a managed user's storage usage",
     "listManagedUserEntries": "List a managed user's entries",
-
     "createManagedUserEditorSession": "Create an editor session",
     "revokeManagedUserEditorSession": "End an editor session",
     "revokeManagedUserEditorSessions": "End all editor sessions",
-
     "listPartnerPresets": "List presets",
     "setPartnerPreset": "Set a preset",
     "removePartnerPreset": "Remove a preset",
@@ -194,7 +181,6 @@
     "setPartnerDesignDefaults": "Set partner design defaults",
     "getManagedUserDesignDefaults": "Get a managed user's design defaults",
     "setManagedUserDesignDefaults": "Set a managed user's design defaults",
-
     "getPartnerStorageDestination": "Get the storage destination",
     "setPartnerStorageDestination": "Set the storage destination",
     "removePartnerStorageDestination": "Remove the storage destination",
@@ -204,7 +190,6 @@
     "setPartnerDataDatabase": "Set the data database",
     "removePartnerDataDatabase": "Remove the data database",
     "verifyPartnerDataDatabase": "Verify the data database",
-
     "listPartnerNotifications": "List notifications",
     "listPartnerNotificationDeliveries": "List notification deliveries",
     "getPartnerNotificationSettings": "Get notification settings",
@@ -212,12 +197,10 @@
     "rotatePartnerWebhookSecret": "Rotate the webhook secret",
     "sendPartnerNotificationTestEvent": "Send a test event",
     "replayPartnerNotificationDelivery": "Replay a delivery",
-
     "getPartnerAnalyticsSummary": "Get the analytics summary",
     "getPartnerAnalyticsTimeline": "Get the analytics timeline",
     "getPartnerAnalyticsTopWidgets": "Get the top widgets",
     "getPartnerAnalyticsByManagedUser": "Get analytics by managed user",
-
     "getPartnerEntryContextSigning": "Get entry context signing",
     "updatePartnerEntryContextSigning": "Update entry context signing",
     "rotatePartnerEntryContextSecret": "Rotate the entry context secret",
@@ -225,7 +208,6 @@
     "setPartnerAdapterConnection": "Connect a partner adapter",
     "removePartnerAdapterConnection": "Remove a partner adapter connection",
     "confirmPartnerAdapterConnection": "Confirm a partner adapter connection",
-
     "getPublicCompositionEmbed": "Resolve a composition embed",
     "getPublicCompositionIframe": "Get a composition frame",
     "postPublicCompositionEmbedStatus": "Check embed status in a batch",
@@ -237,5 +219,28 @@
     "getPublicWorkflowVersion": "Get a published workflow version",
     "getPublicWorkflowFrame": "Get a workflow frame",
     "reportPublicWorkflowEvents": "Report workflow events"
-  }
+  },
+  "textFixes": [
+    {
+      "why": "Keys of one person from before workspace keys were never live, so the page does not speak of them",
+      "target": "$.paths['/users/{id}/keys'].post",
+      "field": "description",
+      "from": "A customer account does not make personal keys: a customer's keys are workspace keys, made in Settings, under API keys, for one workspace. They take the same presets and scopes as the ones below. A request for a customer account is refused with 403 and the code `PERSONAL_API_KEY_RETIRED`. A personal key a customer made before workspace keys replaced them keeps working until it is deleted or expires, and can still be listed, renamed, switched off and deleted here.",
+      "to": "This route makes the keys of partner and staff accounts. A customer's keys are workspace keys, made in Settings, under API keys, for one workspace; they take the same presets and scopes as the ones below. A request for a customer account is refused with 403."
+    },
+    {
+      "why": "The refusal of a customer account is a plain 403 for a reader: no retired kind of key to name",
+      "target": "$.paths['/users/{id}/keys'].post.responses['403']",
+      "field": "description",
+      "from": "(`PERSONAL_API_KEY_RETIRED`; `error.details.useInstead` names the operation that makes a workspace key)",
+      "to": "(a customer makes workspace keys in Settings, under API keys)"
+    },
+    {
+      "why": "The workspace of a key is a plain fact, not the trace of keys from before workspace keys",
+      "target": "$.components.schemas.UserApiKey.properties.organizationId",
+      "field": "description",
+      "from": "Only on a key a customer made before workspace keys replaced them: the workspace it was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which are the only personal keys made now",
+      "to": "The workspace the key was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which acts as the account"
+    }
+  ]
 }
