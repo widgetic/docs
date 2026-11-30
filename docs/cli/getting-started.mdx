@@ -1,99 +1,109 @@
 ---
 title: 'CLI getting started'
-description: 'Install the widgetic CLI, sign in, run REST and MCP commands from scripts and CI.'
+sidebarTitle: 'Get started'
+description: 'Install the widgetic CLI, sign in, make a first call and build a widget from your terminal.'
 ---
 
-The [`@widgetic/cli`](https://www.npmjs.com/package/@widgetic/cli) package (current release **0.1.16**) is one binary with two namespaces:
+The [`@widgetic/cli`](https://www.npmjs.com/package/@widgetic/cli) package (current release **0.1.16**) is the whole of Widgetic in one command, `widgetic`, with two halves:
 
-- `widgetic api <group> <command>` — every public REST operation (159 today).
-- `widgetic mcp <command>` — every MCP build tool (56 today, tool contract **1.26.0** on the live server).
+- `widgetic api <group> <command>` runs one operation of the public REST API: 159 of them today.
+- `widgetic mcp <command>` runs one AI build tool of the [MCP server](/docs/agents/overview): 56 today, at tool contract **1.26.0**.
 
-Every command is generated from Widgetic's contracts, supports `--json` and `--dry-run`, and shares the same [exit codes](/docs/cli/commands/index#exit-codes) as the reference index.
+Nobody writes the commands by hand. Each one is generated from the contracts that the API and the MCP server publish, so the CLI knows an operation or a tool the day it is released, and every command takes `--json` and `--dry-run`.
 
 Prefer to let your agent set it up? [Copy the setup prompt](/docs/quickstart#start-with-your-ai-agent) from the **Command line** tab: it installs the CLI, adds a short Widgetic section to `AGENTS.md` and checks the setup with `widgetic doctor`.
 
-## Install
+## Install and sign in
 
-Needs **Node 22.12** or later.
+<Steps>
+  <Step title="Install the CLI">
+    The CLI needs Node 22.12 or later.
+
+    ```bash
+    npm install -g @widgetic/cli
+    widgetic --version
+    ```
+  </Step>
+  <Step title="Make an API key">
+    In the dashboard, open **Settings → API keys**, name the key and choose what it may do. Choose **Full access** if you want to use `widgetic mcp`: the MCP server refuses a key that is limited. [API keys](/docs/api-keys) explains which key you need.
+  </Step>
+  <Step title="Save the key">
+    ```bash
+    widgetic auth login
+    ```
+
+    The CLI asks for the key without showing it, checks it with the server and saves it. A script or a CI job skips this step and sets `WIDGETIC_API_KEY` instead; see [Configuration](/docs/cli/configuration#where-the-cli-finds-the-key).
+  </Step>
+  <Step title="Check the setup">
+    ```bash
+    widgetic doctor
+    ```
+
+    It checks the CLI, the key, the REST API and the MCP server, and says which workspace the key works in. When something is wrong it says what to do about it.
+  </Step>
+</Steps>
+
+## Make your first calls
 
 ```bash
-npm install -g @widgetic/cli
-widgetic --version
-```
-
-In CI, pin the version you tested:
-
-```bash
-npm install -g @widgetic/cli@0.1.16
-```
-
-## Sign in
-
-Create an API key in the dashboard under **Settings → API keys**, then:
-
-```bash
-widgetic auth login    # reads the key without echoing it, checks it, saves it
-widgetic auth status
-widgetic doctor        # CLI, key, REST API and MCP server
-```
-
-Use `--profile NAME` or `WIDGETIC_PROFILE` when you keep several keys. `widgetic auth logout` removes one profile.
-
-## First calls
-
-```bash
-# REST: list widgets
+# REST: list your widgets, as one line of JSON
 widgetic api widgets get-widgets --json
 
-# MCP: start a build (draft unless you pass --publish)
-widgetic mcp create-widget \
-  --title "Launch countdown" \
-  --brief "A countdown to 14 March 2027" \
-  --wait
+# MCP: see whose key this is and which workspace it works in
+widgetic mcp get-profile
 
-# By contract operation id / tool name
+# Run a command by the name its contract gives it
 widgetic api call getWidgets
 widgetic mcp call get_profile
 ```
 
-`widgetic` with no subcommand prints the menu, first steps and examples. `widgetic api --help` and `widgetic mcp --help` list groups; `widgetic schema api …` and `widgetic schema mcp …` print JSON Schema for one command.
-
-Build tools (`create-widget`, `revise-widget`, …) return at once unless you pass `--wait` (polls up to 15 minutes). They send `publish: false` unless you pass `--publish`, so the CLI keeps drafts by default.
-
-## CI patterns
+`widgetic` on its own prints the menu: the commands, the first steps and a few examples. `--help` works at every level: `widgetic api --help` lists the groups of the REST API, and `widgetic api widgets --help` the commands of one group. To see everything one command takes, with the JSON Schema its input is checked against, print its schema:
 
 ```bash
-export WIDGETIC_API_KEY=wdg_org_…   # or use widgetic auth login in a setup step
-widgetic doctor --json              # exit 1 when a check fails
-widgetic api widgets get-widgets --json --timeout 120
+widgetic schema mcp create-widget
+widgetic schema api widgets create-widget
 ```
 
-- Use `--yes` for destructive REST or MCP calls where there is no terminal.
-- `--dry-run` prints the request (key redacted) and sends nothing — useful in pipelines.
-- Honour exit codes: `3` means auth or plan; `6` means rate limit or unavailable; `7` means run `widgetic update`. See [When the workspace has no plan](#when-the-workspace-has-no-plan).
+Not sure what a call would do? Add `--dry-run`. It prints the exact request, with the key left out, and sends nothing. It needs no key.
 
-## When the workspace has no plan
-
-The CLI has no door of its own: it sends your key over REST and over MCP, so it is held to the same rule as the key everywhere else ([Keys and your workspace's plan](/docs/authentication#keys-and-your-workspaces-plan)). A key whose workspace has no plan, or is still in its free trial, does not work in the CLI either.
-
-- A REST command exits with `3` and prints the server's own words and code, `WORKSPACE_LOCKED` when the workspace has no plan, with the request id. With `--json` the same fields are in `error`. Nothing is retried.
-- `widgetic auth login` does not save such a key and says why. `widgetic auth status` reports `accepted: false` with the code, and keeps the key you saved, so the same key is accepted again as soon as the workspace has a plan.
-- A free trial is refused at the MCP endpoint itself, so every `widgetic mcp` command exits with `3`. A workspace without a plan is let through to the tools, which refuse in the plan's words and make the command exit with `5` (a tool that answered with an error), apart from `get_profile` and the commands that follow or cancel a build already started.
-
-## Command reference
-
-The full list, with every flag, is generated from the same contracts as the binary:
-
-- [Command index](/docs/cli/commands/index) — groups, exit codes, shared flags.
-- [widgetic api …](/docs/cli/commands/api-widgets) and sibling group pages.
-- [widgetic mcp …](/docs/cli/commands/mcp) — all 56 MCP tools.
-
-Regenerate these pages after a contract bump: in the CLI repository run `npm run docs`, then copy `docs/commands/*.mdx` into this site. Until then, the [changelog](/docs/reference/changelog) notes any intentional gap between the CLI-generated pages and the live MCP contract.
-
-## Update
+## Build a widget
 
 ```bash
-widgetic update    # checks npm and installs @widgetic/cli@latest after confirmation
+widgetic mcp create-widget \
+  --title "Launch countdown" \
+  --brief "A countdown to 14 March 2027" \
+  --wait
 ```
 
-See also the [MCP overview](/docs/agents/overview) for assistant setup (distinct from the CLI, same tools and keys).
+A build takes a few minutes. Without `--wait` the command answers at once with the `widget_id` and the build goes on in the background. With it, the CLI asks again every few seconds and prints the finished widget, for up to 15 minutes. [Scripts and CI](/docs/cli/scripts-and-ci#wait-for-a-build) has the details.
+
+What the CLI builds stays a **draft** until you say otherwise: it sends `publish: false` unless you pass `--publish`. Look at the preview first, then publish and embed:
+
+```bash
+widgetic mcp get-widget --widget-id <widget-id>
+widgetic mcp publish-widget --widget-id <widget-id>
+widgetic mcp get-embed-code --composition-id <composition-id> --format html
+```
+
+`publish-widget` answers with the `composition_id` that `get-embed-code` takes, and `--format` is `html`, `iframe`, `react`, `vue`, `svelte` or `angular`.
+
+<Warning>
+  Each `create-widget` and `revise-widget` call uses a credit, charged when the build starts. If a build command fails or times out, run `widgetic mcp list-widgets` before you run it again: the build may have started.
+</Warning>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="gear" href="/docs/cli/configuration">
+    The key, profiles, environment variables, the files the CLI keeps and how it updates itself.
+  </Card>
+  <Card title="Keys and workspaces" icon="key" href="/docs/cli/keys-and-workspaces">
+    Which commands need a partner key, which workspace a change goes to and what a plan changes.
+  </Card>
+  <Card title="Scripts and CI" icon="terminal" href="/docs/cli/scripts-and-ci">
+    Exit codes, retries, waiting for a build and a recipe for GitHub Actions.
+  </Card>
+  <Card title="Command reference" icon="list" href="/docs/cli/commands/index">
+    Every command and flag, generated from the same contracts as the binary.
+  </Card>
+</CardGroup>
