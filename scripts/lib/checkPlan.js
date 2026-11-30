@@ -33,8 +33,11 @@ const CHECKS = [
     liveArguments: ['--live'],
   },
   { script: 'check-cli-docs-drift', purpose: 'the CLI pages match the CLI' },
+  { script: 'check-embed-settings', purpose: 'the embed settings page lists every setting of the Embed panel' },
   { script: 'check-brand-assets', purpose: 'the logo and the favicon are the ones of the marketing site' },
   { script: 'check-endpoint-mentions', purpose: 'the pages name no call that is outside the public API' },
+  { script: 'check-forbidden-text', purpose: 'no mailbox, old dashboard address or retired key prefix is written anywhere in the repository' },
+  { script: 'check-site-links', purpose: 'every link to widgetic.com opens a page the site has (the dashboard, the API keys, sign up, the legal pages)' },
   { script: 'check-doc-urls', purpose: 'the other repositories link to pages that exist', liveArguments: ['--live'] },
   { script: 'check-code-samples', purpose: 'the TypeScript of the docs compiles against the SDK (installs it the first time)' },
 ];
