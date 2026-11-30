@@ -196,7 +196,7 @@ The delivery log lists every call to your webhook, with whether it was delivered
 | 403 | `API_KEY_SCOPE_MISSING` | Your key is limited to some scopes and the call needs more: changing the settings, rotating the secret, sending a test event and replaying a delivery need full access | Use a key with full access |
 | 409 | `BUSINESS_STATE_CONFLICT` | A test event or a replay, and no webhook address or signing secret is saved yet | Save an address first |
 | 429 | `RATE_LIMIT_USER_EXCEEDED` | Too many test events or replays in a short time, counted for each person | Wait for the seconds in `Retry-After` |
-| 503 | `WEBHOOK_SIGNING_UNAVAILABLE` | This server cannot sign webhooks yet (`webhookSigningAvailable` is `false` in the settings) | Write to [support@widgetic.com](mailto:support@widgetic.com). Email and the dashboard list work meanwhile |
+| 503 | `WEBHOOK_SIGNING_UNAVAILABLE` | This server cannot sign webhooks yet (`webhookSigningAvailable` is `false` in the settings) | Write to [the support team](/docs/introduction#need-help). Email and the dashboard list work meanwhile |
 
 <CardGroup cols={3}>
   <Card title="Verify signatures" icon="shield-check" href="/docs/webhooks/verify-signatures">

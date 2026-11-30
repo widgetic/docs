@@ -65,7 +65,7 @@
     "404": {
       "redirect": false,
       "title": "Page not found",
-      "description": "We couldn't find the page you were looking for.\n\n<CardGroup cols={2}>\n  <Card title=\"Documentation\" icon=\"book\" href=\"/docs/introduction\">\n    Return to the home page\n  </Card>\n  <Card title=\"Quickstart\" icon=\"rocket\" href=\"/docs/quickstart\">\n    Get started in minutes\n  </Card>\n  <Card title=\"API Reference\" icon=\"code\" href=\"/api-reference/introduction\">\n    Explore API endpoints\n  </Card>\n  <Card title=\"SDKs\" icon=\"cube\" href=\"/docs/sdks/overview\">\n    Explore our SDKs\n  </Card>\n</CardGroup>\n\n<Info>\n  Think this is a broken link? Email us at [support@widgetic.com](mailto:support@widgetic.com).\n</Info>"
+      "description": "We couldn't find the page you were looking for.\n\n<CardGroup cols={2}>\n  <Card title=\"Documentation\" icon=\"book\" href=\"/docs/introduction\">\n    Return to the home page\n  </Card>\n  <Card title=\"Quickstart\" icon=\"rocket\" href=\"/docs/quickstart\">\n    Get started in minutes\n  </Card>\n  <Card title=\"API Reference\" icon=\"code\" href=\"/api-reference/introduction\">\n    Explore API endpoints\n  </Card>\n  <Card title=\"SDKs\" icon=\"cube\" href=\"/docs/sdks/overview\">\n    Explore our SDKs\n  </Card>\n</CardGroup>\n\n<Info>\n  Think this is a broken link? Tell [the support team](/docs/introduction#need-help).\n</Info>"
     }
   },
   "navigation": {
@@ -681,7 +681,7 @@
           },
           {
             "label": "Support",
-            "href": "https://widgetic.com/support"
+            "href": "/docs/introduction#need-help"
           }
         ]
       },

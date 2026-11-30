@@ -69,7 +69,7 @@ Write the request fields in camelCase, like the answer and the libraries do. The
 }
 ```
 
-If you would rather not call the API yourself, Widgetic's team can enter the destination for you, and it is checked in exactly the same way. Write to [partners@widgetic.com](mailto:partners@widgetic.com) to agree how to hand the key over, and do not send a secret key in a plain email. Give Widgetic a key that can reach this one bucket and nothing else.
+If you would rather not call the API yourself, Widgetic's team can enter the destination for you, and it is checked in exactly the same way. Write to [the support team](/docs/introduction#need-help) to agree how to hand the key over, and do not send a secret key in a plain email. Give Widgetic a key that can reach this one bucket and nothing else.
 
 ## The Check
 
@@ -189,7 +189,7 @@ The call needs the `partner:read` scope when your key is limited to some scopes 
 | 422 | `STORAGE_DESTINATION_UNVERIFIED` | The check failed. `details.step` and `details.reason` say where and why | See the table above |
 | 502 | `STORAGE_DESTINATION_WRITE_FAILED` | Your bucket rejected the file | Check the key's permission and the bucket's limits |
 | 503 | `STORAGE_DESTINATION_UNAVAILABLE` | A destination is saved but cannot be used: it is switched off, its credentials cannot be opened, or your account administers two partners that each have one | Save the destination again, and write to Widgetic if it persists |
-| 503 | `PARTNER_STORAGE_DISABLED` | Storage destinations are not switched on for the server | Write to [support@widgetic.com](mailto:support@widgetic.com) |
+| 503 | `PARTNER_STORAGE_DISABLED` | Storage destinations are not switched on for the server | Write to [the support team](/docs/introduction#need-help) |
 
 <CardGroup cols={2}>
   <Card title="Account Status" icon="shield-check" href="/docs/partners/account-status">

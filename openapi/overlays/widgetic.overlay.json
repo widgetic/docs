@@ -16,8 +16,7 @@
           "termsOfService": "https://widgetic.com/legal/terms",
           "contact": {
             "name": "Widgetic developer support",
-            "email": "support@widgetic.com",
-            "url": "https://docs.widgetic.com"
+            "url": "https://docs.widgetic.com/docs/introduction#need-help"
           }
         },
         "externalDocs": {
