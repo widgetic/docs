@@ -1,0 +1,22 @@
+{
+  "allowedCalls": [
+    {
+      "operation": "GET /health",
+      "reason": "The liveness route of the API, outside /v1, with no key: the first of the four checks of docs/partners/connect.mdx and of the partner integration guide. It is not in the OpenAPI description."
+    },
+    {
+      "operation": "POST /partners/{partnerId}/credits/add",
+      "reason": "Removed from the API. docs/partners/credits-billing.mdx warns whoever still calls it that it answers 404."
+    },
+    {
+      "operation": "PUT /partners/{partnerId}/credits/auto-reload",
+      "reason": "Removed from the API. docs/partners/credits-billing.mdx warns whoever still calls it that it answers 404."
+    }
+  ],
+  "allowedPaths": [
+    {
+      "path": "/oembed/workflows/{workflowId}",
+      "reason": "The oEmbed card of a workflow, which a place that follows oEmbed can ask for with no key: docs/api/embedding-workflows.mdx. The route is outside /v1 and is not in the OpenAPI description."
+    }
+  ]
+}
