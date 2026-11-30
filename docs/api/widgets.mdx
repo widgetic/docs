@@ -23,7 +23,7 @@ curl "https://api.widgetic.com/v1/widgets?page=1&size=20" \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-```typescript TypeScript SDK
+```typescript TypeScript
 import { WidgetsApi } from '@widgetic/api-sdk-ts';
 
 const widgets = new WidgetsApi('YOUR_API_KEY');
@@ -121,7 +121,7 @@ curl -X POST "https://api.widgetic.com/v1/widgets" \
   }'
 ```
 
-```typescript TypeScript SDK
+```typescript TypeScript
 import { randomUUID } from 'node:crypto';
 
 // The API needs an Idempotency-Key header: send it as idempotencyKey in the request object.
@@ -172,7 +172,7 @@ The response has status `201` and carries the new widget in `data` (shortened he
 | `organizationId` | No | Organization the widget belongs to. You must be a member who may create widgets there |
 | `workspaceType` | No | `organization`, the only kind of workspace there is. Leave it out. `personal` is refused with `400` |
 | `managedUserId` | No | File the widget under this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. The managed user must be one of yours and switched on |
-| `managedUserExternalId` | No | The same, by the `external_id` you registered the managed user with |
+| `managedUserExternalId` | No | The same, by the `externalId` you registered the managed user with |
 
 Only the fields above are used. Anything else in the body is ignored, with one exception: `managed_user_id` and `managed_user_external_id` are refused with `400 MANAGED_USER_REFERENCE_INVALID`, so that a widget meant for a customer is never created without one. The answer carries `managedUserId`, and an update cannot change it. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes.
 
@@ -194,7 +194,7 @@ If the widget's database cannot be provisioned, the widget is still created and 
 `POST /widgets/batch` returns up to 50 widgets by ID in one request. A widget that cannot be returned comes back in `errors`, with the reason, while the others still come back in `widgets`.
 
 ```typescript
-const { widgets: batchWidgets, errors } = await widgets.getWidgetsBatch({
+const { data: batch } = await widgets.getWidgetsBatch({
   getWidgetsBatchRequest: {
     widgetIds: [
       '123e4567-e89b-12d3-a456-426614174000',
@@ -204,9 +204,12 @@ const { widgets: batchWidgets, errors } = await widgets.getWidgetsBatch({
   }
 });
 
-batchWidgets?.forEach(widget => {
+batch.widgets?.forEach(widget => {
   console.log(`${widget.name}: ${widget.id}`);
 });
+
+// A line for each id that could not be returned, with the reason
+console.log(batch.errors);
 ```
 
 ## Widget Structure
@@ -258,7 +261,7 @@ A widget is shown on a page through a composition. Create a [composition](/docs/
 <widgetic composition-id="COMPOSITION_ID" resize="fill-width" width="800" height="450" autoscale="on" adaptive="480" embed-target="site"></widgetic>
 ```
 
-The widget needs a published version before it can be shown. Until then the public address answers `404`. See [Compositions](/docs/api/compositions#embedding-compositions) for the attributes, and [SDKs](/resources/sdks#embed-script) for the embed script.
+The widget needs a published version before it can be shown. Until then the public address answers `404`. See [Compositions](/docs/api/compositions#embedding-compositions) for the attributes, and [Embedding widgets](/docs/api/embedding) for the embed script.
 
 ## Related Endpoints
 

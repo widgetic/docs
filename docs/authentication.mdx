@@ -3,7 +3,7 @@ title: Authentication
 description: Learn how to authenticate with the Widgetic API
 ---
 
-The Widgetic API uses Bearer token authentication. All requests must include an `Authorization` header with your API key or editor session token.
+The Widgetic API uses Bearer token authentication. Send an `Authorization` header with your API key or editor session token on every request, except the public embed routes, which take no key. There are two kinds of API key, an organisation key and a partner key: see [API keys](/docs/api-keys) for which one you need.
 
 ## Authentication Methods
 
@@ -28,12 +28,12 @@ A key can be limited to what its application needs, a build server for example: 
 To run Widgetic's editors inside your own page for one of your customers, mint a short-lived [editor session](/docs/partners/editor-sessions) on your server and pass that session token to the browser.
 
 ```bash
-Authorization: Bearer wgt_eds_your_editor_session_token_here
+Authorization: Bearer wgt_ses_your_editor_session_token_here
 ```
 
 ## API Key Types and Access Levels
 
-Your API key prefix determines your role and what endpoints you can access:
+Your API key prefix determines your role and what endpoints you can access. [API keys](/docs/api-keys) puts the two kinds side by side, lists what each can call and shows how to check which one you hold:
 
 | Key Prefix | Role | Access Level | Use Case |
 |------------|------|--------------|----------|
@@ -44,15 +44,15 @@ Your API key prefix determines your role and what endpoints you can access:
 
 ## Understanding Access Levels
 
-Each API endpoint specifies an `x-access-level` that determines which roles can access it:
+Each API endpoint specifies an `x-access-level` that determines which keys can call it:
 
-- **`public`**: Any authenticated user can access (any key type)
-- **`user`**: Requires user-level access or higher
-- **`partner`**: Requires partner-level access or higher
-- **`admin`**: Requires admin-level access only
+- **`public`**: No key. These are the routes a visitor's browser calls to show a published widget (the [embed routes](/docs/api/embedding)).
+- **`user`**: An organisation key or a partner key.
+- **`partner`**: A partner key: one made in your partner's home workspace, or a `wgt_prt_` key.
+- **`admin`**: Widgetic's own administration. No endpoint of the API reference has it.
 
 <Note>
-  The `x-access-level` is a **role gate**, not a visibility gate. All public endpoints appear in the documentation, but your access depends on your key type.
+  The `x-access-level` is a **role gate**, not a visibility gate. Every endpoint appears in the API reference, and your key decides which ones answer. A call with the wrong kind of key is refused with `403` and the code `AUTHZ_INSUFFICIENT_PERMISSIONS`. In the sidebar of the reference, an endpoint that needs a partner key carries a **Partner key** label. See [API keys](/docs/api-keys#what-each-key-can-call) for the calls of each group.
 </Note>
 
 ## Limit What a Key Can Do
@@ -110,7 +110,7 @@ A request outside the scopes of the key is refused with `403` and the code `API_
   These scopes belong to the key and last as long as it does. To give a customer's browser limited, short-lived access to only that customer's content, mint an [editor session](/docs/partners/editor-sessions) on your server instead.
 </Note>
 
-## Keys and Your Workspace's Plan
+## Keys and your workspace plan
 
 A key is a credential for a paying workspace, so it follows the plan of the workspace it was made for. One rule covers the REST API, the [CLI](/docs/cli/getting-started) and the [MCP server](/docs/agents/authentication): none of them lets a key in that another one refuses.
 
@@ -148,10 +148,13 @@ Response:
     "tokenType": "api_key",
     "scopes": ["content:read", "content:write"],
     "userId": "123e4567-e89b-12d3-a456-426614174000",
-    "expiresAt": null
+    "expiresAt": null,
+    "workspace": { "id": "5f1c1a6e-2f0c-4f3a-9d0f-6a2a3a1c9b7e", "name": "Studio" }
   }
 }
 ```
+
+`workspace` is the workspace the key works in. It is `null` for a credential that names none, such as a signed-in session. The answer does not say whether the key acts as a partner: for that, see [Check which key you hold](/docs/api-keys#check-which-key-you-hold).
 
 ## Best Practices
 
@@ -183,9 +186,11 @@ When authentication fails, you'll receive one of these responses:
 
 | Status | Code | Description |
 |--------|------|-------------|
-| 401 | `UNAUTHORIZED` | Missing or invalid authentication token |
-| 403 | `FORBIDDEN` | Token valid but insufficient permissions |
-| 403 | `WORKSPACE_LOCKED` | The key is valid, but its workspace has no plan. [Choose a plan](#keys-and-your-workspaces-plan) and the same key works again |
+| 401 | `AUTH_TOKEN_INVALID` | No key, or one that is not valid: mistyped, deleted or switched off |
+| 401 | `AUTH_API_KEY_INVALID` | A retired personal key (`wgt_usr_`). Make a workspace key instead |
+| 403 | `AUTHZ_INSUFFICIENT_PERMISSIONS` | The key is valid, but this endpoint needs another kind of key, such as a partner key. See [API keys](/docs/api-keys#when-a-call-is-refused) |
+| 403 | `API_KEY_SCOPE_MISSING` | The key was limited when it was made, and this call is outside the limit. See [Limit what a key can do](#limit-what-a-key-can-do) |
+| 403 | `WORKSPACE_LOCKED` | The key is valid, but its workspace has no plan. [Choose a plan](#keys-and-your-workspace-plan) and the same key works again |
 | 403 | `AUTHZ_PLAN_RESTRICTION` | The key is valid, but its workspace's plan does not include this: it is in its free trial, or its payment is overdue |
 
 Example error response:
@@ -193,7 +198,7 @@ Example error response:
 {
   "success": false,
   "error": {
-    "code": "FORBIDDEN",
+    "code": "AUTHZ_INSUFFICIENT_PERMISSIONS",
     "message": "Insufficient permissions for this endpoint",
     "correlationId": "req_123e4567-e89b-12d3-a456-426614174000"
   }

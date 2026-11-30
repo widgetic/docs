@@ -33,7 +33,7 @@ This guide covers security best practices when integrating with the Widgetic API
 
 ### Making, Rotating and Deleting Keys
 
-You make and manage your keys in the dashboard: open the workspace, then Settings → API keys (the owner of a workspace opens it). There you make a key (a name, an optional expiry and what the key may do), rename it, switch it off, delete it and read what it was used for. The workspace's plan must include API access. A key works in the workspace it was made for and in no other, whichever workspace you have open afterwards. When the workspace's plan ends the key is switched off, not deleted, in the REST API, the CLI and the MCP server alike, and it works again when the workspace has a plan (see [Keys and your workspace's plan](/docs/authentication#keys-and-your-workspaces-plan)); deleting the workspace deletes its keys.
+You make and manage your keys in the dashboard: open the workspace, then Settings → API keys (the owner of a workspace opens it). There you make a key (a name, an optional expiry and what the key may do), rename it, switch it off, delete it and read what it was used for. The workspace's plan must include API access. A key works in the workspace it was made for and in no other, whichever workspace you have open afterwards. When the workspace's plan ends the key is switched off, not deleted, in the REST API, the CLI and the MCP server alike, and it works again when the workspace has a plan (see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan)); deleting the workspace deletes its keys.
 
 - **Only a person signed in on widgetic.com can make a key.** A request made with an API key or an SDK token is refused with `403`, so a leaked key cannot make a second one that outlives its revocation. Switching a key back on needs a person signed in too.
 - The secret is shown once, when the key is made, and cannot be shown again.
@@ -57,25 +57,26 @@ To rotate a key, make the new one in the dashboard, switch your servers over, th
 A browser must never hold an API key (`wdg_org_` or `wgt_prt_`). Keep your API key on your server and have your backend make API calls on behalf of your application, or—when mounting Widgetic's editors in your page for one of your customers—mint a short-lived [editor session](/docs/partners/editor-sessions) on your server:
 
 ```typescript
-import { Configuration, ManagedUsersApi } from '@widgetic/api-sdk-ts';
+import { ManagedUsersApi } from '@widgetic/api-sdk-ts';
 
-// Server-side: Mint a short-lived editor session for the signed-in customer
-app.post('/api/widgetic-editor-session', async (req, res) => {
-  const managedUsers = new ManagedUsersApi(
-    new Configuration({ accessToken: process.env.WIDGETIC_PARTNER_KEY })
-  );
+const managedUsers = new ManagedUsersApi(process.env.WIDGETIC_PARTNER_KEY!);
 
+// Server-side: mint a short-lived editor session for the signed-in customer.
+// A route of yours (Express, Fastify, a serverless function) calls this with the id Widgetic gave
+// that customer's managed user, and answers the browser with what it returns.
+export async function makeEditorSessionForBrowser(widgeticManagedUserId: string) {
   const { data: session } = await managedUsers.createManagedUserEditorSession({
-    id: req.user.widgeticManagedUserId,
-    createManagedUserEditorSessionRequest: {
+    id: widgeticManagedUserId,
+    newEditorSession: {
       surfaces: ['editor', 'files'],
       allowedOrigin: 'https://app.example.com',
       expiresInSeconds: 3600
     }
   });
 
-  res.json({ token: session.token, expiresAt: session.expiresAt });
-});
+  // The token is all the browser gets: never the key
+  return { token: session.token, expiresAt: session.expiresAt };
+}
 ```
 
 <Warning>
@@ -94,7 +95,7 @@ You can also keep the list with the API, using your own account id as `{id}`. `G
 
 Once a list exists, the lookup that returns a widget's content answers `403` with the code `DOMAIN_NOT_ALLOWED` to a page on any other website, and the widget's frame page asks the browser not to show it anywhere else. A very long list, which only a partner can have (more than about fifty websites of ordinary length), does not fit in that request to the browser, so the frame page is then shown without it; the lookup, and the entries a visitor sends, still refuse every website that is not on the list. Widgetic's own sites always work, and so does your own machine. If you are a partner, your platform's website always works too ([see below](#your-platform-is-always-allowed)). The lookup never refuses a page on `localhost`, on `127.0.0.1` (or any address from `127.0.0.0` to `127.255.255.255`), on `[::1]` or on a name under `.localhost`, on any port, and the widget's frame page may be shown by `localhost`, `127.0.0.1` and names under `.localhost`, on any port, over `http` or `https`. You can build and test an integration without listing your laptop: only the person who runs such a page can see it, so listing it would protect nothing. A list that cannot be read never blocks a widget.
 
-The frame of a workflow, and its oEmbed card, follow the list of the owner of the workflow's first composition in the same two ways: the frame asks the browser not to show it on another website, and the card answers `403` there. See [Show a workflow where you cannot add a tag](/resources/sdks#show-a-workflow-where-you-cannot-add-a-tag).
+The frame of a workflow, and its oEmbed card, follow the list of the owner of the workflow's first composition in the same two ways: the frame asks the browser not to show it on another website, and the card answers `403` there. See [Show a workflow where you cannot add a tag](/docs/api/embedding-workflows#show-a-workflow-where-you-cannot-add-a-tag).
 
 If you use the Partner API, the `allowedDomains` of your partner account is added to the list of the person who administers it, and applies to the widgets made with your API keys.
 
@@ -117,15 +118,15 @@ If you are a partner, the website where you integrate Widgetic is always allowed
 
 ## Webhook Signatures
 
-Partner accounts can have Widgetic call their own server when something happens, for example when an invoice is paid. No other kind of account receives webhooks. Every call is signed, with the [Standard Webhooks](https://www.standardwebhooks.com) headers `webhook-id`, `webhook-timestamp` and `webhook-signature`, under a secret that only you hold.
+Widgetic calls your server in two cases: a partner account can be told when something happens to it or to its customers ([partner webhooks](/docs/webhooks/partner-webhooks)), and any workspace on a plan with API access can be told when a visitor sends an entry into one of its widgets ([MCP events](/docs/webhooks/mcp-events)). Every call is signed, with the [Standard Webhooks](https://www.standardwebhooks.com) headers `webhook-id`, `webhook-timestamp` and `webhook-signature`, under a secret that only you hold.
 
 Before you act on a call:
 
-- Check the signature over the raw body, with a Standard Webhooks library or the short check in [Notifications](/docs/partners/notifications#verify-it).
+- Check the signature over the raw body, with a Standard Webhooks library or the checks in [Verify signatures](/docs/webhooks/verify-signatures), which has them in seven languages.
 - Refuse a call whose `webhook-timestamp` is more than five minutes old.
 - Keep the `webhook-id` of every event you handled and drop a repeat: delivery is at least once.
 
-If the secret leaks, make a new one with `POST /partners/{partnerId}/notifications/webhook-secret`. The old one keeps signing for a day, so your receiver can switch without a call being rejected. See [Your Own Webhook](/docs/partners/notifications#your-own-webhook).
+If a secret leaks, make a new one: for a partner webhook with `POST /partners/{partnerId}/notifications/webhook-secret`, for MCP events by subscribing again with a new secret. The old one keeps signing for a while, so your receiver can switch without a call being rejected. See [Rotate a secret](/docs/webhooks/verify-signatures#rotate-a-secret).
 
 ## Rate Limiting
 
@@ -149,6 +150,8 @@ app.use('/api/widgetic', limiter);
 
 Don't store sensitive user data in widget configurations:
 
+{/* check-code-samples: skip */}
+
 ```typescript
 // ❌ Bad
 widget.config = {
@@ -166,6 +169,8 @@ widget.config = {
 ### Audit Logging
 
 Log API interactions for security auditing:
+
+{/* check-code-samples: skip */}
 
 ```typescript
 async function logApiCall(
@@ -216,7 +221,7 @@ Deleting the record removes the managed user, not what you filed under it. The c
 - [ ] CSP headers configured
 </Accordion>
 
-<Accordion title="Webhooks (partner accounts)">
+<Accordion title="Webhooks and MCP events">
 - [ ] Signature checked on the raw body
 - [ ] Calls older than five minutes refused
 - [ ] Repeats dropped by `webhook-id`

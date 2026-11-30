@@ -55,7 +55,7 @@ async function listEveryWidget() {
     const { data, meta } = await widgets.getWidgets({ page, size: 100 });
 
     allWidgets.push(...(data ?? []));
-    hasMore = (meta as { hasNextPage?: boolean } | null)?.hasNextPage ?? false;
+    hasMore = meta?.hasNextPage ?? false;
     page++;
   }
 
@@ -73,9 +73,11 @@ const widgetIds = [
 ];
 
 // A widget that cannot be returned comes back in `errors`, with the reason
-const { widgets: batchedWidgets, errors } = await widgets.getWidgetsBatch({
+const { data: batch } = await widgets.getWidgetsBatch({
   getWidgetsBatchRequest: { widgetIds }
 });
+
+console.log(batch.widgets, batch.errors);
 ```
 
 ## Managing Canvases
@@ -83,8 +85,13 @@ const { widgets: batchedWidgets, errors } = await widgets.getWidgetsBatch({
 ### Create and Update a Canvas
 
 ```typescript
+import { CanvasesApi } from '@widgetic/api-sdk-ts';
+
+const canvases = new CanvasesApi(process.env.WIDGETIC_API_KEY);
+const projectId = 'project_7'; // your own id for the project
+
 // Create a new canvas
-const canvas = await canvases.createCanvas({
+const { data: canvas } = await canvases.createCanvas({
   createCanvasRequest: {
     persistenceKey: `project_${projectId}_canvas_${Date.now()}`,
     canvasContent: {
@@ -101,7 +108,7 @@ const canvas = await canvases.createCanvas({
 console.log('Created canvas:', canvas.id);
 
 // Update the canvas
-const updated = await canvases.updateCanvas({
+const { data: updated } = await canvases.updateCanvas({
   id: canvas.id,
   updateCanvasRequest: {
     canvasContent: {
@@ -135,13 +142,24 @@ import { ManagedUsersApi } from '@widgetic/api-sdk-ts';
 
 const managedUsers = new ManagedUsersApi(process.env.WIDGETIC_PARTNER_KEY);
 
-// Create a managed user for your customer. Leave manager_id out: it defaults to you.
+// One of your customers, and your own database: stand-in values, so the example runs as it is
+const customerId = 'cus_123';
+const customer = { firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.com', subscriptionPlan: 'pro' };
+const db = {
+  widgeticUsers: {
+    async create(record: { customerId: string; widgeticUserId: string }): Promise<void> {
+      // Write the record to your own database
+    }
+  }
+};
+
+// Create a managed user for your customer. Leave managerId out: it defaults to you.
 // The API needs an Idempotency-Key header: send it as idempotencyKey in the request object.
-const user = await managedUsers.createManagedUser({
+const { data: user } = await managedUsers.createManagedUser({
   // Reuse the same key when you retry this call
   idempotencyKey: randomUUID(),
   newManagedUser: {
-    external_id: `myapp_user_${customerId}`,
+    externalId: `myapp_user_${customerId}`,
     metadata: {
       firstName: customer.firstName,
       lastName: customer.lastName,
@@ -173,13 +191,16 @@ import { ManagedUsersApi } from '@widgetic/api-sdk-ts';
 
 const managedUsers = new ManagedUsersApi(process.env.WIDGETIC_PARTNER_KEY);
 
+// Widgetic's id for the managed user: the one the create call gave you
+const widgeticUserId = 'MANAGED_USER_ID';
+
 // On your server, when the page that holds the editor opens for one of your customers.
-const session = await managedUsers.createManagedUserEditorSession({
+const { data: session } = await managedUsers.createManagedUserEditorSession({
   id: widgeticUserId,
   newEditorSession: {
     surfaces: ['editor', 'files'],
-    expires_in_seconds: 3600,
-    allowed_origin: 'https://app.example.com'
+    expiresInSeconds: 3600,
+    allowedOrigin: 'https://app.example.com'
   }
 });
 
@@ -204,7 +225,7 @@ const editor = await mountModule('composition-editor', {
 The SDK throws a `ResponseError`. The HTTP status is `error.response.status`, and `error.code` holds the machine-readable code from the API's answer:
 
 ```typescript
-import { CompositionsApi, ResponseError } from '@widgetic/api-sdk-ts';
+import { CompositionsApi, ResponseError, type Composition } from '@widgetic/api-sdk-ts';
 
 class WidgeticClient {
   private compositions: CompositionsApi;
@@ -213,7 +234,7 @@ class WidgeticClient {
     this.compositions = new CompositionsApi(apiKey);
   }
 
-  async getComposition(id: string, attempt = 1) {
+  async getComposition(id: string, attempt = 1): Promise<Composition | null> {
     try {
       const { data } = await this.compositions.getCompositionById({ id });
       return data;
@@ -275,7 +296,7 @@ A widget is shown on a page through a composition, and the page needs only the c
 ## Next Steps
 
 <CardGroup cols={2}>
-  <Card title="SDKs" icon="cube" href="/resources/sdks">
+  <Card title="SDKs" icon="cube" href="/docs/sdks/overview">
     Explore our SDK options
   </Card>
   <Card title="API Reference" icon="code" href="/api-reference/introduction">

@@ -31,7 +31,7 @@ You can put the screen where workflows are built in your own page, for **one cus
 
 ## Make a session
 
-Call this from your server, as for any other piece (see [Editor Sessions](/docs/partners/editor-sessions#make-a-session)). `{id}` is Widgetic's `id` for the managed user, not your own `external_id`.
+Call this from your server, as for any other piece (see [Editor Sessions](/docs/partners/editor-sessions#make-a-session)). `{id}` is Widgetic's `id` for the managed user, not your own `externalId`.
 
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/editor-sessions" \
@@ -39,13 +39,13 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/edi
   -H "Content-Type: application/json" \
   -d '{
     "surfaces": ["workflows"],
-    "expires_in_seconds": 3600,
-    "allowed_origin": "https://app.example.com"
+    "expiresInSeconds": 3600,
+    "allowedOrigin": "https://app.example.com"
   }'
 ```
 
 - **`workflows` is enough on its own.** The screen uploads no file and calls nothing outside its own workflow calls. A page that also mounts the composition editor or the widget creator asks for their surfaces in the same call, because [the surfaces do not imply one another](/docs/partners/editor-sessions#surfaces).
-- **The rest is the same as for every session.** The token is shown once, the session lasts up to four hours, `allowed_origin` binds it to your page, and it is made only while your account is in force and your own [storage](/docs/partners/storage) works, even though this screen stores no file.
+- **The rest is the same as for every session.** The token is shown once, the session lasts up to four hours, `allowedOrigin` binds it to your page, and it is made only while your account is in force and your own [storage](/docs/partners/storage) works, even though this screen stores no file.
 - **One endpoint of yours serves every piece.** The endpoint in [A server endpoint for your page](/docs/partners/editor-sessions#a-server-endpoint-for-your-page) makes the session with the surfaces the page needs.
 
 ## Mount the screen
@@ -286,7 +286,7 @@ The list holds only what can be started now, in your order, and shows nothing ab
 
 ## Show a workflow on a page
 
-The screen has an **Embed code** button only when your page listens for `showEmbedCode` at the moment it mounts, and only for a workflow that has been published. It tells your page which workflow, and your page shows the tag: the tag of the workflow's first composition, with `workflow-id` added (see [Show a path of compositions in one place](/resources/sdks#show-a-path-of-compositions-in-one-place)).
+The screen has an **Embed code** button only when your page listens for `showEmbedCode` at the moment it mounts, and only for a workflow that has been published. It tells your page which workflow, and your page shows the tag: the tag of the workflow's first composition, with `workflow-id` added (see [Show a path of compositions in one place](/docs/api/embedding-workflows#show-a-path-of-compositions-in-one-place)).
 
 A published workflow tells anyone which composition a new visitor starts on, so your page can read it without a key:
 
@@ -312,12 +312,12 @@ async function showMyEmbedCodeDialog(workflowId) {
 ```
 
 - **The tag goes on a page that has the Embed SDK on it,** as for any widget. The visitors on that page need no account and sign in to nothing.
-- **A visitor's position stays in their own browser.** See [Show a path of compositions in one place](/resources/sdks#show-a-path-of-compositions-in-one-place) for what a visitor's browser keeps and what it tells your page.
+- **A visitor's position stays in their own browser.** See [Show a path of compositions in one place](/docs/api/embedding-workflows#show-a-path-of-compositions-in-one-place) for what a visitor's browser keeps and what it tells your page.
 - **Counts reach the screen.** What the tag reports (how many visitors reached a block or took a line) is what the customer reads in **Runs**.
 
 ## From your server
 
-Everything the screen does, your server can do with your API key, for one customer at a time: the same calls, on the same addresses, with the customer named in a header. Send `X-Managed-User-Id` (Widgetic's id for the managed user) or `X-Managed-User-External-Id` (your own `external_id`), one of the two, and the id of your partner workspace as the workspace (`$WIDGETIC_PARTNER_WORKSPACE_ID` below). There is no `personal` workspace: everything your customers make is filed in your partner workspace, and its id is the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions) carries.
+Everything the screen does, your server can do with your API key, for one customer at a time: the same calls, on the same addresses, with the customer named in a header. Send `X-Managed-User-Id` (Widgetic's id for the managed user) or `X-Managed-User-External-Id` (your own `externalId`), one of the two, and the id of your partner workspace as the workspace (`$WIDGETIC_PARTNER_WORKSPACE_ID` below). There is no `personal` workspace: everything your customers make is filed in your partner workspace, and its id is the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions) carries.
 
 ```bash
 # The customer's workflows
@@ -332,6 +332,26 @@ curl -sS -X POST "https://api.widgetic.com/v1/workspaces/$WIDGETIC_PARTNER_WORKS
   -H "Idempotency-Key: $(uuidgen)" \
   -H "Content-Type: application/json" \
   -d '{ "name": "Welcome journey", "compositionId": "COMPOSITION_ID" }'
+```
+
+With the TypeScript SDK the header is an argument of the call: `xManagedUserId`, or `xManagedUserExternalId` for your own id.
+
+```typescript
+import { WorkflowsApi } from '@widgetic/api-sdk-ts';
+
+const workflowsApi = new WorkflowsApi(process.env.WIDGETIC_PARTNER_KEY!);
+
+// Widgetic's id for the managed user, and the id of your partner workspace (the `workspaceId` of an editor session)
+const managedUserId = 'MANAGED_USER_ID';
+const partnerWorkspaceId = 'PARTNER_WORKSPACE_ID';
+
+// The customer's workflows
+const { data: workflowList } = await workflowsApi.listWorkspaceWorkflows({
+  workspaceId: partnerWorkspaceId,
+  xManagedUserId: managedUserId,
+});
+
+console.log(`${workflowList.total} workflows, showing ${workflowList.items.length}`);
 ```
 
 The calls are in the [API reference](/api-reference/introduction) under Workflows. They are in **Preview**, like this page, so small details can still change. They are: the list, making a workflow, reading, saving and deleting one, duplicating, publishing, discarding changes, the versions and restoring one, pausing, resuming, archiving and unarchiving, the counts of runs, the compositions a workflow can start from, and the starting points a customer is offered and starting one from them (see [Start one](#start-one)). The calls you make about your own starting points are under Workflows too, and under Partners (see [Offer one](#offer-one)). Making, duplicating, starting from a starting point and publishing a workflow take an `Idempotency-Key`, as the reference says (see [Idempotency](/docs/reference/idempotency)). Saving a workflow takes the `revision` you read, so that two writers do not overwrite each other.
@@ -360,7 +380,7 @@ Your webhook can be told when a customer makes, publishes, changes or deletes a 
 | `workflow.state_changed` | A workflow was paused, resumed, archived or unarchived |
 | `workflow.deleted` | A workflow was deleted, in whatever state it was, with its versions and counts |
 
-They are about your customers' workflows only: what you make yourself, in your own account, is not told. They carry the ids and the names, and none of the workflow's blocks, so read the workflow for what it holds now. A deleted workflow can no longer be read, so `workflow.deleted` carries its name and the state it was in. A webhook that receives every event receives these too, and one that lists its events needs them added. What each one carries is in [Notifications](/docs/partners/notifications#what-each-event-carries).
+They are about your customers' workflows only: what you make yourself, in your own account, is not told. They carry the ids and the names, and none of the workflow's blocks, so read the workflow for what it holds now. A deleted workflow can no longer be read, so `workflow.deleted` carries its name and the state it was in. A webhook that receives every event receives these too, and one that lists its events needs them added. What each one carries is in the [API reference](/api-reference/events/workflow-created), and [Events](/docs/webhooks/events) lists them all.
 
 ## Errors
 
@@ -375,7 +395,7 @@ The screen handles these for you and tells your page (`error` event). The ones o
 | 404 | `RESOURCE_WORKFLOW_NOT_FOUND` | The workflow is not this customer's, or does not exist | Check which customer the session was made for |
 | 404 | `RESOURCE_COMPOSITION_NOT_FOUND` | A workflow was started from a composition that is not this customer's | File the composition under the customer (see [Filing Content Under a Managed User](/docs/partners/managed-users#filing-content-under-a-managed-user)) |
 | 404 | `RESOURCE_WORKFLOW_PRESET_NOT_FOUND` | A start named a starting point that is not offered to this customer, or that can no longer be started | Read the list again and start one of those (see [Start one](#start-one)) |
-| 404 | `MANAGED_USER_NOT_FOUND` | The customer in the header is not one of your managed users | Check the id, or the `external_id` |
+| 404 | `MANAGED_USER_NOT_FOUND` | The customer in the header is not one of your managed users | Check the id, or the `externalId` |
 | 409 | `MANAGED_USER_INACTIVE` | You tried to make, copy or start a workflow for a customer you switched off | Switch the customer on, or make the workflow without the header |
 | 409 | `BUSINESS_STATE_CONFLICT` | You offered a workflow that cannot be offered now (archived, never published, already offered), or you already offer 50 (`details.reason` says which) | See [When an offer is refused](#when-an-offer-is-refused) |
 | 422 | `BUSINESS_OPERATION_INVALID` | The customer has 50 workflows already, the draft cannot be published as it is (`details.issues` names what to fix), or the workflow you offered cannot be given away as it is (`details.reason` says why) | Archive or delete a workflow, fix the block, or see [When an offer is refused](#when-an-offer-is-refused) |
@@ -395,7 +415,7 @@ The screen handles these for you and tells your page (`error` event). The ones o
   <Card title="Managed Users" icon="users" href="/docs/partners/managed-users">
     File your customers' content under them
   </Card>
-  <Card title="Embed SDK" icon="code" href="/resources/sdks#show-a-path-of-compositions-in-one-place">
+  <Card title="Embed a workflow" icon="code" href="/docs/api/embedding-workflows">
     What a workflow does on a page
   </Card>
   <Card title="Notifications" icon="bell" href="/docs/partners/notifications">

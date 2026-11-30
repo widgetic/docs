@@ -3,6 +3,8 @@ title: API Overview
 description: Use the Widgetic API to manage your widgets and compositions
 ---
 
+import SdkInstall from '/snippets/sdk-install.mdx';
+
 The Widgetic API allows you to programmatically manage widgets, compositions, canvases, and more within your own account.
 
 ## Who Is This For?
@@ -25,7 +27,7 @@ Self-serve developers typically use:
 |------------|-------------|
 | `wdg_org_` | Workspace API key: made in the dashboard, acts as the workspace, in that workspace only |
 
-A personal key (`wgt_usr_`) from before workspace keys is retired and deleted: a request with one is refused with `401`. Make a workspace key instead. A workspace key works only while its workspace is on a paid plan: see [Keys and your workspace's plan](/docs/authentication#keys-and-your-workspaces-plan).
+A personal key (`wgt_usr_`) from before workspace keys is retired and deleted: a request with one is refused with `401`. Make a workspace key instead. A workspace key works only while its workspace is on a paid plan: see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan).
 
 ## Core Resources
 
@@ -54,7 +56,7 @@ curl -X GET "https://api.widgetic.com/v1/widgets" \
   -H "Authorization: Bearer wdg_org_your_api_key"
 ```
 
-```typescript TypeScript SDK
+```typescript TypeScript
 import { WidgetsApi } from '@widgetic/api-sdk-ts';
 
 const widgets = new WidgetsApi('wdg_org_your_api_key');
@@ -64,7 +66,7 @@ const { data, meta } = await widgets.getWidgets({
   size: 20
 });
 
-console.log(`Found ${meta.total} widgets`);
+console.log(`Found ${meta?.total} widgets`);
 data.forEach(widget => {
   console.log(`- ${widget.name} (${widget.id})`);
 });
@@ -151,32 +153,13 @@ curl -X POST "https://api.widgetic.com/v1/widgets" \
 
 See [Idempotency](/docs/reference/idempotency) for more details.
 
-## Using the SDK
+## Using an SDK
 
-We recommend using the TypeScript SDK for the best experience:
+Widgetic publishes a library for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash. A library takes your API key, builds the request and hands you the answer as typed objects. Install the one for your language:
 
-```bash
-npm install @widgetic/api-sdk-ts
-```
+<SdkInstall />
 
-The SDK provides:
-
-- **Type safety**: Full TypeScript definitions
-- **Convenience**: Automatic authentication handling
-- **Flexibility**: Static tokens or async token providers
-
-```typescript
-import { 
-  WidgetsApi, 
-  CompositionsApi, 
-  CanvasesApi 
-} from '@widgetic/api-sdk-ts';
-
-// Initialize APIs
-const widgets = new WidgetsApi('YOUR_API_KEY');
-const compositions = new CompositionsApi('YOUR_API_KEY');
-const canvases = new CanvasesApi('YOUR_API_KEY');
-```
+Then [make a first call](/docs/sdks/getting-started#3-make-a-first-call), or read what [the libraries](/docs/sdks/overview) are and how their versions work.
 
 ## Next Steps
 
@@ -189,5 +172,8 @@ const canvases = new CanvasesApi('YOUR_API_KEY');
   </Step>
   <Step title="Check API Reference">
     Browse the complete [API Reference](/api-reference/introduction)
+  </Step>
+  <Step title="Call it from your language">
+    Use an [SDK](/docs/sdks/overview) for TypeScript, Python, Go, Java, C#, Ruby or PHP
   </Step>
 </Steps>

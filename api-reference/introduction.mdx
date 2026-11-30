@@ -1,140 +1,116 @@
 ---
-title: API Reference Introduction
-description: Complete reference for the Widgetic API
+title: API reference
+sidebarTitle: Introduction
+description: The base URL, authentication, responses, errors and the conventions that every Widgetic API endpoint shares.
 ---
 
-Welcome to the Widgetic API Reference. This documentation covers all public endpoints available to developers and partners.
+The Widgetic API is a REST API. It takes and returns JSON over HTTPS. The [SDKs](/docs/sdks/overview) and the [CLI](/docs/cli/getting-started) are generated from the same contract, and you can [download the OpenAPI specification](/openapi/widgetic-api-public.json) for your own tooling.
 
 ## Base URL
 
-All API requests should be made to:
+Every path in this reference is relative to:
 
-```
+```bash
 https://api.widgetic.com/v1
 ```
 
+`GET /widgets` is therefore `https://api.widgetic.com/v1/widgets`. Send every request over HTTPS.
+
+<Note>
+  The public embed endpoints, the ones under `/embed`, are the exception: they are served from `https://api.widgetic.com`, without `/v1`. A visitor's browser calls them, so they take no key. See [Embedding widgets](/docs/api/embedding).
+</Note>
+
 ## Authentication
 
-Include your API key in the Authorization header:
+Send your API key in the `Authorization` header as a bearer token:
 
+```bash
+Authorization: Bearer <your API key>
 ```
-Authorization: Bearer YOUR_API_KEY
-```
 
-See [Authentication](/docs/authentication) for details on API key types and access levels.
+There are two kinds of key, and they work differently:
 
-## Request Format
+- An **organisation key** (`wdg_org_`) is made in the dashboard under **Settings → API keys**. It acts as one workspace and works in that workspace only. Most endpoints in this reference take it.
+- A **partner key** (`wgt_prt_`) is for platforms that run Widgetic for their own customers. The endpoints for managed users, editor sessions, credits, billing and notifications need it, or an organisation key made in your partner's home workspace. An endpoint that needs one says so at the top of its page.
 
-- **Content-Type**: `application/json` for request bodies
-- **Accept**: `application/json` for responses
+Keep keys on your server. A browser never holds one: to let a customer's browser edit, make an [editor session](/docs/partners/editor-sessions) on your server and send its short-lived token instead.
 
-## Response Format
+[API keys](/docs/api-keys) lists what each kind of key can call and shows how to tell which one you hold. Read [Authentication](/docs/authentication) for scopes, plans and how to limit a key, and [Partner overview](/docs/partners/overview#partner-api-key) if you are a partner. `GET /tokens/validate` tells you which account and workspace a key belongs to.
 
-All responses follow a consistent envelope:
+## Requests and responses
 
-### Success Response
+Send `Content-Type: application/json` with a request body, and ask for `application/json` back. Every answer has the same envelope.
 
-```json
+<CodeGroup>
+
+```json Success
 {
   "success": true,
-  "data": { ... },
-  "meta": {
-    "page": 1,
-    "size": 20,
-    "total": 150
-  }
+  "data": { "id": "6f1e2d3c-4b5a-4c0e-9a51-7d5f3c1a2b64", "name": "Launch countdown" }
 }
 ```
 
-### Error Response
-
-```json
+```json Error
 {
   "success": false,
   "error": {
-    "code": "ERROR_CODE",
-    "message": "Human-readable error message",
-    "correlationId": "req_unique-correlation-id"
+    "code": "AUTH_TOKEN_EXPIRED",
+    "message": "The authentication token has expired",
+    "correlationId": "req_123e4567-e89b-12d3-a456-426614174000"
   }
 }
 ```
 
-## Endpoint Access Levels
+</CodeGroup>
 
-Endpoints specify their access level via `x-access-level`:
+Branch on `error.code`, which is meant for programs, and not on `error.message`, which is meant for people. Quote `error.correlationId` when you write to [support](mailto:support@widgetic.com). The full list of codes is in [Errors](/api-reference/errors).
 
-| Level | Description | Required Key |
-|-------|-------------|--------------|
-| `public` | Any authenticated user | Any key type |
-| `user` | User-level access | `wdg_org_`, `wgt_prt_`, or `wgt_adm_` |
-| `partner` | Partner-level access | `wgt_prt_`, `wgt_adm_`, or the `wdg_org_` key of a partner's home workspace |
-| `admin` | Admin-level access | `wgt_adm_` only |
+## Response codes
 
-## Available Tags
+| Code | Meaning |
+|------|---------|
+| `200`, `201`, `204` | The request worked: it returned data, created something, or had nothing to return |
+| `400` | The request was malformed, or a required header such as `Idempotency-Key` is missing |
+| `401` | The key is missing, invalid or expired |
+| `402` | There are not enough credits for the request |
+| `403` | The key may not do this, or the workspace has no plan |
+| `404` | The thing does not exist, or it is not yours |
+| `409`, `422` | The request conflicts with the state of the thing, or breaks a rule of the product |
+| `429` | You sent too many requests: wait for `Retry-After` seconds |
+| `5xx` | Something went wrong on our side: retry after a short wait |
 
-The API is organized by these resource tags:
+## Pagination
 
-<CardGroup cols={2}>
-  <Card title="Tokens" icon="key">
-    Token validation and exchange
+Lists take `page` (from 1) and `size` (20 by default, at most 100), and answer with a `meta` object that holds `total`, `hasNextPage` and `hasPreviousPage`. `GET /widgets` returns the whole list when you pass neither `page` nor `size`, so always page it. See [Pagination](/api-reference/pagination).
+
+## Idempotency
+
+Creating calls take an `Idempotency-Key` header, so you can retry after a timeout without making the thing twice. The reference lists the header on every call that takes it, and a call that requires it answers `400` without it. Send the same key when you retry. See [Idempotency](/docs/reference/idempotency).
+
+## Rate limits
+
+A key is counted over 15-minute windows, on its own: about 3,000 requests for a key and 1,000,000 for a partner key. Read the allowance that applies to a call in its `RateLimit-Limit` header, and wait `Retry-After` seconds after a `429`. See [Rate limits](/docs/reference/rate-limits) and [Usage limits](/api-reference/usage-limits).
+
+<Tip>
+  **Do not poll for changes.** A partner account can have signed webhooks sent to its server when an invoice is paid, credits run low or a customer publishes a widget, and polling counts against your rate limit. See [Webhooks and events](/docs/webhooks/overview).
+</Tip>
+
+## SDKs, CLI and specification
+
+<CardGroup cols={3}>
+  <Card title="SDKs" icon="cubes" href="/docs/sdks/overview">
+    Typed clients for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash.
   </Card>
-  <Card title="Entitlements" icon="shield">
-    Feature access and limits
+  <Card title="CLI" icon="terminal" href="/docs/cli/getting-started">
+    Every REST call from a terminal, a script or CI.
   </Card>
-  <Card title="Widgets" icon="cube">
-    Widget management
-  </Card>
-  <Card title="Compositions" icon="layer-group">
-    Composition layouts
-  </Card>
-  <Card title="Canvases" icon="palette">
-    Widget editing canvases
-  </Card>
-  <Card title="Components" icon="puzzle-piece">
-    Canvas components
-  </Card>
-  <Card title="Managed Users" icon="users">
-    End-user management and editor sessions (partners)
-  </Card>
-  <Card title="Partners" icon="handshake">
-    Partner billing and credits
-  </Card>
-  <Card title="Conversations" icon="comments">
-    AI conversation history
-  </Card>
-  <Card title="Messages" icon="message">
-    Conversation messages
-  </Card>
-  <Card title="Analytics" icon="chart-line">
-    Usage analytics
+  <Card title="OpenAPI" icon="file-code" href="/openapi/widgetic-api-public.json">
+    The specification this reference is built from, as JSON.
   </Card>
 </CardGroup>
 
-## SDK Support
+## Ask the assistant
 
-Use our official TypeScript SDK for the best developer experience:
+Every page has a menu at the top right: copy the page as Markdown, or open it in ChatGPT, Claude or Cursor with a question about it. The whole site is also available as [`llms.txt`](https://docs.widgetic.com/llms.txt) for your own tools.
 
-```bash
-npm install @widgetic/api-sdk-ts
-```
-
-```typescript
-import { WidgetsApi, CompositionsApi } from '@widgetic/api-sdk-ts';
-
-const widgets = new WidgetsApi('YOUR_API_KEY');
-const compositions = new CompositionsApi('YOUR_API_KEY');
-```
-
-## Try It Out
-
-Each endpoint in this reference includes a "Try It" feature. Enter your API key to test endpoints directly from the documentation.
-
-<Warning>
-  Be careful when testing destructive operations (DELETE, PUT) on production data.
-</Warning>
-
-## Getting Help
-
-- Check [Errors](/api-reference/errors) for error code explanations
-- See [Usage Limits](/api-reference/usage-limits) for rate limits
-- Contact [support@widgetic.com](mailto:support@widgetic.com) for assistance
+Need help? Write to [support@widgetic.com](mailto:support@widgetic.com).

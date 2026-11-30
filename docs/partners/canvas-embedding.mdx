@@ -128,7 +128,7 @@ It also tells **your page**, with `limitReached` `{ message: 'The visitor reache
 | `BILLING_INSUFFICIENT_CREDITS` | Your account is out of credits. Every customer is refused until you add some. |
 | `AUTHZ_PLAN_RESTRICTION` | Your plan does not include what the customer asked for. |
 | `COST_LIMIT_EXCEEDED` | This customer used their allowance for the hour or the day. It comes back by itself, and it is this customer's alone. |
-| `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | This session spent the `max_credits` you gave it when you made it. It is this session's alone: make a new one if the customer may spend more. See [A limit for one session](/docs/partners/editor-sessions#a-limit-for-one-session). |
+| `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | This session spent the `maxCredits` you gave it when you made it. It is this session's alone: make a new one if the customer may spend more. See [A limit for one session](/docs/partners/editor-sessions#a-limit-for-one-session). |
 | `LIMIT_REACHED` | The customer pressed an "Upgrade" button in the chat. The creator never opens a page or a window for it: what an upgrade means in your product is for you to show. |
 
 Your page hears each `code` once in half a minute, however many requests are refused meanwhile. Ordinary rate limiting (`RATE_LIMIT_EXCEEDED`) is **not** a limit: the creator asks the customer to wait a moment and tells your page nothing.
@@ -184,7 +184,7 @@ await editor.unmount();
 | `googleFontsApiKey` | A Google Fonts Web Fonts API key for the font picker's list. Without one the picker lists a short set of popular families. |
 | `autosaveDelayMs` | How long after the last change the editor saves by itself. Default 2500. `0` turns autosave off. |
 | `locale` | A BCP 47 tag such as `de`: plural forms, numbers and dates, and the names of the months and weekdays in its calendars. |
-| `messages` | The editor's words in your language: one object for the editor, its file picker and its rich text editor. A key you leave out stays English. See [Show the pieces in your customers' language](/docs/partners/ui-components#show-the-pieces-in-your-customers-language). |
+| `messages` | The editor's words in your language: one object for the editor, its file picker and its rich text editor. A key you leave out stays English. See [Show the pieces in the language of your customers](/docs/partners/ui-components#show-the-pieces-in-the-language-of-your-customers). |
 
 - **Saving.** The editor saves by itself shortly after the last change. `editor.module.save()` saves what is unsaved now, `editor.module.flush()` saves everything unsaved and waits until it is (both resolve `true` when nothing is left unsaved), and `editor.module.isDirty()` tells whether anything is unsaved. A save is safe to retry: it carries an `Idempotency-Key`.
 - **`unmount()` saves first**, for up to 10 seconds, so closing the editor never loses the last edits. If some could not be saved you hear an `error` with the code `UNSAVED_ON_UNMOUNT`. `editor.module.unmount({ discard: true })` throws unsaved edits away instead.
@@ -194,7 +194,7 @@ await editor.unmount();
 
 ## Content Security Policy and CORS
 
-If your page sends a Content-Security-Policy, the widget creator needs, in addition to what the File Browser needs, `frame-src` and `connect-src` for the preview hosts, and the composition editor needs `frame-src https://cdn.widgetic.com`. The full list is in [UI Components](/docs/partners/ui-components#content-security-policy). You do not have to ask Widgetic for anything to allow your page (CORS): the API accepts a session token from any origin (see [Editor Sessions](/docs/partners/editor-sessions#browsers)). Bind the session to your page with `allowed_origin` instead.
+If your page sends a Content-Security-Policy, the widget creator needs, in addition to what the File Browser needs, `frame-src` and `connect-src` for the preview hosts, and the composition editor needs `frame-src https://cdn.widgetic.com`. The full list is in [UI Components](/docs/partners/ui-components#content-security-policy). You do not have to ask Widgetic for anything to allow your page (CORS): the API accepts a session token from any origin (see [Editor Sessions](/docs/partners/editor-sessions#browsers)). Bind the session to your page with `allowedOrigin` instead.
 
 ## Not there yet
 

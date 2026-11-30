@@ -46,6 +46,7 @@ The Widgetic API uses standard HTTP status codes and returns detailed error info
 | 410 | Client Error | Gone (resource permanently removed) |
 | 413 | Client Error | Payload too large (quota exceeded) |
 | 422 | Client Error | Unprocessable entity (business logic error) |
+| 426 | Client Error | Upgrade required (the version of the TypeScript SDK or the CLI is no longer supported) |
 | 429 | Client Error | Rate limit exceeded |
 | 500 | Server Error | Internal server error |
 | 502 | Server Error | Bad gateway (external service error) |
@@ -82,9 +83,9 @@ Errors related to permissions and access control.
 | `AUTHZ_PLAN_RESTRICTION` | This feature is not available on your current plan | Upgrade your plan to access this feature |
 | `WORKSPACE_LOCKED` | The plan of this workspace has ended. Choose a plan to unlock it | Choose a plan for the workspace. Its work is kept for 90 days, and a key made before works again once the plan is back |
 
-#### Keys and the workspace's plan
+#### Keys and the workspace plan
 
-A key, a token from `POST /tokens/exchange` and an assistant's connection are credentials of one workspace, so they are refused for that workspace's plan. A workspace with no plan answers `WORKSPACE_LOCKED`, and its `details` carry the `reason`, the day it was locked (`since`) and the day its work is deleted (`deletesAt`). A workspace in its free trial, or whose payment is overdue beyond the grace period, answers `AUTHZ_PLAN_RESTRICTION` with no `details`. The key is switched off, not deleted: see [Keys and your workspace's plan](/docs/authentication#keys-and-your-workspaces-plan).
+A key, a token from `POST /tokens/exchange` and an assistant's connection are credentials of one workspace, so they are refused for that workspace's plan. A workspace with no plan answers `WORKSPACE_LOCKED`, and its `details` carry the `reason`, the day it was locked (`since`) and the day its work is deleted (`deletesAt`). A workspace in its free trial, or whose payment is overdue beyond the grace period, answers `AUTHZ_PLAN_RESTRICTION` with no `details`. The key is switched off, not deleted: see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan).
 
 #### Plan restrictions
 
@@ -175,6 +176,34 @@ Errors related to business rules and state conflicts.
 | `BUSINESS_WIDGET_ALREADY_PUBLISHED` | 409 | The widget is already published | Unpublish the widget first or create a new version |
 | `BUSINESS_SUBSCRIPTION_REQUIRED` | 402 | A subscription is required to perform this action | Subscribe to a plan to access this feature |
 
+### Client Version Errors (426)
+
+A client that names itself and its version in an `X-SDK-Version` header is refused when that version is below the lowest the API still serves, or when it is blocked because of a security problem. The [TypeScript SDK](/docs/sdks/overview#when-a-version-is-too-old) (`@widgetic/api-sdk-ts`) and the [CLI](/docs/cli/getting-started) (`@widgetic/cli`) send it on every call.
+
+| Code | Status | Message | Suggested Action |
+|------|--------|---------|------------------|
+| `UPGRADE_REQUIRED` | 426 | The version is no longer supported, or is blocked | Run `details.upgradeCommand`, then send the call again |
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "UPGRADE_REQUIRED",
+    "message": "Widgetic Public API SDK version 0.9.0 is no longer supported. Please upgrade to version 1.0.0 or later.",
+    "correlationId": "req_123e4567-e89b-12d3-a456-426614174000",
+    "details": {
+      "sdk": "@widgetic/api-sdk-ts",
+      "currentVersion": "0.9.0",
+      "minimumVersion": "1.0.0",
+      "upgradeCommand": "npm install @widgetic/api-sdk-ts@latest",
+      "documentationUrl": "https://docs.widgetic.com/sdk"
+    }
+  }
+}
+```
+
+`details.sdk` is the package, `details.currentVersion` the version that was sent, `details.minimumVersion` the lowest one served, and `details.upgradeCommand` what to run. A blocked version has no `documentationUrl`. The libraries for other languages, a call you send yourself (cURL, `fetch`) and the `/embed`, `/oembed` and webhook routes name no version, so they are not checked.
+
 ### Partner Errors (402, 403, 404, 409, 422, 429, 502, 503)
 
 Errors a [partner integration](/docs/partners/overview) meets: the standing of the account, its storage, its customers and what they may spend. Branch on `error.code`; `error.details` carries the machine-readable facts. Each page of the guide lists the errors of its own calls too.
@@ -192,11 +221,12 @@ Errors a [partner integration](/docs/partners/overview) meets: the standing of t
 | `STORAGE_DESTINATION_UNAVAILABLE` | 503 | A destination is saved but cannot be used | [Storage](/docs/partners/storage) |
 | `PARTNER_STORAGE_DISABLED` | 503 | Storage destinations are not switched on for the server | [Storage](/docs/partners/storage) |
 | `PARTNER_STORAGE_NOT_SOLD` | 403 | Extra Widgetic storage is not sold to partner accounts: a partner's files are kept in its own storage destination and use no Widgetic storage | [Credits & Billing](/docs/partners/credits-billing#storage) |
-| `WEBHOOK_SIGNING_UNAVAILABLE` | 503 | The server cannot sign webhooks yet | [Notifications](/docs/partners/notifications) |
+| `INVALID_NOTIFICATION_SETTINGS` | 400 | The notification settings are refused: a webhook address that is not `https` on the standard port or does not name a public website, or too many email recipients. `details.problems` lists what is wrong | [Partner webhooks](/docs/webhooks/partner-webhooks#errors) |
+| `WEBHOOK_SIGNING_UNAVAILABLE` | 503 | The server cannot sign webhooks yet | [Partner webhooks](/docs/webhooks/partner-webhooks#errors) |
 | `MANAGED_USER_NOT_FOUND` | 404 | The managed user is not one of the partner's | [Managed Users](/docs/partners/managed-users) |
 | `MANAGED_USER_INACTIVE` | 409 | The managed user is switched off | [Managed Users](/docs/partners/managed-users) |
 | `BILLING_INSUFFICIENT_CREDITS` | 402 | The partner account does not have the credits for the action | [Credits & Billing](/docs/partners/credits-billing) |
-| `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | 402 | An editor session spent the `max_credits` it was given | [Editor Sessions](/docs/partners/editor-sessions#a-limit-for-one-session) |
+| `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | 402 | An editor session spent the `maxCredits` it was given | [Editor Sessions](/docs/partners/editor-sessions#a-limit-for-one-session) |
 | `COST_LIMIT_EXCEEDED` | 429 | A customer used up their allowance for the hour or the day | [Editor Sessions](/docs/partners/editor-sessions#credits-and-limits) |
 
 ### External Service Errors (502, 503, 504)
@@ -225,7 +255,7 @@ Internal system errors.
 
 ### JavaScript/TypeScript
 
-The SDK throws a `ResponseError` for every answer that is not a success. The HTTP status is `error.response.status`, the response headers are `error.response.headers`, and the body is the error format shown above: read it with `await error.response.json()`. `error.code` holds the machine-readable `code` from that body.
+For Python, Go, Java, C#, Ruby and PHP, see [Requests and errors](/docs/sdks/requests-and-errors#handle-errors). In TypeScript the SDK throws a `ResponseError` for every answer that is not a success. The HTTP status is `error.response.status`, the response headers are `error.response.headers`, and the body is the error format shown above: read it with `await error.response.json()`. `error.code` holds the machine-readable `code` from that body.
 
 ```javascript
 import { CompositionsApi, ResponseError } from '@widgetic/api-sdk-ts';

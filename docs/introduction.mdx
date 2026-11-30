@@ -1,71 +1,134 @@
 ---
-title: Introduction
-description: Welcome to the Widgetic developer documentation
+title: Build with Widgetic
+sidebarTitle: Introduction
+description: Create, publish and embed interactive widgets from your code, your terminal or your AI assistant.
 ---
 
-Widgetic is a platform for creating, managing, and embedding interactive widgets and compositions. Whether you're a **partner** looking to integrate our white-label canvas solution or a **developer** managing your own widgets via the API, this documentation will help you get started.
+Widgetic is a platform for creating interactive widgets and showing them on any website. You can build them from your own code, from a terminal or by asking an AI assistant, and your servers can be told when something happens on your account.
 
-## Who is this documentation for?
+## Ways to build
+
+Every way works on the same widgets and compositions, so you can start with one and add another later.
 
 <CardGroup cols={2}>
-  <Card title="Partners" icon="handshake" href="/docs/partners/overview">
-    Integrate the Widgetic canvas as a white-label solution in your platform. Manage end-users, credits, and UI components.
+  <Card title="REST API and SDKs" icon="code" href="/docs/quickstart">
+    Create, publish and manage widgets and compositions over HTTPS. SDKs for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash.
   </Card>
-  <Card title="Self-Serve Developers" icon="code" href="/docs/api/overview">
-    Use the Widgetic API to create and manage widgets, compositions, and canvases in your own account.
+  <Card title="CLI" icon="terminal" href="/docs/cli/getting-started">
+    Run REST calls and MCP build tools from a terminal, a script or CI, with the same key.
   </Card>
   <Card title="AI agents (MCP)" icon="robot" href="/docs/agents/overview">
-    Build, preview, publish and embed widgets from ChatGPT, Cursor, Claude Code and other MCP clients.
+    Describe the widget you want and your assistant builds, previews, publishes and embeds it. You sign in with your browser, so there is no key to copy.
   </Card>
-  <Card title="CLI and automation" icon="terminal" href="/docs/cli/getting-started">
-  Install `@widgetic/cli` for scripts and CI: every REST operation and every MCP build tool from one binary.
+  <Card title="Webhooks and events" icon="bell" href="/docs/webhooks/overview">
+    Partner accounts receive signed calls when an invoice is paid, credits run low or a customer publishes a widget. Any workspace can be called when a visitor sends an entry.
+  </Card>
+  <Card title="Embed" icon="window-maximize" href="/docs/api/embedding">
+    Show a published composition on any page with one script and a `<widgetic>` element.
+  </Card>
+  <Card title="Partner platform" icon="handshake" href="/docs/partners/overview">
+    Run Widgetic for your own customers: managed users, editors inside your product, credits and invoices.
   </Card>
 </CardGroup>
 
-## Key Concepts
+## See it in code
 
-### Widgets
-Widgets are reusable, configurable UI components built with Svelte. They can display data, collect input, or provide interactive experiences.
+Each tab is the shortest way into one of the ways above. Replace the placeholders with your own values.
 
-### Compositions
-Compositions combine multiple widgets into a single layout, allowing you to create rich, multi-widget experiences.
+<CodeGroup>
 
-### Canvases
-Canvases are the editing environment where widgets are designed and configured. Partners can embed the canvas in their platforms.
+```bash REST API
+curl "https://api.widgetic.com/v1/widgets?page=1&size=5" \
+  -H "Authorization: Bearer $WIDGETIC_API_KEY"
+```
 
-### Components
-Components are the building blocks within a canvas - individual elements that make up a widget's structure.
+```bash CLI
+npm install -g @widgetic/cli
+widgetic auth login
+widgetic api widgets get-widgets --json
+```
 
-## Getting Started
+```bash AI agents (MCP)
+claude mcp add --transport http widgetic https://mcp.widgetic.com
+```
+
+```json Webhook event
+{
+  "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+  "type": "invoice.paid",
+  "createdAt": "2026-11-10T09:30:05.000Z",
+  "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+  "data": { "invoiceNumber": "2026-0042", "total": 1190, "currency": "USD" }
+}
+```
+
+```html Embed
+<script src="https://cdn.widgetic.com/sdks/browser/embed-sdk.js?v=6"></script>
+<widgetic composition-id="COMPOSITION_ID" resize="fill-width" width="800" height="450"></widgetic>
+```
+
+```bash Partner platform
+curl -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/editor-sessions" \
+  -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "surfaces": ["creator", "editor", "files"] }'
+```
+
+</CodeGroup>
+
+## Get an API key
 
 <Steps>
-  <Step title="Get Your API Key">
-    Sign up at [app.widgetic.com](https://app.widgetic.com) and generate an API key from your dashboard.
+  <Step title="Sign in to the dashboard">
+    Open [app.widgetic.com](https://app.widgetic.com) and sign in, or [create an account](https://app.widgetic.com/signup).
   </Step>
-  <Step title="Choose Your Integration Path">
-    Decide whether you're integrating as a [Partner](/docs/partners/overview) or using the [Self-Serve API](/docs/api/overview).
+  <Step title="Make a key">
+    Open **Settings → API keys** in the workspace you want to work in and make a key. The key starts with `wdg_org_` and works in that workspace only, so make one for each workspace you use.
   </Step>
-  <Step title="Make Your First API Call">
-    Follow our [Quickstart guide](/docs/quickstart) to make your first API call.
+  <Step title="Check that it works">
+    ```bash
+    export WIDGETIC_API_KEY="wdg_org_your_api_key"
+
+    curl https://api.widgetic.com/v1/tokens/validate \
+      -H "Authorization: Bearer $WIDGETIC_API_KEY"
+    ```
+
+    The answer says which account and workspace the key belongs to.
   </Step>
 </Steps>
 
-## API Key Types
-
-Widgetic uses different API key prefixes to determine access levels:
-
-| Key Prefix | Role | Description |
-|------------|------|-------------|
-| `wdg_org_` | Workspace | Access to one workspace: the key you make in the dashboard. In a partner's home workspace it acts as the partner |
-| `wgt_usr_` | None (retired) | A personal key from before workspace keys: no longer accepted, make a workspace key |
-| `wgt_prt_` | Partner | Partner access for white-label integrations |
-| `wgt_adm_` | Admin | Administrative access (internal) |
-
 <Note>
-  All public API endpoints are documented in the [API Reference](/api-reference/introduction). The access level (`x-access-level`) determines which key types can call each endpoint.
+  API keys need a paid plan: the free trial does not include the API, the CLI or the MCP server. See [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan).
 </Note>
 
-## Need Help?
+## Which key do I need?
+
+| You are | Use | It starts with |
+|---------|-----|----------------|
+| Building on your own workspace: scripts, integrations, automations | An **organisation key** (also called a workspace key), made in the dashboard | `wdg_org_` |
+| Running a platform for your own customers (a partner) | A **partner key**, or an organisation key made in your partner's home workspace | `wgt_prt_` or `wdg_org_` |
+| Working with an AI assistant | No key: you sign in with your Widgetic account in the browser | — |
+
+The two kinds of key work differently. [API keys](/docs/api-keys) says what each one can call and how to tell which one you hold, [Authentication](/docs/authentication) covers scopes and plans, and the [partner overview](/docs/partners/overview#partner-api-key) is for partners.
+
+## Core concepts
+
+<CardGroup cols={2}>
+  <Card title="Widget" icon="cube">
+    The reusable piece a composition is made from. The widgets of your account are your own library.
+  </Card>
+  <Card title="Composition" icon="layer-group">
+    One widget set up for one place: its content, its design and its embed settings. You show it on a page with the embed code.
+  </Card>
+  <Card title="Canvas" icon="palette">
+    The editing surface where a widget is designed and configured.
+  </Card>
+  <Card title="Workflow" icon="route">
+    Compositions chained together, with filters that decide which one a visitor sees next.
+  </Card>
+</CardGroup>
+
+## Need help?
 
 - **Email**: [support@widgetic.com](mailto:support@widgetic.com)
 - **GitHub**: [github.com/widgetic](https://github.com/widgetic)

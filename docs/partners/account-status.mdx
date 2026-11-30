@@ -140,7 +140,7 @@ Three events tell you about the standing of the account, and all three are email
 | `partner.paused` | Your account was stopped, by a pause or by an unpaid invoice. `data.reason` has the reason: the one Widgetic wrote for a pause, or a sentence that names the overdue invoice |
 | `partner.resumed` | Your account is served again, after a pause or because the overdue invoice was paid |
 
-They are also in the list of your dashboard and, when you have set one up, sent to your [webhook](/docs/partners/notifications#your-own-webhook). Their `data` is `{ "status": "active" | "suspended" | "payment_arrears", "previousStatus": "active" | "inactive" | "suspended" | "payment_arrears" | null, "reason": string | null }`. For a stop that an unpaid invoice caused, `partner.paused` has `status` set to `payment_arrears`, and `partner.resumed` has `previousStatus` set to `payment_arrears`.
+They are also in the list of your dashboard and, when you have set one up, sent to your [webhook](/docs/webhooks/partner-webhooks). Their `data` is `{ "status": "active" | "suspended" | "payment_arrears", "previousStatus": "active" | "inactive" | "suspended" | "payment_arrears" | null, "reason": string | null }`. For a stop that an unpaid invoice caused, `partner.paused` has `status` set to `payment_arrears`, and `partner.resumed` has `previousStatus` set to `payment_arrears`.
 
 ## Errors
 

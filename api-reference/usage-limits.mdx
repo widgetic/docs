@@ -134,10 +134,18 @@ async function withBackoff<T>(call: () => Promise<T>, maxRetries = 3): Promise<T
 Use batch endpoints to reduce API calls:
 
 ```typescript
-// Instead of one call for every widget
-const { widgets: foundWidgets, errors } = await widgetsApi.getWidgetsBatch({
+import { WidgetsApi } from '@widgetic/api-sdk-ts';
+
+const widgetsApi = new WidgetsApi(process.env.WIDGETIC_API_KEY!);
+const widgetIds = ['WIDGET_ID_1', 'WIDGET_ID_2'];
+
+// One call for the whole list, instead of one call for every widget
+const { data: batch } = await widgetsApi.getWidgetsBatch({
   getWidgetsBatchRequest: { widgetIds }
 });
+
+// The widgets that were found, and a line for each id that was not
+console.log(batch.widgets?.length, batch.errors);
 ```
 
 ### Cache Responses
@@ -145,6 +153,9 @@ const { widgets: foundWidgets, errors } = await widgetsApi.getWidgetsBatch({
 Cache read-only data to reduce API usage, and let it expire so that a change you make is picked up:
 
 ```typescript
+import { CompositionsApi } from '@widgetic/api-sdk-ts';
+
+const compositionsApi = new CompositionsApi(process.env.WIDGETIC_API_KEY!);
 const cache = new Map<string, { value: unknown; expiresAt: number }>();
 const cacheLifetimeMs = 60_000;
 

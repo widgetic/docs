@@ -14,7 +14,7 @@ This is the code that every example below uses. Put your own composition id in i
 <widgetic composition-id="YOUR_COMPOSITION_ID" resize="fill-width" width="800" height="450" autoscale="on" adaptive="480" embed-target="site"></widgetic>
 ```
 
-The Embed tab writes the same code from the composition's saved settings. See [Embed Script](/resources/sdks#embed-script) for what each attribute does.
+The Embed tab writes the same code from the composition's saved settings. See [Embedding widgets](/docs/api/embedding) for what each attribute does.
 
 <Note>
   If you limit the websites that may show your widgets, add every address that will show one, including preview and staging addresses. A page on an address that is not on the list shows nothing. See [Security](/resources/security).
@@ -44,7 +44,7 @@ Paste the embed code wherever the platform lets you add custom HTML.
 
 ## Places that take an address, not a script
 
-A chat messenger, a link page, a site builder or a notes tool often takes an address or an iframe and no script. A composition has a frame for that, and so does a workflow: `https://api.widgetic.com/embed/workflows/YOUR_WORKFLOW_ID/frame`. See [Show a workflow where you cannot add a tag](/resources/sdks#show-a-workflow-where-you-cannot-add-a-tag) for the frame, for the oEmbed card, and for what a workflow cannot do inside a frame: it moves a visitor on only by what the frame can see itself, so a step that waits for an event from your page does not start there.
+A chat messenger, a link page, a site builder or a notes tool often takes an address or an iframe and no script. A composition has a frame for that, and so does a workflow: `https://api.widgetic.com/embed/workflows/YOUR_WORKFLOW_ID/frame`. See [Show a workflow where you cannot add a tag](/docs/api/embedding-workflows#show-a-workflow-where-you-cannot-add-a-tag) for the frame, for the oEmbed card, and for what a workflow cannot do inside a frame: it moves a visitor on only by what the frame can see itself, so a step that waits for an event from your page does not start there.
 
 ## E-commerce
 
@@ -128,10 +128,13 @@ if (widgetElement) {
 
 ## Webhooks
 
-Widgetic sends webhooks to partner accounts only. A partner account can have a signed call made to its own server when an invoice is paid, when its credits run low, when a customer's composition is created or saved, when a visitor sends an entry, and for the other events listed in [Notifications](/docs/partners/notifications). That page also shows how to set the address and how to check the signature.
+Widgetic can call your server in two ways, and both are signed in the same way (see [Verify signatures](/docs/webhooks/verify-signatures)):
 
-Other accounts have no webhooks today, and there is no Webhooks page in the dashboard for them.
+- **Partner webhooks.** A partner account can have a signed call made to its own server when an invoice is paid, when its credits run low, when a customer's composition is created or saved, when a visitor sends an entry, and for the other [events](/docs/webhooks/events). See [Partner webhooks](/docs/webhooks/partner-webhooks) for how to set the address.
+- **MCP events (preview).** Any workspace on a plan with API access can be called when a visitor sends an entry into one of its published widgets. See [MCP events](/docs/webhooks/mcp-events).
+
+A workspace that is not a partner has no webhook for its own invoices, credits or widgets, and there is no Webhooks page in the dashboard. [Webhooks and events](/docs/webhooks/overview) compares the two.
 
 ## Other Languages
 
-Widgetic does not publish a Python or PHP package. Any language that can send HTTPS requests can call the REST API, and every endpoint in the [API Reference](/api-reference/introduction) has request samples in several languages. For TypeScript, use the [API SDK](/resources/sdks).
+Widgetic publishes a library for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash: see [SDKs](/docs/sdks/overview). For any other language, send HTTPS requests to the REST API: every endpoint in the [API Reference](/api-reference/introduction) has a cURL sample, and the [OpenAPI description](/openapi/widgetic-api-public.json) can feed a generator of your own.

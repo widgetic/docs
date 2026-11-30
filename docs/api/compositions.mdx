@@ -133,7 +133,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_API_KEY" \
 Retrieve multiple compositions in a single request (optimized for the embed script):
 
 ```typescript
-const { compositions: batchCompositions, errors } = await compositions.getCompositionsBatch({
+const { data: batch } = await compositions.getCompositionsBatch({
   getCompositionsBatchRequest: {
     compositionIds: [
       '123e4567-e89b-12d3-a456-426614174000',
@@ -141,6 +141,9 @@ const { compositions: batchCompositions, errors } = await compositions.getCompos
     ]
   }
 });
+
+// The compositions that were found, and a line for each one that was not
+console.log(batch.compositions?.length, batch.errors);
 ```
 
 <Note>
@@ -162,7 +165,7 @@ Showing a composition needs only its id. There is no key in the page, and a chan
 - The status of a composition does not decide whether it is shown. Delete the composition, or remove the code from your page, to stop showing it.
 - The widget the composition is built on needs a published version. Until then the public address answers `404`.
 
-See [SDKs](/resources/sdks#embed-script) for more about the embed script, and [Security](/resources/security) for limiting the websites that may show your widgets.
+See [Embedding widgets](/docs/api/embedding) for more about the embed script, and [Security](/resources/security) for limiting the websites that may show your widgets.
 
 ## Read What Visitors Sent
 
@@ -289,7 +292,7 @@ async function ratingResult(compositionId) {
   <Card title="Widgets" icon="cube" href="/docs/api/widgets">
     Manage individual widgets
   </Card>
-  <Card title="Embed Script" icon="code" href="/resources/sdks#embed-script">
+  <Card title="Embed Script" icon="code" href="/docs/api/embedding">
     Embed compositions on your site
   </Card>
 </CardGroup>

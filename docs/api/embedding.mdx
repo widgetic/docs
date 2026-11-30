@@ -3,11 +3,11 @@ title: Embedding widgets
 description: Put a published composition on your website with the embed script, control domains and listen for events
 ---
 
-This page is for **self-serve developers** and partners who show a **published composition** on a website. To put Widgetic's editors in your product, see [Canvas Embedding](/docs/partners/canvas-embedding).
+This page is for **self-serve developers** and partners who show a **published composition** on a website. To show a workflow (a path of compositions), see [Embed a workflow](/docs/api/embedding-workflows). To put Widgetic's editors in your product, see [Canvas Embedding](/docs/partners/canvas-embedding).
 
 ## Embed code
 
-After you publish a composition, the dashboard (or `get_embed_code` in MCP) gives you a tag and script. The supported way is the CDN script plus a `<widgetic>` element:
+After you publish a composition, the dashboard (or `get_embed_code` in MCP) gives you a tag and script. The supported way is the CDN script plus a `<widgetic>` element placed where the widget should appear. There is nothing to install and no key in the page: showing a widget needs only the composition id.
 
 ```html
 <script src="https://cdn.widgetic.com/sdks/browser/embed-sdk.js?v=6"></script>
@@ -22,7 +22,12 @@ After you publish a composition, the dashboard (or `get_embed_code` in MCP) give
 ></widgetic>
 ```
 
-One script tag can serve every widget on the page. If you cannot load third-party scripts, use the frame:
+- **Several widgets on one page** work with one script tag.
+- **Responsive**: `resize` and `adaptive` control how the widget fits its container.
+- **`embed-target`** is `site` to put the widget inside the page, `overlay` to show it as a pop-up, or `mixed` for both. Overlay is the default, so use `site` for an ordinary embed.
+- **Allowed websites**: if you limited the websites that may show your widgets, the script shows nothing on other websites. Your own machine and Widgetic's own sites are always allowed, and so is a partner's platform website with all of its subdomains. See [Allowed domains](#allowed-domains).
+
+When you cannot load a script, use the frame instead:
 
 ```html
 <iframe
@@ -34,8 +39,6 @@ One script tag can serve every widget on the page. If you cannot load third-part
 ></iframe>
 ```
 
-The full attribute list, workflow embeds, and the npm package `@widgetic/embed-sdk` are in [SDKs — Embed script](/resources/sdks#embed-script).
-
 ### Paste an embed code to set the options
 
 The **Embed code** screen in the dashboard shows your embed code in a box at the top, with the line "Not sure how embedding works? **Learn more**" just below it, and the options under that. You can paste an existing embed code into the box and the options (size, resize mode, overlay position and the rest) change to match it, which is the quickest way to edit an embed that is already on a page:
@@ -45,6 +48,24 @@ The **Embed code** screen in the dashboard shows your embed code in a box at the
 3. Press `Cmd+V` (Mac) or `Ctrl+V` (Windows, Linux).
 
 The box does not accept typing, only a paste. If the text is not a Widgetic embed code, the screen says so and nothing changes. Options in the pasted code that the screen does not know are listed and left out.
+
+## Use the npm package
+
+If you bundle your own JavaScript (Vite, webpack, Next.js) and would rather not add a third-party script tag, the same code is on npm:
+
+```bash
+npm install @widgetic/embed-sdk
+```
+
+```javascript
+import { getSDK } from '@widgetic/embed-sdk';
+
+// Loading the package in a browser starts the embed script: it finds the <widgetic> tags and watches for new ones.
+// Calling getSDK() keeps your bundler from dropping the import.
+getSDK();
+```
+
+Load it in the browser only: it scans the page, and a server has no page. In React or Next.js, call it from an effect: `import('@widgetic/embed-sdk').then(({ getSDK }) => getSDK())`. The `<widgetic>` tag and its attributes are the same as above. For a page, a CMS or a template where you can add a `<script>` tag, the script from the CDN stays the supported way. It is published separately from the package, so it can be a different build from the version you installed.
 
 ## Allowed domains
 
@@ -71,11 +92,14 @@ The `<widgetic>` tag fires bubbling DOM events (same names as inside the iframe)
 | `widgetic:interaction` | An in-widget action |
 | `widgetic:adaptive` | Window crossed the `adaptive` breakpoint |
 
-Workflow embeds also fire `widgetic:workflow-step`. Send page events into a workflow with `sendWorkflowEvent` from `@widgetic/embed-sdk` or `widgetic:workflow-event` on the tag — see [SDKs — Workflows](/resources/sdks#show-a-path-of-compositions-in-one-place).
+Workflow embeds also fire `widgetic:workflow-step`. Send page events into a workflow with `sendWorkflowEvent` from `@widgetic/embed-sdk` or `widgetic:workflow-event` on the tag — see [Embed a workflow](/docs/api/embedding-workflows#what-moves-a-visitor).
 
 ## Related
 
 <CardGroup cols={2}>
+  <Card title="Embed a workflow" icon="route" href="/docs/api/embedding-workflows">
+    Show a path of compositions in one place, or in a frame
+  </Card>
   <Card title="Compositions API" icon="layer-group" href="/docs/api/compositions">
     Create and publish compositions your embed points at
   </Card>

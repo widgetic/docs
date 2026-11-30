@@ -3,7 +3,7 @@ title: Managed Users
 description: Keep a record of your platform's customers in Widgetic, and file what they make under them
 ---
 
-A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, and later list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself.
+A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, and later list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
 
 ## Overview
 
@@ -23,7 +23,7 @@ The examples on this page are for your server. Keep the key in an environment va
 
 ## Creating Managed Users
 
-Create a managed user for each of your platform's customers. Send the `Idempotency-Key` header, and note that this request body uses snake_case while answers use camelCase:
+Create a managed user for each of your platform's customers. Send the `Idempotency-Key` header, and write the body in camelCase, like every answer. The snake_case spellings (`external_id`, `manager_id`, `is_active`) are read too, but send one spelling of a field, not both:
 
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
@@ -31,7 +31,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
   -d '{
-    "external_id": "your-platform-user-123",
+    "externalId": "your-platform-user-123",
     "metadata": { "firstName": "John", "lastName": "Doe", "email": "john@example.com", "role": "editor" }
   }'
 ```
@@ -51,8 +51,8 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
 }
 ```
 
-- `201` on success. `409` if you already have a managed user with that `external_id`. `400` if `external_id` is missing.
-- `manager_id` is optional and defaults to you. Leave it out: you can only use your own, and another account's id is refused with `403`.
+- `201` on success. `409` if you already have a managed user with that `externalId`. `400` if `externalId` is missing.
+- `managerId` is optional and defaults to you. Leave it out: you can only use your own, and another account's id is refused with `403`.
 - Use camelCase keys inside `metadata`. The API converts every key in every answer to camelCase, so `company_name` would come back as `companyName`.
 
 <Note>
@@ -61,7 +61,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
 
 ## Listing Managed Users
 
-`GET /managed-users` returns your managed users, newest first. The query takes `page`, `size` (at most 100) and `sort` (default `created_at:desc`). The answer has `data`, a list, and `meta` with `page`, `size` and `total`:
+`GET /managed-users` returns your managed users, newest first. The query takes `page`, `size` (at most 100) and `sort` (`<field>:<asc|desc>`, default `createdAt:desc`; the fields are `createdAt`, `updatedAt` and `externalId`). The answer has `data`, a list, and `meta` with `page`, `size` and `total`:
 
 ```bash
 curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
@@ -77,7 +77,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID"
 ```
 
-There is no search by `external_id` in `GET /managed-users`. You do not need one to file or list a customer's work: the calls below accept your own id for the customer (`managedUserExternalId`) and look the managed user up for you.
+There is no search by `externalId` in `GET /managed-users`. You do not need one to file or list a customer's work: the calls below accept your own id for the customer (`managedUserExternalId`) and look the managed user up for you.
 
 ## Filing Content Under a Managed User
 
@@ -88,7 +88,7 @@ Name the managed user in one of two ways. Send one, never both (`400`):
 | Field | What it is |
 |-------|------------|
 | `managedUserId` | Widgetic's `id` for the managed user: the UUID the create call gave you |
-| `managedUserExternalId` | Your own id for the customer: the `external_id` you registered. Widgetic finds the managed user for you |
+| `managedUserExternalId` | Your own id for the customer: the `externalId` you registered. Widgetic finds the managed user for you |
 
 Both are optional. A request that names no managed user creates an item that belongs to your account alone, exactly as before. An empty value (`null` or `""`) counts as naming no one.
 
@@ -147,7 +147,7 @@ A resumable upload (`POST /uploads/tus`, which needs a signed-in session, not an
 
 ### Scoping a Composition Call to One Customer
 
-When your backend handles a composition request on behalf of one signed-in customer, send `X-Managed-User-Id` (Widgetic's UUID for the managed user) or `X-Managed-User-External-Id` (your own `external_id` for the customer) on the call—one of the two, never both:
+When your backend handles a composition request on behalf of one signed-in customer, send `X-Managed-User-Id` (Widgetic's UUID for the managed user) or `X-Managed-User-External-Id` (your own `externalId` for the customer) on the call—one of the two, never both:
 
 ```bash
 curl -sS "https://api.widgetic.com/v1/compositions/$COMPOSITION_ID/content" \
@@ -284,7 +284,7 @@ An [editor session](/docs/partners/editor-sessions) cannot call any of these rou
 
 ## Updating Managed Users
 
-`PUT /managed-users/{id}` changes the `external_id`, the `metadata` and/or `is_active`. It needs an `Idempotency-Key`. The `metadata` is **replaced as a whole**, so send all of it:
+`PUT /managed-users/{id}` changes the `externalId`, the `metadata` and/or `isActive`. It needs an `Idempotency-Key`. The `metadata` is **replaced as a whole**, so send all of it:
 
 ```bash
 curl -sS -X PUT "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID" \
@@ -301,10 +301,10 @@ curl -sS -X PUT "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID" \
   -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
-  -d '{ "is_active": false }'
+  -d '{ "isActive": false }'
 ```
 
-What the managed user already has stays, and can still be listed. Switching a managed user off also ends all of its editor sessions, and they do not come back when you switch it on again: make new ones. Send `"is_active": true` to switch it back on.
+What the managed user already has stays, and can still be listed. Switching a managed user off also ends all of its editor sessions, and they do not come back when you switch it on again: make new ones. Send `"isActive": true` to switch it back on.
 
 ## Deleting Managed Users
 
@@ -390,10 +390,10 @@ Widgetic stores this object and gives it back. It does not act on it: a `role` h
 
 <AccordionGroup>
   <Accordion title="Use Meaningful External IDs">
-    Use your platform's user ID as the `external_id` for easy correlation:
+    Use your platform's user ID as the `externalId` for easy correlation:
 
     ```typescript
-    external_id: `myplatform_user_${yourUserId}`
+    externalId: `myplatform_user_${yourUserId}`
     ```
   </Accordion>
 
@@ -411,7 +411,7 @@ Widgetic stores this object and gives it back. It does not act on it: a `role` h
 - Signing in as, or getting a key for, a managed user. A managed user's browser can use Widgetic's editors with an [editor session](/docs/partners/editor-sessions), and nothing more.
 - Moving a composition, a widget or an upload to another managed user, or taking its label off, after it was created. The same holds for a workflow.
 - A charge for storage per customer. What each customer keeps is counted (see [What a Managed User Keeps](#what-a-managed-user-keeps)), and what you charge for it is yours to decide. The credits an editor session spends are noted for its customer (see [What a Managed User Spent](#what-a-managed-user-spent)); the credits you spend with your own key are not.
-- Searching managed users by `external_id` in `GET /managed-users`. To file or list by your own id, send `managedUserExternalId`.
+- Searching managed users by `externalId` in `GET /managed-users`. To file or list by your own id, send `managedUserExternalId`.
 - A picker of preset widgets inside Widgetic's editors. Your page draws the picker and your server makes the copy (see [Preset Widgets](#preset-widgets)).
 - Changing entitlements yourself.
 
@@ -421,13 +421,13 @@ Common errors when working with managed users. Branch on `error.code` in the ans
 
 | Status | Code | Description |
 |--------|------|-------------|
-| 400 | | `external_id` is missing, or the `Idempotency-Key` header is missing, or `is_active` is not `true` or `false` |
+| 400 | | `externalId` is missing, or the `Idempotency-Key` header is missing, or `isActive` is not `true` or `false` |
 | 400 | `MANAGED_USER_REFERENCE_INVALID` | `managedUserId` is not a UUID, a field is not text, `managedUserExternalId` is longer than 255 characters, or a field is spelled the other way |
 | 400 | `MANAGED_USER_REFERENCE_AMBIGUOUS` | The request names the managed user twice, with both `managedUserId` and `managedUserExternalId` |
-| 403 | | The caller is not a partner, or `manager_id` names another account |
+| 403 | | The caller is not a partner, or `managerId` names another account |
 | 404 | | The managed user does not exist, or belongs to another partner |
 | 404 | `MANAGED_USER_NOT_FOUND` | A composition, widget or upload call names a managed user that is not one of yours (the same answer for one that belongs to another partner) |
-| 409 | | A managed user with this `external_id` already exists |
+| 409 | | A managed user with this `externalId` already exists |
 | 409 | `MANAGED_USER_INACTIVE` | A create call names a managed user that is switched off, or an editor session is asked for one |
 
 ## Next Steps

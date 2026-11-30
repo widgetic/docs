@@ -6,7 +6,7 @@ tag: "Preview"
 
 An editor session is a short-lived credential that lets the browser of **one** of your customers use Widgetic's editors on **that customer's** content, and nothing else. Your server makes it with your API key and hands only the token to the page. The key never leaves your server.
 
-You rarely call the browser side yourself: the [UI SDK](/docs/partners/ui-components) asks your page for the token and the editors use it. This page is about the server side: making sessions, what a session can and cannot do, how long it lives, and how to end it.
+You rarely call the browser side yourself: the [UI SDK](/docs/partners/ui-components) asks your page for the token and the editors use it. This page is about the server side: making sessions, what a session can and cannot do, how long it lives, and how to end it. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_su26W50c) shows where the editors fit in your build (section 7).
 
 <Note>
   **Preview.** The editors you mount with the UI SDK are new. The calls on this page are built and tested, and you can try them now, but small details can still change while this label is on. Tell us what you find at [support@widgetic.com](mailto:support@widgetic.com).
@@ -32,7 +32,7 @@ A session belongs to one [managed user](/docs/partners/managed-users). Everythin
 
 ## Make a session
 
-Call this from your server, when the page that holds the editor opens. `{id}` is Widgetic's `id` for the managed user (the UUID the create call gave you), not your own `external_id`.
+Call this from your server, when the page that holds the editor opens. `{id}` is Widgetic's `id` for the managed user (the UUID the create call gave you), not your own `externalId`.
 
 <CodeGroup>
 
@@ -42,23 +42,26 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/edi
   -H "Content-Type: application/json" \
   -d '{
     "surfaces": ["creator", "editor", "files"],
-    "expires_in_seconds": 3600,
-    "allowed_origin": "https://app.example.com"
+    "expiresInSeconds": 3600,
+    "allowedOrigin": "https://app.example.com"
   }'
 ```
 
-```typescript TypeScript SDK
+```typescript TypeScript
 import { ManagedUsersApi } from '@widgetic/api-sdk-ts';
 
 const managedUsersApi = new ManagedUsersApi(process.env.WIDGETIC_PARTNER_KEY!);
 
+// Widgetic's id for the managed user: the one the create call gave you
+const managedUserId = 'MANAGED_USER_ID';
+
 // On your server, when the page that hosts the editor opens for one of your customers:
-const session = await managedUsersApi.createManagedUserEditorSession({
+const { data: session } = await managedUsersApi.createManagedUserEditorSession({
   id: managedUserId,
   newEditorSession: {
     surfaces: ['creator', 'editor', 'files'],
-    expires_in_seconds: 3600,
-    allowed_origin: 'https://app.example.com',
+    expiresInSeconds: 3600,
+    allowedOrigin: 'https://app.example.com',
   },
 });
 
@@ -70,9 +73,11 @@ const session = await managedUsersApi.createManagedUserEditorSession({
 | Field | Required | |
 |-------|----------|---|
 | `surfaces` | Yes | What the session may do. One or more of `files`, `editor`, `creator` and `workflows`. See [Surfaces](#surfaces). |
-| `expires_in_seconds` | No | How long the session lasts: 60 to 14400 (four hours). Default 3600. It cannot be extended: make a new session when it ends. |
-| `allowed_origin` | No | Bind the session to one web page origin, such as `https://app.example.com` (no path; `http` only for `localhost`). See [Bind it to your page](#bind-it-to-your-page). |
-| `max_credits` | No | The most credits this session may spend on the AI: a whole number from 1 to 1000000, refunds taken off. Leave it out for no limit of its own, unless Widgetic has set a default for your account; send `null` to ask for none. See [A limit for one session](#a-limit-for-one-session). |
+| `expiresInSeconds` | No | How long the session lasts: 60 to 14400 (four hours). Default 3600. It cannot be extended: make a new session when it ends. |
+| `allowedOrigin` | No | Bind the session to one web page origin, such as `https://app.example.com` (no path; `http` only for `localhost`). See [Bind it to your page](#bind-it-to-your-page). |
+| `maxCredits` | No | The most credits this session may spend on the AI: a whole number from 1 to 1000000, refunds taken off. Leave it out for no limit of its own, unless Widgetic has set a default for your account; send `null` to ask for none. See [A limit for one session](#a-limit-for-one-session). |
+
+Write the fields in camelCase, like the answer and the libraries do. The snake_case spellings (`expires_in_seconds`, `allowed_origin`, `max_credits`) are read too, but send one spelling of a field, not both.
 
 The answer is `201`:
 
@@ -115,8 +120,8 @@ app.post('/widgetic-session', requireSignedInUser, async (request, response) => 
     headers: { Authorization: `Bearer ${process.env.WIDGETIC_PARTNER_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       surfaces: ['creator', 'editor', 'files'],
-      expires_in_seconds: 3600,
-      allowed_origin: 'https://app.example.com',
+      expiresInSeconds: 3600,
+      allowedOrigin: 'https://app.example.com',
     }),
   });
   if (!widgetic.ok) return response.status(502).json({ error: 'Could not start a Widgetic session' });
@@ -180,13 +185,13 @@ A session reaches only content that was **filed under its managed user**:
 
 ## Bind it to your page
 
-Give `allowed_origin` the origin of the page that mounts the editor. The session is then refused from any other origin, and from a request that carries no `Origin` header, so a token copied out of your page is useless anywhere else. It is stored as `scheme://host[:port]`: `https` (or `http` for `localhost`, `127.0.0.1` and `[::1]`), no path, query or credentials, and no wildcard.
+Give `allowedOrigin` the origin of the page that mounts the editor. The session is then refused from any other origin, and from a request that carries no `Origin` header, so a token copied out of your page is useless anywhere else. It is stored as `scheme://host[:port]`: `https` (or `http` for `localhost`, `127.0.0.1` and `[::1]`), no path, query or credentials, and no wildcard.
 
 Leave it out only for a session that is used from a server.
 
 ## Lifetime
 
-- A session lasts from 60 seconds to four hours (`expires_in_seconds`, default one hour). It cannot be extended.
+- A session lasts from 60 seconds to four hours (`expiresInSeconds`, default one hour). It cannot be extended.
 - A managed user can hold up to 100 live sessions. Another request answers `429` with `EDITOR_SESSION_LIMIT_REACHED`; end the ones you no longer need.
 - Mint a session per page open and per customer, from an endpoint that checks who is signed in. Never give one customer's token to another.
 - Switching the managed user off or deleting it ends all of its sessions.
@@ -220,18 +225,18 @@ The AI is paid for by **your account**, as your own calls are: a generation a cu
 
 ### A limit for one session
 
-Send `max_credits` when you make a session, and that session can spend at most that many credits on the AI. Refunds are taken off: a generation that fails gives its credit back to the session as well as to your account.
+Send `maxCredits` when you make a session, and that session can spend at most that many credits on the AI. Refunds are taken off: a generation that fails gives its credit back to the session as well as to your account.
 
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/editor-sessions" \
   -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   -H "Content-Type: application/json" \
-  -d '{ "surfaces": ["creator", "editor", "files"], "max_credits": 20 }'
+  -d '{ "surfaces": ["creator", "editor", "files"], "maxCredits": 20 }'
 ```
 
 - **The call that would go past the limit is refused before anything is taken from your account.** The answer is `402` with the code `EDITOR_SESSION_CREDIT_LIMIT_REACHED`. The customer reads the same plain sentence as for any other limit, never the limit or what was spent. The widget creator tells your page with a `limitReached` event whose `code` is this one, so you can tell it from an account that is out of credits (`BILLING_INSUFFICIENT_CREDITS`).
 - **The limit belongs to the session.** A new session starts again from zero. For a cap on what a customer may spend in a day or a month, read [their usage](#what-each-customer-spent) on your server and stop making sessions at your own number.
-- **Only calls that take credits count.** Building a widget takes none, so it is never counted or held back by `max_credits`.
+- **Only calls that take credits count.** Building a widget takes none, so it is never counted or held back by `maxCredits`.
 - **A limit that cannot be checked does not let the call through.** If Widgetic cannot read what the session has spent, the call is refused with `503` and the customer can try again in a moment.
 
 ### Settings that can differ for your account
@@ -242,7 +247,7 @@ Editor sessions behave the same for every partner by default. If your account ne
 |---------|--------------|--------------|
 | Sessions switched off | Editor sessions are not made for your account. It can only narrow what everybody gets: it never switches on what Widgetic has switched off for all. | A new session is refused with `403` `EDITOR_SESSIONS_DISABLED_FOR_PARTNER`, and a customer's open session is refused the same way |
 | A larger allowance | What one operation of your customers costs against their own allowance is smaller, so each customer can do more before `COST_LIMIT_EXCEEDED` | Customers are refused later. Nothing to change in your calls |
-| A default limit for new sessions | The `max_credits` a session gets when your request does not name one. A request that names its own limit, or `null` for none, keeps it | A session that you made without `max_credits` can still end with `EDITOR_SESSION_CREDIT_LIMIT_REACHED` |
+| A default limit for new sessions | The `maxCredits` a session gets when your request does not name one. A request that names its own limit, or `null` for none, keeps it | A session that you made without `maxCredits` can still end with `EDITOR_SESSION_CREDIT_LIMIT_REACHED` |
 
 A change reaches every server within about a quarter of a minute. Ask [partners@widgetic.com](mailto:partners@widgetic.com) when you need one.
 
@@ -257,13 +262,16 @@ curl -sS "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/usage?start
   -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY"
 ```
 
-```typescript TypeScript SDK
+```typescript TypeScript
 import { ManagedUsersApi } from '@widgetic/api-sdk-ts';
 
 const managedUsersApi = new ManagedUsersApi(process.env.WIDGETIC_PARTNER_KEY!);
 
+// Widgetic's id for the managed user: the one the create call gave you
+const managedUserId = 'MANAGED_USER_ID';
+
 // What this customer's sessions spent in October:
-const usage = await managedUsersApi.getManagedUserUsage({
+const { data: usage } = await managedUsersApi.getManagedUserUsage({
   id: managedUserId,
   startDate: '2026-10-01',
   endDate: '2026-11-01',
@@ -311,17 +319,19 @@ The browser side of a session answers with these. The editors handle them for yo
 | 401 | `EDITOR_SESSION_EXPIRED` | The session ran out | Mint a new session |
 | 401 | `EDITOR_SESSION_REVOKED` | You ended it, or the customer was switched off | Mint a new session if the customer should continue |
 | 401 | `EDITOR_SESSION_USER_UNAVAILABLE` | The managed user no longer exists or is switched off | Do not mint another until the customer is back |
-| 402 | `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | The session has spent the `max_credits` you gave it | Mint a new session if the customer may spend more |
+| 402 | `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | The session has spent the `maxCredits` you gave it | Mint a new session if the customer may spend more |
 | 403 | `PARTNER_SUSPENDED`, `PARTNER_INACTIVE` | Your partner account is paused, or not activated yet. The customer reads only: "This service is not available right now. Please contact the website that sent you here." | Nothing for the customer to do. See [Account Status](/docs/partners/account-status) |
 | 403 | `EDITOR_SESSIONS_DISABLED_FOR_PARTNER` | Widgetic switched editor sessions off for your account alone. The customer reads: "Editor sessions are not available for this account." | Write to Widgetic |
-| 403 | `EDITOR_SESSION_ORIGIN_NOT_ALLOWED` | The session is bound to another page | Mint it with this page's `allowed_origin` |
+| 403 | `EDITOR_SESSION_ORIGIN_NOT_ALLOWED` | The session is bound to another page | Mint it with this page's `allowedOrigin` |
 | 403 | `EDITOR_SESSION_ROUTE_NOT_ALLOWED` | A session cannot make this call | Not a session's job: do it from your server |
 | 403 | `EDITOR_SESSION_FIELD_NOT_ALLOWED` | The request sets a field a session may not set | Remove the field |
-| 404 | `RESOURCE_…_NOT_FOUND`, such as `RESOURCE_WIDGET_NOT_FOUND` or `RESOURCE_WORKFLOW_NOT_FOUND` | The item is not this customer's, does not exist, or is not even an id (for a workflow, an id that is not a UUID answers `403` `EDITOR_SESSION_ROUTE_NOT_ALLOWED` instead) | File it under the customer, or check the id |
+| 404 | `RESOURCE_…_NOT_FOUND`, such as `RESOURCE_WIDGET_NOT_FOUND` or `RESOURCE_WORKFLOW_NOT_FOUND` | The item is not this customer's, does not exist, or is not even an id | File it under the customer, or check the id |
 | 409 | `PARTNER_STORAGE_REQUIRED` | The customer uploaded a file and you have no storage destination | Set up your own [storage](/docs/partners/storage) (see [Every session needs your own storage](#every-session-needs-your-own-storage)). The customer reads only the plain sentence |
 | 503 | `EDITOR_SESSIONS_DISABLED` | Editor sessions are switched off for the moment | Try again later |
 
-Making a session can also answer: `400` (a surface that does not exist, `expires_in_seconds` or `max_credits` out of range, or `allowed_origin` that is not an origin), `403` (the caller is not a partner), `404` `MANAGED_USER_NOT_FOUND`, `409` `MANAGED_USER_INACTIVE` (switched off managed users get no sessions), `409` `PARTNER_STORAGE_REQUIRED` (the `files` surface, and no storage destination of your own), `429` `EDITOR_SESSION_LIMIT_REACHED`, `503` `STORAGE_DESTINATION_UNAVAILABLE` (the storage you set up cannot be used) and `503` `EDITOR_SESSIONS_DISABLED`.
+A workflow id that is not a UUID does not answer `404`: the session is refused with `403` `EDITOR_SESSION_ROUTE_NOT_ALLOWED` instead.
+
+Making a session can also answer: `400` (a surface that does not exist, `expiresInSeconds` or `maxCredits` out of range, or `allowedOrigin` that is not an origin), `403` (the caller is not a partner), `404` `MANAGED_USER_NOT_FOUND`, `409` `MANAGED_USER_INACTIVE` (switched off managed users get no sessions), `409` `PARTNER_STORAGE_REQUIRED` (the `files` surface, and no storage destination of your own), `429` `EDITOR_SESSION_LIMIT_REACHED`, `503` `STORAGE_DESTINATION_UNAVAILABLE` (the storage you set up cannot be used) and `503` `EDITOR_SESSIONS_DISABLED`.
 
 ## Security checklist
 
@@ -333,7 +343,7 @@ Making a session can also answer: `400` (a surface that does not exist, `expires
     Your endpoint must make the session for the customer who is signed in, and for nobody else.
   </Step>
   <Step title="Bind it to your page">
-    Send `allowed_origin` so that a copied token is useless on any other web page.
+    Send `allowedOrigin` so that a copied token is useless on any other web page.
   </Step>
   <Step title="Keep tokens out of logs, storage and URLs">
     Hold the token in memory. The UI SDK does.

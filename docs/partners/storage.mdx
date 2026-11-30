@@ -5,7 +5,7 @@ description: The bucket your customers' files are kept in, how to set it up, and
 
 Your customers' files are yours to keep, so they are not kept with Widgetic. Every partner has a **storage destination**: a bucket you own, on any S3-compatible service (Cloudflare R2, Amazon S3, Wasabi, MinIO and the like). A file a customer uploads in a Widgetic [editor](/docs/partners/editor-sessions), and every file you upload yourself (with your API key, signed in on widgetic.com, as a resumable upload, into your media library, or through an AI assistant or the MCP server), is written to your bucket and served from the address you name.
 
-Storage is not optional:
+The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_suFUCr3n) covers the same set-up in order (section 9). Storage is not optional:
 
 - Your account cannot be [activated](/docs/partners/account-status#getting-activated) until it has a storage destination that works.
 - An editor session of any kind cannot be made without one. The call answers `409` with `PARTNER_STORAGE_REQUIRED`.
@@ -29,10 +29,10 @@ curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/stora
     "endpoint": "https://abc123.r2.cloudflarestorage.com",
     "region": "auto",
     "bucket": "yourcompany-widgetic-files",
-    "key_prefix": "widgetic/uploads",
-    "public_base_url": "https://files.yourcompany.com",
-    "access_key_id": "YOUR_ACCESS_KEY_ID",
-    "secret_access_key": "YOUR_SECRET_ACCESS_KEY"
+    "keyPrefix": "widgetic/uploads",
+    "publicBaseUrl": "https://files.yourcompany.com",
+    "accessKeyId": "YOUR_ACCESS_KEY_ID",
+    "secretAccessKey": "YOUR_SECRET_ACCESS_KEY"
   }'
 ```
 
@@ -41,13 +41,13 @@ curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/stora
 | `endpoint` | **Required.** The HTTPS address of the service: scheme and host only, with no path, port or credentials. It must be a host name (not an IP address) that resolves to the public internet |
 | `region` | **Required.** The region the service signs requests for. Use `auto` where the service says so |
 | `bucket` | **Required.** The bucket name |
-| `key_prefix` | A folder inside the bucket to write every file under, such as `widgetic/uploads`. Letters, digits, dots, hyphens and underscores. Without one, files go at the root |
-| `public_base_url` | **Required.** Where the files are served from. The address of a file is this value, a slash and the file's key in the bucket |
-| `force_path_style` | `true` by default: the bucket name goes in the path of a request. Set it to `false` only for a service that needs the bucket name in the host name |
-| `access_key_id` | **Required.** The id of the access key |
-| `secret_access_key` | **Required.** Its secret. It is stored encrypted and is never returned or logged |
+| `keyPrefix` | A folder inside the bucket to write every file under, such as `widgetic/uploads`. Letters, digits, dots, hyphens and underscores. Without one, files go at the root |
+| `publicBaseUrl` | **Required.** Where the files are served from. The address of a file is this value, a slash and the file's key in the bucket |
+| `forcePathStyle` | `true` by default: the bucket name goes in the path of a request. Set it to `false` only for a service that needs the bucket name in the host name |
+| `accessKeyId` | **Required.** The id of the access key |
+| `secretAccessKey` | **Required.** Its secret. It is stored encrypted and is never returned or logged |
 
-The request fields are snake_case, like the rest of the upload calls. The answer is camelCase and never holds the secret. It shows the last four characters of the access key id as `accessKeyHint`, so you can tell which key is set:
+Write the request fields in camelCase, like the answer and the libraries do. The snake_case spellings (`key_prefix`, `public_base_url`, `force_path_style`, `access_key_id` and `secret_access_key`) are read too; a refusal names the field in that spelling, in `param`. The answer is camelCase and never holds the secret. It shows the last four characters of the access key id as `accessKeyHint`, so you can tell which key is set:
 
 ```json
 {
@@ -76,8 +76,8 @@ If you would rather not call the API yourself, Widgetic's team can enter the des
 A destination is checked **before** it is saved, so a destination that does not work is never saved. Widgetic does what an upload will do, in this order:
 
 1. **`endpoint`.** The service host resolves to public addresses only.
-2. **`write`.** A small test file is written under `<key_prefix>widgetic-check/`.
-3. **`public_read`.** The test file is read back from `<public_base_url>/<its key>` and must be exactly what was written. This is what proves the address your customers use serves the file.
+2. **`write`.** A small test file is written under `<keyPrefix>widgetic-check/`.
+3. **`public_read`.** The test file is read back from `<publicBaseUrl>/<its key>` and must be exactly what was written. This is what proves the address your customers use serves the file.
 
 Then the test file is deleted. If your key may not delete, the check still passes and the few bytes stay where they are.
 
@@ -108,10 +108,10 @@ When a step fails, nothing is saved, and the answer is `422` with the step, a st
 | `ACCESS_DENIED` | The key needs permission to put objects into the bucket |
 | `NO_SUCH_BUCKET` | The `bucket` name, and the `endpoint` |
 | `RATE_LIMITED` | The service is limiting requests. Try again shortly |
-| `PUBLIC_URL_NOT_PUBLIC`, `PUBLIC_URL_HOST_NOT_FOUND`, `PUBLIC_URL_UNREACHABLE` | The `public_base_url`: it must be a public address that resolves |
-| `PUBLIC_URL_NOT_FOUND` | `public_base_url` followed by a slash and the file's key has to reach the bucket. Check the `key_prefix` and the CDN's origin path |
+| `PUBLIC_URL_NOT_PUBLIC`, `PUBLIC_URL_HOST_NOT_FOUND`, `PUBLIC_URL_UNREACHABLE` | The `publicBaseUrl`: it must be a public address that resolves |
+| `PUBLIC_URL_NOT_FOUND` | `publicBaseUrl` followed by a slash and the file's key has to reach the bucket. Check the `keyPrefix` and the CDN's origin path |
 | `PUBLIC_URL_FORBIDDEN` | Make the bucket, or the CDN in front of it, publicly readable |
-| `PUBLIC_URL_REDIRECT` | The address redirects. Give the final address as `public_base_url` |
+| `PUBLIC_URL_REDIRECT` | The address redirects. Give the final address as `publicBaseUrl` |
 | `PUBLIC_URL_MISMATCH`, `PUBLIC_URL_ERROR` | The address serves something else, or answers with an error. Open the test file's address in a browser |
 
 ## Keep It Healthy

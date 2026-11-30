@@ -24,14 +24,16 @@ import { CanvasesApi } from '@widgetic/api-sdk-ts';
 
 const canvases = new CanvasesApi('YOUR_API_KEY');
 
-const { data, total } = await canvases.getAllCanvases({
+const { data: list } = await canvases.getAllCanvases({
   page: 1,
   size: 20,
   sort: 'created_at:desc'
 });
 
-console.log(`Found ${total} canvases, showing ${data?.length ?? 0}`);
+console.log(`Found ${list.total} canvases, showing ${list.data?.length ?? 0}`);
 ```
+
+The canvases are in `data.data` of the answer, next to `page`, `size` and `total`.
 
 ## Filtering Canvases
 
@@ -52,7 +54,7 @@ You can also filter by `updatedBefore`. The list cannot be filtered by persisten
 Retrieve a specific canvas:
 
 ```typescript
-const canvas = await canvases.getCanvas({
+const { data: canvas } = await canvases.getCanvas({
   id: '123e4567-e89b-12d3-a456-426614174000'
 });
 
@@ -65,7 +67,7 @@ console.log('Content:', canvas.canvasContent);
 Create a new canvas:
 
 ```typescript
-const newCanvas = await canvases.createCanvas({
+const { data: newCanvas } = await canvases.createCanvas({
   createCanvasRequest: {
     persistenceKey: 'my-widget-canvas-001',
     canvasContent: {
@@ -151,15 +153,22 @@ An update replaces `canvasContent` as a whole, so send all of it.
 Use persistence keys to maintain references between your application and Widgetic:
 
 ```typescript
+// Your own ids, and your own storage code (saveProjectRecord stands for it)
+const userId = 'user_42';
+const projectId = 'project_7';
+async function saveProjectRecord(record: { projectId: string; widgeticCanvasId: string }): Promise<void> {
+  // Write the record to your own database
+}
+
 // Create with a meaningful key
-const canvas = await canvases.createCanvas({
+const { data: canvas } = await canvases.createCanvas({
   createCanvasRequest: {
     persistenceKey: `user_${userId}_project_${projectId}_canvas`,
     canvasContent: { version: 1, elements: [] }
   }
 });
 
-// Keep the id the API returns next to your own record (saveProjectRecord stands for your own storage code)
+// Keep the id the API returns next to your own record
 await saveProjectRecord({ projectId, widgeticCanvasId: canvas.id });
 ```
 

@@ -5,6 +5,10 @@ description: Build widgets for your customers with the Widgetic API and show the
 
 Partners build widgets for their own customers with the Widgetic API, and show them in their own platform with the embed code. In preview, you can also mount Widgetic's own editors (a file browser, a composition editor, the AI widget creator and the screen where workflows are built) in your own page for one customer at a time, without your API key ever reaching the browser.
 
+<Info>
+  Partners have a step-by-step guide as well: the [Widgetic Partner integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/Widgetic-Partner-integration-guide_suGRjp1a). It gives the order to do things in, a brief you can hand to an AI agent, a test plan and a go-live checklist. This documentation is the reference for every call and answer, so use them together. Start with [section 1](https://docs.superhuman.com/d/_do4kTYR8IRR/_su1G6LIg) to choose your approach and [section 3](https://docs.superhuman.com/d/_do4kTYR8IRR/_suFm6jnK) to set up your partner account.
+</Info>
+
 ## What Partners Can Do
 
 <CardGroup cols={2}>
@@ -33,7 +37,7 @@ Partners build widgets for their own customers with the Widgetic API, and show t
 
 ## Partner API Key
 
-A key acts as your partner in one of two ways:
+A key acts as your partner in one of two ways. [API keys](/docs/api-keys) compares it with an organisation key and says how to check which one you hold:
 
 - **A workspace key (`wdg_org_`) made in your partner's home workspace.** Sign in, open that workspace and make the key under Settings → API keys. This is the key to make for a new integration.
 - **A partner key (`wgt_prt_`).** It belongs to the account that administers your partner record, and is made with `POST /users/{id}/keys` while signed in (see [Security](/resources/security#making-rotating-and-deleting-keys)) or by Widgetic's team.
@@ -81,7 +85,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
   -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: $(uuidgen)" \
-  -d '{ "external_id": "your-platform-user-123", "metadata": { "name": "John Doe", "email": "john@example.com" } }'
+  -d '{ "externalId": "your-platform-user-123", "metadata": { "name": "John Doe", "email": "john@example.com" } }'
 ```
 
 See [Managed Users](/docs/partners/managed-users) for the full picture.

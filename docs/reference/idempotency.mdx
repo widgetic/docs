@@ -70,6 +70,7 @@ const idempotencyKey = [
 import { WidgetsApi, ResponseError } from '@widgetic/api-sdk-ts';
 
 const widgets = new WidgetsApi('YOUR_API_KEY');
+const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 async function createWidgetSafely(name: string, userId: string) {
   const idempotencyKey = `create-widget-${userId}-${Date.now()}`;
@@ -116,6 +117,9 @@ Retry-After: 2
 Wait for `Retry-After` seconds and send the request again with the **same** key. You will receive either the stored response (the first request succeeded) or a fresh run (the first request failed and released the key). Do not generate a new key: that would run the operation twice.
 
 ```typescript
+const apiKey = process.env.WIDGETIC_API_KEY!;
+const sleep = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 async function postWithRetry(url: string, body: unknown, idempotencyKey: string) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const response = await fetch(url, {
@@ -175,12 +179,16 @@ There is no `Retry-After`: waiting does not help, and the same key will never re
 - **Repeat it under a new key** only when repeating is safe, that is, when running the operation twice would not do harm.
 
 ```typescript
-if (response.status === 409) {
-  const { error } = await response.clone().json();
-  if (error?.code === 'CONFLICT_IDEMPOTENCY_ANSWER_UNAVAILABLE') {
-    // The operation ran once. Look at its result; do not retry with this key.
-    return readCurrentState();
+// `response` is the answer to the retry; readCurrentState reads what the first attempt changed (it stands for your own code)
+async function readOrReturn(response: Response, readCurrentState: () => Promise<unknown>) {
+  if (response.status === 409) {
+    const { error } = await response.clone().json();
+    if (error?.code === 'CONFLICT_IDEMPOTENCY_ANSWER_UNAVAILABLE') {
+      // The operation ran once. Look at its result; do not retry with this key.
+      return readCurrentState();
+    }
   }
+  return response;
 }
 ```
 
@@ -202,6 +210,11 @@ if (response.status === 409) {
 </Warning>
 
 ```typescript
+// Your own function: one widget, made under the key you give it
+async function createWidget(name: string, idempotencyKey: string) {
+  return widgets.createWidget({ newWidget: { name, type: 'chart', content: {} }, idempotencyKey });
+}
+
 // ❌ Bad - same key for different widgets
 const key = 'my-key-0001';
 await createWidget('Widget A', key);
