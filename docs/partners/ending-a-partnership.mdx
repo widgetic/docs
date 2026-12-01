@@ -174,7 +174,7 @@ That includes extra credits you bought earlier, because the wallet is closed who
 
 Widgetic erases what it holds for you only when a person at Widgetic does it, and never before 90 days after the last day, so that anything open can be settled first. The erasure removes your content (widgets, compositions, workflows, A/B tests, brand kits, translations), your customers (managed users), your API keys, the addresses and secrets of your storage and webhooks, and your owner login.
 
-Widgetic keeps what it is bound to keep about the money: your partner record, your billing details, your contract, your invoices and your credit history. **Widgetic never touches your own bucket or your own database**: they are yours, and they hold your customers' files and data whatever happens to your account.
+Widgetic keeps what it is bound to keep about the money: your partner record, your billing details, your contract, your invoices and your credit history. **Widgetic never touches your own bucket or your own database**: they are yours, and they hold your customers' files and data whatever happens to your account. Widgetic erases the connection string it holds before it deletes your compositions, so the tables it made in your database for them (the `comp_<compositionId>` schemas of [Visitor data in your Neon database](/docs/partners/visitor-data-database)) stay there, and keeping or removing them is yours.
 
 ## Changing Your Mind
 
