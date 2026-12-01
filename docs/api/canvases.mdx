@@ -3,7 +3,7 @@ title: Canvases
 description: Work with widget editing canvases
 ---
 
-Canvases are the editing environment where widgets are designed and configured. Each canvas represents an editing session with its own state and widgets.
+Canvases are the editing environment where a widget is designed and configured. Each canvas represents an editing session with its own state, and it holds one widget.
 
 ## Overview
 
@@ -84,6 +84,10 @@ const { data: newCanvas } = await canvases.createCanvas({
 console.log('Created canvas:', newCanvas.id);
 ```
 
+## One Widget to a Canvas
+
+A canvas holds one widget at a time. A new canvas is empty. Its widget is made with [`POST /widgets`](/docs/api/widgets#create-a-widget), naming the canvas in `canvasId`; a widget made without a canvas gets a canvas of its own. Naming a canvas that already has a widget is refused with `409` and the code `CANVAS_ALREADY_HAS_WIDGET`, and nothing is created (see [Where a Widget Can Go](/docs/api/widgets#where-a-widget-can-go)). `primaryWidgetId` on the canvas is the widget it holds, or `null` while it has none.
+
 ## Update Canvas
 
 Update an existing canvas:
@@ -108,7 +112,7 @@ const updated = await canvases.updateCanvas({
 
 ## Delete Canvas
 
-Delete a canvas:
+Delete a canvas. Its widget is deleted with it:
 
 ```typescript
 await canvases.deleteCanvas({
@@ -118,19 +122,19 @@ await canvases.deleteCanvas({
 
 ## Canvas Structure
 
-A canvas object contains:
+A canvas in an answer carries these fields:
 
-```typescript
-interface Canvas {
-  id: string;                    // Unique identifier
-  persistenceKey: string;        // Your reference key
-  canvasContent?: object;        // Canvas state (JSON)
-  primaryWidgetId?: string | null; // The widget this canvas is mainly for
-  creatorId?: string;            // Who made it
-  createdAt: Date;               // Sent as an ISO timestamp
-  updatedAt: Date;               // Sent as an ISO timestamp
-}
-```
+| Field | Type | What it holds |
+|-------|------|---------------|
+| `id` | string | The canvas's identifier |
+| `persistenceKey` | string | Your reference key (see [Persistence Keys](#persistence-keys)) |
+| `canvasContent` | object | The canvas state, JSON of your choosing (see [Canvas Content](#canvas-content)) |
+| `primaryWidgetId` | string or `null` | The widget on this canvas (a canvas holds one), or `null` while it has none |
+| `managedUserId` | string or `null` | The managed user the canvas was made for (partners only), or `null` when it is your own |
+| `createdAt` | string | When the canvas was created (an ISO timestamp) |
+| `updatedAt` | string | When the canvas was last changed (an ISO timestamp) |
+
+An answer can carry other fields. They are for Widgetic's own apps and can change without notice, so read only the ones above.
 
 ## Canvas Content
 
@@ -188,7 +192,7 @@ The list cannot be filtered by persistence key, so keep the `id` that creation r
 
 <CardGroup cols={2}>
   <Card title="Widgets" icon="cube" href="/docs/api/widgets">
-    Build widgets from canvases
+    Make the widget of a canvas
   </Card>
   <Card title="Compositions" icon="layer-group" href="/docs/api/compositions">
     Set a widget up for one place and embed it

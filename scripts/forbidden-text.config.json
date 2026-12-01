@@ -28,6 +28,34 @@
       "flags": "i",
       "problem": "Wording about a kind of key that belonged to one person, from before workspace keys. Those keys were never live, so a reader has nothing to do with them and the mention only confuses.",
       "fix": "Do not mention them. Say workspace key or partner key, as API keys explains."
+    },
+    {
+      "id": "organisation-key-as-partner",
+      "pattern": "(?:organi[sz]ation|workspace) key[^.\\n|]{0,40} made in (?:a|your) partner(?:'s)?(?: home)? workspace|made in (?:a|your) partner(?:'s)?(?: home)? workspace[^.\\n|]{0,12}wdg_or[g]_|wdg_or[g]_[^\\n|]{0,80}(?:acts?|work)s? as (?:the |your )?partner",
+      "flags": "i",
+      "problem": "A key of the ordinary kind (wdg_org_) spoken of as one that acts as a partner. It does not: a partner has one kind of key, wgt_prt_, which the owner makes in the partner's home workspace under Settings, API keys, and the workspace decides the kind. Widgetic never makes or sends a key for a partner.",
+      "fix": "Say partner key (it starts with wgt_prt_), made in your partner's home workspace. Say organisation key only for the key of any other workspace, which acts as a customer."
+    },
+    {
+      "id": "personal-workspace",
+      "pattern": "personal (?:w[o]rkspace|pr[o]ject)|person's own (?:w[o]rkspace|sp[a]ce)",
+      "flags": "i",
+      "problem": "A workspace or a project that belongs to one person, spoken of as if it existed. It does not: everything lives in a workspace, and a request for one of one person is refused with 400.",
+      "fix": "Do not mention it. Say workspace: the one a key was made for (for a partner key, your partner workspace), or the one a person is working in on widgetic.com."
+    },
+    {
+      "id": "older-rate-limit-headers",
+      "pattern": "X-RateLimi[t]",
+      "flags": "i",
+      "problem": "The name of the older rate limit headers. The API does not send them: every response that is counted carries the RateLimit-* headers, which say the same, so a reader has nothing to do with the older ones and the mention only confuses.",
+      "fix": "Name the RateLimit-* headers (RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset), as Rate limits explains. Do not say that other headers exist."
+    },
+    {
+      "id": "fields-of-widgetic-own-apps",
+      "pattern": "\\b(?:js[P]ath|rep[o]Id|lastCommit[S]ha|share[I]d|thumbnail[S]vg|streamTai[l]|thinkingTai[l]|codeChange[s]|activeOperatio[n]|database[I]d|creator[I]d)\\b",
+      "flags": "i",
+      "problem": "The name of a field that only Widgetic's own apps read: where a widget's code is kept, who made a thing, the build the editor follows, what a code generation tells its editor. Nothing a developer sends uses it, and the pages show a developer only what they read or control.",
+      "fix": "Do not list it. A structure table names the fields a developer works with and says that an answer can carry others. The gateway marks these fields x-internal, so the next public description leaves them out too."
     }
   ],
   "allowed": [
@@ -45,6 +73,66 @@
       "rule": "retired-key-wording",
       "file": "scripts/openapi-overlay.config.json",
       "reason": "textFixes quotes the sentences of the gateway's description that the API reference rewords, and a fix has to quote the words it replaces. Each fix is removed once the gateway release no longer writes them (the build says so), and this allowance with the last one."
+    },
+    {
+      "rule": "personal-workspace",
+      "file": "openapi/widgetic-api-public.json",
+      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway still writes about a workspace of one person, and a project of one person, in a few texts. The API reference shows those texts reworded through textSweeps and textFixes of scripts/openapi-overlay.config.json. When the gateway release has the corrected text and the file is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "personal-workspace",
+      "file": "scripts/openapi-overlay.config.json",
+      "reason": "textFixes quotes the sentences of the gateway's description that the API reference rewords, and a fix has to quote the words it replaces. Each fix is removed once the gateway release no longer writes them (the build says so), and this allowance with the last one."
+    },
+    {
+      "rule": "personal-workspace",
+      "file": "docs/cli/commands/api-workflows.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), which is written from the gateway release the CLI was generated from, and that release still has a sentence about a workspace of one person in the text of the workspace option. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "personal-workspace",
+      "file": "docs/cli/commands/api-widgets.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), which is written from the gateway release the CLI was generated from, and that release still has the --workspace-type option, whose text speaks of a workspace of one person. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-entitlements.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-invoices.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-managed-users.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-partners.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "openapi/widgetic-api-public.json",
+      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway still lists these fields in the schemas of a widget, a composition and a canvas, and in the metadata of an operation. The API reference shows it without them through the removals and the text fix of scripts/openapi-overlay.config.json. When the gateway release has them marked x-internal and the file is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "scripts/openapi-overlay.config.json",
+      "reason": "The removals name the fields of the gateway's description that the reference leaves out, and the text fix quotes the sentence it shortens. Each is removed once the gateway release no longer writes the field (the build says so), and this allowance with the last one."
+    },
+    {
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "openapi/overlays/widgetic.overlay.json",
+      "reason": "This file is written by npm run build-openapi-overlay from the config above, and the actions of a removal name the field they remove. It follows the config."
+    },
+    {
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "scripts/__tests__/openApiOverlay.test.js",
+      "reason": "The test that holds these fields out of the reference has to name them."
     }
   ],
   "skip": {

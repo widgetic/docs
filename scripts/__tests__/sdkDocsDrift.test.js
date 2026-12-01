@@ -13,15 +13,18 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { INPUT_PATHS, SNIPPET_PATHS, buildSnippets, readInputs, writeSnippets } = require('../lib/sdkDocs/build');
+const { INPUT_PATHS, SNIPPET_PATHS, buildRegistryVariables, buildSnippets, readInputs, writeSnippets } = require('../lib/sdkDocs/build');
+const { writeSiteVariables } = require('../lib/docsVariablesFiles');
 const { findSdkDocsDrift, findSnippetImports, readGatewayPackageNames } = require('../lib/sdkDocs/drift');
 const { collectPageTypeScriptSnippets, findCodeFences } = require('../lib/sdkDocs/pageSnippets');
 const { CONFIG, REGISTRY, makeScratchRepository } = require('./fixtures/sdkDocsFixtures');
 
-/** A scratch repository whose snippets are written and imported by a page, so nothing is wrong with it yet. */
+/** A scratch repository whose snippets and version variables are written and whose snippets are imported by a page, so nothing is wrong with it yet. */
 function makeCurrentRepository() {
   const docsRoot = makeScratchRepository();
-  writeSnippets(buildSnippets(readInputs(docsRoot)), docsRoot);
+  const inputs = readInputs(docsRoot);
+  writeSnippets(buildSnippets(inputs), docsRoot);
+  writeSiteVariables(buildRegistryVariables(inputs), docsRoot);
   const imports = Object.values(SNIPPET_PATHS).map((snippetPath, index) => `import Snippet${index} from '/${snippetPath}';`);
   fs.mkdirSync(path.join(docsRoot, 'docs/sdks'), { recursive: true });
   fs.writeFileSync(path.join(docsRoot, 'docs/sdks/overview.mdx'), `---\ntitle: SDKs\n---\n\n${imports.join('\n')}\n\nText.\n`);
@@ -200,8 +203,67 @@ test('an input that changed without the snippets being written again is found', 
     registry.sdks.python.latest = '1.12.0';
     fs.writeFileSync(registryPath, JSON.stringify(registry));
     const { problems } = await findSdkDocsDrift({ docsRoot });
-    // Only the version table shows the version of the Python package
-    assert.deepEqual(problems.map((problem) => problem.split(' is not what')[0]), ['snippets/sdk-versions.mdx']);
+    // Only the version table shows the version of the Python package, and docs.json has it as a variable
+    assert.deepEqual(problems, [
+      'snippets/sdk-versions.mdx is not what scripts/sdk-docs.config.json, openapi/sdk-registry.json, openapi/widgetic-api-public.json, openapi/overlays/code-samples.overlay.json, openapi/sdk-signatures.json, scripts/openapi-overlay.config.json produce: run npm run sync-sdk-docs -- --offline.',
+      'docs.json says pythonSdkVersion is 1.11.151, and the registry snapshot (openapi/sdk-registry.json) says 1.12.0: run npm run sync-sdk-docs -- --offline.',
+    ]);
+  }));
+
+// --- The version variables of docs.json ---------------------------------------------------------------------------------------
+
+/** docs.json of a scratch repository, with `change` applied to its variables (a name set to `undefined` is taken out). */
+function changeVariables(docsRoot, change) {
+  const docsPath = path.join(docsRoot, 'docs.json');
+  const docs = JSON.parse(fs.readFileSync(docsPath, 'utf8'));
+  change(docs.variables);
+  fs.writeFileSync(docsPath, `${JSON.stringify(docs, null, 2)}\n`);
+}
+
+test('the version variables of docs.json are the releases of the snapshot, one for each SDK and each tool package', () =>
+  withRepository(makeCurrentRepository, async (docsRoot) => {
+    const docs = JSON.parse(fs.readFileSync(path.join(docsRoot, 'docs.json'), 'utf8'));
+    assert.deepEqual(
+      Object.keys(docs.variables),
+      ['bashSdkVersion', 'cliVersion', 'csharpSdkVersion', 'goSdkVersion', 'javaSdkVersion', 'phpSdkVersion', 'pythonSdkVersion', 'rubySdkVersion', 'typescriptSdkVersion'],
+      'one for each SDK and the tool package, in order, so the file does not change between runs',
+    );
+    assert.equal(docs.variables.typescriptSdkVersion, '3.0.0');
+    assert.equal(docs.variables.cliVersion, '0.1.16');
+    assert.deepEqual((await findSdkDocsDrift({ docsRoot })).problems, []);
+  }));
+
+test('a version variable that was edited by hand, or never written, names the variable, both numbers and the command that fixes it', () =>
+  withRepository(makeCurrentRepository, async (docsRoot) => {
+    changeVariables(docsRoot, (variables) => {
+      variables.cliVersion = '0.1.15';
+      delete variables.goSdkVersion;
+    });
+    const { problems } = await findSdkDocsDrift({ docsRoot });
+    assert.deepEqual(problems, [
+      'docs.json says cliVersion is 0.1.15, and the registry snapshot (openapi/sdk-registry.json) says 0.1.16: run npm run sync-sdk-docs -- --offline.',
+      'docs.json has no variable goSdkVersion, and the registry snapshot (openapi/sdk-registry.json) says 1.11.151: run npm run sync-sdk-docs -- --offline.',
+    ]);
+  }));
+
+test('a version variable of an SDK that is not in the config any more is left over, and a variable somebody wrote for another reason is left alone', () =>
+  withRepository(makeCurrentRepository, async (docsRoot) => {
+    changeVariables(docsRoot, (variables) => {
+      variables.swiftSdkVersion = '1.0.0';
+      variables.supportHours = '9 to 5';
+    });
+    const { problems } = await findSdkDocsDrift({ docsRoot });
+    assert.equal(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0], /^docs\.json has the variable swiftSdkVersion, and the registry snapshot \(openapi\/sdk-registry\.json\) has nothing for it \(any more\)/);
+  }));
+
+test('a docs.json that cannot be read is a problem with its own words, not a crash', () =>
+  withRepository(makeCurrentRepository, async (docsRoot) => {
+    fs.writeFileSync(path.join(docsRoot, 'docs.json'), '{ "variables": { "cliVersion": 16 } }');
+    const { problems } = await findSdkDocsDrift({ docsRoot });
+    assert.deepEqual(problems, ['docs.json: the variable cliVersion must be text ("159", not 159): Mintlify only takes strings.']);
+    fs.rmSync(path.join(docsRoot, 'docs.json'));
+    assert.match((await findSdkDocsDrift({ docsRoot })).problems.join('\n'), /Could not read docs\.json/);
   }));
 
 // --- The gateway's names ----------------------------------------------------------------------------------------------------
@@ -278,15 +340,17 @@ function useNpmForEverySdk(docsRoot) {
   const configPath = path.join(docsRoot, INPUT_PATHS.config);
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
   config.sdks = config.sdks.map((sdk) => ({ ...sdk, registry: 'npm' }));
-  config.toolPackages = [{ packageName: '@widgetic/cli' }];
+  config.toolPackages = [{ packageName: '@widgetic/cli', variableName: 'cliVersion' }];
   fs.writeFileSync(configPath, JSON.stringify(config));
 
   // What the docs show is what that fake npm answered for the version the registry file has: 1.11.151 (3.0.0 for TypeScript)
   const registry = JSON.parse(JSON.stringify(REGISTRY));
-  for (const sdk of config.sdks) registry.sdks[sdk.id] = { packageName: sdk.packageName, registry: 'npm', latest: sdk.id === 'typescript' ? '3.0.0' : '1.11.151', tags: { latest: sdk.id === 'typescript' ? '3.0.0' : '1.11.151' }, declaredRequirement: null };
+  for (const sdk of config.sdks) registry.sdks[sdk.id] = { packageName: sdk.packageName, registry: 'npm', latest: sdk.id === 'typescript' ? '3.0.0' : '1.11.151', declaredRequirement: null };
   registry.toolPackages = { '@widgetic/cli': { latest: '0.1.16', declaredRequirement: null } };
   fs.writeFileSync(path.join(docsRoot, INPUT_PATHS.registry), JSON.stringify(registry));
-  writeSnippets(buildSnippets(readInputs(docsRoot)), docsRoot);
+  const inputs = readInputs(docsRoot);
+  writeSnippets(buildSnippets(inputs), docsRoot);
+  writeSiteVariables(buildRegistryVariables(inputs), docsRoot);
 }
 
 const SHOWN_VERSIONS = (id) => (id === 'typescript' ? '3.0.0' : id === 'cli' ? '0.1.16' : '1.11.151');

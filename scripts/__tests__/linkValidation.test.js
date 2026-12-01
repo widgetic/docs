@@ -171,3 +171,73 @@ test('validateLinks follows an anchor written with an encoded character', (t) =>
 
   assert.deepEqual(validateLinks({ docsRoot }).errors, []);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// What the site publishes: files that .mintignore leaves out, and pages that have no file
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+test('validateLinks says a link to a file that .mintignore leaves out is broken, and why', (t) => {
+  const docsRoot = makeDocsFolder(t, {
+    '.mintignore': '# What the site leaves out\nscripts/\n\ndocs/cli/commands/\n',
+    'docs/cli/find-a-command.mdx': '[the old page](/docs/cli/commands/api-widgets) [its anchor](/docs/cli/commands/index#global-flags) [this page](/docs/cli/find-a-command)\n',
+    'docs/cli/commands/index.mdx': '## Global flags\n[a sibling](/docs/cli/commands/api-widgets)\n',
+    'docs/cli/commands/api-widgets.mdx': '# widgetic api widgets\n',
+  });
+
+  const { errors, fileCount } = validateLinks({ docsRoot });
+
+  // The generated pages are not read: the page is the one file of the site, and its two links to the left-out files are the errors.
+  assert.equal(fileCount, 1);
+  assert.deepEqual(errors, [
+    {
+      file: 'docs/cli/find-a-command.mdx',
+      link: '/docs/cli/commands/api-widgets',
+      message: 'Link target docs/cli/commands/api-widgets.mdx is left out of the site by .mintignore: no address opens it',
+    },
+    {
+      file: 'docs/cli/find-a-command.mdx',
+      link: '/docs/cli/commands/index#global-flags',
+      message: 'Link target docs/cli/commands/index.mdx is left out of the site by .mintignore: no address opens it',
+    },
+  ]);
+});
+
+test('without a .mintignore nothing is left out', (t) => {
+  const docsRoot = makeDocsFolder(t, {
+    'docs/a.mdx': '[b](/docs/b)\n',
+    'docs/b.mdx': '# B\n',
+  });
+  assert.deepEqual(validateLinks({ docsRoot }).errors, []);
+});
+
+test('resolveInternalLink does not return a file that the entries it is given leave out', (t) => {
+  const docsRoot = makeDocsFolder(t, { 'docs/cli/commands/index.mdx': '# Commands', 'docs/cli/find-a-command.mdx': '# Find' });
+  const found = resolveInternalLink({ pagePath: '/docs/cli/commands/index', fromFile: 'docs/a.mdx', docsRoot });
+  assert.equal(found, path.join(docsRoot, 'docs/cli/commands/index.mdx'));
+  assert.equal(resolveInternalLink({ pagePath: '/docs/cli/commands/index', fromFile: 'docs/a.mdx', docsRoot, ignoredEntries: ['docs/cli/commands/'] }), null);
+  assert.equal(
+    resolveInternalLink({ pagePath: '/docs/cli/find-a-command', fromFile: 'docs/a.mdx', docsRoot, ignoredEntries: ['docs/cli/commands/'] }),
+    path.join(docsRoot, 'docs/cli/find-a-command.mdx'),
+  );
+});
+
+test('validateLinks accepts the address of an endpoint page Mintlify generates, and reports one it does not', (t) => {
+  const docsRoot = makeDocsFolder(t, {
+    'docs/a.mdx': [
+      '[a page that exists](/api-reference/widgets/get-widgets)',
+      '[with an anchor](/api-reference/widgets/get-widgets#response)',
+      '[with a slash](/api-reference/widgets/get-widgets/)',
+      '[a typo](/api-reference/widgets/get-widget)',
+      '[another group](/api-reference/canvases/get-widgets)',
+    ].join('\n'),
+  });
+  const endpointPages = [{ slug: 'api-reference/widgets/get-widgets' }];
+
+  const { errors } = validateLinks({ docsRoot, endpointPages });
+
+  assert.deepEqual(
+    errors.map((error) => error.link),
+    ['/api-reference/widgets/get-widget', '/api-reference/canvases/get-widgets'],
+  );
+  assert.ok(errors.every((error) => error.message === 'Link target not found'));
+});

@@ -283,6 +283,41 @@ test('without a .mintignore every description in the folder is served', () => {
   assert.equal(checkDocUrl(found, siteWithoutIgnoreFile).status, 'ok');
 });
 
+test('a page file that `.mintignore` leaves out is not a page: its address is missing, unless a redirect leads it to one', () => {
+  const files = {
+    'docs/cli/find-a-command.mdx': '# Find a command',
+    'docs/cli/commands/index.mdx': '# The command reference the CLI generates',
+    'docs/cli/commands/api-widgets.mdx': '# widgetic api widgets',
+    '.mintignore': '# What the site leaves out\nscripts/\n\ndocs/cli/commands/\n',
+  };
+  const navigation = { groups: [{ group: 'CLI', pages: ['docs/cli/find-a-command'] }] };
+  const withoutRedirect = siteWith({ files, navigation });
+  const withRedirect = siteWith({
+    files,
+    navigation,
+    redirects: [
+      { source: '/docs/cli/commands', destination: '/docs/cli/find-a-command' },
+      { source: '/docs/cli/commands/:slug*', destination: '/docs/cli/find-a-command' },
+    ],
+  });
+  const verdictOf = (site, address) => checkDocUrl(findDocUrlsInText(address)[0], site);
+
+  // The page that is published is ok, with or without a redirect.
+  assert.equal(verdictOf(withoutRedirect, 'https://docs.widgetic.com/docs/cli/find-a-command').status, 'ok');
+  // The files are on the disk, and still no address opens them.
+  assert.deepEqual(verdictOf(withoutRedirect, 'https://docs.widgetic.com/docs/cli/commands/api-widgets'), {
+    status: 'missing-page',
+    message: 'There is no page at /docs/cli/commands/api-widgets.',
+  });
+  assert.equal(verdictOf(withoutRedirect, 'https://docs.widgetic.com/docs/cli/commands').status, 'missing-page');
+  // A redirect gives the old address a page to end on.
+  assert.deepEqual(verdictOf(withRedirect, 'https://docs.widgetic.com/docs/cli/commands/api-widgets'), {
+    status: 'redirected',
+    message: 'Redirects to /docs/cli/find-a-command.',
+  });
+  assert.equal(verdictOf(withRedirect, 'https://docs.widgetic.com/docs/cli/commands').status, 'redirected');
+});
+
 test('the old /api/errors address has no page: the message names the path', () => {
   assert.deepEqual(verdictFor('https://docs.widgetic.com/api/errors#validation-error'), {
     status: 'missing-page',

@@ -76,14 +76,12 @@ test('target frameworks and Java versions are written the way people say them', 
 
 // --- Each registry ----------------------------------------------------------------------------------------------------------
 
-test('npm: the latest tag, the other tags in a fixed order, and the engines of the latest release', () => {
+test('npm: the release the latest tag points at, and the engines of that release; the other tags are not recorded', () => {
   const answer = parseNpmPackument({
     'dist-tags': { next: '2.0.0', latest: '3.0.0', legacy: '1.11.151' },
-    versions: { '3.0.0': { engines: { node: '>=26.12.1' } }, '2.0.0': {} },
+    versions: { '3.0.0': { engines: { node: '>=26.12.1' } }, '2.0.0': { engines: { node: '>=18' } } },
   });
-  assert.equal(answer.latest, '3.0.0');
-  assert.deepEqual(Object.keys(answer.tags), ['latest', 'legacy', 'next']);
-  assert.equal(answer.declaredRequirement, 'Node.js 26.12.1 or later');
+  assert.deepEqual(answer, { latest: '3.0.0', declaredRequirement: 'Node.js 26.12.1 or later' }, 'moving the legacy or next tag must not look like drift');
 });
 
 test('npm: a package that declares no engines declares no requirement', () => {
@@ -94,7 +92,6 @@ test('npm: a package that declares no engines declares no requirement', () => {
 test('PyPI: the version pip installs, and the Python it declares when it declares one', () => {
   assert.deepEqual(parsePypiProject({ info: { version: '1.11.151', requires_python: null }, releases: { '1.11.151': [] } }), {
     latest: '1.11.151',
-    tags: {},
     declaredRequirement: null,
   });
   assert.equal(parsePypiProject({ info: { version: '2.0.0', requires_python: '>=3.8' }, releases: {} }).declaredRequirement, 'Python 3.8 or later');

@@ -28,7 +28,7 @@ This guide covers security best practices when integrating with the Widgetic API
 | Prefix | Security Level | Use Case |
 |--------|----------------|----------|
 | `wdg_org_` | Workspace | Server-side use of a workspace: it acts as the workspace, in that workspace only. This is the key you make in the dashboard |
-| `wgt_prt_` | Partner | White-label integrations: the key of your partner's workspace, made there by its owner. Widgetic never makes or sends one |
+| `wgt_prt_` | Partner | White-label integrations: the key of your partner's home workspace, made in the dashboard by its owner like any other. It acts as your partner. Widgetic never makes or sends one |
 
 ### Making, Rotating and Deleting Keys
 
@@ -37,8 +37,7 @@ You make and manage your keys in the dashboard: open the workspace, then Setting
 - **Only a person signed in on widgetic.com can make a key.** A request made with an API key or an SDK token is refused with `403`, so a leaked key cannot make a second one that outlives its revocation. Switching a key back on needs a person signed in too.
 - The secret is shown once, when the key is made, and cannot be shown again.
 - Choose what the key may do when you make it: Full access, Content, Read only or Custom. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
-
-In your partner's workspace you make one key for each integration, named after it (the checkout server, the support tool), and limit each to what that integration needs. Widgetic does not make a key for you and does not send you one: you sign in with the shared mailbox of your partner and make them there. A partner has one workspace and nobody else joins it, so the keys of that workspace are the only keys your integration holds.
+- **A partner makes its keys the same way.** In your partner's home workspace the key you make is a partner key (`wgt_prt_`): make one for each integration, named after it (the checkout server, the support tool), with only the access that integration needs. Widgetic does not make or send you a key. A partner has one workspace and nobody else joins it, so the keys of that workspace are the only keys your integration holds.
 
 The keys of a workspace can also be read and managed with the API. `{orgId}` is the id of the workspace, which `GET /tokens/validate` returns as `data.workspace.id`.
 
@@ -191,15 +190,15 @@ async function logApiCall(
 
 ## Your Customers' Data
 
-If you keep [managed users](/docs/partners/managed-users) for your customers, Widgetic holds a record for each one. You can read a record and delete it:
+If you are a partner and keep [managed users](/docs/partners/managed-users) for your customers, Widgetic holds a record for each one. Only partners have managed users, and reading or deleting a record takes an active partner API key:
 
 ```bash
 # Read the record of one customer
-curl -sS -H "Authorization: Bearer $WIDGETIC_API_KEY" \
+curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID"
 
 # Delete it
-curl -sS -X DELETE -H "Authorization: Bearer $WIDGETIC_API_KEY" \
+curl -sS -X DELETE -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID"
 ```
 

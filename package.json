@@ -25,6 +25,7 @@
     "check-forbidden-text": "node scripts/check-forbidden-text.js",
     "check-site-links": "node scripts/check-site-links.js",
     "check-doc-urls": "node scripts/check-doc-urls.js",
+    "check-doc-variables": "node scripts/check-doc-variables.js",
     "check-navigation": "node scripts/check-navigation-coverage.js",
     "test": "node --test scripts/__tests__/*.test.js",
     "validate-links": "node scripts/validate-links.js",

@@ -5,6 +5,12 @@
 # They stay out. Nothing a page needs lives in this folder.
 scripts/
 
+# The command reference the CLI generates (`npm run sync-cli-docs` copies it here). It is not a page of the site:
+# every endpoint page of the API reference shows its command in the CLI tab, and `docs/cli/find-a-command.mdx`
+# says how a command maps to an endpoint. The files stay because the scripts read them: the CLI tab, the check
+# of the Quickstart prompt and the numbers of the CLI in docs.json.
+docs/cli/commands/
+
 # Snapshots the scripts read to write the SDK and webhook pages; the site does not use them
 openapi/sdk-registry.json
 openapi/sdk-signatures.json

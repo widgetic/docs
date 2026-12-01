@@ -1,7 +1,7 @@
 ---
 title: SDKs
 sidebarTitle: Overview
-description: The Widgetic libraries for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash, what each one needs, how its version is numbered, and which tool to pick for the job
+description: The Widgetic libraries for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash, what each one needs, and which tool to pick for the job
 ---
 
 import SdkVersions from '/snippets/sdk-versions.mdx';
@@ -19,11 +19,7 @@ Widgetic publishes a library for the API in eight languages. Each one is generat
 
 To install one and make a first call, go to [Get started](/docs/sdks/getting-started).
 
-## How versions work
-
-- **Python, Java, C#, Ruby, PHP and Bash** are generated and published in the same release, and share one version number.
-- **Go** takes its version from the tags of its repository and stays on 1.x, because a Go module changes its import path when it reaches 2.0. Its number does not have to match the others.
-- **TypeScript** is built in the same release as the others, and can also be released on its own, so its number can be ahead of theirs. The table above says which version each library is at.
+## Updating a library
 
 Lock the version your project uses, so an update is something you do and not something that happens: a lock file (`package-lock.json`, `go.sum`, `Gemfile.lock`, `composer.lock`), `==` in a pip requirements file, or an exact `<version>` in Maven. A new release follows the API: it can add calls, and it can change the arguments of one, so read the [changelog](/docs/reference/changelog) before you update.
 
