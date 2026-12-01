@@ -34,7 +34,7 @@ Your API key prefix determines your role and what endpoints you can access. [API
 | Key Prefix | Role | Access Level | Use Case |
 |------------|------|--------------|----------|
 | `wdg_org_` | Workspace | `user` | The key of a workspace, made in the dashboard: it acts as that workspace, in that workspace only |
-| `wgt_prt_` | Partner | `partner` | White-label integrations: the key of your partner's home workspace, made in the dashboard like any other. It acts as your partner |
+| `wgt_prt_` | Partner | `partner` | White-label integrations: the key of your partner's home workspace, made by its owner in the dashboard like any other. It acts as your partner. Widgetic never makes or sends one |
 
 ## Understanding Access Levels
 
@@ -160,7 +160,7 @@ Response:
   <Accordion title="Use Appropriate Key Types">
     - Make one workspace key (`wdg_org_`) for each workspace you work in, and one for each application
     - Limit a key to what its application needs: Read only for a report, Content for a build server
-    - For a partner integration, make the key in your partner's home workspace: it is a partner key (`wgt_prt_`) and acts as your partner. Make one for each integration
+    - For a partner integration, make the key in your partner's home workspace: it is a partner key (`wgt_prt_`) and acts as your partner. Make one for each integration (the checkout server, the support tool), named after it, so that you can switch off or delete one without touching the others
   </Accordion>
   
   <Accordion title="Handle Token Expiration">

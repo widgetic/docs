@@ -3,10 +3,10 @@ title: Managed Users
 description: Keep a record of your platform's customers in Widgetic, and file what they make under them
 ---
 
-A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, and later list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
+A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your partner's workspace. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, and later list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
 
 <Warning>
-  **Only partners can make and work with managed users.** Every call on this page needs an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). Any other key is refused: the `/managed-users` calls answer `403`, and a call that names a managed user (a widget, composition, canvas or upload call that sends `managedUserId` or `managedUserExternalId`, or a call that sends an `X-Managed-User` header) finds none and answers `404` with `MANAGED_USER_NOT_FOUND`. That includes a workspace key made in any workspace but your partner workspace, though it belongs to the same account. A partner key whose account is paused, inactive or in payment arrears is refused with `403` on any call that makes something or starts work (see [Account Status](/docs/partners/account-status)). If you are not a partner, there are no managed users for you to make: see [Partners](/docs/partners/overview).
+  **Only partners can make and work with managed users.** Every call on this page needs an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). Any other key is refused: the `/managed-users` calls answer `403`, and a call that names a managed user (a widget, composition, canvas or upload call that sends `managedUserId` or `managedUserExternalId`, or a call that sends an `X-Managed-User` header) finds none and answers `404` with `MANAGED_USER_NOT_FOUND`. That includes a workspace key made in any workspace but your partner workspace, though it belongs to the same account. A partner key whose account is paused, inactive or in payment arrears is refused with `403` on any call that makes something or starts work (see [Account Status](/docs/partners/account-status)), and so is one whose partnership has ended: during the 60-day wind-down it can read but not make or change anything, and once the partnership is closed it is refused on every call (see [Ending a Partnership](/docs/partners/ending-a-partnership)). If you are not a partner, there are no managed users for you to make: see [Partners](/docs/partners/overview).
 </Warning>
 
 ## Overview
@@ -20,7 +20,7 @@ A managed user is:
 A managed user is not:
 
 - **A login.** It has no password and no API key, and you cannot sign in as a managed user. The one thing that acts for a managed user is an [editor session](/docs/partners/editor-sessions): a short-lived token your server makes, so that the customer's browser can use Widgetic's editors on what is filed under them and nothing else.
-- **An owner.** Compositions, widgets, uploads, workflows, credits, storage and the list of allowed websites belong to your administering account, and an unscoped call with your key can read, change and delete all of them. To restrict a composition or workflow call made with your server key so it reaches only one customer's, send `X-Managed-User-Id` or `X-Managed-User-External-Id` on the request (see [Scoping a Composition Call to One Customer](#scoping-a-composition-call-to-one-customer) and [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer)), or mint an [editor session](/docs/partners/editor-sessions) for the customer's browser.
+- **An owner.** Compositions, widgets, uploads, workflows, credits, storage and the list of allowed websites belong to your partner's workspace, and an unscoped call with your key can read, change and delete all of them. To restrict a composition or workflow call made with your server key so it reaches only one customer's, send `X-Managed-User-Id` or `X-Managed-User-External-Id` on the request (see [Scoping a Composition Call to One Customer](#scoping-a-composition-call-to-one-customer) and [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer)), or mint an [editor session](/docs/partners/editor-sessions) for the customer's browser.
 - **A billing unit.** There are no per-customer credits, storage or invoices. You are invoiced once, for the contract. What a customer's editor sessions spent on the AI can be read per customer, so you can bill them for it yourself (see [What a Managed User Spent](#what-a-managed-user-spent)). See [Credits & Billing](/docs/partners/credits-billing).
 
 The examples on this page are for your server. Keep the key in an environment variable, such as `WIDGETIC_PARTNER_KEY`.
@@ -45,7 +45,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
   "success": true,
   "data": {
     "id": "3f0c9a52-8e0a-4a52-9d52-5d8a1f1b7c10",
-    "managerId": "<your administering account id>",
+    "managerId": "<the id of your partner's owner account>",
     "externalId": "your-platform-user-123",
     "metadata": { "firstName": "John", "lastName": "Doe", "email": "john@example.com", "role": "editor" },
     "isActive": true,
@@ -65,12 +65,44 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
 
 ## Listing Managed Users
 
-`GET /managed-users` returns your managed users, newest first. The query takes `page`, `size` (at most 100) and `sort` (`<field>:<asc|desc>`, default `createdAt:desc`; the fields are `createdAt`, `updatedAt` and `externalId`). The answer has `data`, a list, and `meta` with `page`, `size` and `total`:
+`GET /managed-users` returns your managed users, newest first. The query takes:
+
+| Parameter | What it does |
+|-----------|--------------|
+| `page`, `size` | The page by number, and how many rows it holds (`size` at most 100) |
+| `sort` | A field and a direction, such as `lastActivityAt:desc` (`asc` or `desc`). The default is `createdAt:desc`. The fields are `createdAt`, `updatedAt`, `externalId` and `lastActivityAt`. Any other field is a `400` |
+| `search` | Text that the customer's `externalId`, name or email contains, in upper or lower case. Up to 100 characters are used, and an empty value is no search |
+| `cursor` | The `nextCursor` that the page before answered. With a cursor, `page` is ignored. A cursor is made for one `sort` and one `search`: send the same ones, or the call is a `400` |
+| `include` | `counts` adds what each customer has made to every row of the page: `counts.widgets` (a widget with several versions counts once), `counts.compositions` (a demo does not count) and `counts.workflows` (an archived one does not count) |
+
+The answer has `data`, a list, and `meta` with `page`, `size`, `hasNextPage`, `hasPreviousPage` and `nextCursor` (`null` on the last page), and `total` for a page you read by number. Every row carries `lastActivityAt`: the last time something was filed under that customer (a widget, an embed, a file, a workflow or a canvas). It is written at most once in a few minutes, so read it as "about when", never as the second. Customers that existed before the field did start at the day it was added.
 
 ```bash
 curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/managed-users?page=1&size=20"
 ```
+
+Page by `cursor` when you have many customers and sort them by `lastActivityAt`: the order changes while you read, and a page number would then show one customer twice and another never. The `nextCursor` names a place in the order, so the next page begins exactly after it:
+
+```bash
+# The 25 customers who were active most recently, with what each made
+curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  "https://api.widgetic.com/v1/managed-users?sort=lastActivityAt:desc&size=25&include=counts"
+
+# The next 25, with the nextCursor of the answer above
+curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  "https://api.widgetic.com/v1/managed-users?sort=lastActivityAt:desc&size=25&include=counts&cursor=$NEXT_CURSOR"
+```
+
+### Find the work of one customer
+
+A request for help names a person, not a widget: "user 4821 cannot find their quiz". So Widgetic goes from your own id for the customer to what was made for them:
+
+1. **Find the customer** with your own id: `GET /managed-users?search=4821`. The record has Widgetic's `id`, your `externalId` and `lastActivityAt`.
+2. **List what they made.** The calls of [Filing Content Under a Managed User](#filing-content-under-a-managed-user) take `managedUserId` or `managedUserExternalId` in the query (`GET /compositions`, `GET /widgets`, `GET /uploads`), and so does the list of [workflows](/docs/partners/workflows#from-your-server) of your workspace (one of the two, never both).
+3. **Read whose a row is.** In your partner workspace, the rows of the lists that are not filed by customer say whose they are, with `managedUserId` and `managedUserExternalId` (both `null` for what belongs to no customer in particular): the widgets, canvases and compositions of a project, the workflows, the A/B tests, the translations and the uploads. A list in any other workspace is sent as it always was, and an id that is not one of your customers has no label, so a list never shows another partner's customer. An A/B test and a translation name the customer their first variant, or their original composition, was made for: they have no label of their own.
+
+The [dashboard](/docs/partners/dashboard#end-users) is built on these calls: its **End users** page is the search above, and the page of one end user is the lists of step 2.
 
 ## Getting a Specific User
 
@@ -81,7 +113,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID"
 ```
 
-There is no search by `externalId` in `GET /managed-users`. You do not need one to file or list a customer's work: the calls below accept your own id for the customer (`managedUserExternalId`) and look the managed user up for you.
+To find a customer by your own id, send `search` to `GET /managed-users` (see [Listing Managed Users](#listing-managed-users)). You do not need it to file or list a customer's work: the calls below accept your own id for the customer (`managedUserExternalId`) and look the managed user up for you.
 
 ## Filing Content Under a Managed User
 
@@ -416,7 +448,6 @@ Widgetic stores this object and gives it back. It does not act on it: a `role` h
 - Signing in as, or getting a key for, a managed user. A managed user's browser can use Widgetic's editors with an [editor session](/docs/partners/editor-sessions), and nothing more.
 - Moving a composition, a widget or an upload to another managed user, or taking its label off, after it was created. The same holds for a workflow.
 - A charge for storage per customer. What each customer keeps is counted (see [What a Managed User Keeps](#what-a-managed-user-keeps)), and what you charge for it is yours to decide. The credits an editor session spends are noted for its customer (see [What a Managed User Spent](#what-a-managed-user-spent)); the credits you spend with your own key are not.
-- Searching managed users by `externalId` in `GET /managed-users`. To file or list by your own id, send `managedUserExternalId`.
 - A picker of preset widgets inside Widgetic's editors. Your page draws the picker and your server makes the copy (see [Preset Widgets](#preset-widgets)).
 - Changing entitlements yourself.
 
@@ -427,10 +458,12 @@ Common errors when working with managed users. Branch on `error.code` in the ans
 | Status | Code | Description |
 |--------|------|-------------|
 | 400 | | `externalId` is missing, or the `Idempotency-Key` header is missing, or `isActive` is not `true` or `false` |
+| 400 | | A query of `GET /managed-users` that the list cannot use: a `sort` field that is not one of the four, or a `cursor` that this list did not make or that was made for another `sort` or `search` (see [Listing Managed Users](#listing-managed-users)) |
 | 400 | `MANAGED_USER_REFERENCE_INVALID` | `managedUserId` is not a UUID, a field is not text, `managedUserExternalId` is longer than 255 characters, or a field is spelled the other way |
 | 400 | `MANAGED_USER_REFERENCE_AMBIGUOUS` | The request names the managed user twice, with both `managedUserId` and `managedUserExternalId` |
 | 403 | | The key is not a partner API key (only partners can make and work with managed users), or `managerId` names another account |
 | 403 | `PARTNER_INACTIVE`, `PARTNER_SUSPENDED` or `PARTNER_PAYMENT_ARREARS` | The partner account is not in force, and the call makes something or starts work (see [Account Status](/docs/partners/account-status)) |
+| 403 | `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED` | The partnership has ended: during the wind-down a call that makes or changes something is refused (listing and reading customers still works), and once it is closed every call is (see [Ending a Partnership](/docs/partners/ending-a-partnership)) |
 | 404 | | The managed user does not exist, or belongs to another partner |
 | 404 | `MANAGED_USER_NOT_FOUND` | A composition, widget or upload call names a managed user that is not one of yours (the same answer for one that belongs to another partner, and for any key that is not a partner's, which has none) |
 | 409 | | A managed user with this `externalId` already exists |
