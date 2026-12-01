@@ -14,7 +14,7 @@ const CLI_ROOT = process.env.CLI_ROOT ? path.resolve(process.env.CLI_ROOT) : pat
 /** The folder of the CLI that holds the command reference it generates (`npm run docs` there). */
 const CLI_REFERENCE_DIRECTORY = path.join(CLI_ROOT, 'docs', 'commands');
 
-/** Where this site keeps its copy of that reference. */
+/** Where this site keeps its copy of that reference: data for the scripts, not published (`.mintignore` leaves the folder out). */
 const SITE_REFERENCE_DIRECTORY = path.resolve(__dirname, '../../docs/cli/commands');
 
 module.exports = { CLI_ROOT, CLI_REFERENCE_DIRECTORY, SITE_REFERENCE_DIRECTORY };

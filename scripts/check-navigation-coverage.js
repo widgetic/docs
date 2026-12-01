@@ -11,7 +11,8 @@
  *   - an operation that is listed twice;
  *   - a navigation element that makes Mintlify generate every operation by itself (it would show an unplanned list);
  *   - an MDX page that no group lists, unless `scripts/navigation-coverage.config.json` hides it on purpose, and a listed page with no file.
- * The operations a specification keeps out on purpose (`x-hidden`, `x-excluded`) do not need an entry.
+ * The operations a specification keeps out on purpose (`x-hidden`, `x-excluded`) do not need an entry. Neither do the files
+ * `.mintignore` leaves out of the site (the command reference the CLI generates): they are not pages.
  *
  * Usage:
  *   npm run check-navigation
@@ -29,6 +30,7 @@ const {
   listSpecOperations,
   suggestGroupForOperation,
 } = require('./lib/navigationCoverage');
+const { readMintIgnoreEntries } = require('./lib/mintIgnore');
 
 const DOCS_ROOT = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join(__dirname, 'navigation-coverage.config.json');
@@ -122,7 +124,7 @@ function main() {
 
   // 2. The pages: the MDX files against the groups of the navigation.
   const navigationPages = [...new Set(navigationEntries.pages.map((entry) => entry.page))];
-  const pageFiles = listPageFiles(DOCS_ROOT);
+  const pageFiles = listPageFiles(DOCS_ROOT, readMintIgnoreEntries(DOCS_ROOT));
   const { pagesWithoutFile, pagesOutsideNavigation } = comparePagesWithFiles({
     navigationPages,
     pageFiles,

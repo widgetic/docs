@@ -114,7 +114,7 @@ jobs:
           node-version: 22
 
       # Pin the version you tested.
-      - run: npm install -g @widgetic/cli@0.1.17
+      - run: npm install -g @widgetic/cli@{{cliVersion}}
 
       # Fails when the key is refused or a server does not answer.
       - run: widgetic doctor

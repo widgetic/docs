@@ -29,9 +29,9 @@ An API key. Looking at the kit needs the `account:read` scope. **Changing it nee
 
 ### Whose Kit a Key Works
 
-- A key made for your account works **your account's kit**. This is the case for a partner's key.
-- A key made for a **team** works the team's kit, and no other: naming another team with it is refused (`403`, `not_a_member`). To change the team's kit, the person the key acts as has to be allowed to manage the team's settings (`403`, `not_allowed_to_edit` otherwise).
-- A key of a person's own account may name one of that person's teams with the `organizationId` query parameter (`GET /brand-kit?organizationId=...`), when the person is an active member of it.
+- A **partner key** works the kit of your partner workspace.
+- A **workspace key** works the kit of its workspace, and no other: naming another workspace with it is refused (`403`, `not_a_member`). To change the workspace's kit, the person the key acts as has to be allowed to manage the workspace's settings (`403`, `not_allowed_to_edit` otherwise).
+- A partner key may name another workspace with the `organizationId` query parameter (`GET /brand-kit?organizationId=...`), when the person who administers the partner is an active member of it.
 - A managed user has no kit. See above.
 
 ## Read Your Kit
@@ -45,7 +45,7 @@ curl -sS "https://api.widgetic.com/v1/brand-kit" \
 {
   "success": true,
   "data": {
-    "owner": { "type": "user", "organizationId": null },
+    "owner": { "type": "organization", "organizationId": "3f8a1c52-9b1e-4d7a-8c26-5e0f7a9b1d34" },
     "isDefault": false,
     "canEdit": true,
     "version": 3,
@@ -75,6 +75,7 @@ The answer is always a whole kit, trimmed here. The fields to know:
 
 | Field | What it says |
 |-------|--------------|
+| `owner` | The workspace the kit belongs to: `type` is always `organization`, and `organizationId` is the id of the workspace |
 | `isDefault` | `true` while nothing is saved: `tokens` is then Widgetic's default kit. The first change you save makes it yours |
 | `version` | A number that goes up with every change. Send it back as `expectedVersion` to refuse a change that would overwrite one someone else made in between |
 | `tokens` | What widgets are built with. A part you never saved shows the default value for it, so you always see the whole look |
@@ -242,8 +243,8 @@ The answer is the [usual error body](/api-reference/errors); the `code` tells wh
 |--------|--------|---------------|
 | `400` | `validation_error` | The request is not valid: a color that is not `#rrggbb`, a color value or role used twice, a corner radius over 40, notes over 500 characters, an empty `PATCH`, or a role that names an uploaded font with no file. `details.issues` lists them |
 | `401` | | No key, or a key that is not valid |
-| `403` | `not_allowed_to_edit` | The key may not change this team's kit. Looking at it is still allowed |
-| `403` | `not_a_member` | The person the key acts as is not an active member of the team named in `organizationId`, or the key was made for another team |
+| `403` | `not_allowed_to_edit` | The key may not change this workspace's kit. Looking at it is still allowed |
+| `403` | `not_a_member` | The person the key acts as is not an active member of the workspace named in `organizationId`, or the key was made for another workspace |
 | `403` | `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE` | The call was made for one managed user. A kit belongs to your account, not to a customer |
 | `404` | `asset_not_found` | No font or icon of that `id` in your kit |
 | `409` | `brand_kit_version_conflict` | The kit changed since the `expectedVersion` you sent. Read it again and retry |
@@ -260,4 +261,4 @@ A kit is one thing with several doors:
 
 - The account holder can set it on widgetic.com, under **Settings**, **Brand Kit**, where colors, fonts and icons are shown, and where a Figma design link can be read into a draft.
 - A person who connects an AI assistant to Widgetic can ask it to read or change their own kit: see the `get_brand_kit` and `update_brand_kit` [tools](/docs/agents/tools#brand-kit).
-- Each call above is a command of the [Widgetic CLI](/docs/cli/commands/index) and a method of the SDKs, so a script can set the kit from a deploy.
+- Each call above is a command of the [Widgetic CLI](/docs/cli/getting-started) and a method of the SDKs, so a script can set the kit from a deploy.

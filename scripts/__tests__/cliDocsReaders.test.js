@@ -133,11 +133,11 @@ describe('readGroupFacts', () => {
   const partnersPage = [
     '## `widgetic api partners get-my-partners`',
     '',
-    '- Needs a partner API key (wgt_prt_…), or a key made in a partner workspace (wdg_org_…).',
+    '- Needs a partner API key (wgt_prt_…).',
     '',
     '## `widgetic api partners get-partner`',
     '',
-    '- Needs a partner API key (wgt_prt_…), or a key made in a partner workspace (wdg_org_…).',
+    '- Needs a partner API key (wgt_prt_…).',
     '',
     '## `widgetic api partners list-things`',
     '',

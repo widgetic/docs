@@ -121,28 +121,7 @@
               "docs/cli/configuration",
               "docs/cli/keys-and-workspaces",
               "docs/cli/scripts-and-ci",
-              {
-                "group": "Command reference",
-                "pages": [
-                  "docs/cli/commands/index",
-                  "docs/cli/commands/api-brand-kit",
-                  "docs/cli/commands/api-canvases",
-                  "docs/cli/commands/api-compositions",
-                  "docs/cli/commands/api-credits",
-                  "docs/cli/commands/api-entitlements",
-                  "docs/cli/commands/api-invoices",
-                  "docs/cli/commands/api-managed-users",
-                  "docs/cli/commands/api-operations",
-                  "docs/cli/commands/api-organizations",
-                  "docs/cli/commands/api-partners",
-                  "docs/cli/commands/api-tokens",
-                  "docs/cli/commands/api-uploads",
-                  "docs/cli/commands/api-users",
-                  "docs/cli/commands/api-widgets",
-                  "docs/cli/commands/api-workflows",
-                  "docs/cli/commands/mcp"
-                ]
-              }
+              "docs/cli/find-a-command"
             ]
           },
           {
@@ -614,6 +593,14 @@
     {
       "source": "/docs/reference/webhooks",
       "destination": "/docs/webhooks/overview"
+    },
+    {
+      "source": "/docs/cli/commands",
+      "destination": "/docs/cli/find-a-command"
+    },
+    {
+      "source": "/docs/cli/commands/:slug*",
+      "destination": "/docs/cli/find-a-command"
     }
   ],
   "footer": {
