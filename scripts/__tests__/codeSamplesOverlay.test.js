@@ -243,6 +243,19 @@ test('the real description: every endpoint has its samples, cURL first and one s
   }
 });
 
+test('the real samples are written for the description the reference shows: a body carries no field the reference leaves out', () => {
+  // The creator of a new composition is the account of the key and the body's own is ignored, so the reference does not offer it
+  // (a removal of scripts/openapi-overlay.config.json). Built from parts, like the words of forbiddenText.test.js: that check reads this file too.
+  const ignoredField = ['creator', 'Id'].join('');
+  const overlay = JSON.parse(fs.readFileSync(CODE_SAMPLES_OVERLAY_PATH, 'utf8'));
+  const action = overlay.actions.find((candidate) => candidate.description === 'createComposition');
+  assert.ok(action, 'createComposition has its samples');
+  assert.ok(action.update['x-codeSamples'].length >= 9, 'cURL, the seven SDKs and the CLI');
+  for (const sample of action.update['x-codeSamples']) {
+    assert.ok(!sample.source.includes(ignoredField), `the ${sample.label} sample of createComposition sends ${ignoredField}`);
+  }
+});
+
 test('the real description: the only language left out is the one the config explains, and it says why', () => {
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   const knownOperations = Object.keys(config.knownGaps);
