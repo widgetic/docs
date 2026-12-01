@@ -12,15 +12,15 @@ Instead of asking Widgetic again and again whether something happened, let it te
   <Card title="Partner webhooks" icon="tower-broadcast" href="/docs/webhooks/partner-webhooks">
     For partner accounts. Invoices, credits, the standing of your account, and what your customers make: compositions, widgets, uploads, entries and workflows.
   </Card>
-  <Card title="MCP events (preview)" icon="bolt" href="/docs/webhooks/mcp-events">
+  <Card title="MCP events" icon="bolt" href="/docs/webhooks/mcp-events">
     For any workspace on a plan with API access. Be called when a visitor sends an entry (a vote, an RSVP, a form answer) into one of your published widgets.
   </Card>
 </CardGroup>
 
 ## Which one do you need?
 
-| | Partner webhooks | MCP events (preview) |
-|---|------------------|----------------------|
+| | Partner webhooks | MCP events |
+|---|------------------|------------|
 | Who can use it | A [partner account](/docs/api-keys#what-makes-a-key-a-partner-key) | Any workspace on a plan with API access |
 | How you turn it on | Save a `webhookUrl` in your notification settings, with the API | Call `events/subscribe` on the [MCP server](/docs/agents/overview) |
 | What you are told | [The events of a partner account](/docs/webhooks/events): invoices, credits, standing, storage, and what your customers do | `submission.created`: an entry arrived in one of your widgets |

@@ -97,7 +97,7 @@ Your server deletes with `DELETE /workspaces/{workspaceId}/workflows/{workflowId
 
 ## What belongs to whom
 
-- **A workflow is filed under the customer when it is made.** A workflow made in a session is filed under the session's managed user, at that moment, and for good: there is no field to name another customer, and no way to move it.
+- **A workflow is filed under the customer when it is made.** A workflow made in a session is filed under the session's managed user, at that moment. The session cannot change that, as it has no field to name another customer. You can move it to another customer, or take the label off, from your server with your own key: see [Moving Content to Another Managed User](/docs/partners/managed-users#moving-content-to-another-managed-user).
 - **A customer sees their own workflows only.** Another customer's workflow, one of yours and one that does not exist all answer `404` with the code `RESOURCE_WORKFLOW_NOT_FOUND` and the same words, so the customer cannot tell them apart. A workflow id that is not an id is not a route at all: it answers `403` and `EDITOR_SESSION_ROUTE_NOT_ALLOWED`.
 - **A customer chains their own compositions only.** The compositions the screen offers are the ones filed under that customer (see [Content the editors can open](/docs/partners/editor-sessions#content-the-editors-can-open)). Another customer's composition, one you made without naming a customer and one of another account all read as missing: starting a workflow from one answers `404` with `RESOURCE_COMPOSITION_NOT_FOUND`, and a draft that holds one as a block cannot be published (`422` with `BUSINESS_OPERATION_INVALID`, and the block is named).
 - **A customer is not told who published.** The versions a customer reads carry no name of the person who published them.
@@ -193,7 +193,7 @@ curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/workf
           {
             "id": "4b2f9c1e-6d3a-4f08-9a57-1c2e8b7d5a30",
             "name": "Welcome page",
-            "thumbnailUrl": "https://cdn.widgetic.com/thumbnails/welcome-page.png"
+            "thumbnailUrl": "https://cdn.widgetic.com/widgets/4b2f9c1e-6d3a-4f08-9a57-1c2e8b7d5a30/thumbnail.png?t=1795536526532"
           }
         ],
         "createdAt": "2026-10-28T12:00:00.000Z",
@@ -264,7 +264,7 @@ The list holds only what can be started now, in your order, and shows nothing ab
         "title": "Welcome, then an offer",
         "description": "A welcome page that leads to an offer.",
         "blockCount": 4,
-        "widgets": [{ "name": "Welcome page", "thumbnailUrl": "https://cdn.widgetic.com/thumbnails/welcome-page.png" }]
+        "widgets": [{ "name": "Welcome page", "thumbnailUrl": "https://cdn.widgetic.com/widgets/4b2f9c1e-6d3a-4f08-9a57-1c2e8b7d5a30/thumbnail.png?t=1795536526532" }]
       }
     ]
   }

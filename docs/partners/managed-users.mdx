@@ -3,10 +3,10 @@ title: Managed Users
 description: Keep a record of your platform's customers in Widgetic, and file what they make under them
 ---
 
-A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, and later list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
+A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, [move it to another customer](#moving-content-to-another-managed-user) later, and list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
 
 <Warning>
-  **Only partners can make and work with managed users.** Every call on this page needs an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). Any other key is refused: the `/managed-users` calls answer `403`, and a call that names a managed user (a widget, composition, canvas or upload call that sends `managedUserId` or `managedUserExternalId`, or a call that sends an `X-Managed-User` header) finds none and answers `404` with `MANAGED_USER_NOT_FOUND`. That includes a workspace key made in any workspace but your partner workspace, though it belongs to the same account. A partner key whose account is paused, inactive or in payment arrears is refused with `403` on any call that makes something or starts work (see [Account Status](/docs/partners/account-status)). If you are not a partner, there are no managed users for you to make: see [Partners](/docs/partners/overview).
+  **Only partners can make and work with managed users.** Every call on this page needs an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). Any other key is refused: the `/managed-users` calls answer `403`, and a call that names a managed user (a widget, composition, canvas or upload call that sends `managedUserId` or `managedUserExternalId`, or a call that sends an `X-Managed-User` header) finds none and answers `404` with `MANAGED_USER_NOT_FOUND`. A partner key whose account is paused, inactive or in payment arrears is refused with `403` on any call that makes something or starts work (see [Account Status](/docs/partners/account-status)). If you are not a partner, there are no managed users for you to make: see [Partners](/docs/partners/overview).
 </Warning>
 
 ## Overview
@@ -15,7 +15,7 @@ A managed user is:
 
 - A record with a Widgetic `id` (a UUID), your own `externalId` (unique among your managed users, for example your customer number), a free-form `metadata` object and an `isActive` switch.
 - Visible only to you. A record that belongs to another partner answers `404`, never `403`, so nothing about other partners can be learned.
-- A label you can put on compositions, widgets and uploads, to list them by customer. See [Filing Content Under a Managed User](#filing-content-under-a-managed-user). A customer's editor session, and your key with the customer's header, put the same label on the [workflows](/docs/partners/workflows) they make.
+- A label you can put on compositions, widgets and uploads, to list them by customer, and change or take off later. See [Filing Content Under a Managed User](#filing-content-under-a-managed-user) and [Moving Content to Another Managed User](#moving-content-to-another-managed-user). A customer's editor session, and your key with the customer's header, put the same label on the [workflows](/docs/partners/workflows) they make.
 
 A managed user is not:
 
@@ -72,6 +72,17 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/managed-users?page=1&size=20"
 ```
 
+### Finding a Customer by Your Own Id
+
+To find the managed user you registered with your own id, send it as `externalId`. The list then holds that one managed user, or nothing (`meta.total` is `0`) when none of yours has that id:
+
+```bash
+curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  "https://api.widgetic.com/v1/managed-users?externalId=your-platform-user-123"
+```
+
+The match is exact, with the same letters in the same case, and it only narrows your own list: it never reaches another partner's managed users. Send `externalId` once and not empty. A repeated or an empty value is `400`, and is never read as a list of everyone. It combines with `page`, `size` and `sort`.
+
 ## Getting a Specific User
 
 `GET /managed-users/{id}` returns one record:
@@ -81,7 +92,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID"
 ```
 
-There is no search by `externalId` in `GET /managed-users`. You do not need one to file or list a customer's work: the calls below accept your own id for the customer (`managedUserExternalId`) and look the managed user up for you.
+You do not need to look a customer up before you file or list their work: the calls below accept your own id for the customer (`managedUserExternalId`) and find the managed user for you.
 
 ## Filing Content Under a Managed User
 
@@ -141,7 +152,7 @@ A file filed under a managed user carries `managedUserId`, is found with the `ma
 - The managed user must be one of yours. One that does not exist, and one that belongs to another partner, get the same answer, `404` with the code `MANAGED_USER_NOT_FOUND`, so nothing about other partners can be learned. Nothing is created or listed.
 - A managed user that has been switched off (see [Updating](#updating-managed-users)) cannot be given anything new: `409 MANAGED_USER_INACTIVE`. Its existing items stay and can still be listed.
 - A value that is not a UUID (for `managedUserId`), is not text, or is longer than 255 characters (for `managedUserExternalId`) is refused with `400 MANAGED_USER_REFERENCE_INVALID`. So is a field spelled the other way (`managed_user_id` where the call reads `managedUserId`, or `managedUserId` on `/uploads`): it is refused, never ignored, so an item is never filed under no one, and a list is never unfiltered, without you knowing. Sending both fields is `400 MANAGED_USER_REFERENCE_AMBIGUOUS`.
-- The label is set when the item is created, from your request only, and a `PUT` or `PATCH` does not change it. There is no way yet to move an item to another managed user or to take the label off (see [Not Available Yet](#not-available-yet)).
+- The label is set from your request only. A `PUT` or `PATCH` that updates the item does not change it. To move an item to another managed user, or to take the label off, use the calls in [Moving Content to Another Managed User](#moving-content-to-another-managed-user).
 - A copy of a composition that you duplicate is filed under the same managed user as the original.
 - A workflow is filed under a managed user when a customer's [editor session](/docs/partners/workflows#what-belongs-to-whom) makes it, or when you make it with your key and the customer's header (see [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer)), and in no other way. A workflow you make or copy without the header is your account's own, not the customer's.
 
@@ -175,6 +186,155 @@ The same two headers work on the calls of [Workflows](/docs/partners/workflows#f
 - The id of any other workspace, a team you belong to included, returns `404` `RESOURCE_WORKSPACE_NOT_FOUND`. A word where the id belongs (`me`, say) returns `403` `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`.
 - A customer you switched off keeps its workflows and you can still read and change them, but making or copying one for it returns `409` `MANAGED_USER_INACTIVE`.
 
+## Moving Content to Another Managed User
+
+The label on an item is not fixed. After a composition, a widget, an upload or a workflow was made, you can file it under another managed user, or take the label off so it is your own again. These calls are for your server, with your own partner key.
+
+| | File it under a managed user | Take the label off |
+|---|---|---|
+| A composition | `PUT /compositions/{id}/managed-user` | `DELETE /compositions/{id}/managed-user` |
+| A widget | `PUT /widgets/{id}/managed-user` | `DELETE /widgets/{id}/managed-user` |
+| An upload | `PUT /uploads/{id}/managed-user` | `DELETE /uploads/{id}/managed-user` |
+| A workflow | `PUT /workspaces/{workspaceId}/workflows/{workflowId}/managed-user` | `DELETE` on the same address |
+
+The `PUT` names the managed user as when you [file content](#filing-content-under-a-managed-user): `managedUserId` or `managedUserExternalId`, one of the two. The body is JSON for all four calls, so it is camelCase even for an upload, whose form fields are snake_case. The `DELETE` takes no body.
+
+```bash
+curl -sS -X PUT "https://api.widgetic.com/v1/compositions/$COMPOSITION_ID/managed-user" \
+  -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "managedUserExternalId": "your-platform-user-456" }'
+```
+
+Every call answers the item and the managed user it is filed under now. `managedUserId` is `null` once the label is off:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "a1b2c3d4-0000-4000-8000-000000000001",
+    "managedUserId": "3f0c9a52-8e0a-4a52-9d52-5d8a1f1b7c10"
+  }
+}
+```
+
+```bash
+curl -sS -X DELETE "https://api.widgetic.com/v1/compositions/$COMPOSITION_ID/managed-user" \
+  -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY"
+```
+
+### What Widgetic checks on a move
+
+- **The item must be yours.** Only the account that made a composition, a widget or an upload can move it. One that another account made and one that does not exist get the same `404`, so nothing about other accounts can be learned. A workflow is moved in your partner workspace, and the call names the workspace the same way the other [workflow calls](/docs/partners/workflows#from-your-server) do.
+- **The call is not made for one customer.** Send it with your own key and without `X-Managed-User-Id` or `X-Managed-User-External-Id`. A call made for one customer, whether by an [editor session](/docs/partners/editor-sessions) or by that header, is refused with `403` `MANAGED_USER_SCOPE_MISMATCH`. Only you, with your own key, decide which customer an item belongs to.
+- **The managed user is checked as when you file content.** It must be one of yours (`404` `MANAGED_USER_NOT_FOUND`) and switched on (`409` `MANAGED_USER_INACTIVE`), you name it one way (`400` `MANAGED_USER_REFERENCE_AMBIGUOUS` for both) and in camelCase (`400` `MANAGED_USER_REFERENCE_INVALID`). Taking a label off a switched-off customer's item is allowed.
+- **A `PUT` has to name a managed user.** One that names none is `400` `MANAGED_USER_REFERENCE_REQUIRED`. It is never read as taking the label off, so a misspelled field cannot quietly unfile your work. Use the `DELETE` for that.
+- **Repeating is safe.** Filing an item under the managed user it already has, or taking the label off an item that has none, answers `200` and changes nothing. These calls need no `Idempotency-Key`.
+- **A key you limited needs two scopes.** A key made with only part of the access needs both `partner:write` and `content:write` (see [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do)): the Content preset alone is refused with `403` `API_KEY_SCOPE_MISSING`.
+
+### What moves, and what a move changes
+
+| Item | What moves with it |
+|---|---|
+| A composition | Only the label. Its widget and its content are not touched. |
+| A widget | The widget and the canvas it sits on, which carries the same label. The compositions made from the widget keep the label each one has. |
+| An upload | Only the label. The storage report counts the file for the new customer the next time you ask. |
+| A workflow | Only the label. Its draft, its versions, its state (a live workflow stays live) and its counts stay as they were. The compositions it chains do not move: file them under the new customer too, because a customer's editor can chain only that customer's own compositions. |
+
+From the moment of the move, a call or a list for the new customer reaches the item, and one for the previous customer finds `404`. That covers an [editor session](/docs/partners/editor-sessions), a call with the customer header and a list filtered by `managedUserId` or `managedUserExternalId`. The reports that group by customer ([what each customer keeps](/docs/partners/storage#what-each-customer-keeps) and the analytics by customer) read the label when you ask, so they follow it too.
+
+A move does not change who owns the item, which is still your account. It does not rewrite what was spent either: the credits an editor session took are noted for the customer who spent them (see [What a Managed User Spent](#what-a-managed-user-spent)).
+
+A customer can have up to 50 workflows, archived ones included. A move that would give a customer a 51st is refused with `422` `BUSINESS_OPERATION_INVALID` and `reason: "too_many_workflows"`, and so is taking the label off when your own workflows are at their limit of 500. Archive or delete some, then ask again.
+
+## Thumbnails of Widgets and Compositions
+
+To draw a tile for each of a customer's widgets and compositions, you do not have to make a picture yourself. Every widget has a thumbnail, a picture of what it looks like, and Widgetic makes it for you: a little after the last build of a widget that has none, Widgetic opens the widget in a browser of its own and saves what it shows. A few minutes after the last build, Widgetic also draws a small line drawing of the widget, which stays clear in a small tile. A composition has no thumbnail of its own. It shows the thumbnail of the widget it is built on, so every composition made from one widget shows the same picture and the same drawing.
+
+| You have | Read the thumbnail from |
+|---|---|
+| A widget | `thumbnailUrl` (the picture) and `thumbnailSvg` (the line drawing) on the widget, in the answer of `GET /widgets` or `POST /widgets/batch` |
+| A composition | The same two fields on the widget that the composition's `widgetId` names |
+
+### A customer's widgets
+
+Ask for the widgets with the customer's id, as in [Compositions and widgets](#compositions-and-widgets). Each widget in the answer carries its thumbnail (shortened here):
+
+```bash
+curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  "https://api.widgetic.com/v1/widgets?managedUserExternalId=your-platform-user-123&page=1&size=20"
+```
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+      "name": "Quarterly sales chart",
+      "thumbnailUrl": "https://cdn.widgetic.com/widgets/3fa85f64-5717-4562-b3fc-2c963f66afa6/thumbnail.png?t=1795536526532",
+      "thumbnailSvg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" …>…</svg>"
+    }
+  ]
+}
+```
+
+### A customer's compositions
+
+List the customer's compositions. Each one carries the `widgetId` of its widget:
+
+```bash
+curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  "https://api.widgetic.com/v1/compositions?managedUserExternalId=your-platform-user-123&page=1&size=20"
+```
+
+Then read the widgets they are built on. Send each `widgetId` once, up to 50 in a call, to `POST /widgets/batch`. The widget of a composition does not have to be filed under the customer, so ask for it by id:
+
+```bash
+curl -sS -X POST "https://api.widgetic.com/v1/widgets/batch" \
+  -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "widgetIds": ["3fa85f64-5717-4562-b3fc-2c963f66afa6"] }'
+```
+
+The answer has the widgets in `data.widgets`, each with its `id` and `thumbnailUrl`. Match them to the compositions by `widgetId`:
+
+```typescript
+import { CompositionsApi, WidgetsApi } from '@widgetic/api-sdk-ts';
+
+const compositions = new CompositionsApi(process.env.WIDGETIC_PARTNER_KEY!);
+const widgets = new WidgetsApi(process.env.WIDGETIC_PARTNER_KEY!);
+
+// A tile for each composition of one customer: its name and the thumbnail of its widget
+async function tilesFor(externalId: string) {
+  const { data: list } = await compositions.getAllCompositions({
+    managedUserExternalId: externalId,
+    page: 1,
+    size: 20
+  });
+
+  const widgetIds = [...new Set(list.map((composition) => composition.widgetId))];
+  const { data: batch } = await widgets.getWidgetsBatch({ getWidgetsBatchRequest: { widgetIds } });
+
+  const thumbnailOf: Record<string, string | null> = {};
+  for (const widget of batch.widgets ?? []) {
+    if (widget.id) thumbnailOf[widget.id] = widget.thumbnailUrl ?? null;
+  }
+
+  return list.map((composition) => ({
+    name: composition.name,
+    thumbnailUrl: thumbnailOf[composition.widgetId] ?? null
+  }));
+}
+```
+
+### What to know about a thumbnail
+
+- **It can be `null`.** A widget that was never built has no thumbnail, and one that was just built gets it about a minute later. Draw a tile of your own until `thumbnailUrl` is there, and read the widget again later. A widget made from one of your [presets](#preset-widgets) starts with the preset's thumbnail.
+- **The address is a public image.** Use it as the `src` of an `img`. It changes when the picture is replaced, for example when the widget is published, so read it again rather than keeping it, and keep the widget's id instead.
+- **`thumbnailSvg` is a drawing for small tiles.** It is a small line drawing of the widget, as SVG text on a 32 by 32 canvas, and it has no colour of its own. Widgetic draws it a few minutes after the widget's last build, so it is `null` until then, and a widget need not have one. Where a picture is too small to read, show it as a mask, 32 pixels wide, in the middle of a tile in a colour of your choice, and show `thumbnailUrl` when it is `null`.
+- **Only your own widgets are answered.** In `POST /widgets/batch`, an id that is not one of your widgets comes back in `errors`, like an id that does not exist, and the other widgets still come back. See [Batch Fetch Widgets](/docs/api/widgets#batch-fetch-widgets).
+
 ## Preset Widgets
 
 A preset is a widget of your own that you offer your customers as a ready-made starting point: a rating, a quiz, a poll. You choose which of your widgets are presets and give each one a short key that your code uses. Your server reads the list, your page draws its own picker, and your server makes what the customer picked. A workflow of yours can be offered as a starting point too, as long as every widget it chains is one of these presets: see [Starting points](/docs/partners/workflows#starting-points).
@@ -185,7 +345,7 @@ A preset is a widget of your own that you offer your customers as a ready-made s
 
 ### Register a preset
 
-A preset is one of the widgets your own account owns: one you made in the dashboard or with the widget creator. The widget ids Widgetic gives you for compositions are not yours, so they cannot be presets. Send `PUT /partners/{partnerId}/presets/{key}`:
+A preset is one of the widgets your own account made: a widget you built in the dashboard or with the widget creator, the ones `GET /widgets` lists. A widget id that is not in that list (another account's, or one that does not exist) is refused with `404` `PRESET_WIDGET_NOT_FOUND`. Send `PUT /partners/{partnerId}/presets/{key}`:
 
 ```bash
 curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/presets/rating" \
@@ -226,7 +386,7 @@ Sending the same key again replaces the preset, so the call is safe to repeat an
       "description": "Visitors rate with one to five stars.",
       "position": 1,
       "widgetName": "Rating",
-      "thumbnailUrl": "https://cdn.widgetic.com/thumbnails/rating.png",
+      "thumbnailUrl": "https://cdn.widgetic.com/widgets/4b2f9c1e-6d3a-4f08-9a57-1c2e8b7d5a30/thumbnail.png?t=1795536526532",
       "createdAt": "2026-10-05T12:00:00.000Z",
       "updatedAt": "2026-10-05T12:00:00.000Z"
     }
@@ -398,7 +558,10 @@ Widgetic stores this object and gives it back. It does not act on it: a `role` h
     Use your platform's user ID as the `externalId` for easy correlation:
 
     ```typescript
-    externalId: `myplatform_user_${yourUserId}`
+    // The id of the customer in your own system
+    const yourUserId = 'user-123';
+
+    const externalId = `myplatform_user_${yourUserId}`;
     ```
   </Accordion>
 
@@ -411,15 +574,6 @@ Widgetic stores this object and gives it back. It does not act on it: a `role` h
   </Accordion>
 </AccordionGroup>
 
-## Not Available Yet
-
-- Signing in as, or getting a key for, a managed user. A managed user's browser can use Widgetic's editors with an [editor session](/docs/partners/editor-sessions), and nothing more.
-- Moving a composition, a widget or an upload to another managed user, or taking its label off, after it was created. The same holds for a workflow.
-- A charge for storage per customer. What each customer keeps is counted (see [What a Managed User Keeps](#what-a-managed-user-keeps)), and what you charge for it is yours to decide. The credits an editor session spends are noted for its customer (see [What a Managed User Spent](#what-a-managed-user-spent)); the credits you spend with your own key are not.
-- Searching managed users by `externalId` in `GET /managed-users`. To file or list by your own id, send `managedUserExternalId`.
-- A picker of preset widgets inside Widgetic's editors. Your page draws the picker and your server makes the copy (see [Preset Widgets](#preset-widgets)).
-- Changing entitlements yourself.
-
 ## Error Handling
 
 Common errors when working with managed users. Branch on `error.code` in the answer (see [Errors](/api-reference/errors)):
@@ -429,12 +583,16 @@ Common errors when working with managed users. Branch on `error.code` in the ans
 | 400 | | `externalId` is missing, or the `Idempotency-Key` header is missing, or `isActive` is not `true` or `false` |
 | 400 | `MANAGED_USER_REFERENCE_INVALID` | `managedUserId` is not a UUID, a field is not text, `managedUserExternalId` is longer than 255 characters, or a field is spelled the other way |
 | 400 | `MANAGED_USER_REFERENCE_AMBIGUOUS` | The request names the managed user twice, with both `managedUserId` and `managedUserExternalId` |
+| 400 | `MANAGED_USER_REFERENCE_REQUIRED` | A `PUT` that moves an item names no managed user (use the `DELETE` to take the label off) |
 | 403 | | The key is not a partner API key (only partners can make and work with managed users), or `managerId` names another account |
 | 403 | `PARTNER_INACTIVE`, `PARTNER_SUSPENDED` or `PARTNER_PAYMENT_ARREARS` | The partner account is not in force, and the call makes something or starts work (see [Account Status](/docs/partners/account-status)) |
+| 403 | `MANAGED_USER_SCOPE_MISMATCH` | A call that moves an item, or takes its label off, was made for one customer: with an editor session or the customer header |
 | 404 | | The managed user does not exist, or belongs to another partner |
 | 404 | `MANAGED_USER_NOT_FOUND` | A composition, widget or upload call names a managed user that is not one of yours (the same answer for one that belongs to another partner, and for any key that is not a partner's, which has none) |
+| 404 | `RESOURCE_COMPOSITION_NOT_FOUND`, `RESOURCE_WIDGET_NOT_FOUND`, `UPLOAD_NOT_FOUND` or `RESOURCE_WORKFLOW_NOT_FOUND` | A call that moves an item names one that is not yours, or does not exist |
 | 409 | | A managed user with this `externalId` already exists |
 | 409 | `MANAGED_USER_INACTIVE` | A create call names a managed user that is switched off, or an editor session is asked for one |
+| 422 | `BUSINESS_OPERATION_INVALID` | Moving a workflow would put it over the limit of the managed user, 50, or of your own workflows, 500 (`details.reason` is `too_many_workflows`) |
 
 ## Next Steps
 

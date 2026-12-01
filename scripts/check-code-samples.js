@@ -15,8 +15,9 @@
  *                                                                   npm spec such as `@widgetic/api-sdk-ts@next`
  *
  * The SDK built from the gateway can be ahead of the package on npm. A sample for a call that only the build has fails against the package
- * until the next release; `scripts/code-samples.config.json` lists such an operation under `notPublishedYet`, with the reason, and this
- * check expects it to fail (and fails when it does not: the entry is out of date). A package built from the gateway has to pass all of them.
+ * until the next release, and so does a snippet on a page that reads a field only the build has; `scripts/code-samples.config.json` lists
+ * such an operation (or such a page, by the path of its file) under `notPublishedYet`, with the reason, and this check expects it to fail
+ * (and fails when it does not: the entry is out of date). A package built from the gateway has to pass all of them.
  *
  * The compiler and the SDK are installed in `node_modules/.cache/code-samples-check` (the network is needed the first time).
  */
@@ -62,10 +63,14 @@ function run() {
   const configuration = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   const isBuiltFromGateway = path.isAbsolute(sdkPackage) && fs.existsSync(sdkPackage);
   const notPublishedYet = isBuiltFromGateway ? {} : configuration.notPublishedYet || {};
+  // An entry of `notPublishedYet` names an operation (its sample of the API reference) or a page (the path of its file): the number of
+  // a snippet on a page moves whenever the page is edited, so a snippet belongs to the entry of its page
+  const pageOfSnippet = (sampleName) => (pageOrigins.has(sampleName) ? pageOrigins.get(sampleName).replace(/ line \d+$/, '') : sampleName);
   const { unexpected, expected, stale } = judgeErrorsAgainstPublishedPackage({
     errorsByOperation,
     notPublishedYet,
-    sampleNames: referenceSamples.map((sample) => sample.operationId),
+    sampleNames: [...referenceSamples, ...pageSamples].map((sample) => sample.operationId),
+    excuseKeyOf: pageOfSnippet,
   });
 
   if (unexpected.size > 0) {
@@ -78,16 +83,20 @@ function run() {
     }
   }
   if (stale.length > 0) {
-    console.error(`❌ scripts/code-samples.config.json lists operations as not published yet that are:\n`);
+    console.error(`❌ scripts/code-samples.config.json lists operations or pages as not published yet that are:\n`);
     for (const { operationId, why } of stale) console.error(`  ${operationId} ${why}: remove it from "notPublishedYet".`);
   }
   if (unexpected.size > 0 || stale.length > 0) process.exit(1);
 
+  // Nothing is unexpected here, so every sample with an error is one the configuration excuses
+  const referenceNames = new Set(referenceSamples.map((sample) => sample.operationId));
+  const excusedReferenceCount = [...errorsByOperation.keys()].filter((sampleName) => referenceNames.has(sampleName)).length;
+  const excusedPageCount = errorsByOperation.size - excusedReferenceCount;
   if (expected.length > 0) {
-    console.log(`ℹ️  ${expected.length} sample${expected.length === 1 ? '' : 's'} call${expected.length === 1 ? 's' : ''} something that @widgetic/api-sdk-ts ${sdkVersion} on npm does not have yet, as scripts/code-samples.config.json says: ${expected.join(', ')}.`);
+    console.log(`ℹ️  ${errorsByOperation.size} sample${errorsByOperation.size === 1 ? '' : 's'} (${excusedReferenceCount} of the API reference, ${excusedPageCount} on pages) call${errorsByOperation.size === 1 ? 's' : ''} something that @widgetic/api-sdk-ts ${sdkVersion} on npm does not have yet, as scripts/code-samples.config.json says: ${expected.join(', ')}.`);
     console.log('   Check them against the package built from the gateway: npm run check-code-samples -- --package <the .tgz from `npm pack`>');
   }
-  console.log(`✅ ${referenceSamples.length - expected.length} samples of the API reference and ${pageSamples.length} snippets on pages type-check against @widgetic/api-sdk-ts ${sdkVersion}.`);
+  console.log(`✅ ${referenceSamples.length - excusedReferenceCount} samples of the API reference and ${pageSamples.length - excusedPageCount} snippets on pages type-check against @widgetic/api-sdk-ts ${sdkVersion}.`);
 }
 
 try {

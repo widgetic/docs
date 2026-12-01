@@ -51,8 +51,22 @@
       "fix": "Name the RateLimit-* headers (RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset), as Rate limits explains. Do not say that other headers exist."
     },
     {
+      "id": "mcp-events-status-label",
+      "pattern": "MCP events?[^.\\n]{0,30}\\(?[p]review|[p]review[^.\\n]{0,20}MCP events?",
+      "flags": "i",
+      "problem": "A status label on MCP events. They are offered as they are, and a label that calls them unfinished tells a reader not to rely on them.",
+      "fix": "Write MCP events with nothing beside the name: no label in a title, a card, a table heading, a changelog line or a page tag."
+    },
+    {
+      "id": "removed-design-page",
+      "pattern": "widgetic[.]com/[d]esign(?![\\w/-])|[C]onnect Figma",
+      "flags": "i",
+      "problem": "The Design page of the Widgetic site, where a person connected their Figma account, no longer exists: the page and its button for connecting Figma were removed. A reader who follows this text finds a page that is gone.",
+      "fix": "Do not send anyone to the Design page. Designs, photos and documents are attached in the Widgetic chat, and these pages do not describe how Figma links are read."
+    },
+    {
       "id": "fields-of-widgetic-own-apps",
-      "pattern": "\\b(?:js[P]ath|rep[o]Id|lastCommit[S]ha|share[I]d|thumbnail[S]vg|streamTai[l]|thinkingTai[l]|codeChange[s]|activeOperatio[n]|database[I]d|creator[I]d)\\b",
+      "pattern": "\\b(?:js[P]ath|rep[o]Id|lastCommit[S]ha|share[I]d|streamTai[l]|thinkingTai[l]|codeChange[s]|activeOperatio[n]|database[I]d|creator[I]d)\\b",
       "flags": "i",
       "problem": "The name of a field that only Widgetic's own apps read: where a widget's code is kept, who made a thing, the build the editor follows, what a code generation tells its editor. Nothing a developer sends uses it, and the pages show a developer only what they read or control.",
       "fix": "Do not list it. A structure table names the fields a developer works with and says that an answer can carry others. The gateway marks these fields x-internal, so the next public description leaves them out too."
@@ -63,26 +77,6 @@
       "rule": "widgetic-mailbox",
       "file": "resources/license.mdx",
       "reason": "This page is generated from the license text of every Widgetic package (scripts/package-license/LICENSE in the gateway), word for word, and the text names the address in its last section. Change the license there, apply it to the packages, and the page follows."
-    },
-    {
-      "rule": "retired-key-wording",
-      "file": "openapi/widgetic-api-public.json",
-      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the gateway still writes about keys of one person in the text of POST /users/{id}/keys and of the UserApiKey schema. The API reference shows those texts reworded through textFixes of scripts/openapi-overlay.config.json. When the gateway release has the corrected text and the file is synced, this allowance stops being used and the check asks for it to be removed."
-    },
-    {
-      "rule": "retired-key-wording",
-      "file": "scripts/openapi-overlay.config.json",
-      "reason": "textFixes quotes the sentences of the gateway's description that the API reference rewords, and a fix has to quote the words it replaces. Each fix is removed once the gateway release no longer writes them (the build says so), and this allowance with the last one."
-    },
-    {
-      "rule": "personal-workspace",
-      "file": "openapi/widgetic-api-public.json",
-      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway still writes about a workspace of one person, and a project of one person, in a few texts. The API reference shows those texts reworded through textSweeps and textFixes of scripts/openapi-overlay.config.json. When the gateway release has the corrected text and the file is synced, this allowance stops being used and the check asks for it to be removed."
-    },
-    {
-      "rule": "personal-workspace",
-      "file": "scripts/openapi-overlay.config.json",
-      "reason": "textFixes quotes the sentences of the gateway's description that the API reference rewords, and a fix has to quote the words it replaces. Each fix is removed once the gateway release no longer writes them (the build says so), and this allowance with the last one."
     },
     {
       "rule": "personal-workspace",
@@ -113,21 +107,6 @@
       "rule": "organisation-key-as-partner",
       "file": "docs/cli/commands/api-partners.mdx",
       "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
-    },
-    {
-      "rule": "fields-of-widgetic-own-apps",
-      "file": "openapi/widgetic-api-public.json",
-      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway still lists these fields in the schemas of a widget, a composition and a canvas, and in the metadata of an operation. The API reference shows it without them through the removals and the text fix of scripts/openapi-overlay.config.json. When the gateway release has them marked x-internal and the file is synced, this allowance stops being used and the check asks for it to be removed."
-    },
-    {
-      "rule": "fields-of-widgetic-own-apps",
-      "file": "scripts/openapi-overlay.config.json",
-      "reason": "The removals name the fields of the gateway's description that the reference leaves out, and the text fix quotes the sentence it shortens. Each is removed once the gateway release no longer writes the field (the build says so), and this allowance with the last one."
-    },
-    {
-      "rule": "fields-of-widgetic-own-apps",
-      "file": "openapi/overlays/widgetic.overlay.json",
-      "reason": "This file is written by npm run build-openapi-overlay from the config above, and the actions of a removal name the field they remove. It follows the config."
     },
     {
       "rule": "fields-of-widgetic-own-apps",

@@ -130,7 +130,7 @@ A canvas in an answer carries these fields:
 | `persistenceKey` | string | Your reference key (see [Persistence Keys](#persistence-keys)) |
 | `canvasContent` | object | The canvas state, JSON of your choosing (see [Canvas Content](#canvas-content)) |
 | `primaryWidgetId` | string or `null` | The widget on this canvas (a canvas holds one), or `null` while it has none |
-| `managedUserId` | string or `null` | The managed user the canvas was made for (partners only), or `null` when it is your own |
+| `managedUserId` | string or `null` | The managed user the canvas was made for (partners only), or `null` when it is your own. A canvas follows its widget when you [move the widget](/docs/partners/managed-users#moving-content-to-another-managed-user) to another customer |
 | `createdAt` | string | When the canvas was created (an ISO timestamp) |
 | `updatedAt` | string | When the canvas was last changed (an ISO timestamp) |
 

@@ -435,7 +435,7 @@ test('checkNavigation reports a page the group does not list', () => {
   const config = JSON.parse(NAVIGATION);
   config.navigation.tabs[0].groups[1].pages = AGENT_PAGES.filter((page) => page !== 'docs/agents/connect');
   assert.deepEqual(checkNavigation(JSON.stringify(config), everyPageExists), [
-    'docs.json: the "AI agents (MCP)" group does not list docs/agents/connect.',
+    `docs.json: the "${AGENT_NAVIGATION_GROUP}" group does not list docs/agents/connect.`,
   ]);
 });
 
@@ -444,7 +444,7 @@ test('checkNavigation treats a group with no pages as listing none of them', () 
   delete config.navigation.tabs[0].groups[1].pages;
   assert.deepEqual(
     checkNavigation(JSON.stringify(config), everyPageExists),
-    AGENT_PAGES.map((page) => `docs.json: the "AI agents (MCP)" group does not list ${page}.`),
+    AGENT_PAGES.map((page) => `docs.json: the "${AGENT_NAVIGATION_GROUP}" group does not list ${page}.`),
   );
 });
 
@@ -468,12 +468,12 @@ test('checkNavigation reports a missing or repeated group', () => {
   const none = JSON.parse(NAVIGATION);
   none.navigation.tabs[0].groups = [{ group: 'Getting Started', pages: [] }];
   assert.deepEqual(checkNavigation(JSON.stringify(none), everyPageExists), [
-    'docs.json: expected one navigation group named "AI agents (MCP)", found 0.',
+    `docs.json: expected one navigation group named "${AGENT_NAVIGATION_GROUP}", found 0.`,
   ]);
   const twice = JSON.parse(NAVIGATION);
   twice.navigation.tabs[0].groups.push({ group: AGENT_NAVIGATION_GROUP, pages: [] });
   assert.deepEqual(checkNavigation(JSON.stringify(twice), everyPageExists), [
-    'docs.json: expected one navigation group named "AI agents (MCP)", found 2.',
+    `docs.json: expected one navigation group named "${AGENT_NAVIGATION_GROUP}", found 2.`,
   ]);
 });
 
@@ -486,7 +486,7 @@ test('checkNavigation finds the group in any tab and tolerates tabs without grou
 test('checkNavigation says so when docs.json is not JSON or has no navigation', () => {
   assert.deepEqual(checkNavigation('{not json', everyPageExists), ['docs.json: it is not valid JSON.']);
   assert.deepEqual(checkNavigation('{}', everyPageExists), [
-    'docs.json: expected one navigation group named "AI agents (MCP)", found 0.',
+    `docs.json: expected one navigation group named "${AGENT_NAVIGATION_GROUP}", found 0.`,
   ]);
 });
 

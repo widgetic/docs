@@ -307,10 +307,10 @@
   "mcp": {
     "tag": "MCP events",
     "title": "MCP events",
-    "description": "The calls Widgetic makes to the address you gave to `events/subscribe`. They are in preview.",
+    "description": "The calls Widgetic makes to the address you gave to `events/subscribe`.",
     "submissionCreated": {
       "summary": "Submission created",
-      "notes": "The event says that an entry arrived and in which table, never what it holds: what a visitor typed is untrusted text, and an event may be handed to a model without a person reading it first. Read the entries with the `get_widget_data` tool.\n\nThis event is part of MCP Events, in preview: see [MCP events](/docs/webhooks/mcp-events).",
+      "notes": "The event says that an entry arrived and in which table, never what it holds: what a visitor typed is untrusted text, and an event may be handed to a model without a person reading it first. Read the entries with the `get_widget_data` tool.\n\nThis event is part of MCP events: see [MCP events](/docs/webhooks/mcp-events).",
       "example": {
         "eventId": "evt_7b1d4f0a9c2e4d6f8a3b5c7d9e1f2a4b",
         "name": "submission.created",

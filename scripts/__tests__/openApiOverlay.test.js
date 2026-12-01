@@ -776,9 +776,9 @@ test('the reference the real files make lists none of the fields that only Widge
   assert.deepEqual(problems, []);
 
   // Where a widget's code is kept, who made a thing and the build the editor follows are for Widgetic's own apps: nothing a developer sends
-  // uses them. The gateway marks them `x-internal` so the next description leaves them out; until then these are removals of the config.
+  // uses them. The gateway marks them `x-internal`, so its public description leaves them out.
   const fieldsOfWidgeticsOwnApps = {
-    Widget: ['creatorId', 'shareId', 'jsPath', 'thumbnailSvg', 'repoId', 'databaseId', 'version', 'lastCommitSha', 'projectFolder'],
+    Widget: ['creatorId', 'shareId', 'jsPath', 'repoId', 'databaseId', 'version', 'lastCommitSha', 'projectFolder'],
     Composition: ['creatorId', 'databaseId', 'direct', 'lastEditedBy', 'lastEditedAt'],
     NewComposition: ['creatorId'],
     Canvas: ['creatorId', 'activeOperation'],
@@ -800,7 +800,8 @@ test('the reference the real files make lists none of the fields that only Widge
 
   // The fields a developer reads or controls are still there.
   const fieldsOfDevelopers = {
-    Widget: ['id', 'name', 'description', 'type', 'content', 'isPublic', 'isDraft', 'canvasId', 'hasUnpublishedChanges', 'publishedAt', 'organizationId', 'managedUserId', 'createdAt', 'updatedAt'],
+    // `thumbnailUrl` and `thumbnailSvg` are what a partner draws a tile of a widget (and of its compositions) from
+    Widget: ['id', 'name', 'description', 'type', 'content', 'isPublic', 'isDraft', 'canvasId', 'hasUnpublishedChanges', 'publishedAt', 'organizationId', 'managedUserId', 'thumbnailUrl', 'thumbnailSvg', 'createdAt', 'updatedAt'],
     Composition: ['id', 'widgetId', 'name', 'content', 'contentVersion', 'status', 'embedSettings', 'design', 'projectId', 'managedUserId', 'createdAt', 'updatedAt'],
     NewComposition: ['name', 'widgetId', 'content', 'status', 'embedSettings', 'design', 'databaseSchema', 'projectId', 'managedUserId', 'managedUserExternalId'],
     Canvas: ['id', 'persistenceKey', 'canvasContent', 'primaryWidgetId', 'managedUserId', 'createdAt', 'updatedAt'],
@@ -861,18 +862,12 @@ test('the reference the real files make says, on every call that names a managed
   }
   assert.ok(fields.length >= 17, `only ${fields.length} fields that name a managed user were found`);
 
-  // The released description gives this field no words at all, so there is nothing for a fix to reword: the text of its call says it.
-  // The gateway source describes it now; once the release has it, the field has words, this goes and the field is held to the rule too.
-  const fieldsWithoutWords = fields.filter((field) => field.description === '').map((field) => field.label);
+  // Every field has words of its own, and they say who can use it: a field without any (`managedUserId` of `createCompositionFromWidget`
+  // had none in the release before this one) fails here too, because its description is empty.
   assert.deepEqual(
-    fieldsWithoutWords,
-    ['createCompositionFromWidget: managedUserId (body)'],
-    'a field that was missing its description has one now: take it off this list, the rule below holds it',
-  );
-  assert.deepEqual(
-    fields.filter((field) => field.description !== '' && !field.description.includes('Partners only')).map((field) => field.label),
+    fields.filter((field) => !field.description.includes('Partners only')).map((field) => field.label),
     [],
-    'a field that names a managed user must say "Partners only": add a textFix to scripts/openapi-overlay.config.json',
+    'a field that names a managed user must say "Partners only": add a textFix to scripts/openapi-overlay.config.json, or describe it in the gateway',
   );
 
   // The two headers that make a call for one managed user say which key can send them.

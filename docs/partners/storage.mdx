@@ -175,7 +175,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 }
 ```
 
-A file is counted for a customer when it was filed under them: by naming `managed_user_id` or `managed_user_external_id` when you upload it, or because it came through that customer's editor session, which files everything under them. The row whose `managedUserId` is `null` holds the files that are not filed under anyone: your own, and the ones you uploaded without naming a customer. Deleted files are not counted. To list the files of one customer, use the `managed_user_id` filter of `GET /uploads`. The dashboard shows the same figures next to each customer (see [Partner Dashboard](/docs/partners/dashboard)).
+A file is counted for a customer when it was filed under them: by naming `managed_user_id` or `managed_user_external_id` when you upload it, or because it came through that customer's editor session, which files everything under them. The row whose `managedUserId` is `null` holds the files that are not filed under anyone: your own, and the ones you uploaded without naming a customer. Deleted files are not counted. To list the files of one customer, use the `managed_user_id` filter of `GET /uploads`. To count a file for another customer, [move it](/docs/partners/managed-users#moving-content-to-another-managed-user). The dashboard shows the same figures next to each customer (see [Partner Dashboard](/docs/partners/dashboard)).
 
 The call needs the `partner:read` scope when your key is limited to some scopes (see [Authentication](/docs/authentication#limit-what-a-key-can-do)).
 

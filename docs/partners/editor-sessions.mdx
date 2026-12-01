@@ -178,6 +178,8 @@ A session reaches only content that was **filed under its managed user**:
 - **Files** a session uploads are filed under its managed user and listed back only for it.
 - **Workflows** a session makes are filed under its managed user automatically, and a session can chain only that customer's compositions. A workflow of yours that was made without a customer is not reachable by any session. See [Workflows](/docs/partners/workflows#what-belongs-to-whom).
 
+What a session reaches follows the label. When you [move an item to another customer](/docs/partners/managed-users#moving-content-to-another-managed-user), or take its label off, the sessions of the new customer reach it from then on, and the sessions of the previous customer, and of nobody when the label is off, get `404`.
+
 ## Bind it to your page
 
 Give `allowedOrigin` the origin of the page that mounts the editor. The session is then refused from any other origin, and from a request that carries no `Origin` header, so a token copied out of your page is useless anywhere else. It is stored as `scheme://host[:port]`: `https` (or `http` for `localhost`, `127.0.0.1` and `[::1]`), no path, query or credentials, and no wildcard.

@@ -99,34 +99,44 @@ const MISSING_CALL_ERROR = /^line \d+: TS(?:2339|2551) Property '[^']+' does not
  * call it has and the package has not yet gives a type error that only a release removes. The configuration lists those operations with the
  * reason (`notPublishedYet`), so that the check is green for what is known and red for anything else.
  *
- * - An error in a sample that is not listed is a problem (`unexpected`), and so is an error of another kind in a sample that is listed:
- *   the entry excuses a missing call, not a wrong value.
- * - A listed operation whose sample has no error is a problem (`stale`): the package has the call now, and the entry has to go. So is one
- *   that is no sample of the API reference any more.
- * - A listed operation whose sample fails because the call is missing is `expected`: the reader of the check is told, not stopped.
+ * An entry names an operation of the API reference (its sample is named after it) or a page of the docs (the path of its file, such as
+ * `docs/partners/managed-users.mdx`): a page shows a call or a field that the package on npm lacks, in a snippet whose number on the page
+ * moves whenever the page is edited, so the entry names the page and `excuseKeyOf` says which entry a sample belongs to.
  *
- * @param {{ errorsByOperation: Map<string, string[]>, notPublishedYet: Record<string, string>, sampleNames: string[] }} input
+ * - An error in a sample that is not listed is a problem (`unexpected`), and so is an error of another kind in a sample that is listed:
+ *   the entry excuses a missing call or field, not a wrong value.
+ * - A listed entry whose samples have no error is a problem (`stale`): the package has the call now, and the entry has to go. So is one
+ *   that is no sample of the API reference and no page with a checked snippet any more.
+ * - A listed entry whose sample fails because the call is missing is `expected`: the reader of the check is told, not stopped.
+ *
+ * @param {{ errorsByOperation: Map<string, string[]>, notPublishedYet: Record<string, string>, sampleNames: string[], excuseKeyOf?: (sampleName: string) => string }} input
+ *   `excuseKeyOf` gives the entry of `notPublishedYet` that a sample belongs to: the sample's own name unless the caller says otherwise
  * @returns {{ unexpected: Map<string, string[]>, expected: string[], stale: Array<{ operationId: string, why: string }> }}
+ *   `unexpected` is by sample name; `expected` and `stale` are by entry (`operationId` is the operation or the page path of the entry)
  */
-function judgeErrorsAgainstPublishedPackage({ errorsByOperation, notPublishedYet, sampleNames }) {
+function judgeErrorsAgainstPublishedPackage({ errorsByOperation, notPublishedYet, sampleNames, excuseKeyOf = (sampleName) => sampleName }) {
   const unexpected = new Map();
-  const expected = [];
-  for (const [operationId, messages] of errorsByOperation) {
-    if (!Object.prototype.hasOwnProperty.call(notPublishedYet, operationId)) {
-      unexpected.set(operationId, messages);
+  const expected = new Set();
+  const entriesWithErrors = new Set();
+  for (const [sampleName, messages] of errorsByOperation) {
+    const entry = excuseKeyOf(sampleName);
+    if (!Object.prototype.hasOwnProperty.call(notPublishedYet, entry)) {
+      unexpected.set(sampleName, messages);
       continue;
     }
+    entriesWithErrors.add(entry);
     const otherMessages = messages.filter((message) => !MISSING_CALL_ERROR.test(message));
-    if (otherMessages.length > 0) unexpected.set(operationId, otherMessages);
-    else expected.push(operationId);
+    if (otherMessages.length > 0) unexpected.set(sampleName, otherMessages);
+    else expected.add(entry);
   }
 
+  const sampleEntries = new Set(sampleNames.map(excuseKeyOf));
   const stale = [];
-  for (const operationId of Object.keys(notPublishedYet)) {
-    if (!sampleNames.includes(operationId)) stale.push({ operationId, why: 'has no TypeScript sample in the API reference any more' });
-    else if (!errorsByOperation.has(operationId)) stale.push({ operationId, why: 'type-checks against the published package now' });
+  for (const entry of Object.keys(notPublishedYet)) {
+    if (!sampleEntries.has(entry)) stale.push({ operationId: entry, why: 'has no TypeScript sample in the API reference or on a page any more' });
+    else if (!entriesWithErrors.has(entry)) stale.push({ operationId: entry, why: 'type-checks against the published package now' });
   }
-  return { unexpected, expected, stale };
+  return { unexpected, expected: [...expected], stale };
 }
 
 /**

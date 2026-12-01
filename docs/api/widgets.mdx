@@ -175,7 +175,7 @@ The response has status `201` and carries the new widget in `data` (shortened he
 | `managedUserId` | No | Partners only, with an active partner API key. File the widget under this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. The managed user must be one of yours and switched on |
 | `managedUserExternalId` | No | Partners only. The same, by the `externalId` you registered the managed user with |
 
-Only the fields above are used. Anything else in the body is ignored, with one exception: `managed_user_id` and `managed_user_external_id` are refused with `400 MANAGED_USER_REFERENCE_INVALID`, so that a widget meant for a customer is never created without one. The answer carries `managedUserId`, and an update cannot change it. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes.
+Only the fields above are used. Anything else in the body is ignored, with one exception: `managed_user_id` and `managed_user_external_id` are refused with `400 MANAGED_USER_REFERENCE_INVALID`, so that a widget meant for a customer is never created without one. The answer carries `managedUserId`. An update does not change it: move the widget to another customer, or take the label off, with `PUT` or `DELETE /widgets/{id}/managed-user` (the canvas the widget sits on follows it). See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes, and [Moving Content to Another Managed User](/docs/partners/managed-users#moving-content-to-another-managed-user).
 
 ### Where a Widget Can Go
 
@@ -229,6 +229,8 @@ A widget in an answer carries these fields:
 | `isDraft` | boolean | Whether the widget is a draft |
 | `isPublic` | boolean | Whether the widget is public |
 | `canvasId` | string or `null` | The canvas the widget is on. A canvas holds one widget |
+| `thumbnailUrl` | string or `null` | The widget's thumbnail: a public image address, or `null` until Widgetic has made one (see [Thumbnails](#thumbnails)) |
+| `thumbnailSvg` | string or `null` | A small line drawing of the widget, as SVG, or `null` until Widgetic has drawn one (see [Thumbnails](#thumbnails)) |
 | `hasUnpublishedChanges` | boolean | `true` when the widget was published and has been saved since. A widget that was never published is `false` |
 | `publishedAt` | string or `null` | When the widget was last published (an ISO timestamp), or `null` when it never was |
 | `organizationId` | string or `null` | The workspace the widget belongs to (the API calls a workspace an organization) |
@@ -237,6 +239,14 @@ A widget in an answer carries these fields:
 | `updatedAt` | string | When the widget was last changed (an ISO timestamp) |
 
 An answer can carry other fields. They are for Widgetic's own apps and can change without notice, so read only the ones above.
+
+## Thumbnails
+
+A widget has two thumbnails for the tiles of a list, and Widgetic makes both. A little after the last build of a widget that has none, Widgetic opens the widget in a browser of its own and saves what it shows: that is `thumbnailUrl`, a picture of what the widget looks like. A few minutes after the last build, Widgetic also draws `thumbnailSvg`, a small line drawing of the widget that stays clear in a small tile. Until then each is `null`, and each stays `null` for a widget that was never built.
+
+`thumbnailUrl` is a public image address: use it as the `src` of an `img`. It changes when the picture is replaced, for example when the widget is published, so read the widget again rather than keeping the address. `thumbnailSvg` is the drawing itself, as SVG text on a 32 by 32 canvas, drawn in `currentColor`, so the colour is yours. Show it as a mask, 32 pixels wide, in the middle of a tile. A widget need not have one: when it is `null`, show `thumbnailUrl`.
+
+A composition has no thumbnail of its own. It shows the thumbnail of its widget, which the composition's `widgetId` names, so every composition made from one widget shows the same picture. To draw a tile for each of a customer's widgets and compositions, see [Thumbnails of Widgets and Compositions](/docs/partners/managed-users#thumbnails-of-widgets-and-compositions).
 
 ## Widget Lifecycle
 
