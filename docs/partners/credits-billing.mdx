@@ -238,8 +238,9 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "https://api.widgetic.com/v1/invoices/partner/$WIDGETIC_PARTNER_ID?status=open&limit=10"
 ```
 
-`data` is a list. The fields you need are `number`, `description`, `subtotal`, `taxAmount`, `total` (`amount` is the same figure), `amountDue`, `amountPaid`, `currency`, `status`, `failureReason`, `invoiceDate`, `dueDate`, `paidDate`, `hostedInvoiceUrl` and `pdfUrl`. Money is in dollars, not cents.
+`data` is a list. The fields you need are `number`, `description`, `purpose`, `subtotal`, `taxAmount`, `total` (`amount` is the same figure), `amountDue`, `amountPaid`, `currency`, `status`, `failureReason`, `invoiceDate`, `dueDate`, `paidDate`, `hostedInvoiceUrl` and `pdfUrl`. Money is in dollars, not cents.
 
+- `purpose` says what the invoice is for: `contract` for what you agreed to pay, and `extra_credits` for credits you chose to buy on top of it. Only an unpaid `contract` invoice can put your account in payment arrears: an unpaid invoice for extra credits stops nothing, and its credits are added when it is paid. An invoice that does not say otherwise is a contract invoice.
 - `status` is one of `draft`, `open`, `pending`, `paid`, `failed`, `void`, `uncollectible`, `refunded` or `canceled`. A contract invoice starts as `open`. `open` waits for payment, and `failed` waits for payment after an attempt was refused (`failureReason` says why, and you can pay again from `hostedInvoiceUrl`). `paid` is settled, and a payment received outside Stripe counts. `void` was cancelled and owes nothing, and `uncollectible` was written off.
 - The list follows the invoice by itself. When Widgetic voids an invoice or writes it off in Stripe, or when you pay it, the `status` changes within moments, and nobody updates it by hand.
 - A request for a partner you do not administer answers 403, whether or not that partner exists.
@@ -274,7 +275,9 @@ An earlier version of Widgetic also kept a separate balance on the partner recor
 | 403 | `PARTNER_PAYMENT_ARREARS` | An invoice of your contract is unpaid after its due date. Billing, invoices, buying credits, storage settings, notification settings and API keys stay open to you; most other calls are refused until you pay (see [Account Status](/docs/partners/account-status)) |
 | 403 | `PARTNER_SUSPENDED` | Your account is paused. Billing, invoices and credits stay open to you; most other calls are refused (see [Account Status](/docs/partners/account-status)) |
 | 403 | `PARTNER_INACTIVE` | Your account has not been activated yet |
+| 403 | `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED` | Your partnership has ended. While it winds down, billing, invoices and notifications stay open and most calls that change something are refused; once it is closed only the owner signed in on widgetic.com can read the contract and the invoices (see [Ending a Partnership](/docs/partners/ending-a-partnership)) |
 | 403 | `PARTNER_STORAGE_NOT_SOLD` | Storage is not sold to a partner account: your files go to your own bucket |
+| 422 | `PARTNERSHIP_ENDING` | A last day is set for your partnership, so extra credits can no longer be bought (see [Getting More Credits](#getting-more-credits)) |
 
 ## Best Practices
 

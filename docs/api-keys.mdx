@@ -44,6 +44,7 @@ An organisation key acts as a customer, so the partner endpoints refuse it.
 | What it needs | A paid plan on its workspace | An account in force. A partner pays by the invoices of its contract and has no plan |
 | Request allowance | Counted on its own, by plan | A ceiling of 1,000,000 requests per 15 minutes (see [Rate limits](/docs/reference/rate-limits)) |
 | When the account is stopped | The key is switched off, not deleted, until the workspace has a plan again | Calls that make something or start work are refused. Reading, paying, your storage, your notifications and your keys stay open (see [Account Status](/docs/partners/account-status)) |
+| When the partnership ends | Not applicable | The key keeps reading, and stops writing, from the day after the last day, for 60 days. Then every call is refused. Nothing is deleted, so the key works again if the partnership is reopened (see [Ending a Partnership](/docs/partners/ending-a-partnership)) |
 
 ## What each key can call
 
@@ -122,6 +123,7 @@ Branch on `error.code` (see [Errors](/api-reference/errors)). These are the refu
 - **`403` `API_KEY_SCOPE_MISSING`**: The key was limited when it was made, and this call is outside the limit. Make a new key that includes the scope (`error.details.missingScopes` lists what it needs).
 - **`403` `AUTHZ_PLAN_RESTRICTION` or `WORKSPACE_LOCKED`**: An organisation key's workspace is in its free trial, has no plan, or is overdue. Choose a plan or update billing, and the same key works again (see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan)).
 - **`403` `PARTNER_INACTIVE`, `PARTNER_SUSPENDED` or `PARTNER_PAYMENT_ARREARS`**: A partner key whose account is not in force, on a call that makes something or starts work. See [Account Status](/docs/partners/account-status).
+- **`403` `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED`**: The partnership has ended. During the 60-day wind-down a partner key can read and export but not make or change anything (`PARTNER_WINDING_DOWN`); after it every call is refused (`PARTNER_CLOSED`). See [Ending a Partnership](/docs/partners/ending-a-partnership).
 - **`503` `SERVICE_UNAVAILABLE`**: Widgetic could not check just now whether the key's workspace is a partner's home workspace. Try the same call again in a moment.
 
 ## Make a key

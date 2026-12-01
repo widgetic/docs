@@ -25,7 +25,7 @@ You do not have the partner id before your first call. Run check 4 first, copy t
 | 1 | `GET https://api.widgetic.com/health` | No | The service answers (`status: ok`) |
 | 2 | `GET /tokens/validate` | Yes | Your key is valid; keep `data.userId` for credit calls |
 | 3 | `GET /partners/{partnerId}/contract` then `GET /compositions?size=1` with headers | Yes | Your contract exists; read `ratelimit-*` headers (partner keys: 1,000,000 calls per 15 minutes) |
-| 4 | `GET /partners/mine` | Yes | Standing (`active`, `inactive`, `suspended`, `payment_arrears`) and `platformDomain` |
+| 4 | `GET /partners/mine` | Yes | Standing (`active`, `inactive`, `suspended`, `payment_arrears`, `winding_down` or `closed`), `partnership` (where the partnership is on its way to its end) and `platformDomain` |
 
 Check 3 fails with **404** when Widgetic has not recorded your contract yet, and with **403** when the key is not your partner's (the partner id belongs to another partner).
 

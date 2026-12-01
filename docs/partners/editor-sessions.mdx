@@ -99,7 +99,7 @@ The answer is `201`:
 - **`workspaceId` is your partner workspace.** Your customers have no workspace of their own: everything they make is filed in the workspace of your partner account, and this is its id. It is the same in every session of your account. The [Workflows screen](/docs/partners/workflows#mount-the-screen) takes it as its `workspaceId`, and a call of your own to a workspace address names it (`/v1/workspaces/{workspaceId}/workflows`). It is `null` only for an account that administers no partner.
 - Each call makes a new session. It does not take an `Idempotency-Key`, because a retry cannot be given the token back.
 - A key that is limited to some scopes needs all of `partner:write`, `content:write` and `generate` to make a session, and is refused with `403` `API_KEY_SCOPE_MISSING` without them (see [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do)). A key with full access needs nothing more.
-- A session is made only while your account is in force and your [storage](/docs/partners/storage) works. A paused account is refused with `403` `PARTNER_SUSPENDED`, and an account without a storage destination with `409` `PARTNER_STORAGE_REQUIRED` (see [Every session needs your own storage](#every-session-needs-your-own-storage)).
+- A session is made only while your account is in force and your [storage](/docs/partners/storage) works. A paused account is refused with `403` `PARTNER_SUSPENDED`, one stopped by an unpaid invoice with `PARTNER_PAYMENT_ARREARS`, and a partnership that has ended with `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED` (see [Ending a Partnership](/docs/partners/ending-a-partnership)). An account without a storage destination is refused with `409` `PARTNER_STORAGE_REQUIRED` (see [Every session needs your own storage](#every-session-needs-your-own-storage)).
 
 ### A server endpoint for your page
 
@@ -315,7 +315,7 @@ The browser side of a session answers with these. The editors handle them for yo
 | 401 | `EDITOR_SESSION_REVOKED` | You ended it, or the customer was switched off | Mint a new session if the customer should continue |
 | 401 | `EDITOR_SESSION_USER_UNAVAILABLE` | The managed user no longer exists or is switched off | Do not mint another until the customer is back |
 | 402 | `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | The session has spent the `maxCredits` you gave it | Mint a new session if the customer may spend more |
-| 403 | `PARTNER_SUSPENDED`, `PARTNER_INACTIVE` | Your partner account is paused, or not activated yet. The customer reads only: "This service is not available right now. Please contact the website that sent you here." | Nothing for the customer to do. See [Account Status](/docs/partners/account-status) |
+| 403 | `PARTNER_SUSPENDED`, `PARTNER_INACTIVE`, `PARTNER_PAYMENT_ARREARS`, `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED` | Your partner account is paused, not activated yet or stopped by an unpaid invoice, or your partnership has ended. The customer reads only: "This service is not available right now. Please contact the website that sent you here." | Nothing for the customer to do. See [Account Status](/docs/partners/account-status) and [Ending a Partnership](/docs/partners/ending-a-partnership) |
 | 403 | `EDITOR_SESSIONS_DISABLED_FOR_PARTNER` | Widgetic switched editor sessions off for your account alone. The customer reads: "Editor sessions are not available for this account." | Write to Widgetic |
 | 403 | `EDITOR_SESSION_ORIGIN_NOT_ALLOWED` | The session is bound to another page | Mint it with this page's `allowedOrigin` |
 | 403 | `EDITOR_SESSION_ROUTE_NOT_ALLOWED` | A session cannot make this call | Not a session's job: do it from your server |
@@ -326,7 +326,7 @@ The browser side of a session answers with these. The editors handle them for yo
 
 A workflow id that is not a UUID does not answer `404`: the session is refused with `403` `EDITOR_SESSION_ROUTE_NOT_ALLOWED` instead.
 
-Making a session can also answer: `400` (a surface that does not exist, `expiresInSeconds` or `maxCredits` out of range, or `allowedOrigin` that is not an origin), `403` (the caller is not a partner), `404` `MANAGED_USER_NOT_FOUND`, `409` `MANAGED_USER_INACTIVE` (switched off managed users get no sessions), `409` `PARTNER_STORAGE_REQUIRED` (the `files` surface, and no storage destination of your own), `429` `EDITOR_SESSION_LIMIT_REACHED`, `503` `STORAGE_DESTINATION_UNAVAILABLE` (the storage you set up cannot be used) and `503` `EDITOR_SESSIONS_DISABLED`.
+Making a session can also answer: `400` (a surface that does not exist, `expiresInSeconds` or `maxCredits` out of range, or `allowedOrigin` that is not an origin), `403` (the caller is not a partner, or its account or partnership is not in force, as in the table above), `404` `MANAGED_USER_NOT_FOUND`, `409` `MANAGED_USER_INACTIVE` (switched off managed users get no sessions), `409` `PARTNER_STORAGE_REQUIRED` (the `files` surface, and no storage destination of your own), `429` `EDITOR_SESSION_LIMIT_REACHED`, `503` `STORAGE_DESTINATION_UNAVAILABLE` (the storage you set up cannot be used) and `503` `EDITOR_SESSIONS_DISABLED`.
 
 ## Security checklist
 

@@ -12,6 +12,7 @@ Use this with the test plan of the [integration guide](https://docs.superhuman.c
 - [ ] [Storage](/docs/partners/storage) saved and passing checks (required for activation and uploads).
 - [ ] Billing details and tax details on file (read them in **Billing details** of your [dashboard](/docs/partners/dashboard)); you know your contract credits and billing cycle ([Credits & Billing](/docs/partners/credits-billing)).
 - [ ] A [low-credit warning](/docs/partners/credits-billing#credits-on-your-account) in place: a [notification](/docs/partners/notifications) for `credits.low` that your team reads, and a plan for buying [extra credits](/docs/partners/credits-billing#getting-more-credits) before the credits run out.
+- [ ] Your team knows how the partnership ends: a last day written by Widgetic, then 60 days in which you can read and export but not change, then a close ([Ending a Partnership](/docs/partners/ending-a-partnership)). The `partner.ending` notice reaches the people who need to hear it, by email and, if you use one, your webhook.
 - [ ] (Optional) [Neon visitor database](/docs/partners/visitor-data-database) configured **before** any composition collects entries.
 
 ## Connectivity
@@ -27,7 +28,7 @@ Use this with the test plan of the [integration guide](https://docs.superhuman.c
 - [ ] Your support desk can find a customer's work from the id it knows them by: the **End users** page of your [dashboard](/docs/partners/dashboard#end-users) searches by it, or `GET /managed-users?search=` does ([Managed Users](/docs/partners/managed-users#find-the-work-of-one-customer)).
 - [ ] At least one composition published and shown with embed code on your allowed domain or platform domain.
 - [ ] (Optional) [Editor sessions](/docs/partners/editor-sessions) and UI SDK pieces tested on your origin.
-- [ ] Error handling for `429`, `503`, and partner standing changes documented for your team ([Account Status](/docs/partners/account-status), [Errors](/api-reference/errors)).
+- [ ] Error handling for `429`, `503`, and partner standing changes (a pause, an unpaid invoice, the wind-down and the close of a partnership) documented for your team ([Account Status](/docs/partners/account-status), [Ending a Partnership](/docs/partners/ending-a-partnership), [Errors](/api-reference/errors)).
 
 ## Support
 

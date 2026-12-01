@@ -37,7 +37,7 @@ You are told, and the same facts are always in your dashboard and in the API:
 - **The day the wind-down starts**, and again 30, 7 and 1 days before it ends.
 - **The day the account closes.**
 
-Each notice is sent once, by email whatever your notification settings say (it is about your account), listed in your [dashboard](/docs/partners/dashboard) and, when you have set one up, sent to your [webhook](/docs/webhooks/partner-webhooks) as the event `partner.ending`. The dashboard also shows a banner from the day the last day is set.
+Each notice is sent once, by email whatever your notification settings say (it is about your account), listed in your [dashboard](/docs/partners/dashboard) and, when you have set one up, sent to your [webhook](/docs/webhooks/partner-webhooks) as the event `partner.ending`. If you chose which events your webhook gets, add `partner.ending` to that list (see [Notifications](/docs/partners/notifications#choose-where-they-go)): with no list, it gets every event. The dashboard also shows a banner from the day the last day is set.
 
 ```json
 {
