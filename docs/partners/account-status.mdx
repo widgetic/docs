@@ -1,11 +1,11 @@
 ---
 title: Account Status
-description: How a partner account is activated, what a pause or an unpaid invoice stops, and how it starts again
+description: How a partner account is activated, what a pause, an unpaid invoice or the end of the partnership stops, and how it starts again
 ---
 
-A partner account is in one of four states. Widgetic decides three of them. The fourth, **payment arrears**, follows from an unpaid invoice of your contract: nobody sets it, and it ends when the invoice is paid. This page says what each state means for you and for your customers, so that a stop never comes as a surprise.
+A partner account is in one of six states. Widgetic decides three of them. **Payment arrears** follows from an unpaid invoice of your contract: nobody sets it, and it ends when the invoice is paid. **Winding down** and **closed** follow from the last day of your partnership, which Widgetic writes down: nobody sets them either, and they come one after the other, the day after the last day and then 60 days later (see [Ending a Partnership](/docs/partners/ending-a-partnership)). This page says what each state means for you and for your customers, so that a stop never comes as a surprise.
 
-## The Four States
+## The Six States
 
 | Status | What it means | Your customers |
 |--------|---------------|----------------|
@@ -13,8 +13,10 @@ A partner account is in one of four states. Widgetic decides three of them. The 
 | `active` | In force | Everything works |
 | `suspended` | Paused by hand by Widgetic. The reason is recorded and you can read it | Their editors stop, and your published widgets are not served |
 | `payment_arrears` | An invoice of your contract is unpaid after its due date. It starts the day after the due date (UTC) and ends when the invoice is paid | The same as a pause: their editors stop, and your published widgets are not served |
+| `winding_down` | The last day of the partnership has passed, for 60 days. Nothing can be changed, and you can read and export everything | Their editors do not open, and your published widgets are still served |
+| `closed` | The wind-down is over. Only the owner login can read the contract and the invoices | Their editors do not open, and your published widgets are not served |
 
-Read your own state with `GET /partners/mine`. The answer has `standing` for the account as a whole (`inactive`, `active`, `suspended` or `payment_arrears`, or `not_a_partner` for an account that administers no partner), `overdueSince` and the `partners` you administer. `overdueSince` is the due date of the oldest unpaid invoice of your contract while `standing` is `payment_arrears`, and `null` otherwise. Each partner has its `id`, which the other partner routes ask for, its `status`, its `platformDomain` (the website where you integrate Widgetic, which can always show your widgets, with its subdomains: see [Security](/resources/security#your-platform-is-always-allowed)) and, while it is paused, `suspendedAt` and `suspensionReason`.
+Read your own state with `GET /partners/mine`. The answer has `standing` for the account as a whole (`inactive`, `active`, `suspended`, `payment_arrears`, `winding_down` or `closed`, or `not_a_partner` for an account that administers no partner), `overdueSince` and the `partners` you administer. `overdueSince` is the due date of the oldest unpaid invoice of your contract while `standing` is `payment_arrears`, and `null` otherwise. Each partner has its `id`, which the other partner routes ask for, its `status`, its `platformDomain` (the website where you integrate Widgetic, which can always show your widgets, with its subdomains: see [Security](/resources/security#your-platform-is-always-allowed)) and, while it is paused, `suspendedAt` and `suspensionReason`. Each partner also has `partnership`, which says where it is on its way to its end: its `phase`, the last day (`endsOn`), the last day of the wind-down (`windDownEndsOn`) and the `daysLeft`. See [Ending a Partnership](/docs/partners/ending-a-partnership#hearing-about-it).
 
 ```bash
 curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
@@ -44,7 +46,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 }
 ```
 
-With an unpaid invoice, `standing` is `payment_arrears` and `overdueSince` has the date. The partner itself is not paused, so its `status` stays `active` and there is no `suspensionReason`: nobody wrote a reason, an invoice is the cause.
+With an unpaid invoice, `standing` is `payment_arrears` and `overdueSince` has the date. The partner itself is not paused, so its `status` stays `active` and there is no `suspensionReason`: nobody wrote a reason, an invoice is the cause. A partnership that has a last day stays `active` until that day is over, and its `partnership.phase` is `ending`: the date changes nothing before it.
 
 <Note>
   A pause is a person's decision: a person at Widgetic decides, and writes the reason you read here. Payment arrears is different, because nobody decides it. An invoice of your contract that is still unpaid after its due date stops the account by itself, and paying the invoice ends the stop by itself. Widgetic reminds you before and after the due date (see [When an invoice is not paid](/docs/partners/credits-billing#when-an-invoice-is-not-paid)). An unpaid invoice for extra credits stops nothing.
@@ -97,7 +99,7 @@ And for an unpaid invoice:
 }
 ```
 
-`details.partnerStatus` is `suspended`, `payment_arrears` or `inactive`. `details.reason` is the reason recorded with a pause, and `details.overdueSince` is the due date of the oldest unpaid invoice. Branch on `error.code` (`PARTNER_SUSPENDED`, `PARTNER_PAYMENT_ARREARS` or `PARTNER_INACTIVE`), not on the message.
+`details.partnerStatus` is `suspended`, `payment_arrears`, `inactive`, `winding_down` or `closed`. `details.reason` is the reason recorded with a pause, `details.overdueSince` is the due date of the oldest unpaid invoice, and `details.endsOn` and `details.windDownEndsOn` are the two dates of an ending partnership. Branch on `error.code` (`PARTNER_SUSPENDED`, `PARTNER_PAYMENT_ARREARS`, `PARTNER_INACTIVE`, `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED`), not on the message.
 
 **What stays open to you.** Reading everything, so that you can see what is stopped and why. And what you need to get going again: [billing, invoices, buying credits and your credits](/docs/partners/credits-billing), your contract, your [storage](/docs/partners/storage), your [notifications](/docs/partners/notifications), your API keys (a leaked key can still be revoked) and signing in and out. A generation that is already running can still be stopped, since stopping only saves credits.
 
@@ -108,6 +110,8 @@ And for an unpaid invoice:
 It says nothing about money, because the customer did not cause it and cannot fix it. Your published widgets are not served while the account is not in force: their public address answers `404`.
 
 **What it keeps.** Nothing is deleted. Your customers, compositions, widgets, uploads, credits and invoices stay as they were, and everything comes back when the account is resumed or the invoice is paid.
+
+**The end of a partnership is different.** In the wind-down, what makes or changes something is refused with `PARTNER_WINDING_DOWN` while reading, exporting and your published widgets keep working; once the account is closed everything is refused with `PARTNER_CLOSED`. Neither comes back by paying: the partnership has ended. Both are described, with what you can still do, in [Ending a Partnership](/docs/partners/ending-a-partnership).
 
 ## Getting Going Again
 
@@ -134,15 +138,16 @@ Pay the overdue invoice on its invoice page (`hostedInvoiceUrl`), or from the Bi
 
 ## Hearing About It
 
-Three events tell you about the standing of the account, and all three are emailed whatever your settings say, because they are about money and access:
+Four events tell you about the standing of the account, and all four are emailed whatever your settings say, because they are about money and access:
 
 | Event | When |
 |-------|------|
 | `partner.activated` | Widgetic activated your account |
 | `partner.paused` | Your account was stopped, by a pause or by an unpaid invoice. `data.reason` has the reason: the one Widgetic wrote for a pause, or a sentence that names the overdue invoice |
 | `partner.resumed` | Your account is served again, after a pause or because the overdue invoice was paid |
+| `partner.ending` | Your partnership has a last day: when it is set or changed, 60, 30, 7 and 1 days before it, when the wind-down starts and 30, 7 and 1 days before it ends, and when the account closes. See [Ending a Partnership](/docs/partners/ending-a-partnership#hearing-about-it) |
 
-They are also in the list of your dashboard and, when you have set one up, sent to your [webhook](/docs/webhooks/partner-webhooks). Their `data` is `{ "status": "active" | "suspended" | "payment_arrears", "previousStatus": "active" | "inactive" | "suspended" | "payment_arrears" | null, "reason": string | null }`. For a stop that an unpaid invoice caused, `partner.paused` has `status` set to `payment_arrears`, and `partner.resumed` has `previousStatus` set to `payment_arrears`.
+They are also in the list of your dashboard and, when you have set one up, sent to your [webhook](/docs/webhooks/partner-webhooks). The `data` of the first three is `{ "status": "active" | "suspended" | "payment_arrears", "previousStatus": "active" | "inactive" | "suspended" | "payment_arrears" | null, "reason": string | null }`, and the `data` of `partner.ending` is `{ "phase": "ending" | "winding_down" | "closed", "endsOn": string, "windDownEndsOn": string, "daysLeft": number | null }`. For a stop that an unpaid invoice caused, `partner.paused` has `status` set to `payment_arrears`, and `partner.resumed` has `previousStatus` set to `payment_arrears`.
 
 ## Errors
 
@@ -151,6 +156,8 @@ They are also in the list of your dashboard and, when you have set one up, sent 
 | 403 | `PARTNER_PAYMENT_ARREARS` | An invoice of your contract is unpaid after its due date and the request is not one that stays open | Pay the overdue invoice. `details.overdueSince` says when the oldest one was due |
 | 403 | `PARTNER_SUSPENDED` | The account is paused and the request is not one that stays open | Pay what is due and write to Widgetic. `details.reason` says why it was paused |
 | 403 | `PARTNER_INACTIVE` | The account has not been activated yet | Finish your [storage](/docs/partners/storage) and wait for the activation |
+| 403 | `PARTNER_WINDING_DOWN` | The partnership has ended and is in its wind-down, and the request would make or change something | Read and export your data. `details.windDownEndsOn` is the last day |
+| 403 | `PARTNER_CLOSED` | The partnership is closed and the call is not one of the owner's reads on widgetic.com | Contact Widgetic if you think this is a mistake. See [Ending a Partnership](/docs/partners/ending-a-partnership) |
 
 <CardGroup cols={2}>
   <Card title="Credits & Billing" icon="credit-card" href="/docs/partners/credits-billing">
