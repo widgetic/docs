@@ -13,6 +13,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { CODE_SAMPLES_OVERLAY_PATH, CONFIG_PATH, SPEC_PATH } = require('../lib/codeSamples/codeSamplesOverlay');
 const { collectTypeScriptSamples, groupCompilerErrors, judgeErrorsAgainstPublishedPackage } = require('../lib/codeSamples/typeCheck');
+const { collectPageTypeScriptSnippets } = require('../lib/sdkDocs/pageSnippets');
 
 /** What `tsc` printed for a sample that calls something the package does not have (taken from the real run against SDK 3.0.0). */
 const MISSING_CALL_OUTPUT = "samples/clearPublicCompositionEntries.ts(5,15): error TS2551: Property 'clearPublicCompositionEntries' does not exist on type 'PublicEmbedApi'. Did you mean 'createPublicCompositionEntry'?";
@@ -71,7 +72,64 @@ test('a listed operation that has no TypeScript sample any more is out of date t
     notPublishedYet: { removedFromTheApi: 'it was in the build once' },
     sampleNames: SAMPLE_NAMES,
   });
-  assert.deepEqual(verdict.stale, [{ operationId: 'removedFromTheApi', why: 'has no TypeScript sample in the API reference any more' }]);
+  assert.deepEqual(verdict.stale, [{ operationId: 'removedFromTheApi', why: 'has no TypeScript sample in the API reference or on a page any more' }]);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// An entry that names a page: the snippets of a page are named by their number on the page, which moves when the page is edited
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+const PAGE = 'docs/partners/managed-users.mdx';
+const PAGE_SAMPLE_NAMES = ['page-docs-partners-managed-users-1', 'page-docs-partners-managed-users-2', 'createWidget'];
+const pageOfSample = (sampleName) => (sampleName.startsWith('page-docs-partners-managed-users-') ? PAGE : sampleName);
+const MISSING_FIELD_OUTPUT = "samples/page-docs-partners-managed-users-1.ts(19,24): error TS2339: Property 'thumbnailUrl' does not exist on type 'Widget'.";
+
+test('an entry that names a page excuses a field the package lacks in any snippet of that page', () => {
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(MISSING_FIELD_OUTPUT),
+    notPublishedYet: { [PAGE]: 'the build has the field, the package on npm does not' },
+    sampleNames: PAGE_SAMPLE_NAMES,
+    excuseKeyOf: pageOfSample,
+  });
+  assert.deepEqual(verdict.expected, [PAGE], 'the reader is told about the page, once');
+  assert.equal(verdict.unexpected.size, 0);
+  assert.deepEqual(verdict.stale, []);
+});
+
+test('an entry that names a page excuses a missing field and nothing else: a wrong value in a snippet of the page is still a problem', () => {
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(`${MISSING_FIELD_OUTPUT}\nsamples/page-docs-partners-managed-users-2.ts(3,9): error TS2304: Cannot find name 'yourUserId'.`),
+    notPublishedYet: { [PAGE]: 'the build has the field, the package on npm does not' },
+    sampleNames: PAGE_SAMPLE_NAMES,
+    excuseKeyOf: pageOfSample,
+  });
+  assert.deepEqual([...verdict.unexpected.keys()], ['page-docs-partners-managed-users-2']);
+  assert.match(verdict.unexpected.get('page-docs-partners-managed-users-2')[0], /TS2304 Cannot find name/);
+  assert.deepEqual(verdict.expected, [PAGE]);
+});
+
+test('an error on a page that is not listed is a problem, even when another page is', () => {
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(MISSING_FIELD_OUTPUT),
+    notPublishedYet: { 'docs/api/widgets.mdx': 'the build has the field, the package on npm does not' },
+    sampleNames: [...PAGE_SAMPLE_NAMES, 'page-docs-api-widgets-1'],
+    excuseKeyOf: (sampleName) => (sampleName === 'page-docs-api-widgets-1' ? 'docs/api/widgets.mdx' : pageOfSample(sampleName)),
+  });
+  assert.deepEqual([...verdict.unexpected.keys()], ['page-docs-partners-managed-users-1']);
+  assert.deepEqual(verdict.stale, [{ operationId: 'docs/api/widgets.mdx', why: 'type-checks against the published package now' }]);
+});
+
+test('an entry that names a page whose snippets type-check is out of date, and so is one for a page with no checked snippet', () => {
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: new Map(),
+    notPublishedYet: { [PAGE]: 'a reason', 'docs/gone.mdx': 'another reason' },
+    sampleNames: PAGE_SAMPLE_NAMES,
+    excuseKeyOf: pageOfSample,
+  });
+  assert.deepEqual(verdict.stale, [
+    { operationId: PAGE, why: 'type-checks against the published package now' },
+    { operationId: 'docs/gone.mdx', why: 'has no TypeScript sample in the API reference or on a page any more' },
+  ]);
 });
 
 test('nothing listed and nothing failing is a clean check; nothing listed and something failing is all a problem', () => {
@@ -92,18 +150,21 @@ test('a name such as "constructor" in the list is not mistaken for something the
   assert.deepEqual([...verdict.unexpected.keys()], ['constructor']);
 });
 
-test('the real configuration: every operation it lists has a TypeScript sample today, and says why it is not published', () => {
+test('the real configuration: every operation or page it lists has a TypeScript sample today, and says why it is not published', () => {
   const configuration = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   const specification = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
   const overlay = JSON.parse(fs.readFileSync(CODE_SAMPLES_OVERLAY_PATH, 'utf8'));
   const { samples, problems } = collectTypeScriptSamples(specification, overlay);
   assert.deepEqual(problems, []);
+  const { origins } = collectPageTypeScriptSnippets();
 
-  // The list may be empty: once the SDK is released, the entry goes
+  // The list may be empty: once the SDK is released, the entry goes. An entry is an operation of the API reference, or the path of a page
+  // that has a snippet which is checked.
   const sampleNames = new Set(samples.map((sample) => sample.operationId));
+  const pagesWithSnippets = new Set([...origins.values()].map((origin) => origin.replace(/ line \d+$/, '')));
   const listed = Object.entries(configuration.notPublishedYet || {});
-  for (const [operationId, reason] of listed) {
-    assert.ok(sampleNames.has(operationId), `${operationId} is listed as not published yet, and has no TypeScript sample`);
-    assert.ok(typeof reason === 'string' && reason.length > 20, `${operationId} needs a reason that says what is missing and when it arrives`);
+  for (const [entry, reason] of listed) {
+    assert.ok(sampleNames.has(entry) || pagesWithSnippets.has(entry), `${entry} is listed as not published yet, and is neither an operation with a TypeScript sample nor a page with a checked snippet`);
+    assert.ok(typeof reason === 'string' && reason.length > 20, `${entry} needs a reason that says what is missing and when it arrives`);
   }
 });

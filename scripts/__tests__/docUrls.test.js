@@ -182,6 +182,18 @@ test('the pages of the navigation are collected through tabs and groups, without
   assert.deepEqual([...pages].sort(), ['api/c', 'docs/a', 'docs/b']);
 });
 
+test('the root page of a group is a page of the navigation, whatever the nesting', () => {
+  const pages = collectNavigationPages({
+    tabs: [
+      {
+        tab: 'A',
+        groups: [{ group: 'One', pages: ['docs/a', { group: 'Nested', root: '/docs/b', pages: ['docs/b/c'] }] }],
+      },
+    ],
+  });
+  assert.deepEqual([...pages].sort(), ['docs/a', 'docs/b', 'docs/b/c']);
+});
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Redirects
 // ---------------------------------------------------------------------------------------------------------------------

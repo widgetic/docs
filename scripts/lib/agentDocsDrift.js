@@ -22,8 +22,8 @@
  *   src/config/mcpPublicHost.ts                    DEFAULT_MCP_DOCS_URL (where the bare MCP host redirects)
  */
 
-/** Pages the navigation must list, in the "AI agents (MCP)" group. */
-const AGENT_NAVIGATION_GROUP = 'AI agents (MCP)';
+/** Pages the navigation must list, in the "MCP" group (the first page of the group is titled "AI agents (MCP)", so the group itself says only "MCP"). */
+const AGENT_NAVIGATION_GROUP = 'MCP';
 const AGENT_PAGES = [
   'docs/agents/overview',
   'docs/agents/connect',

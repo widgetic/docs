@@ -3,7 +3,7 @@ title: Partner Overview
 description: Build widgets for your customers with the Widgetic API and show them in your platform
 ---
 
-Partners build widgets for their own customers with the Widgetic API, and show them in their own platform with the embed code. You can also mount Widgetic's own editors (a file browser, a composition editor, the AI widget creator and the screen where workflows are built) in your own page for one customer at a time, without your API key ever reaching the browser.
+Partners build widgets for their own customers with the Widgetic API, and show them in their own platform with the embed code. You can also mount Widgetic's own pieces (the File Browser, the Composition Editor, the Widget Creator with its agentic chat, and Workflows) in your own page for one customer at a time, without your API key ever reaching the browser.
 
 <Info>
   Partners have a step-by-step guide as well: the [Widgetic Partner integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/Widgetic-Partner-integration-guide_suGRjp1a). It gives the order to do things in, a brief you can hand to an AI agent, a test plan and a go-live checklist. This documentation is the reference for every call and answer, so use them together. Start with [section 1](https://docs.superhuman.com/d/_do4kTYR8IRR/_su1G6LIg) to choose your approach and [section 3](https://docs.superhuman.com/d/_do4kTYR8IRR/_suFm6jnK) to set up your partner account.
@@ -19,7 +19,7 @@ Partners build widgets for their own customers with the Widgetic API, and show t
     Keep a record of your customers as managed users
   </Card>
   <Card title="Editors in Your Page" icon="paintbrush" href="/docs/partners/ui-components">
-    Mount Widgetic's File Browser, composition editor, AI widget creator and Workflows in your own page for one customer at a time
+    Mount Widgetic's File Browser, Composition Editor, AI Widget Creator and Workflows in your own page for one customer at a time
   </Card>
   <Card title="Credits & Billing" icon="credit-card" href="/docs/partners/credits-billing">
     Pay by invoice, with tax, and track the AI credits on your account
@@ -37,18 +37,11 @@ Partners build widgets for their own customers with the Widgetic API, and show t
 
 ## Partner API Key
 
-A partner key starts with `wgt_prt_` and acts as your partner. You make it yourself: sign in, open your partner's home workspace and make the key under Settings → API keys. Make one key for each integration, with only the access that integration needs. Widgetic does not make or send you a key.
+A partner key starts with `wgt_prt_` and acts as your partner. You make it yourself: sign in to widgetic.com, open your partner's home workspace and make the key under Settings → API keys. Widgetic does not make or send you a key. Make one key for each integration, so you can switch one off without stopping the others. [API keys](/docs/api-keys) shows how.
 
-You do not choose the kind of a key, because the workspace does: a key made in your partner's home workspace is a partner key, and a key made in any other workspace is an organisation key (`wdg_org_`), which acts as a customer there, so the partner endpoints refuse it. [API keys](/docs/api-keys) compares the two and says how to check which one you hold.
+A partner key reaches everything your account can (compositions, widgets, uploads and workflows) and the partner endpoints: your managed users, your contract, your invoices and your credits.
 
-A partner key has access to:
-
-- All user-level endpoints
-- Partner-specific endpoints (managed users, your contract, your invoices and your credits)
-
-Only a person who is signed in on widgetic.com can make a key: a request made with an API key is refused, so a leaked key cannot be used to make a second one. A key can still list, rename, switch off and delete keys.
-
-A key does everything its account may do, unless you limit it when you make it. A server that only reads your invoices, for example, can hold a key that cannot create anything. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
+A key does everything your account may do, unless you limit it when you make it. A server that only reads your invoices, for example, can hold a key that cannot create anything. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 
 ## Your Account Status
 
@@ -102,17 +95,17 @@ The UI SDK (`@widgetic/ui-sdk`) mounts four pieces in your own page. Each draws 
 - **Widget Creator**: the whole Widgetic canvas, with the AI that builds a widget from a description.
 - **Workflows**: chain a customer's compositions into a path, with filters between them that decide which composition a visitor sees next.
 
-See [UI Components](/docs/partners/ui-components) for the SDK and the File Browser, [Canvas Embedding](/docs/partners/canvas-embedding) for the composition editor and the widget creator, and [Workflows](/docs/partners/workflows) for the screen where a customer builds a path.
+See [UI Components](/docs/partners/ui-components) for the SDK and what the pieces have in common, and for each piece its own page: the [File Browser](/docs/partners/ui-components/file-browser), the [Composition Editor](/docs/partners/ui-components/composition-editor), the [Widget Creator](/docs/partners/ui-components/widget-creator) and [Workflows](/docs/partners/ui-components/workflows), the screen where a customer builds a path.
 
 ### Preset Widgets
 
 A preset is a widget of your own that you offer your customers as a starting point, under a short key your code uses. Your server lists them and gives a customer a copy (or a composition) of the one they pick. See [Preset Widgets](/docs/partners/managed-users#preset-widgets).
 
-A workflow of yours can be a starting point too: your customers copy it, with a copy of every widget it chains, and build on it. See [Starting points](/docs/partners/workflows#starting-points).
+A workflow of yours can be a starting point too: your customers copy it, with a copy of every widget it chains, and build on it. See [Starting points](/docs/partners/ui-components/workflows#starting-points).
 
 ### Credits System
 
-You pay Widgetic by invoice, and Widgetic issues each invoice by itself: one for the credits of every billing period, at your price for a credit. Paying it adds those credits to your account, and when they run out you can buy extra credits with one API call. Credits pay for Widgetic's AI: each generation uses 1 credit (the list price of a credit is $0.10). Creating compositions, embedding widgets, storage and API calls do not use credits. An invoice of your contract that is unpaid after its due date stops the account until it is paid. See [Credits & Billing](/docs/partners/credits-billing).
+You pay Widgetic by invoice, and Widgetic issues each invoice by itself: one for the credits of every billing period, at your price for a credit. Paying it adds those credits to your account, and when they run out you can buy extra credits with one API call. Credits pay for Widgetic's AI: each generation uses 1 credit. Creating compositions, embedding widgets, storage and API calls do not use credits. An invoice of your contract that is unpaid after its due date stops the account until it is paid. See [Credits & Billing](/docs/partners/credits-billing).
 
 ## Getting Started
 

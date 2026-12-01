@@ -69,7 +69,7 @@ While the CLI waits to try again it says so on standard error, unless you passed
 
 ## Wait for a build
 
-`create-widget`, `replicate-widget` and `revise-widget` answer at once with the widget's `widget_id` and the phase it is in, and the build goes on in the background. Add `--wait` and the command keeps asking `get_widget` every 7 seconds until the build has ended, then prints the finished widget:
+`create-widget` and `revise-widget` answer at once with the widget's `widget_id` and the phase it is in, and the build goes on in the background. (`replicate-widget` builds nothing: it offers the copy the browser extension stored, so there is nothing to wait for.) Add `--wait` and the command keeps asking `get_widget` every 7 seconds until the build has ended, then prints the finished widget:
 
 ```bash
 widgetic mcp create-widget \

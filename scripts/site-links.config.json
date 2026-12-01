@@ -22,11 +22,6 @@
       "what": "Plans and prices."
     },
     {
-      "path": "/design",
-      "route": "src/routes/(authenticated)/design/+page.svelte",
-      "what": "The Design page, where a person connects their Figma account."
-    },
-    {
       "path": "/profile/connected-apps",
       "route": "src/routes/(authenticated)/profile/connected-apps/+page.svelte",
       "what": "The assistants and apps a person has allowed to use their account, each with a way to disconnect it."

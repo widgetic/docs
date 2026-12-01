@@ -5,7 +5,7 @@ description: Give every widget your account makes your own colors, fonts, icons 
 
 A **Brand Kit** is the look the AI gives every widget it builds: a palette, a font for each kind of text, a corner radius, a few style notes of your own, and the icons and font files you upload. Until you save one, widgets are built with Widgetic's default kit. Save yours once and everything your account makes from then on follows it.
 
-- **It belongs to your account**, the one your API key was made for, and it is the default for every widget the AI builds there. A customer's [editor session](/docs/partners/editor-sessions) acts as your account, so what a customer builds in the widget creator you embed is built with your kit, and your customers need no kit of their own.
+- **It belongs to your account**, the one your API key was made for, and it is the default for every widget the AI builds there. A customer's [editor session](/docs/partners/editor-sessions) acts as your account, so what a customer builds in the Widget Creator you embed is built with your kit, and your customers need no kit of their own.
 - **There is one kit for your whole account, not one per customer.** A [managed user](/docs/partners/managed-users) is a label on what you make, not an account. A call made for one managed user (with the `X-Managed-User-Id` header) is not accepted on these routes: it is refused with `403` and `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`.
 - **It is never part of a widget's content.** A kit decides how a widget looks, not what is in it: it never adds a title, a button or a photo to a widget.
 
@@ -259,6 +259,6 @@ The answer is the [usual error body](/api-reference/errors); the `code` tells wh
 
 A kit is one thing with several doors:
 
-- The account holder can set it on widgetic.com, under **Settings**, **Brand Kit**, where colors, fonts and icons are shown, and where a Figma design link can be read into a draft.
+- The account holder can set it on widgetic.com, under **Settings**, **Brand Kit**, where colors, fonts and icons are shown and can be changed.
 - A person who connects an AI assistant to Widgetic can ask it to read or change their own kit: see the `get_brand_kit` and `update_brand_kit` [tools](/docs/agents/tools#brand-kit).
 - Each call above is a command of the [Widgetic CLI](/docs/cli/getting-started) and a method of the SDKs, so a script can set the kit from a deploy.

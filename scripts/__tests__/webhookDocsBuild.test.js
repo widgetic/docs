@@ -334,12 +334,19 @@ test('the example next to a schema is one that schema accepts', () => {
   assert.deepEqual(findSchemaProblems(answer.example, answer.schema, 'answer'), []);
 });
 
-test('the calls of MCP Events are marked as a preview, and the calls of a partner are not', () => {
+test('no call carries a status tag, whether it is a call of a partner or one of MCP events', () => {
   const reference = buildReference(cloneRealInputs());
-  for (const key of ['submission.created', 'verification']) {
-    assert.deepEqual(reference.webhooks[key].post['x-mint'], { metadata: { tag: 'Preview' } }, key);
+  for (const [key, webhook] of Object.entries(reference.webhooks)) {
+    assert.equal(webhook.post['x-mint'], undefined, key);
   }
-  assert.equal(reference.webhooks['invoice.paid'].post['x-mint'], undefined);
+  for (const key of ['submission.created', 'verification', 'invoice.paid']) {
+    assert.ok(reference.webhooks[key], `${key} is described`);
+  }
+});
+
+test('the words of the reference carry no status label of a feature that is not finished', () => {
+  const reference = buildReference(cloneRealInputs());
+  assert.doesNotMatch(JSON.stringify(reference), /\bin preview\b/i);
 });
 
 test('the description of an event says how it reaches the partner, and a shared note comes after the notes of the event', () => {

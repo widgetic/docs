@@ -256,9 +256,17 @@ test('the real samples are written for the description the reference shows: a bo
   }
 });
 
-test('the real description: the only language left out is the one the config explains, and it says why', () => {
+test('the real description: the only languages left out are the ones the config explains, and it says why', () => {
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   const knownOperations = Object.keys(config.knownGaps);
-  assert.deepEqual(knownOperations, ['uploadPublicCompositionAdapterFile']);
-  assert.ok(config.knownGaps.uploadPublicCompositionAdapterFile.reason.length > 20);
+  // The upload an embedded widget makes is left out of the SDKs for good (they cannot send a file under its own media type) ...
+  assert.equal(knownOperations[0], 'uploadPublicCompositionAdapterFile');
+  // ... and any other gap is the CLI of a call that is in no CLI release yet. It goes with the sync of the CLI release that follows the
+  // gateway release: the check of the samples says when an entry is no longer a gap.
+  for (const operationId of knownOperations) {
+    assert.ok(config.knownGaps[operationId].reason.length > 20, `${operationId} says why it is left out`);
+    if (operationId !== 'uploadPublicCompositionAdapterFile') {
+      assert.deepEqual(config.knownGaps[operationId].languages, ['cli'], `${operationId}: the only gap that goes with a release is the CLI`);
+    }
+  }
 });

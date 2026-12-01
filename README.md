@@ -16,7 +16,7 @@ Partners also have a step-by-step guide, the [Widgetic Partner integration guide
 | `docs.json` | Mintlify configuration: theme, navigation, redirects, the OpenAPI source |
 | `style.css` | The one stylesheet (Mintlify has no other way to set what `docs.json` cannot) |
 | `brand/`, `fonts/` | The logo and favicon, and the self-hosted code font with its license |
-| `images/` | Pictures that an address has to reach. `images/quickstart/` holds the four portraits the last prompt of the quickstart tells an AI agent to save in the media library: the dots of the team gallery on the marketing site (`Frontend/site/src/lib/marketing/stipplePortraitData.ts`) drawn in `#0843B9`, four times their size (524 × 600 px, transparent). The prompt links to them by full address, and `npm test` fails when a linked file is missing or renamed |
+| `images/` | Pictures that an address has to reach. `images/quickstart/` holds the four portraits the last prompt of the quickstart tells an AI agent to save in the media library: the dots of the team gallery on the marketing site (`Frontend/site/src/lib/marketing/stipplePortraitData.ts`) drawn in `#0843B9`, four times their size (524 × 600 px, transparent). The prompt links to them by full address, and `npm test` fails when a linked file is missing or renamed. `images/ui-components/` holds one picture of each piece of Widgetic's own that a partner mounts, shown on `docs/partners/ui-components.mdx` and nowhere else (the page of each piece links to that gallery, so a picture is not shown twice): `file-browser.webp`, `composition-editor.webp`, `widget-creator.webp` and `workflows.webp`. They are exported from the frames of the Figma file `GCC2aXrh3PEHlMWFaAOisR` (nodes `291-2059`, `198-1774`, `2048-126` and `1737-8057`) and saved as WebP. Replace one when its piece changes look |
 | `scripts/` | Node scripts that sync, generate and check the docs (never published: see `.mintignore`) |
 | `skill.md` | The agent skill the site publishes at `/skill.md` |
 
@@ -53,6 +53,10 @@ Do not edit a generated file: change its source, run its command, and commit bot
 Written by hand, and checked against the code by a script: `docs/agents/tools.mdx` and `docs/agents/authentication.mdx` (the gateway's tool contract and consent page), the CLI pages `docs/cli/*.mdx` (the CLI: its variables, exit codes and constants are listed in `scripts/cli-docs.config.json`; the groups of `find-a-command.mdx` are compared with the copy of the command reference), and every TypeScript example (the SDK).
 
 ### After a release
+
+A release does not change these pages by itself, and nothing below is done **during** a deployment. Most releases change nothing a developer can see. When one does, whoever deploys it suggests at the end what could be added, edited or removed, and only what is required: when nothing is, the docs are not mentioned at all. The list starts when the owner has said yes.
+
+The pages that carry a number the release changes: the SDK versions and the other packages (`/docs/sdks/overview`, `#other-packages`) and the release of the CLI (`/docs/cli/getting-started`), written by `npm run sync-sdk-docs`; the number of tools and the tool contract version (`/docs/cli/getting-started`), written by `npm run sync-cli-docs`; the contract version in the example of `docs/agents/build-a-client.mdx`, which is typed by hand and which `npm run check-agent-docs-drift` names when the gateway's contract has moved; and the changelog (`/docs/reference/changelog`), written by hand.
 
 1. **Gateway:** a public endpoint has `x-visibility: public` and an `x-access-level` (`public`, `user` or `partner`) in its Swagger annotation; the access level becomes its **No key** or **Partner key** label. In `Services/api-gateway-service` run `npm run generate-schema-docs`; here run `npm run sync-openapi`. It needs a title for each new endpoint in `scripts/openapi-overlay.config.json` and stops with the line to add. Then add the endpoint to a group of `docs.json` (`npm run check-navigation -- --list-missing` prints the line) and a new event to `scripts/webhook-docs.config.json`.
 2. **SDKs or the CLI:** publish them first. Then `npm run sync-sdk-docs` (the versions table, the install commands and the release variables of `docs.json`), `npm run sync-cli-docs` (the copy of the command reference, and the numbers of the CLI in the variables of `docs.json`; it edits no page and not the navigation), `npm run check-cli-docs-drift` (it names a group of the CLI that `docs/cli/find-a-command.mdx` does not list yet). No page needs an edit for a new release number: the pages say `{{cliVersion}}`, `{{typescriptSdkVersion}}` and so on (see "A number that a release changes").
@@ -128,9 +132,11 @@ env -i HOME="$HOME" PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH" GATEWAY_ROOT=/
 unlink /tmp/gw-main-export/node_modules && rm -rf /tmp/gw-main-export      # when you are done
 ```
 
+**What the snapshot follows.** `openapi/widgetic-api-public.json` is the description of the gateway release that comes **next**, synced from the gateway's working tree (export it as above, from the working tree and not from `origin/main`) so that the reference, the samples and the pages are ready when it ships. The docs go out after that release, never before: until then `check-openapi-drift` and the test that holds `openapi/sdk-signatures.json` to the SDKs (in `npm test`) fail against the released export, because it does not have what the snapshot has, and `check-code-samples` against npm expects the unreleased calls to be missing (`notPublishedYet`, below). When the release is out, run the block above again with the released `origin/main`: all of it has to pass, and the entries that say "not published yet" or "not in a CLI release yet" are the ones the checks then ask you to remove.
+
 Two things about the code samples:
 
-- The SDK built from the gateway can be ahead of the package on npm. A sample for a call that only the build has fails against the package until the next release. `scripts/code-samples.config.json` lists it under `notPublishedYet`, with the reason, and `check-code-samples` expects it to fail (and fails when it does not: the entry is out of date).
+- The SDK built from the gateway can be ahead of the package on npm. A sample for a call that only the build has fails against the package until the next release, and so does a snippet on a page that reads a field only the build has. `scripts/code-samples.config.json` lists the operation, or the page (by the path of its file), under `notPublishedYet`, with the reason, and `check-code-samples` expects it to fail (and fails when it does not: the entry is out of date). Check it against the package built from the gateway too: `npm run check-code-samples -- --package <the .tgz>`, which has to pass all of it.
 - A block that must not be compiled (a fragment, or code in another language that looks like TypeScript) is marked with `{/* check-code-samples: skip */}` on the line above its fence.
 
 ## Writing pages
@@ -147,7 +153,7 @@ Two things about the code samples:
 
 `docs.json` has three tabs, **Guides**, **API reference** and **Resources**.
 
-- The Guides groups are written by hand (Get started, Build, SDKs, CLI, AI agents (MCP), Webhooks and events, Partners).
+- The Guides groups are written by hand (Get started, Build, SDKs, CLI, MCP, Webhooks and events, Partners).
 - The API reference is **curated**: every operation is listed in a group as `"METHOD /path"`, under a tab-level `openapi` of `{ "source": "openapi/widgetic-api-public.json", "slug": "operationId" }`. Mintlify only makes pages for the operations the navigation lists, so a new endpoint never appears by itself: `check-navigation` fails until you list it.
 - The URL of an endpoint page is `/api-reference/<tag>/<operationId in kebab-case>`. It depends on the tag and the `operationId`, not on the group, so an operation can move between groups without breaking a link. Renaming an `operationId` changes its URL: add a redirect.
 - The webhook events are in the same tab, under **Webhook events**, from `openapi/widgetic-webhooks.json`.

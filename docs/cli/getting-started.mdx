@@ -85,7 +85,7 @@ widgetic mcp publish-widget --widget-id <widget-id>
 widgetic mcp get-embed-code --composition-id <composition-id> --format html
 ```
 
-`publish-widget` answers with the `composition_id` that `get-embed-code` takes, and `--format` is `html`, `iframe`, `react`, `vue`, `svelte` or `angular`.
+`publish-widget` answers with the `composition_id` that `get-embed-code` takes, and `--format` is `html` (the standard JavaScript embed code, and the default) or `iframe` (for a page that cannot run a script).
 
 <Warning>
   Each `create-widget` and `revise-widget` call uses a credit, charged when the build starts. If a build command fails or times out, run `widgetic mcp list-widgets` before you run it again: the build may have started.

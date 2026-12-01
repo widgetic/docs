@@ -123,6 +123,11 @@ function collectNavigationEntries(navigation) {
 
     const nodeLabel = node.tab ?? node.group ?? node.anchor ?? node.dropdown ?? node.product ?? node.version ?? node.language ?? node.item;
     const nodeLocationPath = nodeLabel ? [...locationPath, String(nodeLabel)] : locationPath;
+
+    // The `root` of a group is a page of the navigation too: the page that the title of the group opens.
+    if (typeof node.root === 'string' && node.root.trim() !== '') {
+      pages.push({ page: node.root.replace(/^\/+/, ''), location: nodeLocationPath.join(' > ') });
+    }
     const [nodeSpecSource] = readSpecSources(node.openapi);
     const specSourceForChildren = nodeSpecSource ?? inheritedSpecSource;
 

@@ -12,10 +12,68 @@
         "php"
       ],
       "reason": "The body is the bytes of a file, sent under the media type of that file (the route refuses any other). The description lists 17 media types for the body, and the generated SDKs send the first of them (application/pdf) whatever the file is, so an SDK sample would send a wrong request. Only cURL shows it. The route is for the upload adapter of a published widget, not for calls by hand."
+    },
+    "setCompositionManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
+    },
+    "removeCompositionManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
+    },
+    "setWidgetManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
+    },
+    "removeWidgetManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
+    },
+    "setUploadManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
+    },
+    "removeUploadManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
+    },
+    "setWorkspaceWorkflowManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
+    },
+    "removeWorkspaceWorkflowManagedUser": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI builds its commands from the contracts package of a released gateway, and this call is in no release yet, so the CLI has no command for it. Remove the entry once the CLI release that follows the gateway release has been synced (npm run sync-cli-docs): the check says when it is no longer a gap."
     }
   },
-  "_notPublishedYetComment": "Operations whose TypeScript sample calls something that the SDK built from the gateway has and the package on npm does not have yet. `npm run check-code-samples` expects these samples to fail against the package on npm (only because the call is missing), and fails when one of them passes: the package has it by now, so the entry goes. Against a package built from the gateway (`--package`) every sample has to pass.",
-  "notPublishedYet": {},
+  "_notPublishedYetComment": "Operations whose TypeScript sample calls something that the SDK built from the gateway has and the package on npm does not have yet, and pages whose snippets read such a field (named by the path of the file: the number of a snippet moves whenever the page is edited). `npm run check-code-samples` expects these samples to fail against the package on npm (only because the call or the field is missing), and fails when one of them passes: the package has it by now, so the entry goes. Against a package built from the gateway (`--package`) every sample has to pass.",
+  "notPublishedYet": {
+    "setCompositionManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "removeCompositionManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "setWidgetManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "removeWidgetManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "setUploadManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "removeUploadManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "setWorkspaceWorkflowManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "removeWorkspaceWorkflowManagedUser": "The call is in the SDK built from the gateway and in no package on npm yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go.",
+    "docs/partners/managed-users.mdx": "The thumbnails snippet reads thumbnailUrl of a Widget, a field that the SDK built from the gateway has and no package on npm has yet. It arrives with the SDK release that follows the gateway release; the check says when this entry has to go."
+  },
   "_bodyExamplesComment": "The body of an endpoint whose description says nothing about its shape (an object of any shape: the record of a table, an item of a content list). The sample shows this one instead of an empty object. A body the description does describe is never listed here: its example is made from its schema.",
   "bodyExamples": {
     "createCompositionDatabaseRecord": {

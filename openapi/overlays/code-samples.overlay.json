@@ -7,6 +7,36 @@
   "x-generatedBy": "scripts/generate-code-samples.js, from the OpenAPI description, the API documents of the SDKs and the CLI command reference. Do not edit by hand.",
   "actions": [
     {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/managed-user'].put['x-code-samples']",
+      "description": "setWorkspaceWorkflowManagedUser: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/managed-user'].delete['x-code-samples']",
+      "description": "removeWorkspaceWorkflowManagedUser: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/widgets/{id}/managed-user'].put['x-code-samples']",
+      "description": "setWidgetManagedUser: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/widgets/{id}/managed-user'].delete['x-code-samples']",
+      "description": "removeWidgetManagedUser: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/uploads/{id}/managed-user'].put['x-code-samples']",
+      "description": "setUploadManagedUser: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/uploads/{id}/managed-user'].delete['x-code-samples']",
+      "description": "removeUploadManagedUser: replace the samples written by hand",
+      "remove": true
+    },
+    {
       "target": "$.paths['/partners/{partnerId}/storage/usage'].get['x-code-samples']",
       "description": "getPartnerStorageUsage: replace the samples written by hand",
       "remove": true
@@ -139,6 +169,16 @@
     {
       "target": "$.paths['/compositions/{id}/status'].put['x-code-samples']",
       "description": "updateCompositionStatus: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/compositions/{id}/managed-user'].put['x-code-samples']",
+      "description": "setCompositionManagedUser: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/compositions/{id}/managed-user'].delete['x-code-samples']",
+      "description": "removeCompositionManagedUser: replace the samples written by hand",
       "remove": true
     },
     {
@@ -1631,6 +1671,102 @@
       }
     },
     {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/managed-user'].put",
+      "description": "setWorkspaceWorkflowManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request PUT \\\n  --url 'https://api.widgetic.com/v1/workspaces/7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f/workflows/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { WorkflowsApi } from '@widgetic/api-sdk-ts';\n\nconst workflowsApi = new WorkflowsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await workflowsApi.setWorkspaceWorkflowManagedUser({\n  workspaceId: '7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f',\n  workflowId: '123e4567-e89b-12d3-a456-426614174000',\n  managedUserReference: {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123',\n  },\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    workflows_api = api_sdk_py.WorkflowsApi(api_client)\n    result = workflows_api.set_workspace_workflow_managed_user(\n        workspace_id=\"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\",\n        workflow_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        managed_user_reference={\n            \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n            \"managedUserExternalId\": \"external-user-123\",\n        },\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tmanagedUserReferenceJSON := `{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}`\n\tvar managedUserReference widgetic.ManagedUserReference\n\tif err := json.Unmarshal([]byte(managedUserReferenceJSON), &managedUserReference); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\tresult, _, err := client.WorkflowsAPI.SetWorkspaceWorkflowManagedUser(ctx, \"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\", \"123e4567-e89b-12d3-a456-426614174000\").\n\t\tManagedUserReference(managedUserReference).\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.WorkflowsApi;\nimport com.widgetic.api.model.ManagedUserReference;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        WorkflowsApi workflowsApi = new WorkflowsApi(client);\n\n        String managedUserReferenceJson = \"\"\"\n                {\n                  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n                  \"managedUserExternalId\": \"external-user-123\"\n                }\n                \"\"\";\n        ManagedUserReference managedUserReference = JSON.deserialize(managedUserReferenceJson, ManagedUserReference.class);\n\n        var result = workflowsApi.setWorkspaceWorkflowManagedUser(\n            UUID.fromString(\"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            managedUserReference\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Newtonsoft.Json;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\nusing Widgetic.ApiSdk.Cs.Model;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar workflowsApi = new WorkflowsApi(configuration);\n\nvar managedUserReference = JsonConvert.DeserializeObject<ManagedUserReference>(\"\"\"\n    {\n      \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n      \"managedUserExternalId\": \"external-user-123\"\n    }\n    \"\"\")!;\n\nvar result = workflowsApi.SetWorkspaceWorkflowManagedUser(\n    workspaceId: Guid.Parse(\"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\"),\n    workflowId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    managedUserReference: managedUserReference\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\nworkflows_api = ApiSdkRb::WorkflowsApi.new\n\nresult = workflows_api.set_workspace_workflow_managed_user(\n  '7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f',\n  '123e4567-e89b-12d3-a456-426614174000',\n  {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123'\n  }\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\WorkflowsApi;\nuse WidgeticApi\\Configuration;\nuse WidgeticApi\\Model\\ManagedUserReference;\nuse WidgeticApi\\ObjectSerializer;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$workflowsApi = new WorkflowsApi(new GuzzleHttp\\Client(), $config);\n\n$managedUserReferenceJson = '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}';\n$managedUserReference = ObjectSerializer::deserialize(json_decode($managedUserReferenceJson), ManagedUserReference::class);\n\n$result = $workflowsApi->setWorkspaceWorkflowManagedUser(\n    workspace_id: '7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f',\n    workflow_id: '123e4567-e89b-12d3-a456-426614174000',\n    managed_user_reference: $managedUserReference,\n);\nprint_r($result);"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/managed-user'].delete",
+      "description": "removeWorkspaceWorkflowManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/v1/workspaces/7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f/workflows/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { WorkflowsApi } from '@widgetic/api-sdk-ts';\n\nconst workflowsApi = new WorkflowsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await workflowsApi.removeWorkspaceWorkflowManagedUser({\n  workspaceId: '7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f',\n  workflowId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    workflows_api = api_sdk_py.WorkflowsApi(api_client)\n    result = workflows_api.remove_workspace_workflow_managed_user(\n        workspace_id=\"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\",\n        workflow_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.WorkflowsAPI.RemoveWorkspaceWorkflowManagedUser(ctx, \"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\", \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.WorkflowsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        WorkflowsApi workflowsApi = new WorkflowsApi(client);\n\n        var result = workflowsApi.removeWorkspaceWorkflowManagedUser(\n            UUID.fromString(\"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar workflowsApi = new WorkflowsApi(configuration);\n\nvar result = workflowsApi.RemoveWorkspaceWorkflowManagedUser(\n    workspaceId: Guid.Parse(\"7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f\"),\n    workflowId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\nworkflows_api = ApiSdkRb::WorkflowsApi.new\n\nresult = workflows_api.remove_workspace_workflow_managed_user(\n  '7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f',\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\WorkflowsApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$workflowsApi = new WorkflowsApi(new GuzzleHttp\\Client(), $config);\n\n$result = $workflowsApi->removeWorkspaceWorkflowManagedUser(\n    workspace_id: '7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f',\n    workflow_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/stats'].get",
       "description": "getWorkspaceWorkflowStats",
       "update": {
@@ -1838,6 +1974,102 @@
             "lang": "bash",
             "label": "CLI",
             "source": "widgetic api partners remove-partner-workflow-preset \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --key example"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets/{id}/managed-user'].put",
+      "description": "setWidgetManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request PUT \\\n  --url 'https://api.widgetic.com/v1/widgets/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { WidgetsApi } from '@widgetic/api-sdk-ts';\n\nconst widgetsApi = new WidgetsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await widgetsApi.setWidgetManagedUser({\n  id: '123e4567-e89b-12d3-a456-426614174000',\n  managedUserReference: {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123',\n  },\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    widgets_api = api_sdk_py.WidgetsApi(api_client)\n    result = widgets_api.set_widget_managed_user(\n        id=\"123e4567-e89b-12d3-a456-426614174000\",\n        managed_user_reference={\n            \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n            \"managedUserExternalId\": \"external-user-123\",\n        },\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tmanagedUserReferenceJSON := `{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}`\n\tvar managedUserReference widgetic.ManagedUserReference\n\tif err := json.Unmarshal([]byte(managedUserReferenceJSON), &managedUserReference); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\tresult, _, err := client.WidgetsAPI.SetWidgetManagedUser(ctx, \"123e4567-e89b-12d3-a456-426614174000\").\n\t\tManagedUserReference(managedUserReference).\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.WidgetsApi;\nimport com.widgetic.api.model.ManagedUserReference;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        WidgetsApi widgetsApi = new WidgetsApi(client);\n\n        String managedUserReferenceJson = \"\"\"\n                {\n                  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n                  \"managedUserExternalId\": \"external-user-123\"\n                }\n                \"\"\";\n        ManagedUserReference managedUserReference = JSON.deserialize(managedUserReferenceJson, ManagedUserReference.class);\n\n        var result = widgetsApi.setWidgetManagedUser(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            managedUserReference\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Newtonsoft.Json;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\nusing Widgetic.ApiSdk.Cs.Model;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar widgetsApi = new WidgetsApi(configuration);\n\nvar managedUserReference = JsonConvert.DeserializeObject<ManagedUserReference>(\"\"\"\n    {\n      \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n      \"managedUserExternalId\": \"external-user-123\"\n    }\n    \"\"\")!;\n\nvar result = widgetsApi.SetWidgetManagedUser(\n    id: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    managedUserReference: managedUserReference\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\nwidgets_api = ApiSdkRb::WidgetsApi.new\n\nresult = widgets_api.set_widget_managed_user(\n  '123e4567-e89b-12d3-a456-426614174000',\n  {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123'\n  }\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\WidgetsApi;\nuse WidgeticApi\\Configuration;\nuse WidgeticApi\\Model\\ManagedUserReference;\nuse WidgeticApi\\ObjectSerializer;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$widgetsApi = new WidgetsApi(new GuzzleHttp\\Client(), $config);\n\n$managedUserReferenceJson = '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}';\n$managedUserReference = ObjectSerializer::deserialize(json_decode($managedUserReferenceJson), ManagedUserReference::class);\n\n$result = $widgetsApi->setWidgetManagedUser(\n    id: '123e4567-e89b-12d3-a456-426614174000',\n    managed_user_reference: $managedUserReference,\n);\nprint_r($result);"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets/{id}/managed-user'].delete",
+      "description": "removeWidgetManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/v1/widgets/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { WidgetsApi } from '@widgetic/api-sdk-ts';\n\nconst widgetsApi = new WidgetsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await widgetsApi.removeWidgetManagedUser({\n  id: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    widgets_api = api_sdk_py.WidgetsApi(api_client)\n    result = widgets_api.remove_widget_managed_user(\n        id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.WidgetsAPI.RemoveWidgetManagedUser(ctx, \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.WidgetsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        WidgetsApi widgetsApi = new WidgetsApi(client);\n\n        var result = widgetsApi.removeWidgetManagedUser(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar widgetsApi = new WidgetsApi(configuration);\n\nvar result = widgetsApi.RemoveWidgetManagedUser(\n    id: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\nwidgets_api = ApiSdkRb::WidgetsApi.new\n\nresult = widgets_api.remove_widget_managed_user('123e4567-e89b-12d3-a456-426614174000')\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\WidgetsApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$widgetsApi = new WidgetsApi(new GuzzleHttp\\Client(), $config);\n\n$result = $widgetsApi->removeWidgetManagedUser(\n    id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
           }
         ]
       }
@@ -2580,6 +2812,102 @@
             "lang": "bash",
             "label": "CLI",
             "source": "widgetic api uploads delete-upload --id 123e4567-e89b-12d3-a456-426614174000"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads/{id}/managed-user'].put",
+      "description": "setUploadManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request PUT \\\n  --url 'https://api.widgetic.com/v1/uploads/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { UploadsApi } from '@widgetic/api-sdk-ts';\n\nconst uploadsApi = new UploadsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await uploadsApi.setUploadManagedUser({\n  id: '123e4567-e89b-12d3-a456-426614174000',\n  managedUserReference: {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123',\n  },\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    uploads_api = api_sdk_py.UploadsApi(api_client)\n    result = uploads_api.set_upload_managed_user(\n        id=\"123e4567-e89b-12d3-a456-426614174000\",\n        managed_user_reference={\n            \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n            \"managedUserExternalId\": \"external-user-123\",\n        },\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tmanagedUserReferenceJSON := `{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}`\n\tvar managedUserReference widgetic.ManagedUserReference\n\tif err := json.Unmarshal([]byte(managedUserReferenceJSON), &managedUserReference); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\tresult, _, err := client.UploadsAPI.SetUploadManagedUser(ctx, \"123e4567-e89b-12d3-a456-426614174000\").\n\t\tManagedUserReference(managedUserReference).\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.UploadsApi;\nimport com.widgetic.api.model.ManagedUserReference;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        UploadsApi uploadsApi = new UploadsApi(client);\n\n        String managedUserReferenceJson = \"\"\"\n                {\n                  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n                  \"managedUserExternalId\": \"external-user-123\"\n                }\n                \"\"\";\n        ManagedUserReference managedUserReference = JSON.deserialize(managedUserReferenceJson, ManagedUserReference.class);\n\n        var result = uploadsApi.setUploadManagedUser(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            managedUserReference\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Newtonsoft.Json;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\nusing Widgetic.ApiSdk.Cs.Model;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar uploadsApi = new UploadsApi(configuration);\n\nvar managedUserReference = JsonConvert.DeserializeObject<ManagedUserReference>(\"\"\"\n    {\n      \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n      \"managedUserExternalId\": \"external-user-123\"\n    }\n    \"\"\")!;\n\nvar result = uploadsApi.SetUploadManagedUser(\n    id: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    managedUserReference: managedUserReference\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\nuploads_api = ApiSdkRb::UploadsApi.new\n\nresult = uploads_api.set_upload_managed_user(\n  '123e4567-e89b-12d3-a456-426614174000',\n  {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123'\n  }\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\UploadsApi;\nuse WidgeticApi\\Configuration;\nuse WidgeticApi\\Model\\ManagedUserReference;\nuse WidgeticApi\\ObjectSerializer;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$uploadsApi = new UploadsApi(new GuzzleHttp\\Client(), $config);\n\n$managedUserReferenceJson = '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}';\n$managedUserReference = ObjectSerializer::deserialize(json_decode($managedUserReferenceJson), ManagedUserReference::class);\n\n$result = $uploadsApi->setUploadManagedUser(\n    id: '123e4567-e89b-12d3-a456-426614174000',\n    managed_user_reference: $managedUserReference,\n);\nprint_r($result);"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads/{id}/managed-user'].delete",
+      "description": "removeUploadManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/v1/uploads/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { UploadsApi } from '@widgetic/api-sdk-ts';\n\nconst uploadsApi = new UploadsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await uploadsApi.removeUploadManagedUser({\n  id: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    uploads_api = api_sdk_py.UploadsApi(api_client)\n    result = uploads_api.remove_upload_managed_user(\n        id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.UploadsAPI.RemoveUploadManagedUser(ctx, \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.UploadsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        UploadsApi uploadsApi = new UploadsApi(client);\n\n        var result = uploadsApi.removeUploadManagedUser(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar uploadsApi = new UploadsApi(configuration);\n\nvar result = uploadsApi.RemoveUploadManagedUser(\n    id: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\nuploads_api = ApiSdkRb::UploadsApi.new\n\nresult = uploads_api.remove_upload_managed_user('123e4567-e89b-12d3-a456-426614174000')\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\UploadsApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$uploadsApi = new UploadsApi(new GuzzleHttp\\Client(), $config);\n\n$result = $uploadsApi->removeUploadManagedUser(\n    id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
           }
         ]
       }
@@ -4732,7 +5060,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.ManagedUsersApi;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        ManagedUsersApi managedUsersApi = new ManagedUsersApi(client);\n\n        var result = managedUsersApi.getAllManagedUsers(1, 10, null);\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.ManagedUsersApi;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        ManagedUsersApi managedUsersApi = new ManagedUsersApi(client);\n\n        var result = managedUsersApi.getAllManagedUsers(1, 10, null, null);\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -4838,7 +5166,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.ManagedUsersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        ManagedUsersApi managedUsersApi = new ManagedUsersApi(client);\n\n        var result = managedUsersApi.getManagedUsersByManagerId(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            1,\n            10,\n            null\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.ManagedUsersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        ManagedUsersApi managedUsersApi = new ManagedUsersApi(client);\n\n        var result = managedUsersApi.getManagedUsersByManagerId(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            1,\n            10,\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -6184,6 +6512,102 @@
             "lang": "bash",
             "label": "CLI",
             "source": "widgetic api compositions update-composition-status \\\n  --id 123e4567-e89b-12d3-a456-426614174000 \\\n  --status draft"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/managed-user'].put",
+      "description": "setCompositionManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request PUT \\\n  --url 'https://api.widgetic.com/v1/compositions/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { CompositionsApi } from '@widgetic/api-sdk-ts';\n\nconst compositionsApi = new CompositionsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await compositionsApi.setCompositionManagedUser({\n  id: '123e4567-e89b-12d3-a456-426614174000',\n  managedUserReference: {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123',\n  },\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    compositions_api = api_sdk_py.CompositionsApi(api_client)\n    result = compositions_api.set_composition_managed_user(\n        id=\"123e4567-e89b-12d3-a456-426614174000\",\n        managed_user_reference={\n            \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n            \"managedUserExternalId\": \"external-user-123\",\n        },\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tmanagedUserReferenceJSON := `{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}`\n\tvar managedUserReference widgetic.ManagedUserReference\n\tif err := json.Unmarshal([]byte(managedUserReferenceJSON), &managedUserReference); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\tresult, _, err := client.CompositionsAPI.SetCompositionManagedUser(ctx, \"123e4567-e89b-12d3-a456-426614174000\").\n\t\tManagedUserReference(managedUserReference).\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.CompositionsApi;\nimport com.widgetic.api.model.ManagedUserReference;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        CompositionsApi compositionsApi = new CompositionsApi(client);\n\n        String managedUserReferenceJson = \"\"\"\n                {\n                  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n                  \"managedUserExternalId\": \"external-user-123\"\n                }\n                \"\"\";\n        ManagedUserReference managedUserReference = JSON.deserialize(managedUserReferenceJson, ManagedUserReference.class);\n\n        var result = compositionsApi.setCompositionManagedUser(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            managedUserReference\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Newtonsoft.Json;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\nusing Widgetic.ApiSdk.Cs.Model;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar compositionsApi = new CompositionsApi(configuration);\n\nvar managedUserReference = JsonConvert.DeserializeObject<ManagedUserReference>(\"\"\"\n    {\n      \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n      \"managedUserExternalId\": \"external-user-123\"\n    }\n    \"\"\")!;\n\nvar result = compositionsApi.SetCompositionManagedUser(\n    id: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    managedUserReference: managedUserReference\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\ncompositions_api = ApiSdkRb::CompositionsApi.new\n\nresult = compositions_api.set_composition_managed_user(\n  '123e4567-e89b-12d3-a456-426614174000',\n  {\n    managedUserId: '123e4567-e89b-12d3-a456-426614174000',\n    managedUserExternalId: 'external-user-123'\n  }\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\CompositionsApi;\nuse WidgeticApi\\Configuration;\nuse WidgeticApi\\Model\\ManagedUserReference;\nuse WidgeticApi\\ObjectSerializer;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$compositionsApi = new CompositionsApi(new GuzzleHttp\\Client(), $config);\n\n$managedUserReferenceJson = '{\n  \"managedUserId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"managedUserExternalId\": \"external-user-123\"\n}';\n$managedUserReference = ObjectSerializer::deserialize(json_decode($managedUserReferenceJson), ManagedUserReference::class);\n\n$result = $compositionsApi->setCompositionManagedUser(\n    id: '123e4567-e89b-12d3-a456-426614174000',\n    managed_user_reference: $managedUserReference,\n);\nprint_r($result);"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/managed-user'].delete",
+      "description": "removeCompositionManagedUser",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/v1/compositions/123e4567-e89b-12d3-a456-426614174000/managed-user' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { CompositionsApi } from '@widgetic/api-sdk-ts';\n\nconst compositionsApi = new CompositionsApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await compositionsApi.removeCompositionManagedUser({\n  id: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    compositions_api = api_sdk_py.CompositionsApi(api_client)\n    result = compositions_api.remove_composition_managed_user(\n        id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.CompositionsAPI.RemoveCompositionManagedUser(ctx, \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.CompositionsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        CompositionsApi compositionsApi = new CompositionsApi(client);\n\n        var result = compositionsApi.removeCompositionManagedUser(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar compositionsApi = new CompositionsApi(configuration);\n\nvar result = compositionsApi.RemoveCompositionManagedUser(\n    id: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\ncompositions_api = ApiSdkRb::CompositionsApi.new\n\nresult = compositions_api.remove_composition_managed_user(\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\CompositionsApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$compositionsApi = new CompositionsApi(new GuzzleHttp\\Client(), $config);\n\n$result = $compositionsApi->removeCompositionManagedUser(\n    id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
           }
         ]
       }

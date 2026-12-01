@@ -223,7 +223,10 @@ function collectNavigationPages(navigationNode, collectedPages = new Set()) {
   }
   if (navigationNode && typeof navigationNode === 'object') {
     for (const [key, value] of Object.entries(navigationNode)) {
-      if (key === 'pages' && Array.isArray(value)) {
+      if (key === 'root' && typeof value === 'string') {
+        // The page a group's title opens is a page of the navigation too.
+        if (value.trim() !== '') collectedPages.add(value.replace(/^\/+/, ''));
+      } else if (key === 'pages' && Array.isArray(value)) {
         for (const entry of value) {
           if (typeof entry === 'string') {
             if (!OPENAPI_OPERATION_ENTRY_PATTERN.test(entry)) collectedPages.add(entry.replace(/^\/+/, ''));

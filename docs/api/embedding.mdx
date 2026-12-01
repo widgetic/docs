@@ -3,7 +3,7 @@ title: Embedding widgets
 description: Put a published composition on your website as a box in the page, a pop-up or a floating box, choose when it opens, and listen for events
 ---
 
-This page is for **self-serve developers** and partners who show a **published composition** on a website. To show a workflow (a path of compositions), see [Embed a workflow](/docs/api/embedding-workflows). To put Widgetic's editors in your product, see [Canvas Embedding](/docs/partners/canvas-embedding). Every option of the **Embed code** screen is listed, with its attribute, in [Embed settings](/docs/api/embed-settings).
+This page is for **self-serve developers** and partners who show a **published composition** on a website. To show a workflow (a path of compositions), see [Embed a workflow](/docs/api/embedding-workflows). To put Widgetic's editors in your product, see [UI Components](/docs/partners/ui-components). Every option of the **Embed code** screen is listed, with its attribute, in [Embed settings](/docs/api/embed-settings).
 
 ## Embed code
 
@@ -293,7 +293,7 @@ curl -sS -X PUT "https://api.widgetic.com/v1/compositions/$COMPOSITION_ID" \
 - **Send each value as the schema types it**: a switch is `true` or `false`, a number is a number (`8`, not `"8"`). The opacity of a color is saved beside it, as `overlayBackgroundColor_opacity`, a number from 0 to 1.
 - **Send only keys the schema lists.** The gateway checks the object before it saves it: a key it does not know, or a value of the wrong kind, makes the call fail and nothing is saved. Read the schema rather than guessing a name.
 - **The next new composition starts from them.** The settings saved last on any composition of a widget are where a new composition of the same widget starts, unless you give it `embedSettings` of its own.
-- **Build the tag from the settings** the way [Compositions](/docs/api/compositions#embedding-compositions) shows, or hand the job to an assistant: `get_embed_settings` and `save_embed_settings` read and save them, `apply_embed_code` copies them from a code you paste, and `get_embed_code` returns plain HTML, an iframe or a React, Vue, Svelte or Angular component, plus a share link. See [Embed settings](/docs/agents/tools#embed-settings) in the MCP tools.
+- **Build the tag from the settings** the way [Compositions](/docs/api/compositions#embedding-compositions) shows, or hand the job to an assistant: `get_embed_settings` and `save_embed_settings` read and save them, `apply_embed_code` copies them from a code you paste, and `get_embed_code` returns the standard JavaScript embed code (or an iframe, for a page that cannot run a script), plus a share link. See [Embed settings](/docs/agents/tools#embed-settings) in the MCP tools.
 
 ## Use the npm package
 

@@ -3,7 +3,7 @@ title: Versions & Changelog
 description: Pin the version of a piece, read what changed in each version, and upgrade when you choose
 ---
 
-Every piece of the [UI SDK](/docs/partners/ui-components) (the File Browser, the composition editor, the widget creator and Workflows) is released in numbered versions. **A version never changes once it is published**, and every version comes with a list of what it changed. So you decide when your page moves to a newer one, and you know what you are moving to.
+Every piece of the [UI SDK](/docs/partners/ui-components) (the File Browser, the Composition Editor, the Widget Creator and Workflows) is released in numbered versions. **A version never changes once it is published**, and every version comes with a list of what it changed. So you decide when your page moves to a newer one, and you know what you are moving to.
 
 ## Pin a version
 
@@ -65,14 +65,14 @@ It lists every version up to the current one, newest first. This one is an examp
       "version": "0.2.0",
       "date": "2026-11-02",
       "breaking": true,
-      "summary": "The presets option takes a list of keys.",
+      "summary": "The zoom buttons can be hidden, and a theme the creator cannot use is refused.",
       "changes": {
-        "breaking": ["`presets` no longer accepts `'all'`: list the keys you want."],
-        "added": ["The `presetChosen` event says which key was picked."],
+        "breaking": ["A theme with a colour that is not a valid colour is refused with `INVALID_THEME`: it used to be ignored."],
+        "added": ["`showZoomControls: false` hides the zoom buttons."],
         "changed": [],
         "deprecated": [],
         "removed": [],
-        "fixed": ["A preset with no thumbnail no longer shows a broken image."],
+        "fixed": ["A widget with no thumbnail no longer shows a broken image."],
         "security": []
       }
     }
@@ -135,10 +135,10 @@ If you host the pieces on your own origin (`moduleBaseUrl`), copy the whole fold
   <Card title="UI Components" icon="cube" href="/docs/partners/ui-components">
     Mount the pieces, and make them look like your product
   </Card>
-  <Card title="Canvas Embedding" icon="window" href="/docs/partners/canvas-embedding">
-    The widget creator and the composition editor
+  <Card title="Widget Creator" icon="wand-magic-sparkles" href="/docs/partners/ui-components/widget-creator">
+    The canvas and the agentic chat, in your page
   </Card>
-  <Card title="Workflows" icon="diagram-project" href="/docs/partners/workflows">
+  <Card title="Workflows" icon="diagram-project" href="/docs/partners/ui-components/workflows">
     Give your customers the screen where workflows are built
   </Card>
 </CardGroup>
