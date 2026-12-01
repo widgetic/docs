@@ -12,6 +12,192 @@
         "php"
       ],
       "reason": "The body is the bytes of a file, sent under the media type of that file (the route refuses any other). The description lists 17 media types for the body, and the generated SDKs send the first of them (application/pdf) whatever the file is, so an SDK sample would send a wrong request. Only cURL shows it. The route is for the upload adapter of a published widget, not for calls by hand."
+    },
+    "getSupportedLanguages": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getLanguagePresets": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getTranslation": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "deleteTranslation": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "addLanguagesToTranslation": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "removeLanguageFromTranslation": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "retranslateExperiment": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "updateTranslationStatus": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getTranslationAnalytics": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getOrganizationApiKeys": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "createOrganizationApiKey": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "updateOrganizationApiKey": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "deleteOrganizationApiKey": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getOrganizationApiKeyUsageLogs": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "listOrganizationTranslations": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "createOrganizationTranslation": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getAvailableMetrics": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "listWorkspaceABTests": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "createWorkspaceABTest": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getWorkspaceABTest": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "updateWorkspaceABTest": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "deleteWorkspaceABTest": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "startWorkspaceABTest": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "pauseWorkspaceABTest": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "stopWorkspaceABTest": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "checkWorkspaceABTestAutoStop": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "setWorkspaceABTestDuration": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "validateWorkspaceGoalTracking": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getCompositionABGoalTargets": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getWorkspaceABTestStatistics": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
+    },
+    "getWorkspaceABTestDiagnosis": {
+      "languages": [
+        "cli"
+      ],
+      "reason": "The CLI on npm has no command for this call yet. Its commands are made from the public description when a new version of the CLI is released, and the command reference in docs/cli/commands is copied from that version (npm run sync-cli-docs). When the version that has the call is out and copied, this entry is reported as no longer a gap, and goes."
     }
   },
   "_notPublishedYetComment": "Operations whose TypeScript sample calls something that the SDK built from the gateway has and the package on npm does not have yet. `npm run check-code-samples` expects these samples to fail against the package on npm (only because the call is missing), and fails when one of them passes: the package has it by now, so the entry goes. Against a package built from the gateway (`--package`) every sample has to pass.",

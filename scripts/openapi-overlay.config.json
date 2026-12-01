@@ -35,12 +35,14 @@
     "Compositions": "A widget set up for one place: its content, design and embed settings, and what visitors sent to it.",
     "Canvases": "The editing surface where a widget is designed and configured. A canvas holds one widget.",
     "Workflows": "Compositions chained together, with filters that decide which one a visitor sees next.",
+    "A/B Testing": "Show two to four versions of a composition to different visitors, and see which one reaches the goal you chose.",
+    "Translations": "Copies of a composition in other languages, translated by a language model, and the views each language gets.",
     "Uploads": "The files a workspace keeps, and the limits on what it accepts.",
     "Brand Kit": "The colors, fonts, icons, corner radius and style notes every widget your account makes is generated with.",
     "Tokens": "Check which account and workspace an API key belongs to, and what it may do.",
-    "Users": "The API keys and adapter connections of an account.",
+    "Users": "The adapter connections of an account.",
     "Credits": "The credits an account holds, and the ledger of how they were spent.",
-    "Organizations": "The websites a workspace lets its widgets appear on.",
+    "Organizations": "The websites a workspace lets its widgets appear on, the API keys of a workspace and the translations made in it.",
     "Operations": "Follow work that carries on after the response that started it.",
     "Partners": "Run Widgetic for your own customers: contract, billing, presets, storage, notifications, analytics and embeds. These endpoints need a partner key.",
     "Managed Users": "The customers of a partner, with their editor sessions, limits and usage. Only partners can make and work with managed users, with an active partner API key.",
@@ -131,11 +133,6 @@
     "patchBrandKitAsset": "Update a Brand Kit asset",
     "deleteBrandKitAsset": "Remove a Brand Kit asset",
     "validateToken": "Validate an API key",
-    "getUserApiKeys": "List API keys",
-    "createUserApiKey": "Create an API key",
-    "updateUserApiKey": "Update an API key",
-    "deleteUserApiKey": "Delete an API key",
-    "getUserApiKeyUsageLogs": "Get API key usage logs",
     "getUserCreditBalance": "Get the credit balance",
     "getUserCreditTransactions": "List credit transactions",
     "getOrganizationDomains": "List allowed domains",
@@ -217,30 +214,40 @@
     "getPublicWorkflow": "Get a published workflow",
     "getPublicWorkflowVersion": "Get a published workflow version",
     "getPublicWorkflowFrame": "Get a workflow frame",
-    "reportPublicWorkflowEvents": "Report workflow events"
+    "reportPublicWorkflowEvents": "Report workflow events",
+    "getAvailableMetrics": "List the goals a test can measure",
+    "listWorkspaceABTests": "List A/B tests",
+    "createWorkspaceABTest": "Create an A/B test",
+    "getWorkspaceABTest": "Get an A/B test",
+    "updateWorkspaceABTest": "Update an A/B test",
+    "deleteWorkspaceABTest": "Delete an A/B test",
+    "startWorkspaceABTest": "Start an A/B test",
+    "pauseWorkspaceABTest": "Pause an A/B test",
+    "stopWorkspaceABTest": "Stop an A/B test",
+    "checkWorkspaceABTestAutoStop": "Check whether an A/B test should stop",
+    "setWorkspaceABTestDuration": "Set an A/B test's duration",
+    "validateWorkspaceGoalTracking": "Validate goal tracking",
+    "getCompositionABGoalTargets": "List a composition's goal elements",
+    "getWorkspaceABTestStatistics": "Get an A/B test's statistics",
+    "getWorkspaceABTestDiagnosis": "Get an AI review of an A/B test",
+    "getSupportedLanguages": "List supported languages",
+    "getLanguagePresets": "List language presets",
+    "listOrganizationTranslations": "List translations",
+    "createOrganizationTranslation": "Create a translation",
+    "getTranslation": "Get a translation",
+    "deleteTranslation": "Delete a translation",
+    "addLanguagesToTranslation": "Add languages to a translation",
+    "removeLanguageFromTranslation": "Remove a language from a translation",
+    "retranslateExperiment": "Retranslate a translation",
+    "updateTranslationStatus": "Change a translation's status",
+    "getTranslationAnalytics": "Get a translation's analytics",
+    "getOrganizationApiKeys": "List API keys",
+    "createOrganizationApiKey": "Create an API key",
+    "updateOrganizationApiKey": "Update an API key",
+    "deleteOrganizationApiKey": "Delete an API key",
+    "getOrganizationApiKeyUsageLogs": "Get API key usage logs"
   },
   "textFixes": [
-    {
-      "why": "Keys of one person from before workspace keys were never live, so the page does not speak of them",
-      "target": "$.paths['/users/{id}/keys'].post",
-      "field": "description",
-      "from": "A customer account does not make personal keys: a customer's keys are workspace keys, made in Settings, under API keys, for one workspace. They take the same presets and scopes as the ones below. A request for a customer account is refused with 403 and the code `PERSONAL_API_KEY_RETIRED`. A personal key a customer made before workspace keys replaced them keeps working until it is deleted or expires, and can still be listed, renamed, switched off and deleted here.",
-      "to": "This route makes the keys of partner and staff accounts. A customer's keys are workspace keys, made in Settings, under API keys, for one workspace; they take the same presets and scopes as the ones below. A request for a customer account is refused with 403."
-    },
-    {
-      "why": "The refusal of a customer account is a plain 403 for a reader: no retired kind of key to name",
-      "target": "$.paths['/users/{id}/keys'].post.responses['403']",
-      "field": "description",
-      "from": "(`PERSONAL_API_KEY_RETIRED`; `error.details.useInstead` names the operation that makes a workspace key)",
-      "to": "(a customer makes workspace keys in Settings, under API keys)"
-    },
-    {
-      "why": "The workspace of a key is a plain fact, not the trace of keys from before workspace keys",
-      "target": "$.components.schemas.UserApiKey.properties.organizationId",
-      "field": "description",
-      "from": "Only on a key a customer made before workspace keys replaced them: the workspace it was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which are the only personal keys made now",
-      "to": "The workspace the key was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which acts as the account"
-    },
     {
       "why": "A canvas holds one widget at a time",
       "target": "$.paths['/widgets'].get",
@@ -555,6 +562,27 @@
       "field": "description",
       "from": "(absent when there is none). A code generation whose request declared `clientCapabilities` also tells what that client asked to show: `plan` while it builds, `outcome` `needs_answers` with the card in `clarification` when it asked before building, `nextSteps` once it is done, and `codeChanges` (what the build changed in the files) with it. A key whose part the client did not declare is never present. During code generation, `stage` is a short status line. While the model streams code, `streamTail` holds the last portion of generated source (replaced periodically, cleared when streaming ends). While the model streams reasoning before code, `thinkingTail` holds the last portion of reasoning text (same cadence; cleared when code streaming starts or the run ends). Clients may read `thinkingTail` or `thinking_tail`.",
       "to": "(absent when there is none)."
+    },
+    {
+      "why": "Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get",
+      "field": "description",
+      "from": "Any active member can read the list.\n",
+      "to": "Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[2]",
+      "field": "description",
+      "from": "(a managed user, by Widgetic's id). Not together with",
+      "to": "(a managed user, by Widgetic's id). Partners only, with an active partner API key. Not together with"
+    },
+    {
+      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[3]",
+      "field": "description",
+      "from": "(a managed user's `externalId`). Not together with",
+      "to": "(a managed user's `externalId`). Partners only. Not together with"
     }
   ],
   "accessLevelFixes": [
@@ -594,6 +622,26 @@
     {
       "why": "Every widget lives in a workspace, so the kind of workspace is not something to send or read",
       "target": "$.components.schemas.NewWidget.example.workspaceType"
+    },
+    {
+      "why": "Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.ABTest.properties.workspaceType"
+    },
+    {
+      "why": "Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.ABTest.example.workspaceType"
+    },
+    {
+      "why": "Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.CreateABTestRequest.properties.workspaceType"
+    },
+    {
+      "why": "Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.CreateABTestRequest.example.workspaceType"
+    },
+    {
+      "why": "Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "target": "$.components.schemas.ABTestListAnswer.properties.meta.properties.workspaceType"
     },
     {
       "why": "Where the widget's code is kept, its share link and its thumbnail are read by Widgetic's own apps only: nothing a developer sends uses them, so the reference does not list them",

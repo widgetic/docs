@@ -25,7 +25,7 @@
     "account": {
       "tag": "Account status",
       "title": "Your account",
-      "description": "Your partner account being activated, paused or resumed."
+      "description": "Your partner account being activated, paused or resumed, and your partnership coming to its end."
     },
     "storage": {
       "tag": "Storage",
@@ -118,6 +118,22 @@
           "description": "Where it was before, or `null` when there was no earlier state. The `partner.resumed` that ends a stop for an unpaid invoice has `payment_arrears` here."
         },
         "reason": { "type": ["string", "null"], "description": "For a pause, the reason Widgetic wrote; for `payment_arrears`, a sentence that names the overdue invoice. `null` otherwise." }
+      }
+    },
+    "PartnerEndingData": {
+      "description": "Where the partnership is on its way to its end: the last day, the last day of the wind-down and the days that are left.",
+      "properties": {
+        "phase": {
+          "type": "string",
+          "enum": ["ending", "winding_down", "closed"],
+          "description": "`ending` from the day a last day is set until it has passed, `winding_down` for the 60 days after it, and `closed` once the wind-down is over. Switch on this, not on the text of the notice."
+        },
+        "endsOn": { "type": "string", "format": "date", "description": "The last day of the partnership, as `YYYY-MM-DD` (UTC)." },
+        "windDownEndsOn": { "type": "string", "format": "date", "description": "The last day of the wind-down, as `YYYY-MM-DD` (UTC). After it the account is closed." },
+        "daysLeft": {
+          "type": ["integer", "null"],
+          "description": "The whole days to `endsOn` while the partnership is `ending`, and to `windDownEndsOn` during the wind-down (0 on the last of those days). `null` once the account is `closed`."
+        }
       }
     },
     "StorageCheckFailedData": {
@@ -268,6 +284,10 @@
     "partner.resumed": {
       "shape": "PartnerStandingData",
       "notes": "The one that ends a stop for an unpaid invoice has `previousStatus` set to `payment_arrears`. See [Account status](/docs/partners/account-status)."
+    },
+    "partner.ending": {
+      "shape": "PartnerEndingData",
+      "notes": "One event for every step of the end, each told once: when the last day is set or changes, again 60, 30, 7 and 1 days before it, when the wind-down starts, 30, 7 and 1 days before it ends, and when the account closes. Switch on `phase`. It is emailed whatever your notification settings say, and your dashboard lists it. If you chose which events your webhook gets, add it to that list. See [Ending a Partnership](/docs/partners/ending-a-partnership)."
     },
     "storage.check_failed": {
       "shape": "StorageCheckFailedData",
