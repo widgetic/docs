@@ -31,8 +31,6 @@ RateLimit-Reset: 540
 - `RateLimit-Remaining`: the requests left in the window
 - `RateLimit-Reset`: the seconds until the window ends (a number of seconds to wait, not a timestamp)
 
-The older `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers are sent as well. The first two carry the same numbers. `X-RateLimit-Reset` does not: it is the time the window ends, in Unix seconds, not a number of seconds to wait. Read the `RateLimit-*` headers.
-
 Use these to track your usage and slow down before you are refused.
 
 ## Handling 429 Responses
