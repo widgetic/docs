@@ -12,7 +12,7 @@ The CLI does not decide who may do what. The API does, on every call, from the k
 | Commands | The key they need |
 |----------|-------------------|
 | Most of `widgetic api`, and every `widgetic mcp` command | Any API key. `widgetic mcp` needs one made with **full access**, because the MCP server refuses a key that is limited to some scopes. `widgetic api` works with a limited key, within its scopes. |
-| `widgetic api partners` (41 of 41 commands), `widgetic api entitlements` (2 of 2), `widgetic api invoices` (1 of 1) and `widgetic api managed-users` (16 of 18) | A **partner key** (`wgt_prt_…`), or a key made in a partner workspace (`wdg_org_…`). Their help says `Needs a partner API key`. Any other key is refused with `403`. |
+| `widgetic api partners` (41 of 41 commands), `widgetic api entitlements` (2 of 2), `widgetic api invoices` (1 of 1) and `widgetic api managed-users` (16 of 18) | A **partner key** (`wgt_prt_…`), which the owner of your partner makes in your partner's workspace. Their help says `Needs a partner API key`. Any other key is refused with `403`. |
 | The 10 `public-embed` operations, which `--help` does not list | None. Browsers call them, and `widgetic api call <operationId>` runs one without sending a key. |
 
 [API keys](/docs/api-keys) explains what makes a key a partner key. To check which one you hold from the CLI, `widgetic auth status` says what the key is and where it works, and `widgetic api partners get-my-partners` answers only a key that acts as a partner: an organisation key gets `403`, which is exit code `3`.

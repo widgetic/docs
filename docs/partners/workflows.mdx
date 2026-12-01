@@ -168,7 +168,7 @@ curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/workf
 
 - **Sending the same key again replaces it.** The call answers `200` both times, so it is safe to repeat and needs no `Idempotency-Key`. It replaces the whole starting point: a `title`, `description` or `position` you leave out goes back to its default.
 - **What customers get is the live version as it is when they start.** Publishing the workflow changes what the next start gets, so look at a new version before you publish it.
-- **Your key makes the call,** or the person who administers your account. An [editor session](/docs/partners/editor-sessions) cannot: it is for your server.
+- **Your key makes the call,** or the owner of your partner, signed in on widgetic.com. An [editor session](/docs/partners/editor-sessions) cannot: it is for your server.
 
 ### Read and remove
 

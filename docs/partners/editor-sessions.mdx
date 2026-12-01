@@ -148,7 +148,7 @@ The calls behind each surface are listed in the [API Reference](/api-reference/i
 
 The files a customer uploads are yours to keep, so an editor session is made only when you have set up your own [storage destination](/docs/partners/storage): a bucket you own, on any S3-compatible service. Widgetic never keeps a customer's uploaded file in its own storage. Storage is not optional for a partner, and it does not depend on which surfaces a session asks for.
 
-- **No storage, no session.** The call that makes the session answers `409` with the code `PARTNER_STORAGE_REQUIRED`, whatever the surfaces are. When a destination is saved but cannot be used (it is switched off, its credentials cannot be opened, or your account administers two partners that each have one) it answers `503` with `STORAGE_DESTINATION_UNAVAILABLE`. No session is made, so you hear about it on your server and never from a customer's browser.
+- **No storage, no session.** The call that makes the session answers `409` with the code `PARTNER_STORAGE_REQUIRED`, whatever the surfaces are. When a destination is saved but cannot be used (it is switched off, or its credentials cannot be opened) it answers `503` with `STORAGE_DESTINATION_UNAVAILABLE`. No session is made, so you hear about it on your server and never from a customer's browser.
 - **There is no fallback.** If you remove your storage after a session was made, that customer's uploads are refused until you save a destination again. They are never written to Widgetic's storage, and they never count against your storage allowance.
 - **The customer is told one plain sentence:** "This is not available right now. Please try again later." It names neither your storage nor a limit, because it is your setup and not theirs.
 - **It covers your customers' uploads, and yours.** What a session makes for itself, such as a widget's code and its previews, stays with Widgetic. The uploads you send with your own key are kept in your storage too: without a destination they are refused with the same `409`, and never stored with Widgetic instead.
@@ -332,7 +332,7 @@ Making a session can also answer: `400` (a surface that does not exist, `expires
 
 <Steps>
   <Step title="Keep the key on your server">
-    Make sessions only from your server. Never send your partner key (`wgt_prt_`, or a `wdg_org_` key of your home workspace) to a browser: it carries the access of your whole account. Use an editor session instead.
+    Make sessions only from your server. Never send your partner key (`wgt_prt_`) to a browser: it carries the access of your whole partner workspace. Use an editor session instead.
   </Step>
   <Step title="Check who is signed in">
     Your endpoint must make the session for the customer who is signed in, and for nobody else.

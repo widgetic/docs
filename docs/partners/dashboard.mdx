@@ -3,9 +3,11 @@ title: Partner Dashboard
 description: What you can see and do for your partner account on widgetic.com, and the API calls behind each screen
 ---
 
-Once Widgetic has approved your partner account, the person who administers it gets a dashboard on widgetic.com that is made for a partner: your credits and invoices, your managed users, the presets you offer (widgets and workflows), and how your customers' widgets are used. Everything on it is also available through the API, so you can build the same views into your own tools.
+Your partner has a dashboard on widgetic.com that is made for a partner: your contract and your credits, your invoices, your end users, the presets you offer (widgets and workflows), and how your customers' widgets are used. Most of what it shows is also available through the API, so you can build the same views into your own tools.
 
-Sign in with the account that administers the partner, switch to your partner workspace, open its settings and choose **Partner dashboard** in the **Workspace** group. An account that administers no partner, and any workspace that is not the partner workspace, does not have that entry.
+Sign in with the owner login of your partner (the shared mailbox that Widgetic invited). A partner has one workspace, so there is nothing to switch to: you land on the dashboard's **Overview**, with your end users in the sidebar and the settings of the workspace in its menu. The dashboard is also in the settings: choose **Partner dashboard** in the **Workspace** group. An account that is not a partner does not have that entry.
+
+Your workspace shows what your contract includes, not a plan. There is no plan to choose, to upgrade or to cancel, and no team to invite: the settings of a partner's workspace keep the name and picture of the workspace (which cannot be deleted or left), its allowed domains, its API keys and the notifications of the owner, and leave out team members, stats (your numbers are under **Analytics**) and a billing dialog (your billing is the **Billing and credits** tab).
 
 ## What the Dashboard Shows for Each Status
 
@@ -15,25 +17,36 @@ A banner at the top says where your account stands (see [Account Status](/docs/p
 |--------|---------------------------|
 | `inactive` | Overview, Billing and credits, Notifications and Settings: what you need to get going, and nothing that needs customers. You can pay, set up your notifications and make your keys |
 | `suspended` | The banner shows the reason Widgetic gave. Everything stays readable, but nothing can be changed. Billing, notifications and your API keys stay open, so you can pay and get going again |
-| `payment_arrears` | The banner says that a payment on your partner account is overdue, and the status reads "Payment overdue". Everything stays readable, but nothing can be changed. Billing, your invoices, adding credits, notifications and your API keys stay open: pay the overdue invoice and the account is back as soon as the payment goes through |
+| `payment_arrears` | The banner says that a payment on your partner account is overdue, and the status reads "Payment overdue". Everything stays readable, but nothing can be changed. Billing, your invoices, notifications and your API keys stay open: pay the overdue invoice and the account is back as soon as the payment goes through. Extra credits wait until then, and the Billing page says so |
 | `active` | Everything |
 
 ## The Tabs
 
 | Tab | What it is for | The API behind it |
 |-----|----------------|-------------------|
-| **Overview** | Where your partner account stands, and where to go next | `GET /partners/mine` |
-| **Billing and credits** | Your credits and a button to add extra credits, what your customers used, your invoices with their tax, and your contract | `GET /partners/{partnerId}/credits/balance`, `POST /partners/{partnerId}/credits/extra-invoice`, `GET /partners/{partnerId}/billing-overview`, `GET /partners/{partnerId}/contract` and the invoice routes (see [Credits & Billing](/docs/partners/credits-billing)) |
-| **Managed users** | Your customers: switch them on or off, and see what each one used and keeps in storage | `GET /users/{managerId}/managed-users`, `GET /managed-users/{id}/usage`, `GET /partners/{partnerId}/storage/usage` (see [Managed Users](/docs/partners/managed-users)) |
+| **Overview** | Where your partner account stands, and what is in place for your integration: a checklist of your API key (and when one last did something), the storage your customers' files go to, your webhook and your allowed websites. A warning appears when your credits run low | `GET /partners/mine`, and the calls named on the other tabs |
+| **Billing and credits** | Your contract, your next invoice and when it is made, your credits and the day each part of them ends, your invoices with their tax, what your customers used, and your billing details (read only) | `GET /partners/{partnerId}/credits/balance`, `POST /partners/{partnerId}/credits/extra-invoice`, `GET /partners/{partnerId}/billing-overview`, `GET /partners/{partnerId}/contract` and the invoice routes (see [Credits & Billing](/docs/partners/credits-billing#your-billing-page)) |
+| **End users** | Your customers, found by the id you know them by: what each one made, used and keeps in storage, and a switch to turn one on or off | `GET /managed-users` with `search`, `sort`, `cursor` and `include=counts`, `GET /managed-users/{id}/usage`, `GET /partners/{partnerId}/storage/usage` (see [End users](#end-users) and [Managed Users](/docs/partners/managed-users)) |
 | **Presets** | The widgets and the workflows you offer your customers as starting points | `GET`, `PUT` and `DELETE` on `/partners/{partnerId}/presets` for widgets, and on `/partners/{partnerId}/workflow-presets` for workflows (see [Starting points](/docs/partners/workflows#starting-points)) |
 | **Widgets** | The widgets you and your customers made | `GET /widgets`, with `managedUserId` to narrow it to one customer |
 | **Analytics** | How your customers' published compositions are viewed and used | The four routes under `/partners/{partnerId}/analytics` (below) |
-| **Notifications** | What Widgetic told you, and where it is sent | See [Notifications](/docs/partners/notifications) |
-| **Settings** | Your API keys, the domains your widgets can be embedded on, and your contact details | The API keys of your home workspace (Settings → API keys) and of your account, and the domains of your account (see [Authentication](/docs/authentication) and [Security](/resources/security)) |
+| **Notifications** | What Widgetic told you, where it is sent, a button to send a test event to your webhook, and a **Send again** button on each delivery | See [Notifications](/docs/partners/notifications) |
+| **Settings** | Your API keys, the domains your widgets can be embedded on, and your contact details (read only: write to Widgetic to change them) | The API keys of your partner's workspace (Settings → API keys) and its domains (see [Authentication](/docs/authentication) and [Security](/resources/security)) |
 
 <Note>
-  Your own storage destination is not set up in the dashboard. You do that with the API (see [Storage](/docs/partners/storage)), or Widgetic's team enters it for you.
+  Your own storage destination is not set up in the dashboard. You do that with the API (see [Storage](/docs/partners/storage)), or Widgetic's team enters it for you. The Overview shows whether it works, and its **Check again** button writes a test file to your bucket and reads it back.
 </Note>
+
+## End users
+
+Your customers do not have logins, so the dashboard names them where it names everything else. The people your product serves are your **end users**, each one the managed user you filed their work under.
+
+- **In the sidebar,** an **End users** block lists the ten who were active most recently, with **View all**.
+- **The End users page** lists all of them, the most recently active first, and reads a screenful at a time (**Show more**). Search by the id you know them by: it also matches the name or email you stored with them. A row shows the id, when they were last active, and how many widgets, embeds and workflows they made. A customer you switched off is marked **Switched off**.
+- **One end user's page** is where a support request ends up. It shows your id for them and Widgetic's, with a button to copy each, when they were first seen and last active, what they keep in storage and the credits they spent in the last 30 days. Under that are their widgets, embeds (with the embed code and a link to look at one), workflows, A/B tests, translations and files, each with a **Copy ID** button. Each section is read on its own: one that fails says so and offers **Try again**, and never reads as "nothing made". The switch at the top turns the end user on or off: switching one off ends its editor sessions now, and nothing new can be filed under it until you switch it back on.
+- **In the lists of your workspace,** the widgets of a project, the A/B tests and the translations say who each row is for, with the end user's id on it, and a **Created by** menu narrows a list to what you made yourself or to one end user. The menu is offered only when an end user made something on that list.
+
+The page reads the calls of [Managed Users](/docs/partners/managed-users#find-the-work-of-one-customer), so you can build the same view into your own support tool.
 
 ## Analytics
 

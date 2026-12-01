@@ -3,7 +3,7 @@ title: Credits & Billing
 description: How invoices, AI credits and storage work for a partner account
 ---
 
-You pay Widgetic **by invoice**, and you spend **credits** on Widgetic's AI. Your credits live in **one account**: the account of the person who administers your partner record, which is the account behind your API key. There is nothing else to create or to fund: no second account, and no separate balance for the partner. Creating compositions, changing their content or design, uploading files and showing a widget to visitors never spend credits. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_suRezydj) has the same steps in order (section 10).
+You pay Widgetic **by invoice**, and you spend **credits** on Widgetic's AI. Your credits live in **one place**: your partner's workspace, the only workspace your partner has. They are held on the account of its owner, the login Widgetic invited, which is also the account behind your partner key. There is nothing else to create or to fund: no second account, and no separate balance for the partner. Creating compositions, changing their content or design, uploading files and showing a widget to visitors never spend credits. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_suRezydj) has the same steps in order (section 10).
 
 ## Overview
 
@@ -14,6 +14,21 @@ You pay Widgetic **by invoice**, and you spend **credits** on Widgetic's AI. You
 5. **Monitor** your balance, your spending and your invoices in your [dashboard](/docs/partners/dashboard), with the calls below, or let [notifications](/docs/partners/notifications) tell you when an invoice is issued, due, overdue or paid, and when your credits run low.
 
 The examples on this page are for your server. Keep the key in an environment variable, such as `WIDGETIC_PARTNER_KEY`, and never put it in a browser.
+
+## Your Billing Page
+
+The **Billing and credits** tab of your [dashboard](/docs/partners/dashboard) is your contract, written out as you agreed it. It reads the same terms as the calls below, in this order, and each card is read on its own: one that cannot be read says so and offers to try again, and does not hide the others.
+
+| Card | What it tells you |
+|------|-------------------|
+| **Contract** | Your billing cycle, the credits of each billing period, your price for a credit, what a period costs before tax, the payment terms, and the dates the contract runs between |
+| **Next invoice and credits** | When Widgetic makes your next invoice, what it is for, and whether it is waiting, due, being retried or blocked (and why). When an invoice of your contract is overdue, it is here |
+| **Credits** | What you can spend now, and when your credits end: the credits of each period with the day they end (the ones that end first are at the top), the total that ends and the total that never does, and the next day some end. A form to buy **extra credits**, which is held back, with the reason, while a contract invoice is overdue |
+| **Invoices** | Each invoice with its number, its amount and tax, its due date and status, whether it is for your contract or for extra credits, and the link to pay it or to download it |
+| **What your customers used** | The credits their editor sessions spent in the last 30 days, which are part of the balance above |
+| **Billing details** | The legal name, tax ID, address, currency and payment terms that Widgetic invoices you with. They are read only: Widgetic keeps them, and you write to Widgetic when one changes |
+
+What the dashboard shows is what the contract says. Widgetic enters the terms of your contract and nobody can change them from the dashboard or the API, so a figure that looks wrong is a question for Widgetic, not something to correct yourself.
 
 ## What a Credit Costs
 
@@ -34,7 +49,7 @@ Your contract can set a price of its own for the credits of its billing periods.
 
 ## Checking Your Balance
 
-Credits are counted per account. Your key's account is the one that administers your partner record, and its id is `userId` in the answer to the key check:
+Credits are counted per account. The account behind your partner key is the owner login of your partner, and its id is `userId` in the answer to the key check (the workspace the key works in is `workspace`):
 
 ```bash
 curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
@@ -53,7 +68,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   "success": true,
   "data": {
     "id": "<uuid>",
-    "userId": "<your administering account id>",
+    "userId": "<the id of your partner's owner account>",
     "balance": 1500,
     "reservedBalance": 0,
     "lastUpdated": "2026-10-01T09:00:00.000Z"
@@ -99,7 +114,7 @@ In the answer, `data` is the invoice: `invoiceId`, `number`, `hostedInvoiceUrl` 
 - **Available to partners with an active paid contract in good payment standing:** you can buy extra credits whenever your contract is in force and you do not owe an overdue contract invoice (`422` with `NO_PAID_CONTRACT` when no paid contract is in force, or `CONTRACT_INVOICE_OVERDUE` when a contract invoice is past its due date).
 - **Send one `Idempotency-Key` for each purchase you mean to make**, and send the same key again to retry that purchase after a timeout: the same key with the same body returns the invoice already issued and never makes a second one. The same key with a different body is refused with `422`, and a duplicate that arrives while the first is still running with `409`. A new purchase needs a new key.
 - **Limits:** at most 10 requests an hour (`429` after that). A `400` with `param` set to `usd` means the amount is under 10, over 100,000 or not a number of dollars and cents.
-- **Who may ask:** the key of the person who administers your partner account. A key limited to scopes needs `billing:write` (see [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do)).
+- **Who may ask:** a partner key of your partner, or its owner signed in on widgetic.com. A key limited to scopes needs `billing:write` (see [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do)).
 - **When it fails:** `503` means Stripe could not issue the invoice and nothing was sent, so send the same request again with the same key. A `422` with `NO_PAID_CONTRACT`, `CONTRACT_INVOICE_OVERDUE`, `NO_BILLING_EMAIL`, `TAX_ID_INVALID` or `NO_PARTNER_ADMINISTRATOR` names what must be settled or put right in your contract or billing profile before an invoice for extra credits can be issued.
 
 <Note>
@@ -234,7 +249,7 @@ Your contract includes no storage. Every file goes to your own bucket, which is 
 
 ## One Account, Nothing Else to Create
 
-Your credits are in one place: the account of the person who administers your partner record, which is the account behind your API key. You do not create, fund or manage any other account or balance to get started. What you build with the key is charged to that account, an invoice you pay adds its credits to it, and every figure that shows your credits reads it: the account calls, the two partner credit calls and `operationalCredits` in the billing overview.
+Your credits are in one place: your partner's workspace, held on the account of its owner, which is the account behind your partner key. You do not create, fund or manage any other account or balance to get started. What you build with the key is charged to that account, an invoice you pay adds its credits to it, and every figure that shows your credits reads it: the account calls, the two partner credit calls and `operationalCredits` in the billing overview.
 
 An earlier version of Widgetic also kept a separate balance on the partner record, and `operationalCredits` used to show it. That balance is gone, and `operationalCredits` now shows your account's credits. If a script or a screen of yours still reads or tops up a "partner balance", point it at the account balance in [Checking Your Balance](#checking-your-balance).
 

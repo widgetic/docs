@@ -52,6 +52,8 @@ With an unpaid invoice, `standing` is `payment_arrears` and `overdueSince` has t
 
 ## Getting Activated
 
+Widgetic makes your account for you. You give it the address of a shared mailbox of your company, and that mailbox gets an invitation with a link to choose a password: there is no sign-up form, and you do not choose a plan. If the invitation never arrived, or it went to a wrong address, write to Widgetic: it sends the invitation again, or replaces the address of the owner login. Once someone has signed in, a lost password is recovered with **Forgot password** on the sign-in page.
+
 A partner has no trial. You pay from the first day, and you can use the account only once Widgetic has activated it. Widgetic activates it when two things are in place:
 
 1. **A contract in force.** Widgetic records what was agreed: the credits for each billing period, your price for a credit, the billing cycle and the dates. The dates must cover today.
@@ -97,7 +99,7 @@ And for an unpaid invoice:
 
 `details.partnerStatus` is `suspended`, `payment_arrears` or `inactive`. `details.reason` is the reason recorded with a pause, and `details.overdueSince` is the due date of the oldest unpaid invoice. Branch on `error.code` (`PARTNER_SUSPENDED`, `PARTNER_PAYMENT_ARREARS` or `PARTNER_INACTIVE`), not on the message.
 
-**What stays open to you.** Reading everything, so that you can see what is stopped and why. And what you need to get going again: [billing, invoices, buying credits and your credits](/docs/partners/credits-billing), your contract, your [storage](/docs/partners/storage), your [notifications](/docs/partners/notifications), your API keys, those of your home workspace included (a leaked key can still be revoked) and signing in and out. A generation that is already running can still be stopped, since stopping only saves credits.
+**What stays open to you.** Reading everything, so that you can see what is stopped and why. And what you need to get going again: [billing, invoices, buying credits and your credits](/docs/partners/credits-billing), your contract, your [storage](/docs/partners/storage), your [notifications](/docs/partners/notifications), your API keys (a leaked key can still be revoked) and signing in and out. A generation that is already running can still be stopped, since stopping only saves credits.
 
 **For your customers.** Their [editor sessions](/docs/partners/editor-sessions) stop working at the next call, with `403` and the same code, and no new session can be made. What the customer reads is only:
 

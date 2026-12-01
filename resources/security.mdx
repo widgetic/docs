@@ -28,7 +28,7 @@ This guide covers security best practices when integrating with the Widgetic API
 | Prefix | Security Level | Use Case |
 |--------|----------------|----------|
 | `wdg_org_` | Workspace | Server-side use of a workspace: it acts as the workspace, in that workspace only. This is the key you make in the dashboard |
-| `wgt_prt_` | Partner | White-label integrations: the key of the account that administers a partner. A workspace key made in a partner's home workspace (`wdg_org_`) acts as the partner too |
+| `wgt_prt_` | Partner | White-label integrations: the key of your partner's workspace, made there by its owner. Widgetic never makes or sends one |
 
 ### Making, Rotating and Deleting Keys
 
@@ -38,12 +38,14 @@ You make and manage your keys in the dashboard: open the workspace, then Setting
 - The secret is shown once, when the key is made, and cannot be shown again.
 - Choose what the key may do when you make it: Full access, Content, Read only or Custom. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 
-The keys of a partner account can also be managed with the API. `{id}` is the account's own id, which `GET /tokens/validate` returns as `data.userId`.
+In your partner's workspace you make one key for each integration, named after it (the checkout server, the support tool), and limit each to what that integration needs. Widgetic does not make a key for you and does not send you one: you sign in with the shared mailbox of your partner and make them there. A partner has one workspace and nobody else joins it, so the keys of that workspace are the only keys your integration holds.
 
-- `GET /users/{id}/keys` lists the keys of the account, with what each is limited to (`preset` and `scopes`).
-- `POST /users/{id}/keys` makes a key for a partner account (send an `Idempotency-Key`). The secret is in the answer once, in `key`, and cannot be shown again. Send a `preset` (`read_only`, `content` or `full_access`) or a list of `scopes` to limit what the key can do, and neither for a key with full access. A customer's account does not make keys here: it makes a workspace key in the dashboard.
-- `PUT /users/{id}/keys/{keyId}` renames a key or switches it off with `isActive: false`. `DELETE /users/{id}/keys/{keyId}` deletes it.
-- `GET /users/{id}/api-keys/{keyId}/logs` shows what a key was used for.
+The keys of a workspace can also be read and managed with the API. `{orgId}` is the id of the workspace, which `GET /tokens/validate` returns as `data.workspace.id`.
+
+- `GET /organizations/{orgId}/api-keys` lists the keys of the workspace, with what each is limited to (`preset` and `scopes`) and when it was last used.
+- `PUT /organizations/{orgId}/api-keys/{keyId}` renames a key or switches it off with `isActive: false`, and `DELETE /organizations/{orgId}/api-keys/{keyId}` deletes it. These two need a key with full access.
+- `GET /organizations/{orgId}/api-keys/{keyId}/logs` shows what a key was used for.
+- `POST /organizations/{orgId}/api-keys` makes a key, but only for a person who is signed in on widgetic.com (send an `Idempotency-Key`): a request made with an API key is refused. The secret is in the answer once, in `key`. Send a `preset` (`read_only`, `content` or `full_access`) or a list of `scopes` to limit what the key can do, and neither for a key with full access.
 
 To rotate a key, make the new one in the dashboard, switch your servers over, then delete the old one. A key that is switched off or deleted is refused at once by the server that took the request, and within a minute by the others. The limit of a key cannot be changed once it is made: to widen or narrow it, rotate the key the same way.
 
@@ -90,13 +92,13 @@ You can limit the websites an embedded widget may appear on. If you list nothing
 2. Add each website: `example.com` also covers `www.example.com`, and `*.example.com` covers the domain and every subdomain
 3. Leave `localhost` out: a page on your own machine always works, however short the list is (see below)
 
-You can also keep the list with the API, using the id of your workspace as `{orgId}` (`GET /tokens/validate` answers it as `data.workspace.id`). `GET /organizations/{orgId}/domains` reads it, `POST` on the same path adds a website with the body `{ "domain": "example.com" }`, `PUT /organizations/{orgId}/domains/{domainId}` changes one, and `DELETE` on that path removes one. A wildcard such as `*.example.com` is one entry, however many subdomains it covers. The list of an ordinary account holds up to 50 websites, and the 51st answers `409` with the code `BUSINESS_STATE_CONFLICT`. If you administer a partner account, your list has no limit: your customers may publish on their own domains, and you can add each of those by code, one `POST` for each website. A change applies within about 15 seconds.
+You can also keep the list with the API, using the id of your workspace as `{orgId}` (`GET /tokens/validate` answers it as `data.workspace.id`). `GET /organizations/{orgId}/domains` reads it, `POST` on the same path adds a website with the body `{ "domain": "example.com" }`, `PUT /organizations/{orgId}/domains/{domainId}` changes one, and `DELETE` on that path removes one. A wildcard such as `*.example.com` is one entry, however many subdomains it covers. The list of an ordinary account holds up to 50 websites, and the 51st answers `409` with the code `BUSINESS_STATE_CONFLICT`. If you are a partner, the list of your partner's workspace has no limit: your customers may publish on their own domains, and you can add each of those by code, one `POST` for each website. A change applies within about 15 seconds.
 
 Once a list exists, the lookup that returns a widget's content answers `403` with the code `DOMAIN_NOT_ALLOWED` to a page on any other website, and the widget's frame page asks the browser not to show it anywhere else. A very long list, which only a partner can have (more than about fifty websites of ordinary length), does not fit in that request to the browser, so the frame page is then shown without it; the lookup, and the entries a visitor sends, still refuse every website that is not on the list. Widgetic's own sites always work, and so does your own machine. If you are a partner, your platform's website always works too ([see below](#your-platform-is-always-allowed)). The lookup never refuses a page on `localhost`, on `127.0.0.1` (or any address from `127.0.0.0` to `127.255.255.255`), on `[::1]` or on a name under `.localhost`, on any port, and the widget's frame page may be shown by `localhost`, `127.0.0.1` and names under `.localhost`, on any port, over `http` or `https`. You can build and test an integration without listing your laptop: only the person who runs such a page can see it, so listing it would protect nothing. A list that cannot be read never blocks a widget.
 
 The frame of a workflow, and its oEmbed card, follow the list of the owner of the workflow's first composition in the same two ways: the frame asks the browser not to show it on another website, and the card answers `403` there. See [Show a workflow where you cannot add a tag](/docs/api/embedding-workflows#show-a-workflow-where-you-cannot-add-a-tag).
 
-If you use the Partner API, the `allowedDomains` of your partner account is added to the list of the person who administers it, and applies to the widgets made with your API keys.
+If you use the Partner API, the `allowedDomains` of your partner account is added to the list of your partner's workspace, and applies to the widgets made with your partner keys.
 
 ### Your platform is always allowed
 

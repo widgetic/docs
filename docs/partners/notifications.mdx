@@ -85,6 +85,8 @@ Changing the settings needs an API key with full access, because they decide whe
 
 The first time you set a webhook address, the answer carries the signing secret. [Partner webhooks](/docs/webhooks/partner-webhooks) shows what a call looks like, how it is answered and tried again, and how to rotate the secret.
 
+In your dashboard, the Notifications tab has the same controls: under the webhook settings, a **Send a test event** box sends the event you choose to your saved address and says in words what your receiver answered and what to try (see [Send a test event](/docs/webhooks/partner-webhooks#send-a-test-event)), and every webhook delivery in the list has a **Send again** button (the replay described below).
+
 ## See what was sent
 
 `GET /partners/{partnerId}/notifications/deliveries` lists the sends of your notifications, the newest first: each email to one address and each call to your webhook. It tells you whether it was delivered, when it is tried again, how many attempts it had, the HTTP status your webhook answered with, and why the last attempt failed. Use it to find out why an event did not reach you.

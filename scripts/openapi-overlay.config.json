@@ -23,7 +23,7 @@
     "partner": {
       "name": "partnerAuth",
       "bearerFormat": "Partner key",
-      "description": "For partners. Send a key that acts as your partner as a bearer token: `Authorization: Bearer <your key>`. That is a key made in your partner's home workspace (`wdg_org_…`) or a partner key (`wgt_prt_…`); any other key is refused with `403`. See [API keys](/docs/api-keys) and [Partners](/docs/partners/overview)."
+      "description": "For partners. Send a key that acts as your partner as a bearer token: `Authorization: Bearer <your key>`. That is a partner key (`wgt_prt_…`), which the owner of your partner makes in your partner's workspace; any other key is refused with `403`. See [API keys](/docs/api-keys) and [Partners](/docs/partners/overview)."
     }
   },
   "badges": {

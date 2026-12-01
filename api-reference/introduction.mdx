@@ -31,7 +31,7 @@ Authorization: Bearer <your API key>
 There are two kinds of key, and they work differently:
 
 - An **organisation key** (`wdg_org_`) is made in the dashboard under **Settings → API keys**. It acts as one workspace and works in that workspace only. Most endpoints in this reference take it.
-- A **partner key** (`wgt_prt_`) is for platforms that run Widgetic for their own customers. The endpoints for managed users, editor sessions, credits, billing and notifications need it, or an organisation key made in your partner's home workspace. An endpoint that needs one says so at the top of its page.
+- A **partner key** (`wgt_prt_`) is for platforms that run Widgetic for their own customers, and is made in your partner's workspace. The endpoints for managed users, editor sessions, credits, billing and notifications need it. An endpoint that needs one says so at the top of its page.
 
 Keep keys on your server. A browser never holds one: to let a customer's browser edit, make an [editor session](/docs/partners/editor-sessions) on your server and send its short-lived token instead.
 
