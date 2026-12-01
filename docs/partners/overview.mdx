@@ -21,6 +21,9 @@ Partners build widgets for their own customers with the Widgetic API, and show t
   <Card title="Editors in Your Page" icon="paintbrush" href="/docs/partners/ui-components">
     Mount Widgetic's File Browser, composition editor, AI widget creator and Workflows in your own page for one customer at a time
   </Card>
+  <Card title="A/B Tests and Translations" icon="language" href="/docs/partners/ab-tests-and-translations">
+    Make and run A/B tests and translations from your server, for one customer at a time
+  </Card>
   <Card title="Credits & Billing" icon="credit-card" href="/docs/partners/credits-billing">
     Pay by invoice, with tax, and track the AI credits on your account
   </Card>
@@ -169,6 +172,8 @@ All partner endpoints require a partner key (`wgt_prt_`). Key endpoints include:
 | `GET /partners/{id}/workflow-presets` | List the workflows you offer as starting points |
 | `PUT /partners/{id}/workflow-presets/{key}` | Offer one of your published workflows as a starting point, or replace the one with that key |
 | `POST /workspaces/{workspaceId}/workflows/from-preset` | Start a workflow for a customer (named in a header) from one of your starting points |
+| `POST /workspaces/{workspaceId}/ab-tests` | Make an A/B test for a customer (named in a header) from their compositions |
+| `POST /organizations/{orgId}/translations` | Make a translation of one of a customer's compositions (named in a header) into other languages |
 | `GET /partners/mine` | Find the partner you administer, its status and its platform domain |
 | `GET /partners/{id}/contract` | Read your contract |
 | `PUT /partners/{id}/storage` | Set the bucket your customers' files are kept in |
