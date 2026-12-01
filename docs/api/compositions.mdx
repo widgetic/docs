@@ -18,25 +18,25 @@ With the Compositions API, you can:
 
 ## Composition Structure
 
-A composition object contains:
+A composition in an answer carries these fields:
 
-```typescript
-interface Composition {
-  id: string;                    // Unique identifier
-  creatorId: string;             // The account that owns it
-  widgetId: string;              // The widget it is built on
-  managedUserId?: string | null; // The managed user it was filed under, or null
-  name: string;                  // Display name
-  status: 'draft' | 'published' | 'archived';
-  content: object;               // Content and design values (see below)
-  embedSettings?: object;        // The Embed tab's values
-  design?: object;               // Older compositions may keep design values here
-  databaseSchema?: object | null;// Declared tables for visitor entries, or null
-  projectId?: string;
-  createdAt: string;             // ISO timestamp
-  updatedAt: string;             // ISO timestamp
-}
-```
+| Field | Type | What it holds |
+|-------|------|---------------|
+| `id` | string | The composition's identifier |
+| `widgetId` | string | The widget it is built on |
+| `name` | string | Display name |
+| `status` | string | `draft`, `published` or `archived` |
+| `content` | object | Content and design values (see [Content, Design and Embed](#content-design-and-embed)) |
+| `contentVersion` | integer | The version of `content`. It grows with each save of `content`. Send it as `If-Match` to refuse a stale save (see [Create and Update](#create-and-update)) |
+| `embedSettings` | object | The Embed tab's values |
+| `design` | object | Older compositions may keep design values here |
+| `databaseSchema` | object or `null` | The tables declared for what visitors send, or `null` (see [Read What Visitors Sent](#read-what-visitors-sent)) |
+| `projectId` | string | The project the composition is filed under |
+| `managedUserId` | string or `null` | The managed user it was filed under (partners only), or `null` when it is your own |
+| `createdAt` | string | When the composition was created (an ISO timestamp) |
+| `updatedAt` | string | When the composition was last changed (an ISO timestamp) |
+
+An answer can carry other fields. They are for Widgetic's own apps and can change without notice, so read only the ones above.
 
 Everything the API sends back is camelCase, including the keys inside `content`, `design` and `embedSettings`.
 
@@ -106,7 +106,7 @@ curl -sS -X PUT "https://api.widgetic.com/v1/compositions/$COMPOSITION_ID" \
   }'
 ```
 
-- There is no version check: if two people save at the same moment, the last save wins.
+- Two people can save at the same moment. A save of `content` with `PUT /compositions/{id}` goes through unchecked, so the last save wins. To refuse a stale one, send the `contentVersion` you read (or the `ETag` of the last answer) in an `If-Match` header: if the content has changed since, nothing is overwritten and the call answers `412` with the code `CONTENT_VERSION_MISMATCH`, and `error.details.currentVersion` is the version to start again from. `PUT /compositions/{id}/content` also answers `409` with the code `CONTENT_WRITE_CONFLICT` when another save of the same composition got in while the call was being applied: read the composition again and retry.
 - To change a few values without sending everything back, use `PUT /compositions/{id}/content` with `"partial": true`. It merges objects key by key, while arrays and plain values are replaced, so changing one item means sending the whole `contentItems` array.
 
 ## Content, Design and Embed
