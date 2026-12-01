@@ -39,13 +39,6 @@ You make and manage your keys in the dashboard: open the workspace, then Setting
 - Choose what the key may do when you make it: Full access, Content, Read only or Custom. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 - **A partner makes its keys the same way.** In your partner's home workspace the key you make is a partner key (`wgt_prt_`): make one for each integration, named after it (the checkout server, the support tool), with only the access that integration needs. Widgetic does not make or send you a key. A partner has one workspace and nobody else joins it, so the keys of that workspace are the only keys your integration holds. When the partnership ends they can read for 60 days and then stop (see [Ending a Partnership](/docs/partners/ending-a-partnership)).
 
-The keys of a workspace can also be read and managed with the API. `{orgId}` is the id of the workspace, which `GET /tokens/validate` returns as `data.workspace.id`.
-
-- `GET /organizations/{orgId}/api-keys` lists the keys of the workspace, with what each is limited to (`preset` and `scopes`) and when it was last used.
-- `PUT /organizations/{orgId}/api-keys/{keyId}` renames a key or switches it off with `isActive: false`, and `DELETE /organizations/{orgId}/api-keys/{keyId}` deletes it. These two need a key with full access.
-- `GET /organizations/{orgId}/api-keys/{keyId}/logs` shows what a key was used for.
-- `POST /organizations/{orgId}/api-keys` makes a key, but only for a person who is signed in on widgetic.com (send an `Idempotency-Key`): a request made with an API key is refused. The secret is in the answer once, in `key`. Send a `preset` (`read_only`, `content` or `full_access`) or a list of `scopes` to limit what the key can do, and neither for a key with full access.
-
 To rotate a key, make the new one in the dashboard, switch your servers over, then delete the old one. A key that is switched off or deleted is refused at once by the server that took the request, and within a minute by the others. The limit of a key cannot be changed once it is made: to widen or narrow it, rotate the key the same way.
 
 <Warning>
