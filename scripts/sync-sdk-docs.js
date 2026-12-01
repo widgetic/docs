@@ -11,12 +11,13 @@
  *   openapi/sdk-signatures.json                 how each SDK names a call
  *   openapi/widgetic-api-public.json            the operations, and which key they need
  *
- * Where it writes: openapi/sdk-registry.json (what the registries said), snippets/sdk-*.mdx (imported by docs/sdks/*.mdx) and
- * snippets/key-access.mdx (imported by docs/api-keys.mdx).
+ * Where it writes: openapi/sdk-registry.json (what the registries said), snippets/sdk-*.mdx (imported by docs/sdks/*.mdx),
+ * snippets/key-access.mdx (imported by docs/api-keys.mdx) and, in docs.json, the variable of every package release
+ * (`typescriptSdkVersion`, `cliVersion`, ...), which a page written by hand uses as `{{cliVersion}}`.
  *
  * Usage:
- *   npm run sync-sdk-docs                 read the registries, then write the snapshot and the snippets
- *   npm run sync-sdk-docs -- --offline    write the snippets from the snapshot already in the repository (no network)
+ *   npm run sync-sdk-docs                 read the registries, then write the snapshot, the snippets and the variables
+ *   npm run sync-sdk-docs -- --offline    write the snippets and the variables from the snapshot already in the repository (no network)
  *
  * `npm run sync-openapi` runs the offline form after it writes the code samples, so a new description updates the snippets too.
  */
