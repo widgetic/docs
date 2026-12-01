@@ -58,7 +58,7 @@ const { data, meta } = await compositions.getAllCompositions({
 console.log(`Found ${meta?.total} compositions`);
 ```
 
-You can also filter by widget (`widget_id` in the query, `widgetId` in the SDK) and by [managed user](/docs/partners/managed-users#filing-content-under-a-managed-user), to list only what you filed under one of your customers:
+You can also filter by widget (`widget_id` in the query, `widgetId` in the SDK) and, if you are a partner, by [managed user](/docs/partners/managed-users#filing-content-under-a-managed-user), to list only what you filed under one of your customers (this takes an active partner API key):
 
 ```bash
 curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
@@ -91,7 +91,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/compositions" \
   -d '{ "name": "Homepage slider", "widgetId": "WIDGET_ID" }'
 ```
 
-To file the composition under one of your customers, add `managedUserId` or `managedUserExternalId` to the body (one of them, never both). The answer then carries `managedUserId`, and `PUT /compositions/{id}` cannot change it later. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes.
+A partner can file the composition under one of its customers, with an active partner API key: add `managedUserId` or `managedUserExternalId` to the body (one of them, never both). The answer then carries `managedUserId`, and `PUT /compositions/{id}` cannot change it later. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes.
 
 Save the values with `PUT /compositions/{id}`. It accepts `name`, `widgetId`, `content`, `design`, `embedSettings`, `databaseSchema`, `status` and `projectId`. Send only what changes, but note that `content` is **replaced as a whole**:
 

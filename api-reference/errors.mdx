@@ -223,7 +223,10 @@ Errors a [partner integration](/docs/partners/overview) meets: the standing of t
 | `PARTNER_STORAGE_NOT_SOLD` | 403 | Extra Widgetic storage is not sold to partner accounts: a partner's files are kept in its own storage destination and use no Widgetic storage | [Credits & Billing](/docs/partners/credits-billing#storage) |
 | `INVALID_NOTIFICATION_SETTINGS` | 400 | The notification settings are refused: a webhook address that is not `https` on the standard port or does not name a public website, or too many email recipients. `details.problems` lists what is wrong | [Partner webhooks](/docs/webhooks/partner-webhooks#errors) |
 | `WEBHOOK_SIGNING_UNAVAILABLE` | 503 | The server cannot sign webhooks yet | [Partner webhooks](/docs/webhooks/partner-webhooks#errors) |
-| `MANAGED_USER_NOT_FOUND` | 404 | The managed user is not one of the partner's | [Managed Users](/docs/partners/managed-users) |
+| `MANAGED_USER_NOT_FOUND` | 404 | The managed user is not one of the partner's, or the key is not a partner's: only a partner has managed users | [Managed Users](/docs/partners/managed-users) |
+| `MANAGED_USER_SCOPE_INVALID` | 400 | A managed-user header is empty, repeated or malformed, or both headers were sent | [Managed Users](/docs/partners/managed-users#scoping-a-composition-call-to-one-customer) |
+| `MANAGED_USER_SCOPE_NOT_ALLOWED` | 403 | A managed-user header came with a credential that is not an API key. Only a partner's API key can send it | [Managed Users](/docs/partners/managed-users#scoping-a-composition-call-to-one-customer) |
+| `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE` | 403 | The call is about the whole account, so it cannot be made for one managed user | [Managed Users](/docs/partners/managed-users#scoping-a-composition-call-to-one-customer) |
 | `MANAGED_USER_INACTIVE` | 409 | The managed user is switched off | [Managed Users](/docs/partners/managed-users) |
 | `BILLING_INSUFFICIENT_CREDITS` | 402 | The partner account does not have the credits for the action | [Credits & Billing](/docs/partners/credits-billing) |
 | `EDITOR_SESSION_CREDIT_LIMIT_REACHED` | 402 | An editor session spent the `maxCredits` it was given | [Editor Sessions](/docs/partners/editor-sessions#a-limit-for-one-session) |

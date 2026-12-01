@@ -37,12 +37,11 @@ Partners build widgets for their own customers with the Widgetic API, and show t
 
 ## Partner API Key
 
-A key acts as your partner in one of two ways. [API keys](/docs/api-keys) compares it with an organisation key and says how to check which one you hold:
+A partner key starts with `wgt_prt_` and acts as your partner. You make it yourself: sign in, open your partner's home workspace and make the key under Settings → API keys. Make one key for each integration, with only the access that integration needs. Widgetic does not make or send you a key.
 
-- **A workspace key (`wdg_org_`) made in your partner's home workspace.** Sign in, open that workspace and make the key under Settings → API keys. This is the key to make for a new integration.
-- **A partner key (`wgt_prt_`).** It belongs to the account that administers your partner record, and is made with `POST /users/{id}/keys` while signed in (see [Security](/resources/security#making-rotating-and-deleting-keys)) or by Widgetic's team.
+You do not choose the kind of a key, because the workspace does: a key made in your partner's home workspace is a partner key, and a key made in any other workspace is an organisation key (`wdg_org_`), which acts as a customer there, so the partner endpoints refuse it. [API keys](/docs/api-keys) compares the two and says how to check which one you hold.
 
-A workspace key made in any other workspace of yours acts as a customer there, so the partner endpoints refuse it. Either of the two has access to:
+A partner key has access to:
 
 - All user-level endpoints
 - Partner-specific endpoints (managed users, your contract, your invoices and your credits)
@@ -119,7 +118,7 @@ You pay Widgetic by invoice, and Widgetic issues each invoice by itself: one for
 
 <Steps>
   <Step title="Make Your Partner API Key">
-    Contact our sales team to become a partner, and tell them the website where you will integrate Widgetic, such as `acme.com`. Widgetic sets up your partner account and records that website as your platform domain, so it and all of its subdomains can always show your widgets (see [Security](/resources/security#your-platform-is-always-allowed)). The account stays inactive until it is activated (see below). You then sign in, open your partner's home workspace and make your own API key under Settings → API keys: a workspace key (`wdg_org_`) made there acts as your partner. The secret is shown once, so store it when you make it. See [Security](/resources/security) for rotating and deleting keys.
+    Contact our sales team to become a partner, and tell them the website where you will integrate Widgetic, such as `acme.com`. Widgetic sets up your partner account and records that website as your platform domain, so it and all of its subdomains can always show your widgets (see [Security](/resources/security#your-platform-is-always-allowed)). The account stays inactive until it is activated (see below). You then sign in, open your partner's home workspace and make your own API key under Settings → API keys: a key made there is a partner key (`wgt_prt_`) and acts as your partner. Name it for the integration it serves. The secret is shown once, so store it when you make it. See [Security](/resources/security) for rotating and deleting keys.
   </Step>
   <Step title="Run the Four Connection Checks">
     With your partner id and key, run the [four checks](/docs/partners/connect) from your server before you write integration code.
@@ -146,7 +145,7 @@ You pay Widgetic by invoice, and Widgetic issues each invoice by itself: one for
 
 ## Partner Endpoints
 
-All partner endpoints require a partner key (`wgt_prt_`) or a workspace key (`wdg_org_`) made in your partner's home workspace. Key endpoints include:
+All partner endpoints require a partner key (`wgt_prt_`). Key endpoints include:
 
 | Endpoint | Description |
 |----------|-------------|

@@ -318,7 +318,7 @@ Load it in the browser only: it scans the page, and a server has no page. In Rea
 By default, a published widget can appear on any website. You can limit it:
 
 1. **Dashboard:** workspace **Settings → Allowed domains** (team workspaces: admins and owners only).
-2. **API:** `GET` and `POST /organizations/{orgId}/domains`, `PUT` and `DELETE /organizations/{orgId}/domains/{domainId}` (`orgId` is the id of the workspace) — see [Domain validation](/resources/security#domain-validation) and the matching `widgetic api organizations …` commands. The routes under `/users/{id}/workspace/domains` are gone: there is no personal workspace any more.
+2. **API:** `GET` and `POST /organizations/{orgId}/domains`, `PUT` and `DELETE /organizations/{orgId}/domains/{domainId}` (`orgId` is the id of the workspace) — see [Domain validation](/resources/security#domain-validation) and the matching `widgetic api organizations …` commands. The routes under `/users/{id}/workspace/domains` are gone.
 
 `localhost`, Widgetic's own sites and (for partners) your **platform domain** are always allowed. A page on another site gets `403 DOMAIN_NOT_ALLOWED`; the embed script draws nothing and sets `data-widgetic-refused="DOMAIN_NOT_ALLOWED"`.
 

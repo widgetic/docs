@@ -12,7 +12,7 @@ Widgetic has two kinds of API key. You send both the same way, as `Authorization
     Works for the content of **one workspace**: widgets, compositions, uploads, credits and everything else an account does for itself. It starts with `wdg_org_` and you make it in the dashboard. It is also called a workspace key.
   </Card>
   <Card title="Partner key" icon="handshake">
-    Does all of that, and also the calls a platform needs to run Widgetic for its own customers: managed users, editor sessions, your contract, storage and notifications. For partners only.
+    Does all of that, and also the calls a platform needs to run Widgetic for its own customers: managed users, editor sessions, your contract, storage and notifications. It starts with `wgt_prt_` and you make it in your partner's home workspace. For partners only.
   </Card>
 </CardGroup>
 
@@ -27,20 +27,19 @@ Widgetic has two kinds of API key. You send both the same way, as `Authorization
 
 ## What makes a key a partner key
 
-A key is a partner key when it **acts as your partner**. Two kinds of key do:
+A key is a partner key when it was made in your **partner's home workspace**, the workspace of your partner account. It starts with `wgt_prt_` and it acts as your partner.
 
-- **A key made in your partner's home workspace.** It starts with `wdg_org_`, like any organisation key, and you make it the same way. Widgetic gives the partner role to a key made in that workspace, and to no other. This is the key to make for a new integration.
-- **A `wgt_prt_` key.** It belongs to the account that administers your partner record, and is made with `POST /users/{id}/keys` while signed in (see [Security](/resources/security#making-rotating-and-deleting-keys)) or by Widgetic's team.
+You do not choose the kind of a key. You make every key the same way, under **Settings → API keys** (see [Make a key](#make-a-key)), and the workspace decides: your partner's home workspace makes partner keys, and every other workspace makes organisation keys (`wdg_org_`). You make each partner key yourself, one for each integration, with only the access that integration needs. Widgetic does not make or send you a key.
 
-An organisation key made in any other workspace of yours acts as a customer there, so the partner endpoints refuse it.
+An organisation key acts as a customer, so the partner endpoints refuse it.
 
 ## The two keys side by side
 
 | | Organisation key | Partner key |
 |---|---|---|
-| Starts with | `wdg_org_` | `wdg_org_` when made in your partner's home workspace, or `wgt_prt_` |
-| Acts as | The workspace it was made in, and no other | Your partner: the account that administers your partner record |
-| Made by | The owner of the workspace, in the dashboard under **Settings → API keys** | The same, in your partner's home workspace. A `wgt_prt_` key is made with `POST /users/{id}/keys` while signed in, or by Widgetic's team |
+| Starts with | `wdg_org_` | `wgt_prt_` |
+| Acts as | The workspace it was made in, and no other | Your partner, from your partner's home workspace |
+| Made by | The owner of the workspace, in the dashboard under **Settings → API keys** | The owner of your partner's home workspace, in the same place. Widgetic does not make or send a partner key |
 | Calls it can make | Every call that takes either key | Those, and the calls that need a partner key |
 | What it needs | A paid plan on its workspace | An account in force. A partner pays by the invoices of its contract and has no plan |
 | Request allowance | Counted on its own, by plan | A ceiling of 1,000,000 requests per 15 minutes (see [Rate limits](/docs/reference/rate-limits)) |
@@ -132,7 +131,7 @@ Branch on `error.code` (see [Errors](/api-reference/errors)). These are the refu
     Sign in on widgetic.com and open the workspace the key is for. For a partner key, open your partner's home workspace.
   </Step>
   <Step title="Make the key">
-    Open [**Settings → API keys**](https://widgetic.com/workspaces?settings=api-keys) (the owner of a workspace opens that page; the link opens the workspace you used last, or your first) and select **Create key**. Name the key and choose what it may do: Full access, Content, Read only or Custom (see [Choose how much a key may do](#choose-how-much-a-key-may-do)). A key made here works for ten years.
+    Open [**Settings → API keys**](https://widgetic.com/workspaces?settings=api-keys) (the owner of a workspace opens that page; the link opens the workspace you used last, or your first) and select **Create key**. Name the key for the integration that will use it, and choose what it may do: Full access, Content, Read only or Custom (see [Choose how much a key may do](#choose-how-much-a-key-may-do)). There is no kind to choose: in your partner's home workspace the key is a partner key, and anywhere else it is an organisation key. A key made here works for ten years.
   </Step>
   <Step title="Store the secret">
     The secret is shown once. Keep it in an environment variable or a secrets manager, never in client code or in git.

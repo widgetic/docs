@@ -15,7 +15,7 @@ API keys are the recommended authentication method for server-side applications.
 Authorization: Bearer wdg_org_your_api_key_here
 ```
 
-You make a key in the dashboard: open the workspace, then **Settings → API keys** (the owner of a workspace opens that page). A key you make there is a **workspace key**. It starts with `wdg_org_`, acts as that workspace and works in it only, and it does not follow the workspace you have open afterwards, so make one key for each workspace you work in. `GET /tokens/validate` says which workspace a key works in (`data.workspace`: its `id` and `name`).
+You make a key in the dashboard: open the workspace, then **Settings → API keys** (the owner of a workspace opens that page). A key you make there is a **workspace key**. It starts with `wdg_org_` (`wgt_prt_` in your partner's home workspace: see [API keys](/docs/api-keys#what-makes-a-key-a-partner-key)), acts as that workspace and works in it only, and it does not follow the workspace you have open afterwards, so make one key for each workspace you work in. `GET /tokens/validate` says which workspace a key works in (`data.workspace`: its `id` and `name`).
 
 A key can be limited to what its application needs, a build server for example: see [Limit what a key can do](#limit-what-a-key-can-do). Only a person signed in on widgetic.com can make a key (a key cannot make another key), and the workspace needs a paid plan to hold keys (the home workspace of a [partner](/docs/partners/overview#partner-api-key) needs none: it pays by the invoices of its contract).
 
@@ -33,8 +33,8 @@ Your API key prefix determines your role and what endpoints you can access. [API
 
 | Key Prefix | Role | Access Level | Use Case |
 |------------|------|--------------|----------|
-| `wdg_org_` | Workspace | `user`; `partner` in the home workspace of a partner | The key of a workspace, made in the dashboard: it acts as that workspace, in that workspace only. In a partner's home workspace it acts as the partner |
-| `wgt_prt_` | Partner | `partner` | White-label integrations: the key of the account that administers a partner |
+| `wdg_org_` | Workspace | `user` | The key of a workspace, made in the dashboard: it acts as that workspace, in that workspace only |
+| `wgt_prt_` | Partner | `partner` | White-label integrations: the key of your partner's home workspace, made in the dashboard like any other. It acts as your partner |
 
 ## Understanding Access Levels
 
@@ -42,7 +42,7 @@ Each API endpoint specifies an `x-access-level` that determines which keys can c
 
 - **`public`**: No key. These are the routes a visitor's browser calls to show a published widget (the [embed routes](/docs/api/embedding)).
 - **`user`**: An organisation key or a partner key.
-- **`partner`**: A partner key: one made in your partner's home workspace, or a `wgt_prt_` key.
+- **`partner`**: A partner key (`wgt_prt_`), made in your partner's home workspace.
 
 <Note>
   The `x-access-level` is a **role gate**, not a visibility gate. Every endpoint appears in the API reference, and your key decides which ones answer. A call with the wrong kind of key is refused with `403` and the code `AUTHZ_INSUFFICIENT_PERMISSIONS`. In the sidebar of the reference, an endpoint that needs a partner key carries a **Partner key** label. See [API keys](/docs/api-keys#what-each-key-can-call) for the calls of each group.
@@ -52,7 +52,7 @@ Each API endpoint specifies an `x-access-level` that determines which keys can c
 
 A key made without a limit has **full access**: it does everything its owner can, and so does every key made before limits existed. A key you put on a build server, or in a partner's backend, needs only the part of the API it uses. Limit it, and a leaked key can do no more than that.
 
-You choose the limit when you make the key, in the dialog on **Settings → API keys**: Full access, Content, Read only or Custom, where you tick what the key may do. The names below are the ones the dialog shows. A partner account that makes its keys with `POST /users/{id}/keys` (see [Security](/resources/security#making-rotating-and-deleting-keys)) sends them as a `preset` or a list of `scopes`, never both:
+You choose the limit when you make the key, in the dialog on **Settings → API keys**: Full access, Content, Read only or Custom, where you tick what the key may do. The names below are the ones the dialog shows. A limit is one preset or a list of scopes, never both:
 
 | Preset | What the key may do |
 |--------|---------------------|
@@ -76,7 +76,7 @@ When a preset is not enough, name the scopes you want:
 
 - **Writing includes reading.** Naming `content:write` gives `content:read` too, and the same goes for the other `write` scopes. A list that names every scope makes a key with full access.
 - **Scopes only narrow.** A limited key still needs what its owner needs: the role, the plan and, for a [partner](/docs/partners/account-status), an account in force.
-- **The partner scopes (`partner:read`, `partner:write`) are for a partner's home workspace.** Only there does a workspace key act as the partner, so only there does the dialog offer them; in any other workspace they would open nothing.
+- **The partner scopes (`partner:read`, `partner:write`) are for a partner's home workspace.** Only there is a key a partner key, so only there does the dialog offer them; in any other workspace they would open nothing.
 - **The limit is fixed when the key is made.** To widen it, make a new key and delete the old one.
 - **A limited key cannot make itself a bigger one.** No key can make a key: only a person signed in on widgetic.com can, and only that person can switch a key back on. A key with `account:read` can list the keys of its account, and renaming, switching off and deleting them needs full access.
 - **Changing the Brand Kit needs full access**, because a change reshapes every widget the account makes from then on. A key with `account:read` may look at it. See [Brand Kit](/docs/partners/brand-kit).
@@ -160,7 +160,7 @@ Response:
   <Accordion title="Use Appropriate Key Types">
     - Make one workspace key (`wdg_org_`) for each workspace you work in, and one for each application
     - Limit a key to what its application needs: Read only for a report, Content for a build server
-    - For a partner integration, make the key in your partner's home workspace (`wdg_org_`): it acts as your partner. A `wgt_prt_` key does the same
+    - For a partner integration, make the key in your partner's home workspace: it is a partner key (`wgt_prt_`) and acts as your partner. Make one for each integration
   </Accordion>
   
   <Accordion title="Handle Token Expiration">

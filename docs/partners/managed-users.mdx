@@ -5,6 +5,10 @@ description: Keep a record of your platform's customers in Widgetic, and file wh
 
 A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, and later list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
 
+<Warning>
+  **Only partners can make and work with managed users.** Every call on this page needs an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). Any other key is refused: the `/managed-users` calls answer `403`, and a call that names a managed user (a widget, composition, canvas or upload call that sends `managedUserId` or `managedUserExternalId`, or a call that sends an `X-Managed-User` header) finds none and answers `404` with `MANAGED_USER_NOT_FOUND`. That includes a workspace key made in any workspace but your partner workspace, though it belongs to the same account. A partner key whose account is paused, inactive or in payment arrears is refused with `403` on any call that makes something or starts work (see [Account Status](/docs/partners/account-status)). If you are not a partner, there are no managed users for you to make: see [Partners](/docs/partners/overview).
+</Warning>
+
 ## Overview
 
 A managed user is:
@@ -23,7 +27,7 @@ The examples on this page are for your server. Keep the key in an environment va
 
 ## Creating Managed Users
 
-Create a managed user for each of your platform's customers. Send the `Idempotency-Key` header, and write the body in camelCase, like every answer. The snake_case spellings (`external_id`, `manager_id`, `is_active`) are read too, but send one spelling of a field, not both:
+A partner makes a managed user for each of its platform's customers, with an active partner API key: no other key can. Send the `Idempotency-Key` header, and write the body in camelCase, like every answer. The snake_case spellings (`external_id`, `manager_id`, `is_active`) are read too, but send one spelling of a field, not both:
 
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
@@ -51,7 +55,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
 }
 ```
 
-- `201` on success. `409` if you already have a managed user with that `externalId`. `400` if `externalId` is missing.
+- `201` on success. `409` if you already have a managed user with that `externalId`. `400` if `externalId` is missing. `403` if the key is not an active partner API key.
 - `managerId` is optional and defaults to you. Leave it out: you can only use your own, and another account's id is refused with `403`.
 - Use camelCase keys inside `metadata`. The API converts every key in every answer to camelCase, so `company_name` would come back as `companyName`.
 
@@ -160,6 +164,7 @@ In `@widgetic/api-sdk-ts`, pass `xManagedUserId` or `xManagedUserExternalId` in 
 - `GET /compositions` lists only that customer's compositions, and `POST /compositions` files the new composition under that customer.
 - Any call to `/compositions/{id}` or its sub-routes (content, design, entries, database records, duplicate, publish, delete) succeeds only if the composition is filed under that customer; another customer's composition or an unfiled composition returns `404`.
 - Calling an account-wide route with either header returns `403` `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`, and an empty or malformed header returns `400` `MANAGED_USER_SCOPE_INVALID`.
+- Only a partner's API key can send either header, because only a partner has managed users. A key that is not a partner's finds no managed user and returns `404` `MANAGED_USER_NOT_FOUND`, and a call that is not made with an API key (a signed-in person, say) returns `403` `MANAGED_USER_SCOPE_NOT_ALLOWED`.
 
 ### Scoping a Workflow Call to One Customer
 
@@ -167,7 +172,7 @@ The same two headers work on the calls of [Workflows](/docs/partners/workflows#f
 
 - `GET /workspaces/{workspaceId}/workflows` lists only that customer's workflows, and `POST /workspaces/{workspaceId}/workflows` files the new workflow under that customer, as does duplicating one of theirs.
 - Any call on `/workspaces/{workspaceId}/workflows/{workflowId}` or its sub-routes (save, delete, publish, discard, versions, restore, pause, resume, archive, unarchive, counts) succeeds only if the workflow is filed under that customer. Another customer's workflow, one you made without a header, another account's and one that does not exist all return `404` `RESOURCE_WORKFLOW_NOT_FOUND`.
-- The id of any other workspace, a team you belong to included, returns `404` `RESOURCE_WORKSPACE_NOT_FOUND`. A word where the id belongs (`personal` named your own workspace before there was one workspace per plan, and names nothing now) returns `403` `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`.
+- The id of any other workspace, a team you belong to included, returns `404` `RESOURCE_WORKSPACE_NOT_FOUND`. A word where the id belongs (`me`, say) returns `403` `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`.
 - A customer you switched off keeps its workflows and you can still read and change them, but making or copying one for it returns `409` `MANAGED_USER_INACTIVE`.
 
 ## Preset Widgets
@@ -424,9 +429,10 @@ Common errors when working with managed users. Branch on `error.code` in the ans
 | 400 | | `externalId` is missing, or the `Idempotency-Key` header is missing, or `isActive` is not `true` or `false` |
 | 400 | `MANAGED_USER_REFERENCE_INVALID` | `managedUserId` is not a UUID, a field is not text, `managedUserExternalId` is longer than 255 characters, or a field is spelled the other way |
 | 400 | `MANAGED_USER_REFERENCE_AMBIGUOUS` | The request names the managed user twice, with both `managedUserId` and `managedUserExternalId` |
-| 403 | | The caller is not a partner, or `managerId` names another account |
+| 403 | | The key is not a partner API key (only partners can make and work with managed users), or `managerId` names another account |
+| 403 | `PARTNER_INACTIVE`, `PARTNER_SUSPENDED` or `PARTNER_PAYMENT_ARREARS` | The partner account is not in force, and the call makes something or starts work (see [Account Status](/docs/partners/account-status)) |
 | 404 | | The managed user does not exist, or belongs to another partner |
-| 404 | `MANAGED_USER_NOT_FOUND` | A composition, widget or upload call names a managed user that is not one of yours (the same answer for one that belongs to another partner) |
+| 404 | `MANAGED_USER_NOT_FOUND` | A composition, widget or upload call names a managed user that is not one of yours (the same answer for one that belongs to another partner, and for any key that is not a partner's, which has none) |
 | 409 | | A managed user with this `externalId` already exists |
 | 409 | `MANAGED_USER_INACTIVE` | A create call names a managed user that is switched off, or an editor session is asked for one |
 
