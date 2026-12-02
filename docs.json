@@ -156,9 +156,16 @@
                 "pages": [
                   "docs/partners/managed-users",
                   "docs/partners/editor-sessions",
-                  "docs/partners/ui-components",
-                  "docs/partners/canvas-embedding",
-                  "docs/partners/workflows",
+                  {
+                    "group": "UI Components",
+                    "root": "docs/partners/ui-components",
+                    "pages": [
+                      "docs/partners/ui-components/file-browser",
+                      "docs/partners/ui-components/composition-editor",
+                      "docs/partners/ui-components/widget-creator",
+                      "docs/partners/ui-components/workflows"
+                    ]
+                  },
                   "docs/partners/brand-kit",
                   "docs/partners/module-versions"
                 ]
@@ -609,6 +616,14 @@
     {
       "source": "/docs/cli/commands/:slug*",
       "destination": "/docs/cli/find-a-command"
+    },
+    {
+      "source": "/docs/partners/canvas-embedding",
+      "destination": "/docs/partners/ui-components/widget-creator"
+    },
+    {
+      "source": "/docs/partners/workflows",
+      "destination": "/docs/partners/ui-components/workflows"
     }
   ],
   "footer": {

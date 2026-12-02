@@ -63,6 +63,27 @@
       "flags": "i",
       "problem": "The name of a field that only Widgetic's own apps read: where a widget's code is kept, who made a thing, the build the editor follows, what a code generation tells its editor. Nothing a developer sends uses it, and the pages show a developer only what they read or control.",
       "fix": "Do not list it. A structure table names the fields a developer works with and says that an answer can carry others. The gateway marks these fields x-internal, so the next public description leaves them out too."
+    },
+    {
+      "id": "ui-sdk-loading-label",
+      "pattern": "loading[L]abel",
+      "flags": "",
+      "problem": "The mount option that set the words a screen reader says for the loading spinner of a UI piece. The words are fixed in the SDK (\"Loading\", in English): a page does not set them, so no page lists an option for them.",
+      "fix": "Do not list it. When a page must say what the spinner does, say that a screen reader says \"Loading\"."
+    },
+    {
+      "id": "old-theme-config-shape",
+      "pattern": "(?:old|previous|former) Theme[C]onfig|Theme[C]onfig shape",
+      "flags": "i",
+      "problem": "A theme shape that was never live ({ mode, colors, spacing }), spoken of as if a developer had used it. Saying that something that never existed is gone only sends a reader looking for it.",
+      "fix": "Describe the settings a theme has now, and leave the old shape out."
+    },
+    {
+      "id": "customer-workflow-limit",
+      "pattern": "(?:50|fifty) workflows[^.\\n]{0,60}(?:customer|managed user)|(?:customer|managed user)[^.\\n]{0,60}(?:50|fifty) workflows|\\b51st[^.\\n]{0,20}workflow",
+      "flags": "i",
+      "problem": "A number of workflows that one customer can hold. The gateway keeps a high guard against a runaway client and the pages do not state it: a customer does not meet it by working normally, and a number in a page reads as a plan limit that a partner has to plan around.",
+      "fix": "Do not state how many workflows a customer can hold. The error a call can answer with (`422`, `details.reason` is `too_many_workflows`) is listed in the errors of the call, without the number."
     }
   ],
   "allowed": [
@@ -105,6 +126,11 @@
       "rule": "fields-of-widgetic-own-apps",
       "file": "scripts/__tests__/openApiOverlay.test.js",
       "reason": "The test that holds these fields out of the reference has to name them."
+    },
+    {
+      "rule": "ui-sdk-loading-label",
+      "file": "docs/reference/changelog.mdx",
+      "reason": "The changelog records what was removed, for a developer who passed the option to a piece."
     }
   ],
   "skip": {

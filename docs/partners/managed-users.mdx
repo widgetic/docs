@@ -3,7 +3,7 @@ title: Managed Users
 description: Keep a record of your platform's customers in Widgetic, and file what they make under them
 ---
 
-A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, and later list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
+A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, [move it to another customer](#moving-content-to-another-managed-user) later, and list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/ui-components/workflows), or that you make with your key and the customer's header, is filed under them by itself. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
 
 <Warning>
   **Only partners can make and work with managed users.** Every call on this page needs an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). Any other key is refused: the `/managed-users` calls answer `403`, and a call that names a managed user (a widget, composition, canvas or upload call that sends `managedUserId` or `managedUserExternalId`, or a call that sends an `X-Managed-User` header) finds none and answers `404` with `MANAGED_USER_NOT_FOUND`. A partner key whose account is paused, inactive or in payment arrears is refused with `403` on any call that makes something or starts work (see [Account Status](/docs/partners/account-status)). If you are not a partner, there are no managed users for you to make: see [Partners](/docs/partners/overview).
@@ -154,7 +154,7 @@ A file filed under a managed user carries `managedUserId`, is found with the `ma
 - A value that is not a UUID (for `managedUserId`), is not text, or is longer than 255 characters (for `managedUserExternalId`) is refused with `400 MANAGED_USER_REFERENCE_INVALID`. So is a field spelled the other way (`managed_user_id` where the call reads `managedUserId`, or `managedUserId` on `/uploads`): it is refused, never ignored, so an item is never filed under no one, and a list is never unfiltered, without you knowing. Sending both fields is `400 MANAGED_USER_REFERENCE_AMBIGUOUS`.
 - The label is set from your request only. A `PUT` or `PATCH` that updates the item does not change it. To move an item to another managed user, or to take the label off, use the calls in [Moving Content to Another Managed User](#moving-content-to-another-managed-user).
 - A copy of a composition that you duplicate is filed under the same managed user as the original.
-- A workflow is filed under a managed user when a customer's [editor session](/docs/partners/workflows#what-belongs-to-whom) makes it, or when you make it with your key and the customer's header (see [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer)), and in no other way. A workflow you make or copy without the header is your account's own, not the customer's.
+- A workflow is filed under a managed user when a customer's [editor session](/docs/partners/ui-components/workflows#what-belongs-to-whom) makes it, or when you make it with your key and the customer's header (see [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer)), and in no other way. A workflow you make or copy without the header is your account's own, not the customer's.
 
 <Note>
   Filing under a managed user does not change who owns the item: the item belongs to your account and the credits it spends are your account's. What filing decides is what an [editor session](/docs/partners/editor-sessions) for that managed user can open, and what a server call carrying `X-Managed-User-Id` or `X-Managed-User-External-Id` may reach.
@@ -179,7 +179,7 @@ In `@widgetic/api-sdk-ts`, pass `xManagedUserId` or `xManagedUserExternalId` in 
 
 ### Scoping a Workflow Call to One Customer
 
-The same two headers work on the calls of [Workflows](/docs/partners/workflows#from-your-server), which are made in your partner workspace, named by its id (`{workspaceId}` below: the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions) carries):
+The same two headers work on the calls of [Workflows](/docs/partners/ui-components/workflows#from-your-server), which are made in your partner workspace, named by its id (`{workspaceId}` below: the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions) carries):
 
 - `GET /workspaces/{workspaceId}/workflows` lists only that customer's workflows, and `POST /workspaces/{workspaceId}/workflows` files the new workflow under that customer, as does duplicating one of theirs.
 - Any call on `/workspaces/{workspaceId}/workflows/{workflowId}` or its sub-routes (save, delete, publish, discard, versions, restore, pause, resume, archive, unarchive, counts) succeeds only if the workflow is filed under that customer. Another customer's workflow, one you made without a header, another account's and one that does not exist all return `404` `RESOURCE_WORKFLOW_NOT_FOUND`.
@@ -337,7 +337,7 @@ async function tilesFor(externalId: string) {
 
 ## Preset Widgets
 
-A preset is a widget of your own that you offer your customers as a ready-made starting point: a rating, a quiz, a poll. You choose which of your widgets are presets and give each one a short key that your code uses. Your server reads the list, your page draws its own picker, and your server makes what the customer picked. A workflow of yours can be offered as a starting point too, as long as every widget it chains is one of these presets: see [Starting points](/docs/partners/workflows#starting-points).
+A preset is a widget of your own that you offer your customers as a ready-made starting point: a rating, a quiz, a poll. You choose which of your widgets are presets and give each one a short key that your code uses. Your server reads the list, your page draws its own picker, and your server makes what the customer picked. A workflow of yours can be offered as a starting point too, as long as every widget it chains is one of these presets: see [Starting points](/docs/partners/ui-components/workflows#starting-points).
 
 <Note>
   These are your presets, kept in your account. They are not the starter widgets that Widgetic puts on every new Widgetic account when it is made. Those belong to Widgetic and are copied at sign-up.
@@ -345,7 +345,7 @@ A preset is a widget of your own that you offer your customers as a ready-made s
 
 ### Register a preset
 
-A preset is one of the widgets your own account owns: one you made in the dashboard or with the widget creator. The widget ids Widgetic gives you for compositions are not yours, so they cannot be presets. Send `PUT /partners/{partnerId}/presets/{key}`:
+A preset is one of the widgets your own account made: a widget you built in the dashboard or with the Widget Creator, the ones `GET /widgets` lists. A widget id that is not in that list (another account's, or one that does not exist) is refused with `404` `PRESET_WIDGET_NOT_FOUND`. Send `PUT /partners/{partnerId}/presets/{key}`:
 
 ```bash
 curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/presets/rating" \
@@ -369,7 +369,7 @@ curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/prese
 
 Sending the same key again replaces the preset, so the call is safe to repeat and needs no `Idempotency-Key`. It replaces the whole preset: a `title`, `description` or `position` you leave out goes back to its default. A widget can be a preset under one key only, and an account can have 100 presets.
 
-`DELETE /partners/{partnerId}/presets/{key}` takes a widget off the list and answers `{ "removed": true }`, or `false` (not an error) when there was no such preset. It leaves the widget, its copies and its compositions alone. Deleting the widget removes its preset. A workflow you offer as a [starting point](/docs/partners/workflows#starting-points) can chain only widgets that are presets, so taking a widget off the list makes the starting points that chain it unavailable until you offer the widget again (`unavailableReason` is `widget_not_preset`).
+`DELETE /partners/{partnerId}/presets/{key}` takes a widget off the list and answers `{ "removed": true }`, or `false` (not an error) when there was no such preset. It leaves the widget, its copies and its compositions alone. Deleting the widget removes its preset. A workflow you offer as a [starting point](/docs/partners/ui-components/workflows#starting-points) can chain only widgets that are presets, so taking a widget off the list makes the starting points that chain it unavailable until you offer the widget again (`unavailableReason` is `widget_not_preset`).
 
 ### List the presets
 
@@ -398,8 +398,8 @@ Sending the same key again replaces the preset, so the call is safe to repeat an
 
 There are two ways. The first needs no copy.
 
-- **A composition**, for the composition editor. Create it on the preset's widget with `POST /compositions`, naming the customer as in [Filing Content Under a Managed User](#filing-content-under-a-managed-user). The widget stays yours and the composition is the customer's own content. The widget needs a published version before the composition can be shown on a page.
-- **A copy to build on**, for the widget creator. `POST /managed-users/{id}/presets/{key}/copy` gives the customer a widget of their own on a new canvas, filed under them. It needs an `Idempotency-Key`. The optional `name` (up to 120 characters) names the copy; without it the copy takes the preset's title, then the widget's own name. If you mount the widget creator in your page, you do not need to make this call yourself: the creator offers your presets to a customer who has made nothing yet and makes the copy for them (see [Offer your presets to a new customer](/docs/partners/canvas-embedding#offer-your-presets-to-a-new-customer)). Make it yourself when you draw your own picker, and give the copy's `canvasId` and `widgetId` to the creator.
+- **A composition**, for the Composition Editor. Create it on the preset's widget with `POST /compositions`, naming the customer as in [Filing Content Under a Managed User](#filing-content-under-a-managed-user). The widget stays yours and the composition is the customer's own content. The widget needs a published version before the composition can be shown on a page.
+- **A copy to build on**, for the Widget Creator. `POST /managed-users/{id}/presets/{key}/copy` gives the customer a widget of their own on a new canvas, filed under them. It needs an `Idempotency-Key`. The optional `name` (up to 120 characters) names the copy; without it the copy takes the preset's title, then the widget's own name. Make it from your server when a customer picks a preset on your own page, and give the copy's `canvasId` and `widgetId` to the Widget Creator. The creator itself never lists your presets: with no `canvasId` it opens on the customer's latest canvas, or on a blank one (see [Where the creator starts](/docs/partners/ui-components/widget-creator#where-the-creator-starts)).
 
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/presets/rating/copy" \
@@ -423,7 +423,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/pre
 }
 ```
 
-Mount the [widget creator](/docs/partners/canvas-embedding) on that `canvasId` and `widgetId`, with the customer's [editor session](/docs/partners/editor-sessions).
+Mount the [Widget Creator](/docs/partners/ui-components/widget-creator) on that `canvasId` and `widgetId`, with the customer's [editor session](/docs/partners/editor-sessions).
 
 What a copy is:
 
@@ -475,7 +475,7 @@ What the managed user already has stays, and can still be listed. Switching a ma
 
 `DELETE /managed-users/{id}` removes the record and answers `200` with `{"message": "...", "id": "..."}`. It does not delete anything else, but it does remove the label: the compositions, widgets, uploads and workflows that were filed under the managed user stay in your account, with `managedUserId` back to `null`. Its editor sessions end. So when a customer leaves, list their items first (`GET /compositions?managedUserId=...`), delete what you want gone (`DELETE /compositions/{id}`), and only then delete the managed user.
 
-A customer's workflows stay too, and **keep running on every page that shows them**. Pause or delete the ones that should stop before you delete the managed user: a session made for that customer, or your key with their header, lists theirs, and your own sign-in lists every customer's (see [Workflows](/docs/partners/workflows#what-belongs-to-whom)).
+A customer's workflows stay too, and **keep running on every page that shows them**. Pause or delete the ones that should stop before you delete the managed user: a session made for that customer, or your key with their header, lists theirs, and your own sign-in lists every customer's (see [Workflows](/docs/partners/ui-components/workflows#what-belongs-to-whom)).
 
 ## Managed User Entitlements
 
