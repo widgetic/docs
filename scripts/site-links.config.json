@@ -42,8 +42,8 @@
       "what": "The terms of service."
     },
     {
-      "path": "/security",
-      "route": "src/routes/security/+page.svelte",
+      "path": "/legal/security",
+      "route": "src/routes/legal/security/+page.svelte",
       "what": "The security page, with the way to report a security problem."
     }
   ],
@@ -52,6 +52,7 @@
     "/support": "The site has no support page: write \"the support team\" and link it to /docs/introduction#need-help, which says where to find them.",
     "/privacy": "That address only redirects: use /legal/privacy.",
     "/terms": "That address only redirects: use /legal/terms.",
+    "/security": "That address only redirects: use /legal/security.",
     "/app": "The dashboard is on widgetic.com itself: use /workspaces."
   },
   "allowed": [

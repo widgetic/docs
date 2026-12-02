@@ -50,12 +50,12 @@ test('the end of a sentence, the bracket of a link and the quotes of a string ar
     'See https://widgetic.com/pricing.',
     'And [it](https://widgetic.com/signup), or **https://widgetic.com**',
     '"href": "https://widgetic.com/legal/terms"',
-    '<a href=\\"https://widgetic.com/security\\">',
+    '<a href=\\"https://widgetic.com/legal/security\\">',
     'User-Agent: WidgeticPartnerEvents/1.0 (+https://widgetic.com)',
   ].join('\n');
   assert.deepEqual(
     linksIn(text).map((link) => link.address),
-    ['https://widgetic.com/pricing', 'https://widgetic.com/signup', 'https://widgetic.com', 'https://widgetic.com/legal/terms', 'https://widgetic.com/security', 'https://widgetic.com'],
+    ['https://widgetic.com/pricing', 'https://widgetic.com/signup', 'https://widgetic.com', 'https://widgetic.com/legal/terms', 'https://widgetic.com/legal/security', 'https://widgetic.com'],
   );
 });
 
