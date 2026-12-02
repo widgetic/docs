@@ -63,8 +63,11 @@ function describeRequirement(sdk, registryEntry) {
 }
 
 /**
- * The versions of every SDK as one table, and the notes that explain what the table cannot: other npm tags, a requirement the
- * package declares that is stricter than what it needs, and where a requirement comes from a README.
+ * The versions of every SDK as one table: the package, where it is published, the newest release and what it needs to run.
+ *
+ * It says nothing else on purpose. How the registries tag a release (npm's `legacy` and `next`), where a requirement was read from
+ * and what the package's metadata gets wrong are not what a reader of the table is looking for. The one exception, an `engines` field
+ * that makes npm warn although the code runs, is in `renderInstallNotesSnippet`, next to the command that triggers the warning.
  *
  * @param {{ config: object, registry: { sdks: Object } }} data
  * @returns {string} MDX
@@ -77,40 +80,55 @@ function renderVersionsSnippet({ config, registry }) {
     return `| ${sdk.label} | ${packageCell} | ${sdk.registry} | \`${registryEntry.latest}\` | ${describeRequirement(sdk, registryEntry)} |`;
   });
 
+  const lines = [GENERATED_NOTICE, '', '| Language | Package | Registry | Latest | Needs |', '| :-- | :-- | :-- | :-- | :-- |', ...tableRows];
+  return `${lines.join('\n')}\n`;
+}
+
+/** The first number of a requirement as a list ("Node.js 26.12.1 or later" gives `[26, 12, 1]`), or `null` when it has none. */
+function readRequirementNumbers(requirement) {
+  const match = /\d+(?:\.\d+)*/.exec(String(requirement));
+  return match ? match[0].split('.').map(Number) : null;
+}
+
+/** True when `declared` asks for a later release than `verified` does ("Node.js 26.12.1 or later" against "Node.js 18 or later"). */
+function asksForMoreThan(declared, verified) {
+  const declaredNumbers = readRequirementNumbers(declared);
+  const verifiedNumbers = readRequirementNumbers(verified);
+  if (!declaredNumbers || !verifiedNumbers) return false;
+  for (let index = 0; index < Math.max(declaredNumbers.length, verifiedNumbers.length); index += 1) {
+    const difference = (declaredNumbers[index] ?? 0) - (verifiedNumbers[index] ?? 0);
+    if (difference !== 0) return difference > 0;
+  }
+  return false;
+}
+
+/**
+ * What a reader needs to know right after the install command, and only while it is true: an npm package whose `engines` field asks for
+ * a later Node.js than the code needs makes npm print `EBADENGINE` on every install, so the reader asks whether the library will work.
+ * Each note says what the package declares, what we ran it on, and that npm only warns. When the package declares what the page says
+ * (after the next release that fixes the field), the snippet holds no note and the page shows nothing.
+ *
+ * Only npm has an `engines` field that warns, so only npm packages are looked at.
+ *
+ * @param {{ config: object, registry: { sdks: Object } }} data
+ * @returns {string} MDX
+ */
+function renderInstallNotesSnippet({ config, registry }) {
   const notes = [];
   for (const sdk of config.sdks) {
     const registryEntry = registry.sdks[sdk.id];
-    const otherTags = Object.entries(registryEntry.tags || {})
-      .filter(([tagName]) => tagName !== 'latest')
-      .sort(([firstTag], [secondTag]) => firstTag.localeCompare(secondTag));
-    if (otherTags.length > 0) {
-      const tagList = otherTags.map(([tagName, tagVersion]) => `\`${tagName}\` points at ${tagVersion}`).join(' and ');
-      notes.push({
-        label: `${sdk.label} tags.`,
-        text:
-          `\`latest\` (${registryEntry.latest}) is what \`npm install ${sdk.packageName}\` gives you. The package has other tags too: ${tagList}. ` +
-          'Install `latest` unless you know why you need another.',
-      });
-    }
+    if (!registryEntry) throw new Error(`openapi/sdk-registry.json has no entry for ${sdk.id}: run npm run sync-sdk-docs.`);
     const declaredRequirement = registryEntry.declaredRequirement;
-    if (sdk.requirement && declaredRequirement && declaredRequirement.toLowerCase() !== sdk.requirement.toLowerCase()) {
-      notes.push({
-        label: `${sdk.label} and its \`engines\` field.`,
-        text: [
-          `The ${registryEntry.latest} package declares ${declaredRequirement}, which is stricter than the code needs.`,
-          sdk.requirementEvidence ? `We ran ${sdk.requirementVerifiedWith || 'it'} ${sdk.requirementEvidence}` : null,
-          'npm only warns about it on an older Node.js, and refuses to install only when `engine-strict` is on.',
-        ]
-          .filter(Boolean)
-          .join(' '),
-      });
-    }
-    if (!sdk.requirement && !registryEntry.declaredRequirement && sdk.requirementNote) notes.push({ label: `${sdk.label}.`, text: sdk.requirementNote });
+    if (sdk.registry !== 'npm' || !sdk.requirement || !declaredRequirement || !asksForMoreThan(declaredRequirement, sdk.requirement)) continue;
+    const evidence = sdk.requirementEvidence ? `We ran ${sdk.requirementVerifiedWith || 'it'} ${sdk.requirementEvidence}` : null;
+    const sentences = [
+      `**Does npm warn about the Node.js version (\`EBADENGINE\`)?** The ${sdk.label} package declares ${declaredRequirement}, which is more than the code needs: it runs on ${sdk.requirement}.`,
+      evidence,
+      'npm only warns on an older Node.js, and refuses to install only when `engine-strict` is on.',
+    ].filter(Boolean);
+    notes.push(`<Note>\n  ${sentences.join(' ')}\n</Note>`);
   }
-
-  const lines = [GENERATED_NOTICE, '', '| Language | Package | Registry | Latest | Needs |', '| :-- | :-- | :-- | :-- | :-- |', ...tableRows];
-  if (notes.length > 0) lines.push('', ...notes.map((note) => `- **${note.label}** ${note.text}`));
-  return `${lines.join('\n')}\n`;
+  return `${[GENERATED_NOTICE, ...notes].join('\n\n')}\n`;
 }
 
 /**
@@ -372,6 +390,7 @@ module.exports = {
   findSamplesForOperation,
   operationKeyFor,
   renderApiClassesSnippet,
+  renderInstallNotesSnippet,
   renderInstallSnippet,
   renderKeyAccessSnippet,
   renderNamingTableSnippet,

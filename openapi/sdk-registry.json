@@ -5,60 +5,48 @@
       "packageName": "@widgetic/api-sdk-ts",
       "registry": "npm",
       "latest": "3.1.1",
-      "tags": {
-        "latest": "3.1.1",
-        "legacy": "1.11.151",
-        "next": "2.0.0"
-      },
       "declaredRequirement": "Node.js 26.12.1 or later"
     },
     "python": {
       "packageName": "api-sdk-py",
       "registry": "PyPI",
       "latest": "1.11.151",
-      "tags": {},
       "declaredRequirement": null
     },
     "go": {
       "packageName": "github.com/widgetic/api-sdk-go",
       "registry": "Go modules",
       "latest": "1.11.151",
-      "tags": {},
       "declaredRequirement": "Go 1.18 or later"
     },
     "java": {
       "packageName": "com.widgetic:api-sdk-java",
       "registry": "Maven Central",
       "latest": "1.11.151",
-      "tags": {},
       "declaredRequirement": "Java 8 or later"
     },
     "csharp": {
       "packageName": "Widgetic.ApiSdk.Cs",
       "registry": "NuGet",
       "latest": "1.11.151",
-      "tags": {},
       "declaredRequirement": ".NET 8 or later"
     },
     "ruby": {
       "packageName": "api-sdk-rb",
       "registry": "RubyGems",
       "latest": "1.11.151",
-      "tags": {},
       "declaredRequirement": "Ruby 2.7 or later"
     },
     "php": {
       "packageName": "widgetic/api-sdk-php",
       "registry": "Packagist",
       "latest": "1.11.151",
-      "tags": {},
       "declaredRequirement": "PHP ^7.4 or ^8.0"
     },
     "bash": {
       "packageName": "widgetic/api-sdk-bash",
       "registry": "GitHub",
       "latest": "1.11.151",
-      "tags": {},
       "declaredRequirement": null
     }
   },

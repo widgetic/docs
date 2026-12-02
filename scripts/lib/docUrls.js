@@ -13,6 +13,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { isIgnoredByMintlify, parseMintIgnore } = require('./mintIgnore');
+
 const DOCS_HOST = 'docs.widgetic.com';
 
 // The address the site answered on before it had a domain of its own. It still answers, but nothing should link to it.
@@ -221,7 +223,10 @@ function collectNavigationPages(navigationNode, collectedPages = new Set()) {
   }
   if (navigationNode && typeof navigationNode === 'object') {
     for (const [key, value] of Object.entries(navigationNode)) {
-      if (key === 'pages' && Array.isArray(value)) {
+      if (key === 'root' && typeof value === 'string') {
+        // The page a group's title opens is a page of the navigation too.
+        if (value.trim() !== '') collectedPages.add(value.replace(/^\/+/, ''));
+      } else if (key === 'pages' && Array.isArray(value)) {
         for (const entry of value) {
           if (typeof entry === 'string') {
             if (!OPENAPI_OPERATION_ENTRY_PATTERN.test(entry)) collectedPages.add(entry.replace(/^\/+/, ''));
@@ -293,25 +298,35 @@ function createDocsSiteIndex({ docsConfig, fileExists, readFileText }) {
   const anchorCache = new Map();
   const mintIgnoreEntries = readMintIgnoreEntries({ fileExists, readFileText });
 
+  /** Whether `.mintignore` leaves a file out of the site: it is then neither served nor a page, whatever the disk holds. */
+  function isLeftOutOfTheSite(relativePath) {
+    return isIgnoredByMintlify(relativePath, mintIgnoreEntries);
+  }
+
   /** Whether a path is a file of the repository that the site serves as it is (an OpenAPI description or a picture). */
   function isServedFile(pathname) {
     const relativePath = pathname.replace(/^\/+/, '');
     if (!SERVED_FILE_PATTERN.test(relativePath) || !fileExists(relativePath)) return false;
-    return !mintIgnoreEntries.some((entry) => relativePath === entry || (entry.endsWith('/') && relativePath.startsWith(entry)));
+    return !isLeftOutOfTheSite(relativePath);
+  }
+
+  /** Whether a page file of the repository is published: it exists and `.mintignore` does not leave it out. */
+  function isPublishedPageFile(relativePath) {
+    return fileExists(relativePath) && !isLeftOutOfTheSite(relativePath);
   }
 
   /** The page slug a path opens ("docs/agents/tools"), or `null` when no page of this site is at that path. */
   function findPageSlug(pathname) {
     // The root opens the page called "index" and, without one, the first page of the navigation.
-    if (pathname === '/') return fileExists('index.mdx') || fileExists('index.md') ? 'index' : [...navigationPages][0] ?? null;
+    if (pathname === '/') return isPublishedPageFile('index.mdx') || isPublishedPageFile('index.md') ? 'index' : [...navigationPages][0] ?? null;
 
     const slug = pathname.replace(/^\/+/, '');
     const markdownSuffixMatch = /^(.*)\.md$/.exec(slug);
     const slugToFind = markdownSuffixMatch ? markdownSuffixMatch[1] : slug;
 
     if (navigationPages.has(slugToFind)) return slugToFind;
-    if (fileExists(`${slugToFind}.mdx`) || fileExists(`${slugToFind}.md`)) return slugToFind;
-    if (fileExists(`${slugToFind}/index.mdx`) || fileExists(`${slugToFind}/index.md`)) return `${slugToFind}/index`;
+    if (isPublishedPageFile(`${slugToFind}.mdx`) || isPublishedPageFile(`${slugToFind}.md`)) return slugToFind;
+    if (isPublishedPageFile(`${slugToFind}/index.mdx`) || isPublishedPageFile(`${slugToFind}/index.md`)) return `${slugToFind}/index`;
     return null;
   }
 
@@ -344,10 +359,7 @@ function createDocsSiteIndex({ docsConfig, fileExists, readFileText }) {
 function readMintIgnoreEntries({ fileExists, readFileText }) {
   try {
     if (!fileExists('.mintignore')) return [];
-    return readFileText('.mintignore')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line !== '' && !line.startsWith('#') && !/[*?[\]!]/.test(line));
+    return parseMintIgnore(readFileText('.mintignore'));
   } catch (error) {
     console.error(`[check-doc-urls] Could not read .mintignore: ${error.message}`);
     return [];

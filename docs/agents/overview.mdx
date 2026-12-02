@@ -25,13 +25,16 @@ That address is the whole setup: every supported assistant uses the same one.
     "Make the numbers bigger and add a title." Changes that need new code are rebuilt, and the new version replaces the one your embeds show (ask for a draft to try it first); texts, images, colors, fonts and sizes of a published widget change at once.
   </Card>
   <Card title="Publish and embed" icon="rocket">
-    "Give me the React component for it." A finished widget is already published, so its embed code is ready: plain HTML, an iframe, or React, Vue, Svelte and Angular code. To look at a widget before it goes live, ask the assistant to keep it as a draft; publishing it later is a separate step.
+    "Give me the embed code for it." A finished widget is already published, so its embed code is ready: the standard JavaScript embed code you paste into your page, and a share link. Where a page cannot run a script, ask for an iframe instead. To look at a widget before it goes live, ask the assistant to keep it as a draft; publishing it later is a separate step.
   </Card>
   <Card title="Find, reuse and manage" icon="images">
     "Show my drafts." "Save these logos to my media library and use the first one." "Go back to the previous version." "Copy this widget for the pricing page." The assistant can also rename or delete a widget (deleting asks you to confirm its title) and tell you how many credits you have left.
   </Card>
-  <Card title="Plan a page or a workflow" icon="layer-group">
+  <Card title="Plan a page" icon="layer-group">
     "I want a landing page for my basketball team. Which widgets would work?" The assistant suggests the widgets that fit (a scoreboard, a schedule, a gallery, cards for the players), asks a few questions if it needs them, and starts the ones you choose together, each in its own canvas.
+  </Card>
+  <Card title="Create a workflow" icon="diagram-project">
+    "Make a workflow for my newsletter launch: my sign-up form first, then a one-question poll about what people want to read, then a thank-you card." The widgets of a workflow come one after another, in the order you give: a visitor sees the first, and when something happens on it (they send the form, they vote) the next one takes its place in the same spot on the page. The assistant uses the published widgets you already have that fit (here, the sign-up form), builds the ones that are missing (the poll and the thank-you card, 1 credit each, with the total told to you first), and chains the three in that order. It tries the workflow with made-up visitors and publishes it only after you have seen it tried. Workflows need a Teams account, or a partner account.
   </Card>
 </CardGroup>
 
@@ -54,16 +57,18 @@ That address is the whole setup: every supported assistant uses the same one.
 
 For a page or a workflow made of several widgets, ask which widgets the assistant would suggest. It answers with a list, you choose, and it starts the chosen ones together (up to 25 at a time), after telling you how many credits that is. See [Several widgets at once](/docs/agents/tools#several-widgets-at-once).
 
-With published widgets you can also ask for a **workflow**: widgets chained on one embed, so that a visitor who sends a form sees the thank-you card next, in the same place. The assistant writes it for you, tries it with made-up visitors, and publishes it only after you have seen it tried. See [Workflows](/docs/agents/tools#workflows).
+With published widgets you can also ask for a **workflow**: widgets chained on one embed, one after the other, so that a visitor who sends a form sees the thank-you card next, in the same place. The assistant writes it for you, tries it with made-up visitors, and publishes it only after you have seen it tried. See [Workflows](/docs/agents/tools#workflows).
 
-On plans that include them, you can **A/B test** two to four published widgets on one embed and read which reaches a goal, or **translate** a widget into several languages on one embed. Both work in this connection's workspace (Teams, or a partner agreement). Turn on **Always translate** and every new widget in the workspace is translated into the languages you chose, and kept up to date when its original changes. See [A/B tests](/docs/agents/tools#a/b-tests) and [Translations](/docs/agents/tools#translations).
+With a Teams account (or a partner account) you can also **A/B test** two to four published widgets on one embed and read which reaches a goal, or **translate** a widget into several languages on one embed. Turn on **Always translate** and every new widget in the workspace is translated into the languages you chose, and kept up to date when its original changes. See [A/B tests](/docs/agents/tools#a/b-tests) and [Translations](/docs/agents/tools#translations).
+
+Workflows, A/B tests and translations are part of the Teams plan and of a partner account: see [What you need](#what-you-need).
 
 The full list of tools is in the [tools reference](/docs/agents/tools).
 
 ## What it costs
 
 - **Creating and revising** a widget uses **1 credit per call**, charged when the build starts. Starting several at once uses **1 credit per widget**, charged as each build starts, and the assistant tells you the total before it starts them.
-- **`replicate_widget`** offers a stored copy of a Widgetic capture link (`wgc_…` from the browser extension). It does not start a build and uses **no credits**.
+- **`replicate_widget`** only offers the copy that the Widgetic browser extension stored from a web page (the `wgc_…` link): it runs no model, builds nothing and uses **no credits**. The widget itself is made in the Widgetic chat, where you paste the same link. That is a build like any other, so it uses **1 credit**, like a new widget: it starts from the real code of the original when the copy shows a Widgetic widget you are allowed to open, and the model draws it from the copy when it shows anything else on the web.
 - Everything else (suggesting which widgets to build, previews, listing, versions, copies, renaming, deleting, customization, embed code, workflows, A/B tests, translations, the media library, checking your usage) uses no credits. Saved files count against your storage allowance.
 - **Publishing** needs a plan that includes it and a connection approved with the publish permission. If either is missing, builds stay drafts and the assistant tells you.
 
@@ -71,15 +76,14 @@ The full list of tools is in the [tools reference](/docs/agents/tools).
 
 - A Widgetic account whose plan **includes API access**. Without it the connection is refused with a message saying so.
 - New widgets are made in this connection's workspace, the one you chose when you connected (or the one the API key was made for). Your role has to allow making widgets there, the credit comes from the workspace's own credits, and the workspace's Brand Kit applies. See [Where a new widget goes](/docs/agents/tools#where-a-new-widget-goes).
-- To chain widgets into workflows, a plan that **includes workflows**, and this connection's workspace is the one they are made in.
-- For A/B tests and translations, a plan that **includes those features** (Teams, or a partner agreement), in the same workspace.
+- For **workflows**, **A/B tests** and **translations**, a **Teams** account, or a **partner** account. What counts is the plan of the workspace this connection works in, the one you chose when you connected, not the plan of your other workspaces. On any other plan the assistant is told that the feature is not included, and nothing is changed.
 - An assistant that supports remote MCP servers. See [Connect your assistant](/docs/agents/connect) for ChatGPT, Codex, Cursor, Claude Code and VS Code.
 
 ## Good to know
 
 <AccordionGroup>
   <Accordion title="Widgets that keep what visitors send">
-    When your request needs it (a vote, a rating, a comment, an RSVP or a sign-up), the assistant can build a widget that keeps what its visitors send. Widgetic stores those entries in the widget's own database in your account, and the widget can show the results (a poll's tally, an average rating). You can ask the assistant for them whenever you like: counts per option by default, and the entries themselves only when you ask. A visitor can send more than once, and entries are not emailed or forwarded anywhere. The entries are yours: you can export or delete them through the REST API or the CLI (the assistant itself only reads them), and they are deleted with the widget. Orders, payments and logins are not built. A widget made from a pasted widget link keeps nothing, and neither does one you did not ask to keep entries (a quiz, a countdown, a gallery, a chart or a calculator only displays information).
+    When your request needs it (a vote, a rating, a comment, an RSVP or a sign-up), the assistant can build a widget that keeps what its visitors send. Widgetic stores those entries in the widget's own database in your account, and the widget can show the results (a poll's tally, an average rating). You can ask the assistant for them whenever you like: counts per option by default, and the entries themselves only when you ask. A visitor can send more than once, and entries are not emailed or forwarded anywhere. The entries are yours: you can export or delete them through the REST API or the CLI (the assistant itself only reads them), and they are deleted with the widget. Orders, payments and logins are not built. A widget replicated from a web page element keeps nothing, and neither does one you did not ask to keep entries (a quiz, a countdown, a gallery, a chart or a calculator only displays information).
   </Accordion>
   <Accordion title="Retrying a build">
     Each `create_widget` call starts a separate widget and charges credits. A repeat of the same title within two minutes returns the widget already started and charges nothing, so a retry after a lost answer does not build twice; the same goes for each widget of a batch started with `create_widget_batch`. If a call times out, ask the assistant to check your widget list before it tries again.
@@ -93,9 +97,6 @@ The full list of tools is in the [tools reference](/docs/agents/tools).
   <Accordion title="Files you attach or link">
     Images (PNG, JPEG, WebP, GIF, HEIC, SVG), videos (MP4, WebM, MOV), audio (MP3, WAV, OGG, M4A), PDFs and data files (CSV, JSON, Excel `.xlsx`) can be saved to your media library from attached files or HTTPS links, up to 250 MB each (an SVG up to 2 MB, JSON and Excel files up to 10 MB). An SVG is cleaned of scripts and other active content before it is saved. A JSON or Excel file is read before it is saved and kept only if it holds a table; an Excel file is read from its first sheet, as the values it stores. FLAC and AAC audio and the old `.xls` Excel format cannot be saved.
   </Accordion>
-  <Accordion title="Designs and documents to build from">
-    Besides a description, a build can start from up to 5 attached files (images, videos, PDFs, data files such as CSV, JSON or Excel, and Markdown or text files) and up to 3 Figma links. Figma links are read with your own connected Figma account, which you connect once from the [Design page](https://widgetic.com/design). See [what a build can start from](/docs/agents/tools#what-a-build-can-start-from).
-  </Accordion>
   <Accordion title="Your prompts are screened">
     Requests to create or revise a widget are checked with a content moderation service before they are acted on, and so are the words you use to ask which widgets to build. Those words are also sent to a language model, which writes the suggestions. See the [privacy policy](https://widgetic.com/legal/privacy) for what is sent and why.
   </Accordion>
@@ -107,7 +108,7 @@ The full list of tools is in the [tools reference](/docs/agents/tools).
   <Card title="Build your own client" icon="code" href="/docs/agents/build-a-client">
     The tool contract you can check without a key, questions before a build, progress, files, errors, and several agents on one account.
   </Card>
-  <Card title="MCP events (Preview)" icon="bell" href="/docs/webhooks/mcp-events">
+  <Card title="MCP events" icon="bell" href="/docs/webhooks/mcp-events">
     Be called at your own address when a visitor sends an entry into one of your published widgets.
   </Card>
   <Card title="Docs for agents" icon="book-open" href="/docs/agents/docs-for-agents">

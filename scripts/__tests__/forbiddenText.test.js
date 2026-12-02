@@ -165,6 +165,88 @@ test('the rules of this repository find a key that belonged to one person, by it
   );
 });
 
+test('the rules of this repository find a workspace or a project of one person, spoken of as if it existed, and leave other uses of the word alone', () => {
+  // Built from parts, like the words above: this file is scanned too.
+  const workspaceOfOnePerson = ['personal', 'workspace'].join(' ');
+  const projectOfOnePerson = ['Personal', 'project'].join(' ');
+  const ownWorkspace = ["person's", 'own', 'workspace'].join(' ');
+  const configuration = readConfiguration();
+  const files = [
+    { file: 'docs/a.mdx', text: `There is a ${workspaceOfOnePerson} for each person.` },
+    { file: 'docs/b.mdx', text: `${projectOfOnePerson} compositions are listed first.` },
+    { file: 'docs/c.mdx', text: `A key that is not a team's acts in the ${ownWorkspace}.` },
+    { file: 'docs/d.mdx', text: 'A workspace key acts in its own workspace, and personal data stays out of feedback.' },
+    { file: 'docs/e.mdx', text: "The person's own words go in the content." },
+  ];
+  const { matches } = findForbiddenText({ files, configuration: { ...configuration, allowed: [] } });
+
+  assert.deepEqual(
+    matches.map((match) => `${match.file} ${match.ruleId}`),
+    ['docs/a.mdx personal-workspace', 'docs/b.mdx personal-workspace', 'docs/c.mdx personal-workspace'],
+  );
+});
+
+test('the rules of this repository find the older rate limit headers and leave the standard ones alone', () => {
+  // Built from parts, like the words above: this file is scanned too.
+  const olderHeader = ['X', 'RateLimit', 'Remaining'].join('-');
+  const configuration = readConfiguration();
+  const files = [
+    { file: 'docs/a.mdx', text: `The ${olderHeader} header is sent as well.` },
+    { file: 'docs/b.mdx', text: `${olderHeader.toLowerCase()} is lower case here.` },
+    { file: 'docs/c.mdx', text: 'Read RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset, and wait Retry-After seconds.' },
+  ];
+  const { matches } = findForbiddenText({ files, configuration: { ...configuration, allowed: [] } });
+
+  assert.deepEqual(
+    matches.map((match) => `${match.file} ${match.ruleId}`),
+    ['docs/a.mdx older-rate-limit-headers', 'docs/b.mdx older-rate-limit-headers'],
+  );
+});
+
+test('the rules of this repository find the fields that only the own apps of Widgetic read, and leave the fields a developer works with alone', () => {
+  // Built from parts, like the words above: this file is scanned too.
+  const whereTheCodeIsKept = ['js', 'Path'].join('');
+  const whoMadeIt = ['creator', 'Id'].join('');
+  const whatTheEditorFollows = ['active', 'Operation'].join('');
+  const buildFiles = ['code', 'Changes'].join('');
+  const configuration = readConfiguration();
+  const files = [
+    { file: 'docs/a.mdx', text: `| \`${whereTheCodeIsKept}\` | string | The path of the file. |` },
+    { file: 'docs/b.mdx', text: `  ${whoMadeIt}: string; // The account that owns it` },
+    { file: 'docs/c.mdx', text: `A canvas carries ${whatTheEditorFollows} while a build runs, and ${buildFiles.toLowerCase()} after it.` },
+    { file: 'docs/d.mdx', text: 'A widget has an id, a name, a canvasId, a managedUserId, a projectId and a contentVersion, and the code lives in a repository of its own.' },
+  ];
+  const { matches } = findForbiddenText({ files, configuration: { ...configuration, allowed: [] } });
+
+  assert.deepEqual(
+    matches.map((match) => `${match.file} ${match.text}`),
+    [`docs/a.mdx ${whereTheCodeIsKept}`, `docs/b.mdx ${whoMadeIt}`, `docs/c.mdx ${whatTheEditorFollows}`, `docs/c.mdx ${buildFiles.toLowerCase()}`],
+  );
+  assert.ok(matches.every((match) => match.ruleId === 'fields-of-widgetic-own-apps'));
+});
+
+test('the rules of this repository find an organisation key spoken of as a partner key, and leave the partner key of the home workspace alone', () => {
+  // Built from parts, like the words above: this file is scanned too.
+  const organisationPrefix = ['wdg', 'org', ''].join('_');
+  const partnerPrefix = ['wgt', 'prt', ''].join('_');
+  const madeInHome = ['made', 'in', 'your', "partner's", 'home', 'workspace'].join(' ');
+  const madeInPartnerWorkspace = ['made', 'in', 'a', 'partner', 'workspace'].join(' ');
+  const configuration = readConfiguration();
+  const files = [
+    { file: 'docs/a.mdx', text: `An ${['organisation', 'key'].join(' ')} ${madeInHome} reaches the same calls.` },
+    { file: 'docs/b.mdx', text: `Needs a partner key (${partnerPrefix}…), or a key ${madeInPartnerWorkspace} (${organisationPrefix}…).` },
+    { file: 'docs/c.mdx', text: `A \`${organisationPrefix}\` key in the home workspace acts as the partner too.` },
+    { file: 'docs/d.mdx', text: `A key ${madeInHome} is a partner key (${partnerPrefix}), and a key made in any other workspace is an organisation key (${organisationPrefix}) that acts as a customer there.` },
+    { file: 'docs/e.mdx', text: `| Starts with | \`${organisationPrefix}\` | \`${partnerPrefix}\` |` },
+  ];
+  const { matches } = findForbiddenText({ files, configuration: { ...configuration, allowed: [] } });
+
+  assert.deepEqual(
+    matches.map((match) => `${match.file} ${match.ruleId}`),
+    ['docs/a.mdx organisation-key-as-partner', 'docs/b.mdx organisation-key-as-partner', 'docs/c.mdx organisation-key-as-partner'],
+  );
+});
+
 test('the files of this repository hold none of the forbidden text', () => {
   const configuration = readConfiguration();
   const files = readScannedFiles(configuration);

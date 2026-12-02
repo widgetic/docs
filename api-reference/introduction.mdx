@@ -4,7 +4,7 @@ sidebarTitle: Introduction
 description: The base URL, authentication, responses, errors and the conventions that every Widgetic API endpoint shares.
 ---
 
-The Widgetic API is a REST API. It takes and returns JSON over HTTPS. The [SDKs](/docs/sdks/overview) and the [CLI](/docs/cli/getting-started) are generated from the same contract, and you can [download the OpenAPI specification](/openapi/widgetic-api-public.json) for your own tooling.
+The Widgetic API is a REST API. It takes and returns JSON over HTTPS. The [SDKs](/docs/sdks/overview) and the [CLI](/docs/cli/getting-started) are generated from the same contract, and you can [download the OpenAPI specification](https://raw.githubusercontent.com/widgetic/docs/main/openapi/widgetic-api-public.json) for your own tooling.
 
 ## Base URL
 
@@ -31,7 +31,7 @@ Authorization: Bearer <your API key>
 There are two kinds of key, and they work differently:
 
 - An **organisation key** (`wdg_org_`) is made in the dashboard under **Settings → API keys**. It acts as one workspace and works in that workspace only. Most endpoints in this reference take it.
-- A **partner key** (`wgt_prt_`) is for platforms that run Widgetic for their own customers. The endpoints for managed users, editor sessions, credits, billing and notifications need it, or an organisation key made in your partner's home workspace. An endpoint that needs one says so at the top of its page.
+- A **partner key** (`wgt_prt_`) is made in the same place, in your partner's home workspace, and is for platforms that run Widgetic for their own customers. The endpoints for managed users, editor sessions, credits, billing and notifications need it. An endpoint that needs one says so at the top of its page.
 
 Keep keys on your server. A browser never holds one: to let a customer's browser edit, make an [editor session](/docs/partners/editor-sessions) on your server and send its short-lived token instead.
 
@@ -104,7 +104,7 @@ A key is counted over 15-minute windows, on its own: about 3,000 requests for a 
   <Card title="CLI" icon="terminal" href="/docs/cli/getting-started">
     Every REST call from a terminal, a script or CI.
   </Card>
-  <Card title="OpenAPI" icon="file-code" href="/openapi/widgetic-api-public.json">
+  <Card title="OpenAPI" icon="file-code" href="https://raw.githubusercontent.com/widgetic/docs/main/openapi/widgetic-api-public.json">
     The specification this reference is built from, as JSON.
   </Card>
 </CardGroup>

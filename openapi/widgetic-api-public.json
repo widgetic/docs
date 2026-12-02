@@ -1556,7 +1556,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one, or ids is not a list of at most 50 composition ids",
+            "description": "The workspace is not the id of a workspace (a UUID), or ids is not a list of at most 50 composition ids",
             "content": {
               "application/json": {
                 "schema": {
@@ -1652,7 +1652,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -1951,7 +1951,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one, or a query value is not one this list accepts",
+            "description": "The workspace is not the id of a workspace (a UUID), or a query value is not one this list accepts",
             "content": {
               "application/json": {
                 "schema": {
@@ -2192,7 +2192,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2449,7 +2449,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2562,7 +2562,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -2703,7 +2703,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one, or the revision is missing",
+            "description": "The workspace is not the id of a workspace (a UUID), or the revision is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -2852,7 +2852,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one, or the revision is missing",
+            "description": "The workspace is not the id of a workspace (a UUID), or the revision is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -2971,7 +2971,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3083,7 +3083,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3215,7 +3215,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one, or the revision is missing",
+            "description": "The workspace is not the id of a workspace (a UUID), or the revision is missing",
             "content": {
               "application/json": {
                 "schema": {
@@ -3335,7 +3335,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3455,7 +3455,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3575,7 +3575,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3695,7 +3695,7 @@
             }
           },
           "400": {
-            "description": "The workspace is not the id of a workspace (a UUID); `personal` no longer names one",
+            "description": "The workspace is not the id of a workspace (a UUID)",
             "content": {
               "application/json": {
                 "schema": {
@@ -3755,6 +3755,232 @@
             }
           }
         }
+      }
+    },
+    "/workspaces/{workspaceId}/workflows/{workflowId}/managed-user": {
+      "put": {
+        "operationId": "setWorkspaceWorkflowManagedUser",
+        "summary": "Move a Workflow to Another Managed User",
+        "description": "Files a workflow of your partner workspace under a managed user, or moves it to another one, after it was made.\nName the managed user by Widgetic's id (`managedUserId`) or by your own identifier for the user\n(`managedUserExternalId`), never both. It must be one of your managed users, and switched on\n(`409 MANAGED_USER_INACTIVE` otherwise).\n\nThe workflow's blocks, its versions, its state (live, paused, archived) and the counts of what visitors did stay as\nthey were, and a live workflow keeps serving. Only `updatedAt` moves, as it does for any change. The compositions\nit chains are not moved with it: each stays filed under the managed user it has. Sending the managed user the\nworkflow already has is not an error.\n\nOnly with your own API key, in your partner workspace: a call made for one managed user (an editor session, or the\n`X-Managed-User-Id` header) is refused with `403`, and so is a workspace that is not your partner workspace. The\nAPI key needs the `partner:write` and `content:write` scopes, and the plan must include workflows.",
+        "tags": [
+          "Workflows"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkflowWorkspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/WorkflowId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedUserReference"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The workflow is filed under the managed user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The workspace is not the id of a workspace (a UUID); no managed user was named (`MANAGED_USER_REFERENCE_REQUIRED`), both ways of naming one were sent (`MANAGED_USER_REFERENCE_AMBIGUOUS`), or the id or the `managedUserExternalId` is not valid (`MANAGED_USER_REFERENCE_INVALID`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - the call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), the workspace is not your partner workspace, the plan does not include workflows (`AUTHZ_PLAN_RESTRICTION`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such workflow in this workspace (`RESOURCE_WORKFLOW_NOT_FOUND`), or none of your managed users has that id (`MANAGED_USER_NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The managed user is switched off (`MANAGED_USER_INACTIVE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The managed user already has as many workflows as one can have (`BUSINESS_OPERATION_INVALID`, `details.reason` is `too_many_workflows`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Workflows cannot be used on this server right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, WorkflowsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst workflowsApi = new WorkflowsApi(config);\n\ntry {\n  // Name the managed user by your own id for it (or send managedUserId, Widgetic's id)\n  const filed = await workflowsApi.setWorkspaceWorkflowManagedUser({\n    workspaceId: 'workspace_123',\n    workflowId: 'workflow_123',\n    managedUserReference: { managedUserExternalId: 'user-42' }\n  });\n  console.log('Filed under:', filed.data.managedUserId);\n} catch (error) {\n  console.error('Failed to move the workflow:', error);\n}\n"
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "removeWorkspaceWorkflowManagedUser",
+        "summary": "Take a Workflow's Managed User Label Off",
+        "description": "Takes a workflow of your partner workspace off the managed user it is filed under, so it is your own again. The\nworkflow's blocks, versions, state and counts stay as they were (only `updatedAt` moves), and the compositions it\nchains stay with the managed users they are filed under. A workflow that is filed under no one answers the same, so a retry is safe. Your own\nworkflows count toward the 500 a workspace can hold; one that would go over that is refused (`422`).\n\nOnly with your own API key, in your partner workspace: a call made for one managed user (an editor session, or the\n`X-Managed-User-Id` header) is refused with `403`, and so is a workspace that is not your partner workspace. The\nAPI key needs the `partner:write` and `content:write` scopes, and the plan must include workflows.",
+        "tags": [
+          "Workflows"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkflowWorkspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/WorkflowId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The workflow is filed under no managed user (`managedUserId` is `null`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The workspace is not the id of a workspace (a UUID)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - the call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), the workspace is not your partner workspace, the plan does not include workflows (`AUTHZ_PLAN_RESTRICTION`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such workflow in this workspace (`RESOURCE_WORKFLOW_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Your own workflows already fill the workspace (`BUSINESS_OPERATION_INVALID`, `details.reason` is `too_many_workflows`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Workflows cannot be used on this server right now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, WorkflowsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst workflowsApi = new WorkflowsApi(config);\n\ntry {\n  const unfiled = await workflowsApi.removeWorkspaceWorkflowManagedUser({\n    workspaceId: 'workspace_123',\n    workflowId: 'workflow_123'\n  });\n  console.log('Filed under:', unfiled.data.managedUserId); // null\n} catch (error) {\n  console.error('Failed to take the label off:', error);\n}\n"
+          }
+        ]
       }
     },
     "/workspaces/{workspaceId}/workflows/{workflowId}/stats": {
@@ -4285,11 +4511,195 @@
         }
       }
     },
+    "/widgets/{id}/managed-user": {
+      "put": {
+        "operationId": "setWidgetManagedUser",
+        "summary": "Move a Widget to Another Managed User",
+        "description": "Files a widget you made under a managed user, or moves it to another one, after it was created. Name the managed\nuser by Widgetic's id (`managedUserId`) or by your own identifier for the user (`managedUserExternalId`), never\nboth. It must be one of your managed users, and switched on (`409 MANAGED_USER_INACTIVE` otherwise).\n\nThe widget's canvas moves with it, because a widget made without a canvas of its own gets one filed under the same\nmanaged user. The compositions made from the widget do not move: each keeps the managed user it is filed under,\nso a widget can stay shared by compositions of several of your customers. Nothing else about the widget changes.\nReports read who something is filed under when they are asked for, so the widget counts for its new managed user\nfrom then on. Sending the managed user it already has is not an error.\n\nOnly the account that made the widget can do this (`404` for any other), and only with your own API key: a call\nmade for one managed user (an editor session, or the `X-Managed-User-Id` header) is refused with `403`.\nThe API key needs the `partner:write` and `content:write` scopes.",
+        "tags": [
+          "Widgets"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Widget ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedUserReference"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The widget is filed under the managed user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No managed user was named (`MANAGED_USER_REFERENCE_REQUIRED`), both ways of naming one were sent (`MANAGED_USER_REFERENCE_AMBIGUOUS`), or the id or the `managedUserExternalId` is not valid (`MANAGED_USER_REFERENCE_INVALID`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The widget is not yours, or does not exist (`RESOURCE_WIDGET_NOT_FOUND`), or none of your managed users has that id (`MANAGED_USER_NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The managed user is switched off (`MANAGED_USER_INACTIVE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, WidgetsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst widgetsApi = new WidgetsApi(config);\n\ntry {\n  // Name the managed user by your own id for it (or send managedUserId, Widgetic's id)\n  const filed = await widgetsApi.setWidgetManagedUser({\n    id: 'widget_123',\n    managedUserReference: { managedUserExternalId: 'user-42' }\n  });\n  console.log('Filed under:', filed.data.managedUserId);\n} catch (error) {\n  console.error('Failed to move the widget:', error);\n}\n"
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "removeWidgetManagedUser",
+        "summary": "Take a Widget's Managed User Label Off",
+        "description": "Takes a widget off the managed user it is filed under, so it is your own again. Its canvas comes off the managed\nuser with it. The compositions made from the widget keep the managed user each one is filed under. A widget that\nis filed under no one answers the same, so a retry is safe.\n\nOnly the account that made the widget can do this (`404` for any other), and only with your own API key: a call\nmade for one managed user (an editor session, or the `X-Managed-User-Id` header) is refused with `403`.\nThe API key needs the `partner:write` and `content:write` scopes.",
+        "tags": [
+          "Widgets"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Widget ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The widget is filed under no managed user (`managedUserId` is `null`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The widget is not yours, or does not exist (`RESOURCE_WIDGET_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, WidgetsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst widgetsApi = new WidgetsApi(config);\n\ntry {\n  const unfiled = await widgetsApi.removeWidgetManagedUser({\n    id: 'widget_123'\n  });\n  console.log('Filed under:', unfiled.data.managedUserId); // null\n} catch (error) {\n  console.error('Failed to take the label off:', error);\n}\n"
+          }
+        ]
+      }
+    },
     "/widgets": {
       "get": {
         "operationId": "getWidgets",
         "summary": "List Widgets",
-        "description": "Lists the widgets your account owns, newest first. A widget is the reusable piece a composition is made\nfrom; this is your own library, not a catalogue of Widgetic's widgets.\n\nPass `page` (counting from 1) and `size` (1 to 100, 20 when left out) to read the list one page at a time.\n`meta` then carries `total`, `hasNextPage` and `hasPreviousPage`, so a client can walk the list to its end.\nA page past the end is an empty list. Without `page` and `size` the call returns the whole list in one\nresponse, which only suits an account with a few widgets.\n\nPass `canvasId` to list only the widgets on one of your canvases. That list is always returned whole,\nwhatever `page` and `size` say.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own\nidentifier for the user) to list only the widgets made for that managed user. The widgets of your other\nmanaged users, and your own, are left out. It combines with `page`, `size` and `canvasId`. A managed user\nthat is not yours, or does not exist, is answered with 404 and `MANAGED_USER_NOT_FOUND`.\n",
+        "description": "Lists the widgets your account owns, newest first. A widget is the reusable piece a composition is made\nfrom; this is your own library, not a catalogue of Widgetic's widgets.\n\nPass `page` (counting from 1) and `size` (1 to 100, 20 when left out) to read the list one page at a time.\n`meta` then carries `total`, `hasNextPage` and `hasPreviousPage`, so a client can walk the list to its end.\nA page past the end is an empty list. Without `page` and `size` the call returns the whole list in one\nresponse, which only suits an account with a few widgets.\n\nPass `canvasId` to find the widget on one of your canvases. A canvas holds one widget, so that list has one\nwidget, or none while the canvas is empty. It is always returned whole, whatever `page` and `size` say.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own\nidentifier for the user) to list only the widgets made for that managed user. Only a partner has managed\nusers, so this needs an active partner API key. The widgets of your other managed users, and your own, are\nleft out. It combines with `page`, `size` and `canvasId`. A managed user that is not yours, or does not\nexist, is answered with 404 and `MANAGED_USER_NOT_FOUND`.\n",
         "tags": [
           "Widgets"
         ],
@@ -4327,7 +4737,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "List only the widgets on this canvas. The list is returned whole."
+            "description": "Find the widget on this canvas. A canvas holds one widget, so the list has one widget, or none while the canvas is empty. The list is returned whole."
           },
           {
             "in": "query",
@@ -4336,7 +4746,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "List only the widgets made for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both."
+            "description": "List only the widgets made for this managed user (Widgetic's id for the user). Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both."
           },
           {
             "in": "query",
@@ -4345,7 +4755,7 @@
               "type": "string",
               "maxLength": 255
             },
-            "description": "List only the widgets made for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both."
+            "description": "List only the widgets made for the managed user you registered with this `externalId` (your own identifier for the user). Partners only. Send this or `managedUserId`, not both."
           }
         ],
         "responses": {
@@ -4432,7 +4842,7 @@
       "post": {
         "operationId": "createWidget",
         "summary": "Create Widget",
-        "description": "Creates a widget for your account: a named record with a type and some starting content, on a canvas of\nits own (or one of yours that you name). It costs no credits and has no code yet; the code is generated for\nit afterwards. The new widget is yours, and you can list it with `getWidgets`. A widget is a draft until\nyou say otherwise (`isDraft: false`).\n\nIf a step after the widget was saved does not go through, the widget is still created, and\n`data.warnings` says what did not. Read it before relying on the widget.\n\nA widget can be placed on one of your canvases (`canvasId`), in a project you can edit (`projectId`) or in a\nworkspace where you may create widgets (`organizationId`). Naming anything you cannot use is refused\nwith 403, and the answer is the same whether it exists or not.\n\nEvery widget belongs to one workspace. It goes where its project is; with no project, in the workspace you\nname (`organizationId`); and when you name neither, in the workspace the call works in (the one your API key\nor connection belongs to, or the one you last chose on widgetic.com). A project of one workspace together with\nthe id of another is refused with 400. A person who belongs to no workspace yet is told so (403\n`NO_WORKSPACE`), and a call that acts for no person (an internal service) must name the workspace.\n\nTo make the widget for one of your managed users, send `managedUserId` or `managedUserExternalId`. The widget\nstays in your account and is yours to edit; the tag lets you list one user's widgets with `getWidgets`. The\nmanaged user must be yours and active: one that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set\nhere and does not change afterwards.\n\nThis call has a limit of its own: 120 per minute for each account (ask Widgetic if you need more). Past\nthat the call is answered with 429 and a `Retry-After`. A widget has no database of its own: what the\nvisitors of a composition leave is kept in the tables of that composition, made when the composition is.\nThe `Idempotency-Key` header is required; send the same key when you retry, so one widget is created, not\ntwo.\n",
+        "description": "Creates a widget for your account: a named record with a type and some starting content, on a canvas of\nits own (or on an empty canvas of yours that you name: a canvas holds one widget, and one that already has a\nwidget is refused with 409 and `CANVAS_ALREADY_HAS_WIDGET`). It costs no credits and has no code yet; the code is generated for\nit afterwards. The new widget is yours, and you can list it with `getWidgets`. A widget is a draft until\nyou say otherwise (`isDraft: false`).\n\nIf a step after the widget was saved does not go through, the widget is still created, and\n`data.warnings` says what did not. Read it before relying on the widget.\n\nA widget can be placed on one of your canvases (`canvasId`), in a project you can edit (`projectId`) or in a\nworkspace where you may create widgets (`organizationId`). Naming anything you cannot use is refused\nwith 403, and the answer is the same whether it exists or not.\n\nEvery widget belongs to one workspace. It goes where its project is; with no project, in the workspace you\nname (`organizationId`); and when you name neither, in the workspace the call works in (the one your API key\nor connection belongs to, or the one you last chose on widgetic.com). A project of one workspace together with\nthe id of another is refused with 400. A person who belongs to no workspace yet is told so (403\n`NO_WORKSPACE`), and a call that acts for no person (an internal service) must name the workspace.\n\nTo make the widget for one of your managed users, send `managedUserId` or `managedUserExternalId`. Only a\npartner has managed users, so this needs an active partner API key. The widget stays in your account and is\nyours to edit; the tag lets you list one user's widgets with `getWidgets`. The managed user must be yours\nand active: one that is not yours, or does not exist, is answered with 404 and `MANAGED_USER_NOT_FOUND`,\nand one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set here and does not change\nafterwards.\n\nThis call has a limit of its own: 120 per minute for each account (ask Widgetic if you need more). Past\nthat the call is answered with 429 and a `Retry-After`. A widget has no database of its own: what the\nvisitors of a composition leave is kept in the tables of that composition, made when the composition is.\nThe `Idempotency-Key` header is required; send the same key when you retry, so one widget is created, not\ntwo.\n",
         "tags": [
           "Widgets"
         ],
@@ -4547,7 +4957,7 @@
             }
           },
           "409": {
-            "description": "The managed user is switched off, so nothing new can be made for it (`MANAGED_USER_INACTIVE`).",
+            "description": "The managed user is switched off, so nothing new can be made for it (`MANAGED_USER_INACTIVE`), or the canvas named by `canvasId` already has a widget (`CANVAS_ALREADY_HAS_WIDGET`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4573,7 +4983,7 @@
       "post": {
         "operationId": "createCompositionFromWidget",
         "summary": "Create a composition for a widget in one call",
-        "description": "After a managed user publishes a widget from the creator, call this with the widget id, the customer's\nmanaged user (when the widget is not already filed under one), and optional content, design, embed settings\nand locale. Every input is validated before a single insert; a failure never leaves a half-made composition.\n\nWhen the widget is already tagged with a managed user, you may omit `managedUserId`. When you send it, it\nmust match that tag.\n\nA widget that keeps what visitors send (a form, a vote, a rating) declares its tables in its own source\n(`src/lib/meta/database.json`); they are made for the composition here, in a schema of its own, as the widget\nwas when it was last published. A widget that keeps nothing leaves the composition without tables. If the\ntables cannot be made just now, or the widget's file cannot be used, the composition is still created (`201`)\nand `meta.warnings` says why; the tables are made the next time the widget is generated.\n\nThe widget must be published. The `Idempotency-Key` header is required.\n",
+        "description": "After a managed user publishes a widget from the creator, call this with the widget id, the customer's\nmanaged user (when the widget is not already filed under one), and optional content, design, embed settings\nand locale. Every input is validated before a single insert; a failure never leaves a half-made composition.\n\nWhen the widget is already tagged with a managed user, you may omit `managedUserId`. When you send it, it\nmust match that tag. Only a partner has managed users, so `managedUserId` needs an active partner API key.\n\nA widget that keeps what visitors send (a form, a vote, a rating) declares its tables in its own source\n(`src/lib/meta/database.json`); they are made for the composition here, in a schema of its own, as the widget\nwas when it was last published. A widget that keeps nothing leaves the composition without tables. If the\ntables cannot be made just now, or the widget's file cannot be used, the composition is still created (`201`)\nand `meta.warnings` says why; the tables are made the next time the widget is generated.\n\nThe widget must be published. The `Idempotency-Key` header is required.\n",
         "tags": [
           "Widgets"
         ],
@@ -4627,7 +5037,8 @@
                   },
                   "managedUserId": {
                     "type": "string",
-                    "format": "uuid"
+                    "format": "uuid",
+                    "description": "The managed user the composition is made for (Widgetic's id for the user). Partners only, with an active partner API key. Leave it out when the widget is already tagged with a managed user; when you send it, it must match that tag."
                   }
                 }
               },
@@ -4874,7 +5285,7 @@
       "post": {
         "operationId": "createUserApiKey",
         "summary": "Create an API key",
-        "description": "Makes a new API key for a partner (or staff) account and returns its secret in `key`. That is the only time the secret is shown: Widgetic keeps a hash, so a key that was not stored cannot be recovered, only replaced. To rotate a key, make the new one, switch the integration over to it, then delete the old one.\nA customer account does not make personal keys: a customer's keys are workspace keys, made in Settings, under API keys, for one workspace. They take the same presets and scopes as the ones below. A request for a customer account is refused with 403 and the code `PERSONAL_API_KEY_RETIRED`. A personal key a customer made before workspace keys replaced them keeps working until it is deleted or expires, and can still be listed, renamed, switched off and deleted here.\nOnly a person signed in on widgetic.com can make a key: a request made with an API key, or with an SDK token, is refused with 403. That way a leaked key cannot be used to make a second one that survives its revocation. Make keys from the dashboard; a key can still list, rename, switch off and delete keys.\nAn `Idempotency-Key` header is required (8 to 50 characters: letters, digits, `-` and `_`). A retry with the same header and the same body returns the same answer instead of making a second key, and the same header with a different body is refused with 422. Make keys one at a time: two requests for the same account that run at the same moment can overwrite each other.\nA key can be limited to what it needs. Send a `preset` (`read_only`, `content` or `full_access`) or a list of `scopes`, never both. Send neither for a key that can do everything its owner can, as every key made before scopes existed. A limited key is refused with 403 and the code `API_KEY_SCOPE_MISSING` on anything outside its scopes, so a key held by a build server or by a partner's backend can be given only the part of the API it uses. The scopes of a key are fixed when it is made: to widen one, make a new key and delete the old one. A limited key cannot make, change or delete keys, exchange tokens or reach the administration routes. The list of scopes is in the `ApiKeyScope` schema.\nA partner or staff account has no limit on how many keys it holds, and its keys name no workspace: they act as the account.",
+        "description": "Makes a new API key for a partner (or staff) account and returns its secret in `key`. That is the only time the secret is shown: Widgetic keeps a hash, so a key that was not stored cannot be recovered, only replaced. To rotate a key, make the new one, switch the integration over to it, then delete the old one.\nThis route makes the keys of partner and staff accounts. A customer's keys are workspace keys, made in Settings, under API keys, for one workspace; they take the same presets and scopes as the ones below. A request for a customer account is refused with 403.\nOnly a person signed in on widgetic.com can make a key: a request made with an API key, or with an SDK token, is refused with 403. That way a leaked key cannot be used to make a second one that survives its revocation. Make keys from the dashboard; a key can still list, rename, switch off and delete keys.\nAn `Idempotency-Key` header is required (8 to 50 characters: letters, digits, `-` and `_`). A retry with the same header and the same body returns the same answer instead of making a second key, and the same header with a different body is refused with 422. Make keys one at a time: two requests for the same account that run at the same moment can overwrite each other.\nA key can be limited to what it needs. Send a `preset` (`read_only`, `content` or `full_access`) or a list of `scopes`, never both. Send neither for a key that can do everything its owner can, as every key made before scopes existed. A limited key is refused with 403 and the code `API_KEY_SCOPE_MISSING` on anything outside its scopes, so a key held by a build server or by a partner's backend can be given only the part of the API it uses. The scopes of a key are fixed when it is made: to widen one, make a new key and delete the old one. A limited key cannot make, change or delete keys, exchange tokens or reach the administration routes. The list of scopes is in the `ApiKeyScope` schema.\nA partner or staff account has no limit on how many keys it holds, and its keys name no workspace: they act as the account.",
         "tags": [
           "Users"
         ],
@@ -4942,7 +5353,7 @@
             }
           },
           "403": {
-            "description": "The request was made with an API key or an SDK token (only a person signed in on widgetic.com can make a key), the account belongs to someone else, or the account is a customer's (`PERSONAL_API_KEY_RETIRED`; `error.details.useInstead` names the operation that makes a workspace key)",
+            "description": "The request was made with an API key or an SDK token (only a person signed in on widgetic.com can make a key), the account belongs to someone else, or the account is a customer's (a customer makes workspace keys in Settings, under API keys)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5261,7 +5672,7 @@
           "Uploads"
         ],
         "summary": "Upload a file",
-        "description": "Stores one file for the account and returns its public address. This is how a user's own images,\nvideo and PDFs reach a widget's content.\n\nSend a `multipart/form-data` request with the file in the field named `file`. The file counts\nagainst the storage of the workspace it is uploaded in, and a full workspace is refused with 413 and\n`QUOTA_STORAGE_EXCEEDED`. For a person signed in on widgetic.com that is the workspace they are currently\nworking in: inside a team, the team's shared storage; inside their own workspace, their own allowance. An\norganization API key, and a Shopify store's session, always work in that team's shared storage. A personal\nAPI key or an SDK token always uses the account's own allowance. The two never add up and one never lends\nroom to the other. A file over the size limit is refused with 413 and `UPLOAD_TOO_LARGE`, and a\ntype that is not accepted with 415 and `UPLOAD_UNSUPPORTED_TYPE`; `getUploadLimits` lists the size\nlimit and the accepted types.\n\nA file is judged by what is in it, not by the type it is sent as. A file that is not the type it claims (a\nweb page sent as `image/png`) is refused with 415 and `UPLOAD_UNSUPPORTED_TYPE`, and a picture sent under\nthe wrong picture type is stored under the type it really is, which `mime_type` in the answer says. An SVG\nis rewritten as it is stored: script, `foreignObject`, animation and references to other addresses are\ntaken out, it must be UTF-8 and at most 2 MB, and the stored file can be larger or smaller than the one\nsent. Anything that is not an image, audio or video (a PDF, for example) is served as a download rather\nthan shown in a page.\n\nWhen the full storage is a Shopify store's team's, extra storage cannot be added through Shopify yet, so the\nmessage ends by saying so and what to do instead: delete files, or contact support. On a Solo plan it names\nthe Teams plan (which holds more) and `error.details.planPageUrl` is the address of the plan page on Shopify.\n`error.suggestedAction` says the same in a few words, instead of the usual \"upgrade your storage plan\". Any\nother team, and a person's own workspace, get the shorter message.\n\nTo upload the file for one of your managed users, send `managedUserId` (Widgetic's id for the user) or\n`managedUserExternalId` (your own identifier for the user), not both. The file stays in your account and\ncounts against its allowance; the tag lets you list one user's files with `listUploads`. The managed user\nmust be yours and active: one that is not yours, or does not exist, is refused with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`, before the\nfile is stored. The tag is set here and does not change afterwards.\n\nCalled with an editor session (`createManagedUserEditorSession`), the file is always filed for the\nsession's own managed user and is always media for widget content: naming another managed user is\nrefused with 403 and `MANAGED_USER_SESSION_MISMATCH`, and `contextType`, `source`, `widgetId` and\n`conversationId` are ignored. A full storage allowance is refused with the same 413 and\n`QUOTA_STORAGE_EXCEEDED`, but the message only says that it is not available right now (not how much is\nstored: that is the partner's business) and `error.details.limit` is `storage`.\n\nAn account that administers a partner with a storage destination (`setPartnerStorageDestination`) has\nits files stored in the partner's own bucket instead. Such a file takes none of the allowance, its `url`\nis served from the partner's public address, and its `storage_key` is the key in the partner's bucket.\nThe file is never stored with Widgetic instead: when the destination cannot be used the upload is refused\nwith 503 and `STORAGE_DESTINATION_UNAVAILABLE`, and when the partner's storage rejects the file with\n502 and `STORAGE_DESTINATION_WRITE_FAILED`.\n\nPartner storage is not optional, and it does not depend on how the file arrives. A partner's own uploads (with\nits API key, an SDK token, or from the Widgetic website, the resumable route and the media library alike)\nand the uploads of its customers' editor sessions are kept in the partner's own storage or not at all, so a\npartner with no destination (or one that removed it after the session was made) has them refused with 409\nand `PARTNER_STORAGE_REQUIRED`; they are never stored with Widgetic. An editor session's browser is only\ntold that the feature is not available right now.\n",
+        "description": "Stores one file for the account and returns its public address. This is how a user's own images,\nvideo and PDFs reach a widget's content.\n\nSend a `multipart/form-data` request with the file in the field named `file`. The file counts\nagainst the storage of the workspace it is uploaded in, and a full workspace is refused with 413 and\n`QUOTA_STORAGE_EXCEEDED`. An API key always uploads to the workspace it was made for, and so does a\nShopify store's session; a person signed in on widgetic.com uploads to the workspace they are currently\nworking in. The storage of one workspace never adds to another's, and one never lends room to the other.\nA file over the size limit is refused with 413 and `UPLOAD_TOO_LARGE`, and a\ntype that is not accepted with 415 and `UPLOAD_UNSUPPORTED_TYPE`; `getUploadLimits` lists the size\nlimit and the accepted types.\n\nA file is judged by what is in it, not by the type it is sent as. A file that is not the type it claims (a\nweb page sent as `image/png`) is refused with 415 and `UPLOAD_UNSUPPORTED_TYPE`, and a picture sent under\nthe wrong picture type is stored under the type it really is, which `mime_type` in the answer says. An SVG\nis rewritten as it is stored: script, `foreignObject`, animation and references to other addresses are\ntaken out, it must be UTF-8 and at most 2 MB, and the stored file can be larger or smaller than the one\nsent. Anything that is not an image, audio or video (a PDF, for example) is served as a download rather\nthan shown in a page.\n\nWhen the full storage is a Shopify store's team's, extra storage cannot be added through Shopify yet, so the\nmessage ends by saying so and what to do instead: delete files, or contact support. On a Solo plan it names\nthe Teams plan (which holds more) and `error.details.planPageUrl` is the address of the plan page on Shopify.\n`error.suggestedAction` says the same in a few words, instead of the usual \"upgrade your storage plan\". Any\nother workspace gets the shorter message.\n\nTo upload the file for one of your managed users, send `managedUserId` (Widgetic's id for the user) or\n`managedUserExternalId` (your own identifier for the user), not both. Only a partner has managed users, so\nthis needs an active partner API key. The file stays in your account and counts against its allowance; the\ntag lets you list one user's files with `listUploads`. The managed user must be yours and active: one that is not yours, or does not exist, is refused with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`, before the\nfile is stored. The tag is set here and does not change afterwards.\n\nCalled with an editor session (`createManagedUserEditorSession`), the file is always filed for the\nsession's own managed user and is always media for widget content: naming another managed user is\nrefused with 403 and `MANAGED_USER_SESSION_MISMATCH`, and `contextType`, `source`, `widgetId` and\n`conversationId` are ignored. A full storage allowance is refused with the same 413 and\n`QUOTA_STORAGE_EXCEEDED`, but the message only says that it is not available right now (not how much is\nstored: that is the partner's business) and `error.details.limit` is `storage`.\n\nAn account that administers a partner with a storage destination (`setPartnerStorageDestination`) has\nits files stored in the partner's own bucket instead. Such a file takes none of the allowance, its `url`\nis served from the partner's public address, and its `storage_key` is the key in the partner's bucket.\nThe file is never stored with Widgetic instead: when the destination cannot be used the upload is refused\nwith 503 and `STORAGE_DESTINATION_UNAVAILABLE`, and when the partner's storage rejects the file with\n502 and `STORAGE_DESTINATION_WRITE_FAILED`.\n\nPartner storage is not optional, and it does not depend on how the file arrives. A partner's own uploads (with\nits API key, an SDK token, or from the Widgetic website, the resumable route and the media library alike)\nand the uploads of its customers' editor sessions are kept in the partner's own storage or not at all, so a\npartner with no destination (or one that removed it after the session was made) has them refused with 409\nand `PARTNER_STORAGE_REQUIRED`; they are never stored with Widgetic. An editor session's browser is only\ntold that the feature is not available right now.\n",
         "security": [
           {
             "apiKeyAuth": []
@@ -5309,12 +5720,12 @@
                   "managedUserId": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "Upload the file for one of your managed users, by Widgetic's id for the user. Send this or `managedUserExternalId`, not both."
+                    "description": "Upload the file for one of your managed users, by Widgetic's id for the user. Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both."
                   },
                   "managedUserExternalId": {
                     "type": "string",
                     "maxLength": 255,
-                    "description": "The same, by your own identifier for the user, the `externalId` you gave when you created the managed user. Send this or `managedUserId`, not both."
+                    "description": "The same, by your own identifier for the user, the `externalId` you gave when you created the managed user. Partners only. Send this or `managedUserId`, not both."
                   },
                   "purpose": {
                     "type": "string",
@@ -5439,7 +5850,7 @@
           "Uploads"
         ],
         "summary": "List the account's uploads",
-        "description": "The files of the workspace the caller works in, newest first: the workspace's shared files (every member's, and those of members who have since left). The workspace is the one a person signed in on widgetic.com switched to, or the one an API key or a connection belongs to; an editor session names none and lists the files of the account. Deleted files are not listed. Returns at most `limit` files and has no further pages: a client that needs more narrows the list instead, for example to one managed user's files with `managedUserId` or `managedUserExternalId`. The files that visitors sent through a widget's upload adapter (`source` is `widget-visitor-upload`) are not part of this list, so that a popular widget does not push the account's own files out of it; naming one widget with `widgetId` lists what visitors sent to that widget as well.\n",
+        "description": "The files of the workspace the caller works in, newest first: the workspace's shared files (every member's, and those of members who have since left). The workspace is the one a person signed in on widgetic.com switched to, or the one an API key or a connection belongs to; an editor session names none and lists the files of the account. Deleted files are not listed. Returns at most `limit` files and has no further pages: a client that needs more narrows the list instead, for example to one managed user's files with `managedUserId` or `managedUserExternalId` (only a partner has managed users, so those two need an active partner API key). The files that visitors sent through a widget's upload adapter (`source` is `widget-visitor-upload`) are not part of this list, so that a popular widget does not push the account's own files out of it; naming one widget with `widgetId` lists what visitors sent to that widget as well.\n",
         "security": [
           {
             "apiKeyAuth": []
@@ -5466,7 +5877,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "List only the files uploaded for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both."
+            "description": "List only the files uploaded for this managed user (Widgetic's id for the user). Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both."
           },
           {
             "in": "query",
@@ -5475,7 +5886,7 @@
               "type": "string",
               "maxLength": 255
             },
-            "description": "List only the files uploaded for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both."
+            "description": "List only the files uploaded for the managed user you registered with this `externalId` (your own identifier for the user). Partners only. Send this or `managedUserId`, not both."
           }
         ],
         "responses": {
@@ -5722,6 +6133,190 @@
             }
           }
         }
+      }
+    },
+    "/uploads/{id}/managed-user": {
+      "put": {
+        "operationId": "setUploadManagedUser",
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Move an upload to another managed user",
+        "description": "Files an upload your account made under a managed user, or moves it to another one, after it was uploaded. Name the\nmanaged user by Widgetic's id (`managedUserId`) or by your own identifier for the user (`managedUserExternalId`),\nnever both. It must be one of your managed users, and switched on (`409 MANAGED_USER_INACTIVE` otherwise).\n\nIt changes whose file this is and nothing else: the file, its address and the storage it is charged to stay as they\nwere. The storage report groups uploads by the managed user they are filed under when it is asked for, so the file\ncounts for its new managed user from then on. Sending the managed user it already has is not an error.\n\nOnly an upload your own account made can be moved (`404` for any other, and for one that was deleted), and only with\nyour own API key: a call made for one managed user (an editor session, or the `X-Managed-User-Id` header) is refused\nwith `403`. The API key needs the `partner:write` and `content:write` scopes. This answer names its fields in\ncamelCase, whatever the other answers of the uploads routes do.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The upload to move"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedUserReference"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The upload is filed under the managed user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No managed user was named (`MANAGED_USER_REFERENCE_REQUIRED`), both ways of naming one were sent (`MANAGED_USER_REFERENCE_AMBIGUOUS`), or the id or the `managedUserExternalId` is not valid (`MANAGED_USER_REFERENCE_INVALID`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such upload on this account (`UPLOAD_NOT_FOUND`), or none of your managed users has that id (`MANAGED_USER_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The managed user is switched off (`MANAGED_USER_INACTIVE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, UploadsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst uploadsApi = new UploadsApi(config);\n\ntry {\n  // Name the managed user by your own id for it (or send managedUserId, Widgetic's id)\n  const filed = await uploadsApi.setUploadManagedUser({\n    id: 'upload_123',\n    managedUserReference: { managedUserExternalId: 'user-42' }\n  });\n  console.log('Filed under:', filed.data.managedUserId);\n} catch (error) {\n  console.error('Failed to move the upload:', error);\n}\n"
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "removeUploadManagedUser",
+        "tags": [
+          "Uploads"
+        ],
+        "summary": "Take an upload's managed user label off",
+        "description": "Takes an upload off the managed user it is filed under, so it is your own again. Nothing else about the file\nchanges. An upload that is filed under no one answers the same, so a retry is safe.\n\nOnly an upload your own account made can be changed (`404` for any other, and for one that was deleted), and only\nwith your own API key: a call made for one managed user (an editor session, or the `X-Managed-User-Id` header) is\nrefused with `403`. The API key needs the `partner:write` and `content:write` scopes. This answer names its fields\nin camelCase, whatever the other answers of the uploads routes do.",
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The upload"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The upload is filed under no managed user (`managedUserId` is `null`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such upload on this account (`UPLOAD_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, UploadsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst uploadsApi = new UploadsApi(config);\n\ntry {\n  const unfiled = await uploadsApi.removeUploadManagedUser({\n    id: 'upload_123'\n  });\n  console.log('Filed under:', unfiled.data.managedUserId); // null\n} catch (error) {\n  console.error('Failed to take the label off:', error);\n}\n"
+          }
+        ]
       }
     },
     "/tokens/validate": {
@@ -6077,7 +6672,7 @@
       "post": {
         "operationId": "createPartnerExtraCreditsInvoice",
         "summary": "Buy extra credits for a partner",
-        "description": "Asks Widgetic for an invoice for extra credits, on top of the credits of the contract. Name the dollars; the\ninvoice is for the most whole credits they buy at the **list price** of a credit (the price a contract may\nlower belongs to the contract), so it is never for more than you asked: 12.34 buys 123 credits and the invoice\nsays 12.30. The smallest purchase is 10 dollars and one request buys at most 100000 (ask Widgetic for an\ninvoice for more).\n\nPay the invoice with the link in the answer. When it is paid the credits are added **once, for good**, to the\naccount of the person who administers the partner, which is the account everything the partner builds is\ncharged to (`getPartnerCreditBalance` shows it). Extra credits **do not expire**, unlike the credits of a\ncontract period, which end with it. Nothing is added before the invoice is paid, and an unpaid invoice for\nextra credits never stops the partner: only an unpaid invoice of the contract does (`payment_arrears`).\n\nAvailable only to partners that have an active paid contract in force with Widgetic (`NO_PAID_CONTRACT` when\nnone is in force) and no overdue contract invoice (`CONTRACT_INVOICE_OVERDUE` while a contract invoice is past\nits due day). A partner that has run out of credits during its period can buy more at the list price.\n\nAn `Idempotency-Key` is required, and it is what makes a retry safe: the same key with the same body returns\nthe invoice already issued, the same key with a different body is refused with 422, and a duplicate that\narrives while the first is still running is refused with 409. Use one key per purchase you mean to make, and\na new key for the next one. At most 10 requests an hour.\n\nWho may ask: the person who administers the partner, or a Widgetic administrator. A key limited to scopes\nneeds `billing:write`.\n",
+        "description": "Asks Widgetic for an invoice for extra credits, on top of the credits of the contract. Name the dollars; the\ninvoice is for the most whole credits they buy at the **list price** of a credit (the price a contract may\nlower belongs to the contract), so it is never for more than you asked, and can be a few cents under it. The\nsmallest purchase is 10 dollars and one request buys at most 100000 (ask Widgetic for an invoice for more).\n\nPay the invoice with the link in the answer. When it is paid the credits are added **once, for good**, to the\naccount of the person who administers the partner, which is the account everything the partner builds is\ncharged to (`getPartnerCreditBalance` shows it). Extra credits **do not expire**, unlike the credits of a\ncontract period, which end with it. Nothing is added before the invoice is paid, and an unpaid invoice for\nextra credits never stops the partner: only an unpaid invoice of the contract does (`payment_arrears`).\n\nAvailable only to partners that have an active paid contract in force with Widgetic (`NO_PAID_CONTRACT` when\nnone is in force) and no overdue contract invoice (`CONTRACT_INVOICE_OVERDUE` while a contract invoice is past\nits due day). A partner that has run out of credits during its period can buy more at the list price.\n\nAn `Idempotency-Key` is required, and it is what makes a retry safe: the same key with the same body returns\nthe invoice already issued, the same key with a different body is refused with 422, and a duplicate that\narrives while the first is still running is refused with 409. Use one key per purchase you mean to make, and\na new key for the next one. At most 10 requests an hour.\n\nWho may ask: the person who administers the partner, or a Widgetic administrator. A key limited to scopes\nneeds `billing:write`.\n",
         "tags": [
           "Partners"
         ],
@@ -6707,7 +7302,7 @@
       "get": {
         "operationId": "listPartnerPresets",
         "summary": "List the widgets a partner offers as presets",
-        "description": "Returns the partner's presets, ordered by `position` and then by `key`: the widgets it offers its managed\nusers as starting points. The list is the same for every managed user.\n\nUse a preset in one of two ways:\n- **Make a composition of it** (the content and design editor): call `createComposition` with the preset's\n  `widgetId` and the managed user. The widget itself stays yours; a composition is the user's own content.\n- **Give the user a copy to build on** (the widget creator): call `copyPresetForManagedUser`. The user gets\n  a widget and a canvas of their own.\n\nPresets are not the same as the widgets Widgetic puts on every new Widgetic account. Those are chosen by\nWidgetic and are copied at sign-up. A preset here is yours, and is copied only when you ask.\n\nThe caller must be the person who administers the partner (an API key of that account works), or a\nWidgetic administrator.\n",
+        "description": "Returns the partner's presets, ordered by `position` and then by `key`: the widgets it offers its managed\nusers as starting points. The list is the same for every managed user.\n\nUse a preset in one of two ways:\n- **Make a composition of it** (the content and design editor): call `createComposition` with the preset's\n  `widgetId` and the managed user. The widget itself stays yours; a composition is the user's own content.\n- **Give the user a copy to build on** (the Widget Creator): call `copyPresetForManagedUser`. The user gets\n  a widget and a canvas of their own.\n\nPresets are not the same as the widgets Widgetic puts on every new Widgetic account. Those are chosen by\nWidgetic and are copied at sign-up. A preset here is yours, and is copied only when you ask.\n\nThe caller must be the person who administers the partner (an API key of that account works), or a\nWidgetic administrator.\n",
         "tags": [
           "Partners"
         ],
@@ -9901,7 +10496,7 @@
       "get": {
         "operationId": "getAllManagedUsers",
         "summary": "Get Managed Users",
-        "description": "Retrieve the managed users you manage, with pagination support. (Admins see every partner's managed users.)",
+        "description": "Retrieve the managed users you manage, with pagination support. (Admins see every partner's managed users.)\n\nTo find the managed user you registered with your own identifier, send it as `externalId`: the list then holds\nthat one user, or is empty when you have none with this id.",
         "tags": [
           "Managed Users"
         ],
@@ -9942,6 +10537,16 @@
               "default": "createdAt:desc"
             },
             "description": "Sort field and direction, `<field>:<asc|desc>`. The field is `createdAt`, `updatedAt` or `externalId` (the snake_case spellings `created_at`, `updated_at` and `external_id` work too); `asc` or `desc` alone sorts by `createdAt`. Any other field is a 400."
+          },
+          {
+            "in": "query",
+            "name": "externalId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "description": "Only the managed user registered with this `externalId`, your own identifier for the user. The match is exact: the same letters in the same case. The list holds that user, or is empty (`meta.total` is 0) when none of yours has this id. Send it once, and not empty: a repeated or an empty value is a 400, never a list of everyone."
           }
         ],
         "responses": {
@@ -10104,7 +10709,7 @@
       "get": {
         "operationId": "getManagedUsersByManagerId",
         "summary": "Get Managed Users By Manager",
-        "description": "Retrieve managed users for a specific manager with pagination support.",
+        "description": "Retrieve managed users for a specific manager with pagination support. Send `externalId` to find the one registered\nwith your own identifier for the user.",
         "tags": [
           "Managed Users"
         ],
@@ -10155,6 +10760,16 @@
               "default": "createdAt:desc"
             },
             "description": "Sort field and direction, `<field>:<asc|desc>`. The field is `createdAt`, `updatedAt` or `externalId` (the snake_case spellings `created_at`, `updated_at` and `external_id` work too); `asc` or `desc` alone sorts by `createdAt`. Any other field is a 400."
+          },
+          {
+            "in": "query",
+            "name": "externalId",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "description": "Only the managed user registered with this `externalId`, your own identifier for the user. The match is exact: the same letters in the same case. The list holds that user, or is empty (`total` is 0) when none of yours has this id. Send it once, and not empty: a repeated or an empty value is a 400, never a list of everyone."
           }
         ],
         "responses": {
@@ -10453,7 +11068,7 @@
       "post": {
         "operationId": "createManagedUserEditorSession",
         "summary": "Create an editor session for a managed user",
-        "description": "Makes a short-lived credential that lets the browser of ONE of your managed users use Widgetic's editor\npieces, such as the File Browser and the composition editor, without your API key ever reaching that\nbrowser. Call this from your server when the page that hosts the editor opens, and hand the `token` in\nthe answer to that page.\n\nThe token is shown once. It starts with `wgt_ses_` and the browser sends it as\n`Authorization: Bearer <token>`. It can do only what the `surfaces` you name allow, and only for this\nmanaged user:\n\n- `files`: upload a file (`uploadFile`) and list the files uploaded for this user (`listUploads`). Every\n  file is filed for this user and stored in your own storage destination, never in Widgetic's: a file a\n  customer uploads is yours to keep, and takes none of your storage allowance. Partner storage is not\n  optional, so no session, whatever its surfaces, can be made until you have set a destination\n  (`setPartnerStorageDestination`); until then it is refused with 409 and `PARTNER_STORAGE_REQUIRED`, and\n  when the destination cannot be used with 503 and `STORAGE_DESTINATION_UNAVAILABLE`. A destination you\n  remove after the session was made stops its uploads too (the same 409; the browser is only told that\n  the feature is not available right now). To keep a customer from uploading, leave `files` out of the\n  session and hand the editors your own media library instead (`mediaLibrary`).\n- `editor`: edit one of this user's compositions: read it (`getCompositionById`, its content, design,\n  embed settings and schemas), check a content change (`validateCompositionContent`), and change its\n  name, content, design and embed settings (`updateComposition`, `setDynamicContent`). For a widget that\n  answers visitors' questions from documents (the `ai-answers` adapter), it also lists those documents,\n  adds one as text or as a file (a text file or a picture; a PDF once PDFs are read), and removes one\n  (`getAiAnswersKnowledge`, `addAiAnswersKnowledgeDocument`, `addAiAnswersKnowledgeFile`,\n  `removeAiAnswersKnowledgeDocument`); adding costs no credits, and is limited for each of your users\n  separately. It can reach\n  only compositions you created for this managed user (tag them with `managedUserId` when you create\n  them); any other composition, including another of your users', answers 404.\n- `creator`: use Widgetic's widget creator for this user, including its AI. Draw on canvases and save\n  them (`getAllCanvases`, `getCanvas`, `createCanvas`, `updateCanvas`, `previewDeleteCanvas`,\n  `deleteCanvas`); make, change, copy and delete the widgets on them (`createWidget`, `getWidgets`,\n  `getWidgetsBatch`, `updateWidget`, `uploadWidgetThumbnail`, `duplicateWidget`, `deleteWidget`);\n  list and make the compositions of a widget it built (`getAllCompositions`, `createComposition`), which\n  is how it shows the widget with sample values; keep the\n  conversation of each widget (`getConversationsByWidgetId`, `createConversationForWidget`,\n  `updateConversation`, `getMessages`, `createMessage`, `updateMessage`, `restoreCheckpoint`); and read a\n  widget's schemas and give it its repository (`getWidgetContentSchema`, `getWidgetDesignSchema`,\n  `updateWidgetRepository`). The AI that builds a widget is part of it: list the models\n  (`listLlmModels`), open the widget's repository (`createRepository`,\n  `getRepository`), start a generation and follow or cancel it (`generateCode`,\n  `streamOperationUpdates`, `getOperation`, `cancelOperation`), build and preview the result\n  (`getWidgetRepositoryHead`, `buildWidgetFromRepo`, `previewWidgetVersion`), publish a\n  version of the widget and move between its versions (`publishBuiltWidget`,\n  `getWidgetPublishHistory`, `setWidgetPublishHistoryLive`, `renameWidgetPublishHistoryTitle`), and\n  turn a stroke or a sentence into a decision (`recognizeShape`, `resolveDesignProperty`). It can\n  also offer the customer your presets as starting points: read them and ask for a copy for this customer\n  (`listMyPresets`, `copyMyPreset`; you choose the presets with `setPartnerPreset`).\n  What the session makes is filed for this managed user, and the lists it reads hold only this user's\n  canvases, widgets and compositions. It can reach only canvases, widgets, compositions, repositories,\n  uploaded files and operations made for this managed user (tag the canvases and widgets you create\n  with `managedUserId`); any other canvas, widget, composition, conversation, message, repository, file\n  or operation, including another of your users', answers 404. The creator also saves the composition\n  it is editing (`updateComposition`, from the `editor` surface) and attaches pictures to its chat\n  (`uploadFile`, from the `files` surface), and the surfaces do not imply one another: to open the\n  whole creator for a user, ask for `creator`, `editor` and `files` together. A generation or a build\n  one user starts can be followed and cancelled by that user and by you, never by another of your\n  users. The AI is paid for by your account, as your own calls are: its credits and allowances are\n  yours. A session cannot make a widget public (publishing a version does not), file one under a\n  project or an organization, or set anything the creator does not set: a body with another field is\n  refused with 403 and `EDITOR_SESSION_FIELD_NOT_ALLOWED`.\n- `workflows`: use Widgetic's Workflows editor for this user. List their workflows and the compositions\n  a workflow of theirs can chain (`listWorkspaceWorkflows`, `listWorkspaceWorkflowCompositionOptions`);\n  list the starting points you offer them and make a workflow from one, which gives the user their own copy\n  of every widget it chains, a composition of their own on each copy, and a draft\n  (`listWorkspaceWorkflowPresets`, `createWorkspaceWorkflowFromPreset`; you offer them with\n  `setPartnerWorkflowPreset`);\n  make, open, change and delete one (`createWorkspaceWorkflow`, `getWorkspaceWorkflow`,\n  `saveWorkspaceWorkflow`, `deleteWorkspaceWorkflow`) and copy it (`duplicateWorkspaceWorkflow`); publish\n  it or discard the changes of its draft (`publishWorkspaceWorkflow`,\n  `discardWorkspaceWorkflowChanges`); read and restore its versions (`listWorkspaceWorkflowVersions`,\n  `getWorkspaceWorkflowVersion`, `restoreWorkspaceWorkflowVersion`); pause, resume, archive and unarchive it\n  (`pauseWorkspaceWorkflow`, `resumeWorkspaceWorkflow`, `archiveWorkspaceWorkflow`,\n  `unarchiveWorkspaceWorkflow`); and read its counts (`getWorkspaceWorkflowStats`). The workspace in each\n  path is your partner workspace, the `workspaceId` the session answers with: a session has no other, and a\n  path that names any other workspace (a team you belong to included) answers 404. What the\n  session makes is filed for this managed user (`managedUserId`), the lists hold only this user's workflows,\n  and it can reach only workflows made for this managed user; any other workflow, including one of yours\n  or of another of your users, answers 404. A workflow can chain only the compositions you made for this\n  managed user (tag them with `managedUserId`): one that belongs to anybody else is not available, and\n  publishing a workflow that uses it is refused. A customer can have at most 50 workflows, and what a\n  customer's session reads never says who published a version. A session cannot set who a workflow belongs\n  to or which workspace it is in: a body with another field is refused with 403 and\n  `EDITOR_SESSION_FIELD_NOT_ALLOWED`.\n\nEverything else is refused with 403 and `EDITOR_SESSION_ROUTE_NOT_ALLOWED`: a session cannot read your\naccount, make more sessions, change your presets or delete a composition, and a session without the `creator` surface cannot\ncreate or list compositions. Create the composition yourself with your API key, then open the editor on it.\n\nA session ends at `expiresAt` (at most four hours), when you end it (`revokeManagedUserEditorSession`),\nor when the managed user is switched off or deleted. A managed user can have at most 100 live sessions at\nonce (`429 EDITOR_SESSION_LIMIT_REACHED`). A session that is bound to a web page (`allowedOrigin`) is\nrefused from any other origin.\n\nThe AI the session runs is paid for with your credits. Set `maxCredits` to hold the session to a number\nof them: once its generations have taken that many (a generation that fails is refunded and does not\ncount), the next one is refused with 402 and `EDITOR_SESSION_CREDIT_LIMIT_REACHED`, and the browser is told\nonly that the feature is not available right now. Without it, the limit Widgetic has set for your account\napplies when it has set one (the same limit for every session you make, and `maxCredits: null` asks for\nnone), and otherwise the credits of your account are the only ceiling. What each of your users' sessions\nhas spent is in `getManagedUserUsage`.\n\nEach call makes a new session. It does not take an `Idempotency-Key`: the answer holds the token, and\nthe token is never stored where a retry could read it back. The answer is sent with\n`Cache-Control: no-store`.\n",
+        "description": "Makes a short-lived credential that lets the browser of ONE of your managed users use Widgetic's editor\npieces, such as the File Browser and the Composition Editor, without your API key ever reaching that\nbrowser. Call this from your server when the page that hosts the editor opens, and hand the `token` in\nthe answer to that page.\n\nThe token is shown once. It starts with `wgt_ses_` and the browser sends it as\n`Authorization: Bearer <token>`. It can do only what the `surfaces` you name allow, and only for this\nmanaged user:\n\n- `files`: upload a file (`uploadFile`) and list the files uploaded for this user (`listUploads`). Every\n  file is filed for this user and stored in your own storage destination, never in Widgetic's: a file a\n  customer uploads is yours to keep, and takes none of your storage allowance. Partner storage is not\n  optional, so no session, whatever its surfaces, can be made until you have set a destination\n  (`setPartnerStorageDestination`); until then it is refused with 409 and `PARTNER_STORAGE_REQUIRED`, and\n  when the destination cannot be used with 503 and `STORAGE_DESTINATION_UNAVAILABLE`. A destination you\n  remove after the session was made stops its uploads too (the same 409; the browser is only told that\n  the feature is not available right now). To keep a customer from uploading, leave `files` out of the\n  session and hand the editors your own media library instead (`mediaLibrary`).\n- `editor`: edit one of this user's compositions: read it (`getCompositionById`, its content, design,\n  embed settings and schemas), check a content change (`validateCompositionContent`), and change its\n  name, content, design and embed settings (`updateComposition`, `setDynamicContent`). For a widget that\n  answers visitors' questions from documents (the `ai-answers` adapter), it also lists those documents,\n  adds one as text or as a file (a text file or a picture; a PDF once PDFs are read), and removes one\n  (`getAiAnswersKnowledge`, `addAiAnswersKnowledgeDocument`, `addAiAnswersKnowledgeFile`,\n  `removeAiAnswersKnowledgeDocument`); adding costs no credits, and is limited for each of your users\n  separately. It can reach\n  only compositions you created for this managed user (tag them with `managedUserId` when you create\n  them); any other composition, including another of your users', answers 404.\n- `creator`: use Widgetic's Widget Creator for this user, including its AI. Draw on canvases and save\n  them (`getAllCanvases`, `getCanvas`, `createCanvas`, `updateCanvas`, `previewDeleteCanvas`,\n  `deleteCanvas`); make, change, copy and delete the widgets on them (`createWidget`, `getWidgets`,\n  `getWidgetsBatch`, `updateWidget`, `uploadWidgetThumbnail`, `duplicateWidget`, `deleteWidget`);\n  list and make the compositions of a widget it built (`getAllCompositions`, `createComposition`), which\n  is how it shows the widget with sample values; keep the\n  conversation of each widget (`getConversationsByWidgetId`, `createConversationForWidget`,\n  `updateConversation`, `getMessages`, `createMessage`, `updateMessage`, `restoreCheckpoint`); and read a\n  widget's schemas and give it its repository (`getWidgetContentSchema`, `getWidgetDesignSchema`,\n  `updateWidgetRepository`). The AI that builds a widget is part of it: list the models\n  (`listLlmModels`), open the widget's repository (`createRepository`,\n  `getRepository`), start a generation and follow or cancel it (`generateCode`,\n  `streamOperationUpdates`, `getOperation`, `cancelOperation`), build and preview the result\n  (`getWidgetRepositoryHead`, `buildWidgetFromRepo`, `previewWidgetVersion`), publish a\n  version of the widget and move between its versions (`publishBuiltWidget`,\n  `getWidgetPublishHistory`, `setWidgetPublishHistoryLive`, `renameWidgetPublishHistoryTitle`), and\n  turn a stroke or a sentence into a decision (`recognizeShape`, `resolveDesignProperty`). It can\n  also offer the customer your presets as starting points: read them and ask for a copy for this customer\n  (`listMyPresets`, `copyMyPreset`; you choose the presets with `setPartnerPreset`).\n  What the session makes is filed for this managed user, and the lists it reads hold only this user's\n  canvases, widgets and compositions. It can reach only canvases, widgets, compositions, repositories,\n  uploaded files and operations made for this managed user (tag the canvases and widgets you create\n  with `managedUserId`); any other canvas, widget, composition, conversation, message, repository, file\n  or operation, including another of your users', answers 404. The creator also saves the composition\n  it is editing (`updateComposition`, from the `editor` surface) and attaches pictures to its chat\n  (`uploadFile`, from the `files` surface), and the surfaces do not imply one another: to open the\n  whole creator for a user, ask for `creator`, `editor` and `files` together. A generation or a build\n  one user starts can be followed and cancelled by that user and by you, never by another of your\n  users. The AI is paid for by your account, as your own calls are: its credits and allowances are\n  yours. A session cannot make a widget public (publishing a version does not), file one under a\n  project or an organization, or set anything the creator does not set: a body with another field is\n  refused with 403 and `EDITOR_SESSION_FIELD_NOT_ALLOWED`.\n- `workflows`: use Widgetic's Workflows editor for this user. List their workflows and the compositions\n  a workflow of theirs can chain (`listWorkspaceWorkflows`, `listWorkspaceWorkflowCompositionOptions`);\n  list the starting points you offer them and make a workflow from one, which gives the user their own copy\n  of every widget it chains, a composition of their own on each copy, and a draft\n  (`listWorkspaceWorkflowPresets`, `createWorkspaceWorkflowFromPreset`; you offer them with\n  `setPartnerWorkflowPreset`);\n  make, open, change and delete one (`createWorkspaceWorkflow`, `getWorkspaceWorkflow`,\n  `saveWorkspaceWorkflow`, `deleteWorkspaceWorkflow`) and copy it (`duplicateWorkspaceWorkflow`); publish\n  it or discard the changes of its draft (`publishWorkspaceWorkflow`,\n  `discardWorkspaceWorkflowChanges`); read and restore its versions (`listWorkspaceWorkflowVersions`,\n  `getWorkspaceWorkflowVersion`, `restoreWorkspaceWorkflowVersion`); pause, resume, archive and unarchive it\n  (`pauseWorkspaceWorkflow`, `resumeWorkspaceWorkflow`, `archiveWorkspaceWorkflow`,\n  `unarchiveWorkspaceWorkflow`); and read its counts (`getWorkspaceWorkflowStats`). The workspace in each\n  path is your partner workspace, the `workspaceId` the session answers with: a session has no other, and a\n  path that names any other workspace (a team you belong to included) answers 404. What the\n  session makes is filed for this managed user (`managedUserId`), the lists hold only this user's workflows,\n  and it can reach only workflows made for this managed user; any other workflow, including one of yours\n  or of another of your users, answers 404. A workflow can chain only the compositions you made for this\n  managed user (tag them with `managedUserId`): one that belongs to anybody else is not available, and\n  publishing a workflow that uses it is refused. What a customer's session reads never says who published a\n  version. A session cannot set who a workflow belongs\n  to or which workspace it is in: a body with another field is refused with 403 and\n  `EDITOR_SESSION_FIELD_NOT_ALLOWED`.\n\nEverything else is refused with 403 and `EDITOR_SESSION_ROUTE_NOT_ALLOWED`: a session cannot read your\naccount, make more sessions, change your presets or delete a composition, and a session without the `creator` surface cannot\ncreate or list compositions. Create the composition yourself with your API key, then open the editor on it.\n\nA session ends at `expiresAt` (at most four hours), when you end it (`revokeManagedUserEditorSession`),\nor when the managed user is switched off or deleted. A managed user can have at most 100 live sessions at\nonce (`429 EDITOR_SESSION_LIMIT_REACHED`). A session that is bound to a web page (`allowedOrigin`) is\nrefused from any other origin.\n\nThe AI the session runs is paid for with your credits. Set `maxCredits` to hold the session to a number\nof them: once its generations have taken that many (a generation that fails is refunded and does not\ncount), the next one is refused with 402 and `EDITOR_SESSION_CREDIT_LIMIT_REACHED`, and the browser is told\nonly that the feature is not available right now. Without it, the limit Widgetic has set for your account\napplies when it has set one (the same limit for every session you make, and `maxCredits: null` asks for\nnone), and otherwise the credits of your account are the only ceiling. What each of your users' sessions\nhas spent is in `getManagedUserUsage`.\n\nEach call makes a new session. It does not take an `Idempotency-Key`: the answer holds the token, and\nthe token is never stored where a retry could read it back. The answer is sent with\n`Cache-Control: no-store`.\n",
         "tags": [
           "Managed Users"
         ],
@@ -10851,7 +11466,7 @@
       "post": {
         "operationId": "copyPresetForManagedUser",
         "summary": "Give a managed user a copy of one of your presets",
-        "description": "Copies the preset `key` (see `setPartnerPreset`) onto a new canvas for one of your managed users, so their\nwidget creator opens on a widget of their own that starts from yours. The copy is a draft widget in your\naccount, filed under the managed user: `getAllWidgets` with `managedUserId` lists it, and no other managed\nuser's editor can reach it.\n\nThe copy carries the preset's code, design and content schemas, and thumbnail, and starts from a fork of its\ncode repository, so the user's chat edits begin where yours left off. It does not carry the preset's\ndatabase or its compositions. It is not a preset itself, and changing or removing the preset afterwards\nnever touches it.\n\nTo start a composition (the content and design editor) instead, you do not need a copy: call\n`createComposition` with the preset's `widgetId` (from `listPartnerPresets`) and the managed user.\n\nThe `Idempotency-Key` header is required (`400` without it). Send the same key when you retry, so one copy\nis made, not two. A copy that could not be made leaves nothing behind (503 `PRESET_COPY_FAILED`).\n\nThe managed user must be yours and active.\n",
+        "description": "Copies the preset `key` (see `setPartnerPreset`) onto a new canvas for one of your managed users, so their\nWidget Creator opens on a widget of their own that starts from yours. The copy is a draft widget in your\naccount, filed under the managed user: `getAllWidgets` with `managedUserId` lists it, and no other managed\nuser's editor can reach it.\n\nThe copy carries the preset's code, design and content schemas, and thumbnail, and starts from a fork of its\ncode repository, so the user's chat edits begin where yours left off. It does not carry the preset's\ndatabase or its compositions. It is not a preset itself, and changing or removing the preset afterwards\nnever touches it.\n\nTo start a composition (the content and design editor) instead, you do not need a copy: call\n`createComposition` with the preset's `widgetId` (from `listPartnerPresets`) and the managed user.\n\nThe `Idempotency-Key` header is required (`400` without it). Send the same key when you retry, so one copy\nis made, not two. A copy that could not be made leaves nothing behind (503 `PRESET_COPY_FAILED`).\n\nThe managed user must be yours and active.\n",
         "tags": [
           "Managed Users"
         ],
@@ -10973,7 +11588,7 @@
           {
             "lang": "TypeScript",
             "label": "TypeScript SDK",
-            "source": "import { randomUUID } from 'node:crypto';\nimport { Configuration, ManagedUsersApi } from '@widgetic/api-sdk-ts';\n\nconst managedUsersApi = new ManagedUsersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\n// Give one of your users their own copy of the preset you registered as \"rating\":\n// The call needs an idempotency key: reuse the same key if you retry this call.\nconst { data: copy } = await managedUsersApi.copyPresetForManagedUser({\n  id: managedUserId,\n  key: 'rating',\n  idempotencyKey: randomUUID(),\n});\n\n// Open the widget creator on copy.canvasId and copy.widgetId.\n"
+            "source": "import { randomUUID } from 'node:crypto';\nimport { Configuration, ManagedUsersApi } from '@widgetic/api-sdk-ts';\n\nconst managedUsersApi = new ManagedUsersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\n// Give one of your users their own copy of the preset you registered as \"rating\":\n// The call needs an idempotency key: reuse the same key if you retry this call.\nconst { data: copy } = await managedUsersApi.copyPresetForManagedUser({\n  id: managedUserId,\n  key: 'rating',\n  idempotencyKey: randomUUID(),\n});\n\n// Open the Widget Creator on copy.canvasId and copy.widgetId.\n"
           }
         ]
       }
@@ -10991,7 +11606,7 @@
             "apiKeyAuth": []
           }
         ],
-        "x-access-level": "user",
+        "x-access-level": "partner",
         "x-visibility": "public",
         "parameters": [
           {
@@ -11087,7 +11702,7 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Forbidden - the caller is not a partner. A record managed by another account is never a 403.",
             "content": {
               "application/json": {
                 "schema": {
@@ -11495,7 +12110,7 @@
         "tags": [
           "Managed Users"
         ],
-        "x-access-level": "user",
+        "x-access-level": "partner",
         "x-visibility": "public",
         "security": [
           {
@@ -11602,7 +12217,7 @@
             }
           },
           "403": {
-            "description": "Missing partner scope or managed user access",
+            "description": "Forbidden - the caller is not a partner, or the key does not hold the `partner:read` and `content:read` scopes. A record managed by another account is never a 403.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12242,7 +12857,7 @@
       "get": {
         "operationId": "getUserCreditTransactions",
         "summary": "List an account's credit ledger",
-        "description": "Lists the entries of an account's credit ledger in the workspace the request acts in, newest first: the\nentries a team's allowance and spending wrote when it is a team's workspace, the rest when it is the\nperson's own. A credential that belongs to a team acts in that team, a person signed in on widgetic.com\nacts in the workspace they last switched to, and any other credential acts in the person's own workspace.\nThis is also how an account's usage is read: every operation that spends credits is a `debit` entry, so\nsumming the `debit` entries over a period gives the credits consumed in it in that workspace, and the\nother types give what was added to it.\n\nAn account reads its own ledger; with a partner's API key, that is the account of the person who\nadministers the partner. Widgetic administrators can read any account's, and read all of it (the entries\nof every workspace of that account together). `getPartnerCreditTransactions` reads the whole ledger of\nthat account by partner id.\n\nThe page is always bounded: `limit` defaults to 100 and is capped at 500, `offset` defaults to 0.\n",
+        "description": "Lists the entries of an account's credit ledger in the workspace the request acts in, newest first. A\ncredential that belongs to a team acts in that team, a person signed in on widgetic.com acts in the\nworkspace they last switched to, and any other credential acts in the person's default workspace (the\noldest workspace they own, and for the person who administers a partner, the partner's own workspace).\nThis is also how an account's usage is read: every operation that spends credits is a `debit` entry, so\nsumming the `debit` entries over a period gives the credits consumed in it in that workspace, and the\nother types give what was added to it.\n\nAn account reads its own ledger; with a partner's API key, that is the account of the person who\nadministers the partner. Widgetic administrators can read any account's, and read all of it (the entries\nof every workspace of that account together). `getPartnerCreditTransactions` reads the whole ledger of\nthat account by partner id.\n\nThe page is always bounded: `limit` defaults to 100 and is capped at 500, `offset` defaults to 0.\n",
         "tags": [
           "Credits"
         ],
@@ -12361,7 +12976,7 @@
       "get": {
         "operationId": "getAllCompositions",
         "summary": "Get All Compositions",
-        "description": "Retrieves all compositions with pagination support.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own\nidentifier for the user) to list only the compositions made for that managed user. The compositions of\nyour other managed users, and your own, are left out. It combines with the other filters and with paging.\nA managed user that is not yours, or does not exist, is answered with 404 and `MANAGED_USER_NOT_FOUND`.\n\nAn editor session with the `creator` surface may call this to list the compositions of ONE widget it\nbuilt: it must send `widgetId`, and the answer holds only the compositions made for the session's\nmanaged user.\n",
+        "description": "Retrieves all compositions with pagination support.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own\nidentifier for the user) to list only the compositions made for that managed user. Only a partner has\nmanaged users, so this needs an active partner API key. The compositions of your other managed users, and\nyour own, are left out. It combines with the other filters and with paging. A managed user that is not\nyours, or does not exist, is answered with 404 and `MANAGED_USER_NOT_FOUND`.\n\nAn editor session with the `creator` surface may call this to list the compositions of ONE widget it\nbuilt: it must send `widgetId`, and the answer holds only the compositions made for the session's\nmanaged user.\n",
         "tags": [
           "Compositions"
         ],
@@ -12454,7 +13069,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "List only the compositions made for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. Send it as `managedUserId`; the snake_case spelling `managed_user_id` is refused with a 400, not ignored."
+            "description": "List only the compositions made for this managed user (Widgetic's id for the user). Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both. Send it as `managedUserId`; the snake_case spelling `managed_user_id` is refused with a 400, not ignored."
           },
           {
             "in": "query",
@@ -12463,7 +13078,7 @@
               "type": "string",
               "maxLength": 255
             },
-            "description": "List only the compositions made for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both."
+            "description": "List only the compositions made for the managed user you registered with this `externalId` (your own identifier for the user). Partners only. Send this or `managedUserId`, not both."
           },
           {
             "$ref": "#/components/parameters/ManagedUserScopeId"
@@ -12543,7 +13158,7 @@
       "post": {
         "operationId": "createComposition",
         "summary": "Create Composition",
-        "description": "Creates a new composition.\n\nTo make the composition for one of your managed users, send `managedUserId` or `managedUserExternalId`.\nThe composition stays in your account and is yours to edit; the tag lets you list one user's compositions\nwith `getAllCompositions`. The managed user must be yours and active: one that is not yours, or does not\nexist, is answered with 404 and `MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and\n`MANAGED_USER_INACTIVE`. The tag is set here and does not change afterwards. A copy made with\n`duplicateComposition` keeps the tag of the original.\n\nAn editor session with the `creator` surface may call this to start a composition of a widget it built:\nit sends only `name`, `widgetId` (a widget made for the session's managed user) and `content`, and the\ncomposition is always made for that managed user.\n\nSend `databaseSchema` to give the composition tables of its own for what visitors send it (the shape, the\nallowed types and the limits are described on the field). A `databaseSchema` that cannot be used is refused\nbefore anything is created, with `400` and `INVALID_DATABASE_SCHEMA`. If the composition is created but its\ntables cannot be made just now, the answer is still `201` and `meta.warnings` says so.\n\nLeave `databaseSchema` out and the composition gets the tables its widget declares in its own source\n(`src/lib/meta/database.json`), if it declares any: they are made the same way, in a schema of the\ncomposition's own. A widget that keeps nothing leaves the composition without tables. If the widget's file\ncannot be used, or its tables cannot be made just now, the answer is still `201` and `meta.warnings` says so.\nThe widget is read as it was when it was last published (as it is now, when it never was).\n\nThe `Idempotency-Key` header is required (`400` without it). Send the same key when you retry, so one\ncomposition is created, not two.\n",
+        "description": "Creates a new composition.\n\nTo make the composition for one of your managed users, send `managedUserId` or `managedUserExternalId`.\nOnly a partner has managed users, so this needs an active partner API key. The composition stays in your\naccount and is yours to edit; the tag lets you list one user's compositions with `getAllCompositions`. The\nmanaged user must be yours and active: one that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set\nhere and does not change afterwards. A copy made with `duplicateComposition` keeps the tag of the original.\n\nAn editor session with the `creator` surface may call this to start a composition of a widget it built:\nit sends only `name`, `widgetId` (a widget made for the session's managed user) and `content`, and the\ncomposition is always made for that managed user.\n\nSend `databaseSchema` to give the composition tables of its own for what visitors send it (the shape, the\nallowed types and the limits are described on the field). A `databaseSchema` that cannot be used is refused\nbefore anything is created, with `400` and `INVALID_DATABASE_SCHEMA`. If the composition is created but its\ntables cannot be made just now, the answer is still `201` and `meta.warnings` says so.\n\nLeave `databaseSchema` out and the composition gets the tables its widget declares in its own source\n(`src/lib/meta/database.json`), if it declares any: they are made the same way, in a schema of the\ncomposition's own. A widget that keeps nothing leaves the composition without tables. If the widget's file\ncannot be used, or its tables cannot be made just now, the answer is still `201` and `meta.warnings` says so.\nThe widget is read as it was when it was last published (as it is now, when it never was).\n\nThe `Idempotency-Key` header is required (`400` without it). Send the same key when you retry, so one\ncomposition is created, not two.\n",
         "tags": [
           "Compositions"
         ],
@@ -12972,11 +13587,195 @@
         ]
       }
     },
+    "/compositions/{id}/managed-user": {
+      "put": {
+        "operationId": "setCompositionManagedUser",
+        "summary": "Move a Composition to Another Managed User",
+        "description": "Files a composition you made under a managed user, or moves it to another one, after it was created. Name the\nmanaged user by Widgetic's id (`managedUserId`) or by your own identifier for the user (`managedUserExternalId`),\nnever both. It must be one of your managed users, and switched on (`409 MANAGED_USER_INACTIVE` otherwise).\n\nIt changes whose composition this is and nothing else: its content, design, status, embed address and the entries\nvisitors left stay as they were. Like any change to a composition, it moves `updatedAt`. Reports read who a\ncomposition is filed under when they are asked for, so the composition counts for its new managed user from then\non. Sending the managed user it already has is not an error, and changes nothing (`updatedAt` stays).\n\nOnly the account that made the composition can do this (`404` for any other), and only with your own API key:\na call made for one managed user (an editor session, or the `X-Managed-User-Id` header) is refused with `403`.\nThe API key needs the `partner:write` and `content:write` scopes.",
+        "tags": [
+          "Compositions"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Composition ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedUserReference"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The composition is filed under the managed user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No managed user was named (`MANAGED_USER_REFERENCE_REQUIRED`), both ways of naming one were sent (`MANAGED_USER_REFERENCE_AMBIGUOUS`), or the id or the `managedUserExternalId` is not valid (`MANAGED_USER_REFERENCE_INVALID`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The composition is not yours, or does not exist (`RESOURCE_COMPOSITION_NOT_FOUND`), or none of your managed users has that id (`MANAGED_USER_NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The managed user is switched off (`MANAGED_USER_INACTIVE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, CompositionsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst compositionsApi = new CompositionsApi(config);\n\ntry {\n  // Name the managed user by your own id for it (or send managedUserId, Widgetic's id)\n  const filed = await compositionsApi.setCompositionManagedUser({\n    id: 'composition_123',\n    managedUserReference: { managedUserExternalId: 'user-42' }\n  });\n  console.log('Filed under:', filed.data.managedUserId);\n} catch (error) {\n  console.error('Failed to move the composition:', error);\n}\n"
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "removeCompositionManagedUser",
+        "summary": "Take a Composition's Managed User Label Off",
+        "description": "Takes a composition off the managed user it is filed under, so it is your own again. Nothing else about the\ncomposition changes, except `updatedAt`, which moves as for any change. A composition that is filed under no one\nanswers the same and changes nothing, so a retry is safe.\n\nOnly the account that made the composition can do this (`404` for any other), and only with your own API key:\na call made for one managed user (an editor session, or the `X-Managed-User-Id` header) is refused with `403`.\nThe API key needs the `partner:write` and `content:write` scopes.",
+        "tags": [
+          "Compositions"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Composition ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The composition is filed under no managed user (`managedUserId` is `null`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedUserLabelResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The call is made for one managed user (`MANAGED_USER_SCOPE_MISMATCH`), or the API key lacks the scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The composition is not yours, or does not exist (`RESOURCE_COMPOSITION_NOT_FOUND`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, CompositionsApi } from '@widgetic/api-sdk-ts';\n\nconst config = new Configuration({\n  apiKey: 'YOUR_API_KEY'\n});\n\nconst compositionsApi = new CompositionsApi(config);\n\ntry {\n  const unfiled = await compositionsApi.removeCompositionManagedUser({\n    id: 'composition_123'\n  });\n  console.log('Filed under:', unfiled.data.managedUserId); // null\n} catch (error) {\n  console.error('Failed to take the label off:', error);\n}\n"
+          }
+        ]
+      }
+    },
     "/compositions/{id}": {
       "get": {
         "operationId": "getCompositionById",
         "summary": "Get Composition",
-        "description": "Retrieves a specific composition by its ID.\n\nThe answer carries `direct`, which says whether the widget the composition is made from is drawn straight\ninto your page (`true`) or inside a frame (`false`), or `null` while the widget has no published version.\nRead it before you go live: a widget drawn without a frame writes its entries from your own page, so the\npublic entry route looks at the website that page is on. While the composition's allowed list is empty (you\nhave not restricted the allowed websites), every website may write; once you list websites, only those may,\nbesides Widgetic's own sites, the visitor's own machine and your own platform. A widget in a frame writes from\nWidgetic's own frame and is accepted whatever the list says. The public JSON of the composition stays open to\nevery website.\n\nFor a composition a team shares (one filed under a project of an organization, or made in a Shopify store's\nworkspace) the answer also carries `lastEditedBy` and `lastEditedAt`: who made the latest change and when, so\nthat a teammate who opens it can be told \"Anna changed this at 14:32\". A composition in a personal project\nleaves both out, and so does an answer given to an editor session or to a call made for one managed user: only\na person is told who a teammate is.\n",
+        "description": "Retrieves a specific composition by its ID.\n\nThe answer carries `direct`, which says whether the widget the composition is made from is drawn straight\ninto your page (`true`) or inside a frame (`false`), or `null` while the widget has no published version.\nRead it before you go live: a widget drawn without a frame writes its entries from your own page, so the\npublic entry route looks at the website that page is on. While the composition's allowed list is empty (you\nhave not restricted the allowed websites), every website may write; once you list websites, only those may,\nbesides Widgetic's own sites, the visitor's own machine and your own platform. A widget in a frame writes from\nWidgetic's own frame and is accepted whatever the list says. The public JSON of the composition stays open to\nevery website.\n\nFor a composition a team shares (one filed under a project of an organization, or made in a Shopify store's\nworkspace) the answer also carries `lastEditedBy` and `lastEditedAt`: who made the latest change and when, so\nthat a teammate who opens it can be told \"Anna changed this at 14:32\". A composition that belongs to no\nworkspace (one from before workspaces) leaves both out, and so does an answer given to an editor session or to\na call made for one managed user: only a person is told who a teammate is.\n",
         "tags": [
           "Compositions"
         ],
@@ -15996,7 +16795,7 @@
       "get": {
         "operationId": "getAllCanvases",
         "summary": "Get All Canvases",
-        "description": "Retrieves all canvases with pagination support and filtering options.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own\nidentifier for the user) to list only the canvases made for that managed user. The canvases of your other\nmanaged users, and your own, are left out. A managed user that is not yours, or does not exist, is answered\nwith 404 and `MANAGED_USER_NOT_FOUND`. Called with an editor session, the list is always the session's\nmanaged user's.\n",
+        "description": "Retrieves all canvases with pagination support and filtering options.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own\nidentifier for the user) to list only the canvases made for that managed user. Only a partner has managed\nusers, so this needs an active partner API key. The canvases of your other managed users, and your own, are\nleft out. A managed user that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`. Called with an editor session, the list is always the session's managed user's.\n",
         "tags": [
           "Canvases"
         ],
@@ -16082,7 +16881,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "List only the canvases made for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both."
+            "description": "List only the canvases made for this managed user (Widgetic's id for the user). Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both."
           },
           {
             "in": "query",
@@ -16091,7 +16890,7 @@
               "type": "string",
               "maxLength": 255
             },
-            "description": "List only the canvases made for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both."
+            "description": "List only the canvases made for the managed user you registered with this `externalId` (your own identifier for the user). Partners only. Send this or `managedUserId`, not both."
           }
         ],
         "responses": {
@@ -16147,7 +16946,7 @@
       "post": {
         "operationId": "createCanvas",
         "summary": "Create Canvas",
-        "description": "Creates a new canvas with the specified properties.\n\nTo make the canvas for one of your managed users, send `managedUserId` or `managedUserExternalId`. The canvas\nstays in your account and is yours to edit; the tag lets you list one user's canvases with `getAllCanvases`.\nThe managed user must be yours and active: one that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set\nhere and does not change afterwards. Called with an editor session, the canvas is always made for the\nsession's managed user.\n",
+        "description": "Creates a new canvas with the specified properties.\n\nTo make the canvas for one of your managed users, send `managedUserId` or `managedUserExternalId`. Only a\npartner has managed users, so this needs an active partner API key. The canvas stays in your account and is\nyours to edit; the tag lets you list one user's canvases with `getAllCanvases`. The managed user must be\nyours and active: one that is not yours, or does not exist, is answered with 404 and\n`MANAGED_USER_NOT_FOUND`, and one that is switched off with 409 and `MANAGED_USER_INACTIVE`. The tag is set\nhere and does not change afterwards. Called with an editor session, the canvas is always made for the\nsession's managed user.\n",
         "tags": [
           "Canvases"
         ],
@@ -16371,7 +17170,7 @@
       "delete": {
         "operationId": "deleteCanvas",
         "summary": "Delete Canvas",
-        "description": "Deletes a canvas together with every widget on it.\n\nCalled with an editor session, only a canvas whose widgets were all made for the session's managed user can\nbe deleted; one that also holds somebody else's widgets is refused with 409 and `CANVAS_HAS_OTHER_WIDGETS`,\nand nothing is deleted. Delete such a canvas with your API key.\n",
+        "description": "Deletes a canvas together with its widget.\n\nCalled with an editor session, only a canvas whose widget was made for the session's managed user can be\ndeleted; one that holds somebody else's widget is refused with 409 and `CANVAS_HAS_OTHER_WIDGETS`, and\nnothing is deleted. Delete such a canvas with your API key.\n",
         "tags": [
           "Canvases"
         ],
@@ -16427,7 +17226,7 @@
             }
           },
           "409": {
-            "description": "A widget on the canvas could not be deleted (`WIDGET_DELETE_FAILED`), or an editor session tried to delete a canvas that also holds somebody else's widgets (`CANVAS_HAS_OTHER_WIDGETS`). The canvas is left intact.",
+            "description": "The widget on the canvas could not be deleted (`WIDGET_DELETE_FAILED`), or an editor session tried to delete a canvas that holds somebody else's widget (`CANVAS_HAS_OTHER_WIDGETS`). The canvas is left intact.",
             "content": {
               "application/json": {
                 "schema": {
@@ -18477,7 +19276,7 @@
       "get": {
         "operationId": "getPartnerAdapterConnections",
         "summary": "See which adapter keys a partner has connected",
-        "description": "Widget adapters are capabilities a widget can use, and some of them act through a service the account that\nmade the widget has with a provider: an adapter that sends email needs an email provider key, one that sends\ntexts needs an SMS provider key. For the widgets of the customers a partner manages, those keys are the\npartner's. This lists every key an adapter takes from a partner and whether the partner has connected it.\n\nAn empty list means no adapter takes a key from a partner at the moment. The list never contains a key: only\nwhether one is connected and when it was last set.\n\nConnect a key with `setPartnerAdapterConnection`; take it away with `removePartnerAdapterConnection`. A managed\ncustomer never holds a key: the widgets of a managed customer use the partner's, and never the personal key\nof the person who administers the partner.\n\nThe caller must be the person who administers the partner (an API key of that account works, with the\n`partner:read` scope), or a Widgetic administrator.\n",
+        "description": "Widget adapters are capabilities a widget can use, and some of them act through a service the account that\nmade the widget has with a provider: an adapter that sends email needs an email provider key, one that sends\ntexts needs an SMS provider key. For the widgets of the customers a partner manages, those keys are the\npartner's. This lists every key an adapter takes from a partner and whether the partner has connected it.\n\nAn empty list means no adapter takes a key from a partner at the moment. The list never contains a key: only\nwhether one is connected and when it was last set.\n\nConnect a key with `setPartnerAdapterConnection`; take it away with `removePartnerAdapterConnection`. A managed\ncustomer never holds a key: the widgets of a managed customer use the partner's, and never the keys the person\nwho administers the partner has connected to their own account.\n\nThe caller must be the person who administers the partner (an API key of that account works, with the\n`partner:read` scope), or a Widgetic administrator.\n",
         "tags": [
           "Partners"
         ],
@@ -21011,7 +21810,7 @@
           "organizationId": {
             "type": "string",
             "format": "uuid",
-            "description": "Only on a key a customer made before workspace keys replaced them: the workspace it was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which are the only personal keys made now"
+            "description": "The workspace the key was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which acts as the account"
           },
           "scopes": {
             "type": "array",
@@ -21551,7 +22350,7 @@
             "type": "number",
             "minimum": 10,
             "maximum": 100000,
-            "description": "The dollars to spend on credits, to the cent: at least 10, at most 100000 in one request. The invoice is for the most whole credits that money buys at the list price of a credit, so it is never for more than this (12.34 buys 123 credits and the invoice says 12.30).\n",
+            "description": "The dollars to spend on credits, to the cent: at least 10, at most 100000 in one request. The invoice is for the most whole credits that money buys at the list price of a credit, so it is never for more than this, and can be a few cents under it.\n",
             "example": 250
           }
         },
@@ -23733,6 +24532,55 @@
           "isActive": false
         }
       },
+      "ManagedUserReference": {
+        "type": "object",
+        "description": "Which of your managed users to file something under (moving a composition, a widget, an upload or a workflow to another managed user). Send one of the two fields, never both. `managedUserExternalId` is the one most partners hold, so they never have to store Widgetic's id.\n",
+        "properties": {
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Widgetic's id for the managed user (the `id` the managed user was answered with when you created it)",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "managedUserExternalId": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "Your own identifier for the managed user, the `externalId` you gave when you created it",
+            "example": "external-user-123"
+          }
+        },
+        "example": {
+          "managedUserId": "123e4567-e89b-12d3-a456-426614174000",
+          "managedUserExternalId": "external-user-123"
+        }
+      },
+      "ManagedUserLabel": {
+        "type": "object",
+        "description": "Which managed user a composition, a widget, an upload or a workflow is filed under, as the calls that move it or take its label off answer.\n",
+        "required": [
+          "id",
+          "managedUserId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The composition, widget, upload or workflow",
+            "example": "7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f"
+          },
+          "managedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Widgetic's id for the managed user it is filed under now, or `null` when it is filed under no one (it is your own)",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          }
+        },
+        "example": {
+          "id": "7d0b4c1a-2f6e-4f3a-9b1c-5e8a3d2c1b0f",
+          "managedUserId": "123e4567-e89b-12d3-a456-426614174000"
+        }
+      },
       "NewEditorSession": {
         "type": "object",
         "required": [
@@ -23751,7 +24599,7 @@
                 "workflows"
               ]
             },
-            "description": "The pieces of Widgetic's editor the session may drive. `files` is the media library (the File Browser: upload a file, list the files uploaded for this user); what a user uploads is kept in your own storage destination. Partner storage is not optional: a session of any surface can be made only once you have set a destination up (`setPartnerStorageDestination`), and is refused with `409 PARTNER_STORAGE_REQUIRED` until then. `editor` is editing one of this user's compositions: read it, change its name, content, design and embed settings, read its schemas, and ask where to show it (`getCompositionPreview`: the widget's published page). `creator` is Widgetic's widget creator, with its drawing canvas and its AI: this user's canvases, the widgets on them and the conversation of each widget, the generation, build and publish calls that make a widget, and the compositions of those widgets (list, make). The surfaces do not imply one another: the whole creator also saves a composition (`editor`) and attaches pictures to its chat (`files`), so ask for `[\"creator\", \"editor\", \"files\"]`. `workflows` is the Workflows editor: this user's own workflows (list, make, make from one of your starting points, draw, publish, pause, resume, archive, delete, the version history and the counts) under `/workspaces/{workspaceId}/workflows`, where `workspaceId` is the one the session answers with (your partner workspace, and no other), and the compositions made for this user, which are the only ones a workflow of theirs can chain. A workflow is filed under the user it was made for (`managedUserId`), and the session reaches nothing of another user's, nor of yours.\n",
+            "description": "The pieces of Widgetic's editor the session may drive. `files` is the media library (the File Browser: upload a file, list the files uploaded for this user); what a user uploads is kept in your own storage destination. Partner storage is not optional: a session of any surface can be made only once you have set a destination up (`setPartnerStorageDestination`), and is refused with `409 PARTNER_STORAGE_REQUIRED` until then. `editor` is editing one of this user's compositions: read it, change its name, content, design and embed settings, read its schemas, and ask where to show it (`getCompositionPreview`: the widget's published page). `creator` is Widgetic's Widget Creator, with its drawing canvas and its AI: this user's canvases, the widgets on them and the conversation of each widget, the generation, build and publish calls that make a widget, and the compositions of those widgets (list, make). The surfaces do not imply one another: the whole creator also saves a composition (`editor`) and attaches pictures to its chat (`files`), so ask for `[\"creator\", \"editor\", \"files\"]`. `workflows` is the Workflows editor: this user's own workflows (list, make, make from one of your starting points, draw, publish, pause, resume, archive, delete, the version history and the counts) under `/workspaces/{workspaceId}/workflows`, where `workspaceId` is the one the session answers with (your partner workspace, and no other), and the compositions made for this user, which are the only ones a workflow of theirs can chain. A workflow is filed under the user it was made for (`managedUserId`), and the session reaches nothing of another user's, nor of yours.\n",
             "example": [
               "files",
               "editor"
@@ -24002,7 +24850,7 @@
       },
       "PartnerPresetCopy": {
         "type": "object",
-        "description": "Where the copy of a preset is. Open the widget creator on `canvasId` and `widgetId`.",
+        "description": "Where the copy of a preset is. Open the Widget Creator on `canvasId` and `widgetId`.",
         "required": [
           "presetKey",
           "managedUserId",
@@ -24483,12 +25331,6 @@
             "description": "Unique identifier for the composition",
             "example": "123e4567-e89b-12d3-a456-426614174000"
           },
-          "creatorId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "ID of the user who created the composition",
-            "example": "123e4567-e89b-12d3-a456-426614174001"
-          },
           "widgetId": {
             "type": "string",
             "format": "uuid",
@@ -24552,12 +25394,6 @@
               }
             }
           },
-          "databaseId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Legacy. The id of a Neon database that an earlier version made for this composition. A composition now keeps its tables in a schema of its own (named `comp_` followed by its id) in a database shared with other compositions, so new compositions have none.",
-            "example": "123e4567-e89b-12d3-a456-426614174003"
-          },
           "projectId": {
             "type": "string",
             "format": "uuid",
@@ -24570,44 +25406,10 @@
             "nullable": true,
             "description": "The managed user the composition was made for, or null when it is your own. List one managed user's compositions with the `managedUserId` or `managedUserExternalId` query parameter of `getAllCompositions`.",
             "example": "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d0e"
-          },
-          "direct": {
-            "type": "boolean",
-            "nullable": true,
-            "description": "Whether the widget the composition is made from is drawn straight into the page, without a frame\n(`true`), or inside a frame (`false`). `null` when the widget has no published version yet. It is a\nfact about the widget's published version, so every composition of one widget answers the same, and it\nchanges when you publish another version. It cannot be set. Only `getCompositionById` returns it:\nthe other calls that return a composition leave it out, and so does that one on the rare occasion the\nanswer could not be worked out just then (ask again).\n",
-            "example": true
-          },
-          "lastEditedBy": {
-            "type": "object",
-            "nullable": true,
-            "description": "Who made the latest change to a composition a team shares (one filed under a project of an organization,\nor one made in a Shopify store's workspace), so that a teammate who opens it can be told \"Anna changed\nthis at 14:32\" and a save that someone else got ahead of can say who. It is `null` when nobody can be\nnamed: a change made by a Widgetic service, through an editor session, by a partner's call made for one\nmanaged user, or one made before this was recorded.\n\nOnly `getCompositionById` returns it, and only for a composition a team shares, and only to a person (a\nsigned-in member or a key of one): a composition in a personal project leaves it out, and so does every\nanswer given to an editor session or to a call made for one managed user. It is also left out on the rare\noccasion the team could not be worked out just then (ask again). The other calls that return a\ncomposition leave it out.\n\nIt is not the same as `creatorId`, who made the composition, and the account behind a change is never\npart of the composition itself: this is the only place it is told.\n",
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "description": "The account that made the latest change",
-                "example": "123e4567-e89b-12d3-a456-426614174001"
-              },
-              "name": {
-                "type": "string",
-                "nullable": true,
-                "maxLength": 120,
-                "description": "The name on that account, or `null` when it has none or it could not be read just then. Never an email address.",
-                "example": "Anna"
-              }
-            }
-          },
-          "lastEditedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When that latest change was made. Present whenever `lastEditedBy` is.",
-            "example": "2026-10-28T14:32:00Z"
           }
         },
         "required": [
           "id",
-          "creatorId",
           "widgetId",
           "name",
           "content",
@@ -24617,7 +25419,6 @@
         ],
         "example": {
           "id": "123e4567-e89b-12d3-a456-426614174000",
-          "creatorId": "123e4567-e89b-12d3-a456-426614174001",
           "widgetId": "123e4567-e89b-12d3-a456-426614174002",
           "name": "My Composition",
           "content": {
@@ -24637,12 +25438,8 @@
               "primary": "#0066ff"
             }
           },
-          "databaseId": "123e4567-e89b-12d3-a456-426614174003",
           "projectId": "123e4567-e89b-12d3-a456-426614174004",
-          "managedUserId": "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d0e",
-          "direct": true,
-          "lastEditedBy": {},
-          "lastEditedAt": "2026-10-28T14:32:00Z"
+          "managedUserId": "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d0e"
         }
       },
       "NewComposition": {
@@ -24658,12 +25455,6 @@
             "format": "uuid",
             "description": "ID of the widget this composition is based on",
             "example": "123e4567-e89b-12d3-a456-426614174002"
-          },
-          "creatorId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "ID of the user creating the composition",
-            "example": "123e4567-e89b-12d3-a456-426614174001"
           },
           "content": {
             "type": "object",
@@ -24741,13 +25532,13 @@
           "managedUserId": {
             "type": "string",
             "format": "uuid",
-            "description": "Make the composition for one of your managed users, by Widgetic's id for the user. Send this or `managedUserExternalId`, not both. The managed user must be yours and active. The composition stays in your account; the tag lets you list one user's compositions and keeps it out of the others' lists. It is set here and does not change afterwards.",
+            "description": "Make the composition for one of your managed users, by Widgetic's id for the user. Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both. The managed user must be yours and active. The composition stays in your account; the tag lets you list one user's compositions and keeps it out of the others' lists. It is set here and does not change afterwards.",
             "example": "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d0e"
           },
           "managedUserExternalId": {
             "type": "string",
             "maxLength": 255,
-            "description": "The same, by your own identifier for the user, the `externalId` you gave when you created the managed user (answers show it as `externalId`). Send this or `managedUserId`, not both.",
+            "description": "The same, by your own identifier for the user, the `externalId` you gave when you created the managed user (answers show it as `externalId`). Partners only. Send this or `managedUserId`, not both.",
             "example": "user-8841"
           }
         },
@@ -24758,7 +25549,6 @@
         "example": {
           "name": "My New Composition",
           "widgetId": "123e4567-e89b-12d3-a456-426614174002",
-          "creatorId": "123e4567-e89b-12d3-a456-426614174001",
           "content": {
             "key": "value"
           },
@@ -25317,16 +26107,11 @@
               "settings": {}
             }
           },
-          "creatorId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "UUID of the user who created the canvas"
-          },
           "primaryWidgetId": {
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "Primary widget for My widgets list and canvas-only deep-link (Convert per shape may add secondary widgets on the same canvas)",
+            "description": "The widget on this canvas. A canvas holds one widget, so this is its id, or null while the canvas has none.",
             "example": "123e4567-e89b-12d3-a456-426614174099"
           },
           "managedUserId": {
@@ -25347,48 +26132,6 @@
             "format": "date-time",
             "description": "Timestamp when the canvas was last updated",
             "example": "2023-01-02T00:00:00Z"
-          },
-          "activeOperation": {
-            "type": "object",
-            "description": "The build that is running on the canvas's primary widget right now, so an editor that opens the canvas while it runs (an agent started it) can follow it. Present only on `getCanvas`, only while the build has not ended, and only for a caller who may see that operation (the account that started it; an editor session only for its own managed user). Absent otherwise. Read the operation itself with `getOperation`.\n",
-            "required": [
-              "id",
-              "type",
-              "status",
-              "progress",
-              "widgetId"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "description": "The operation to follow (`getOperation`, or the operations stream)."
-              },
-              "type": {
-                "type": "string",
-                "description": "What the operation does; `code-generate` for the build of a widget.",
-                "example": "code-generate"
-              },
-              "status": {
-                "type": "string",
-                "enum": [
-                  "pending",
-                  "running"
-                ],
-                "description": "Where the build stands. A build that has ended is never listed."
-              },
-              "progress": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100,
-                "description": "How far the build has got, in percent."
-              },
-              "widgetId": {
-                "type": "string",
-                "format": "uuid",
-                "description": "The widget the build works on, the canvas's primary widget."
-              }
-            }
           }
         },
         "example": {
@@ -25399,12 +26142,10 @@
             "elements": [],
             "settings": {}
           },
-          "creatorId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
           "primaryWidgetId": "123e4567-e89b-12d3-a456-426614174099",
           "managedUserId": "123e4567-e89b-12d3-a456-426614174077",
           "createdAt": "2023-01-01T00:00:00Z",
-          "updatedAt": "2023-01-02T00:00:00Z",
-          "activeOperation": {}
+          "updatedAt": "2023-01-02T00:00:00Z"
         }
       },
       "CreateCanvasRequest": {
@@ -25431,19 +26172,19 @@
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "Optional primary widget id (usually set after widget create)"
+            "description": "Optional. The widget the canvas is for. A canvas holds one widget, and making a widget on the canvas sets this by itself."
           },
           "managedUserId": {
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "Make the canvas for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. The tag is set here and does not change afterwards."
+            "description": "Make the canvas for this managed user (Widgetic's id for the user). Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both. The tag is set here and does not change afterwards."
           },
           "managedUserExternalId": {
             "type": "string",
             "maxLength": 255,
             "nullable": true,
-            "description": "Make the canvas for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both."
+            "description": "Make the canvas for the managed user you registered with this `externalId` (your own identifier for the user). Partners only. Send this or `managedUserId`, not both."
           },
           "projectId": {
             "type": "string",
@@ -25492,7 +26233,7 @@
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "Primary widget for list/deep-link; omit to leave unchanged"
+            "description": "The widget the canvas is for. A canvas holds one widget. Omit to leave unchanged."
           }
         },
         "example": {
@@ -25894,6 +26635,7 @@
         "properties": {
           "owner": {
             "type": "object",
+            "description": "The workspace the kit belongs to. Every kit belongs to a workspace.",
             "required": [
               "type",
               "organizationId"
@@ -25902,14 +26644,13 @@
               "type": {
                 "type": "string",
                 "enum": [
-                  "user",
                   "organization"
                 ]
               },
               "organizationId": {
                 "type": "string",
                 "format": "uuid",
-                "nullable": true
+                "description": "The workspace the kit belongs to."
               }
             }
           },
@@ -26180,458 +26921,6 @@
         "example": {
           "name": "Example name",
           "svg": "Example svg"
-        }
-      },
-      "WidgetPlanTask": {
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "kind",
-          "status"
-        ],
-        "description": "One step of the plan the person is shown.",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "`t1`, `t2`, ... Stable for the life of the plan."
-          },
-          "label": {
-            "type": "string",
-            "description": "The step, in the language the person wrote in. At most 90 characters."
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "read",
-              "layout",
-              "content",
-              "style",
-              "library",
-              "adapter",
-              "motion",
-              "behavior",
-              "polish",
-              "check",
-              "other"
-            ],
-            "description": "What the step is about, so a client can pick an icon."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "in_progress",
-              "done",
-              "failed"
-            ],
-            "description": "Where the step stands. At most one step is `in_progress`."
-          }
-        },
-        "example": {
-          "id": "Example id",
-          "label": "Example label",
-          "kind": "Example kind",
-          "status": "Example status"
-        }
-      },
-      "WidgetPlan": {
-        "type": "object",
-        "required": [
-          "title",
-          "tasks",
-          "decisions",
-          "completed",
-          "activeIndex"
-        ],
-        "description": "The plan shown before and during a build, in `metadata.plan` of the generation's operation. It is published when it is made and again each time what a client would draw changes (a handful of updates per build). `metadata.plan` becomes `null` when the build is called off (the request was declined), and a client then hides the plan it showed.",
-        "properties": {
-          "title": {
-            "type": "string",
-            "description": "One line for the whole plan (\"Building a countdown with confetti\")."
-          },
-          "tasks": {
-            "type": "array",
-            "maxItems": 7,
-            "items": {
-              "$ref": "#/components/schemas/WidgetPlanTask"
-            }
-          },
-          "decisions": {
-            "type": "object",
-            "required": [
-              "libraries",
-              "adapters",
-              "look",
-              "motion",
-              "improvements",
-              "notes",
-              "elements"
-            ],
-            "description": "What the plan decided, for the client to show as it likes (chips, a list, a summary).",
-            "properties": {
-              "libraries": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "id",
-                    "label",
-                    "reason"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "A stable id of the library (`gsap`, `three`, `chart`, ...)."
-                    },
-                    "label": {
-                      "type": "string"
-                    },
-                    "reason": {
-                      "type": "string",
-                      "description": "Why the widget needs it, or an empty string."
-                    }
-                  }
-                }
-              },
-              "adapters": {
-                "type": "array",
-                "description": "The adapters the adapter stage attached on this turn. Empty while that stage is not applied.",
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "id",
-                    "label"
-                  ],
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "label": {
-                      "type": "string"
-                    }
-                  }
-                }
-              },
-              "look": {
-                "type": "string",
-                "description": "What the widget should look like, from what the person provided (words, pictures, a copied page, a Figma frame). May be empty."
-              },
-              "motion": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "The animations to apply. At most 3."
-              },
-              "improvements": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Improvements that do not change what was asked. At most 3."
-              },
-              "notes": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Anything else particular to this widget. At most 3."
-              },
-              "responsive": {
-                "type": "object",
-                "nullable": true,
-                "description": "How the widget behaves on mobile, tablet and desktop (layout reflow, stacking, sizing). Always present on a first build; null on edits unless the model supplies it.",
-                "required": [
-                  "mobile",
-                  "tablet",
-                  "desktop"
-                ],
-                "properties": {
-                  "mobile": {
-                    "type": "string",
-                    "maxLength": 120
-                  },
-                  "tablet": {
-                    "type": "string",
-                    "maxLength": 120
-                  },
-                  "desktop": {
-                    "type": "string",
-                    "maxLength": 120
-                  }
-                }
-              },
-              "elements": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "What a Convert-to-Widget sketch shows: one short phrase per drawn element, in layout order. Empty when the request has no sketch. At most 12."
-              }
-            }
-          },
-          "completed": {
-            "type": "integer",
-            "description": "How many steps are `done`."
-          },
-          "activeIndex": {
-            "type": "integer",
-            "nullable": true,
-            "description": "The index in `tasks` of the step in progress, or null when none is."
-          }
-        },
-        "example": {
-          "title": "Example title",
-          "tasks": [
-            "Example WidgetPlanTask"
-          ],
-          "decisions": {},
-          "completed": 42,
-          "activeIndex": 42
-        }
-      },
-      "WidgetClarificationOption": {
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "recommended"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "`q1o1`, `q1o2`, ... Stable within the card."
-          },
-          "label": {
-            "type": "string",
-            "description": "The option text, at most 60 characters, including the parenthesised recommendation word on the recommended option (for example `Three plans (Recommended)`)."
-          },
-          "recommended": {
-            "type": "boolean",
-            "description": "True for the one option the assistant recommends. It is always the first option when set. The server composes the recommendation word into `label`; clients may still draw a badge."
-          }
-        },
-        "example": {
-          "id": "Example id",
-          "label": "Example label",
-          "recommended": true
-        }
-      },
-      "WidgetClarificationQuestion": {
-        "type": "object",
-        "required": [
-          "id",
-          "question",
-          "options",
-          "recommendedWord",
-          "allowOther",
-          "allowMultiple"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "`q1`, `q2`, ..."
-          },
-          "question": {
-            "type": "string"
-          },
-          "recommendedWord": {
-            "type": "string",
-            "maxLength": 24,
-            "description": "The localized word placed in parentheses on the recommended option's label (default `Recommended`)."
-          },
-          "options": {
-            "type": "array",
-            "maxItems": 5,
-            "description": "Two to five options with the recommended one first; empty for a question answered in words only.",
-            "items": {
-              "$ref": "#/components/schemas/WidgetClarificationOption"
-            }
-          },
-          "allowOther": {
-            "type": "boolean",
-            "description": "Whether the person may answer in their own words (the \"Other...\" row). Always true when there are no options."
-          },
-          "allowMultiple": {
-            "type": "boolean",
-            "description": "Whether the person may choose more than one option. The assistant sets it for each question on its own: false (one answer) unless the answer can hold several things at once (which sections, which platforms), so a card may mix both kinds. Always false when there are fewer than two options. Several choices go back in one `answer`, one per line."
-          }
-        },
-        "example": {
-          "id": "Example id",
-          "question": "Example question",
-          "recommendedWord": "Example recommendedWord",
-          "options": [
-            "Example WidgetClarificationOption"
-          ],
-          "allowOther": true,
-          "allowMultiple": true
-        }
-      },
-      "WidgetClarification": {
-        "type": "object",
-        "required": [
-          "message",
-          "questions",
-          "filesRead"
-        ],
-        "description": "The card of questions the assistant puts to the person before building, in `metadata.clarification` of an operation that completed with `metadata.outcome` `needs_answers`. Nothing was built and the credit was returned. The same words are saved in the chat as a plain-text assistant message.",
-        "properties": {
-          "message": {
-            "type": "string",
-            "description": "The sentence that introduces the card."
-          },
-          "questions": {
-            "type": "array",
-            "maxItems": 4,
-            "items": {
-              "$ref": "#/components/schemas/WidgetClarificationQuestion"
-            }
-          },
-          "filesRead": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The paths of the widget's files the questions were judged against, for a \"Read N files\" row."
-          }
-        },
-        "example": {
-          "message": "Example message",
-          "questions": [
-            "Example WidgetClarificationQuestion"
-          ],
-          "filesRead": []
-        }
-      },
-      "WidgetNextStep": {
-        "type": "object",
-        "required": [
-          "id",
-          "label",
-          "title",
-          "kind",
-          "recommended"
-        ],
-        "description": "One suggested next improvement, in `metadata.nextSteps` of a completed generation. The label is a complete request: sending it as the next message is the whole action. The title is the same request in at most five words, for a small pill that shows the label in full when the pointer rests on it. The first suggestion is always the recommended one; the chips saved under the reply carry the label and the title but no flag, so a client applies the same rule after a reload.",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "`n1`, `n2`, ..."
-          },
-          "label": {
-            "type": "string",
-            "description": "The request, at most 80 characters."
-          },
-          "title": {
-            "type": "string",
-            "maxLength": 40,
-            "description": "The same request in at most five words and 40 characters, in the person's language (\"Add a confetti burst\"). Never empty: when the model gave none, the server cuts one from the label."
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "content",
-              "style",
-              "layout",
-              "behavior",
-              "animation",
-              "data",
-              "other"
-            ]
-          },
-          "recommended": {
-            "type": "boolean",
-            "description": "True for the first suggestion and false for the others."
-          }
-        },
-        "example": {
-          "id": "Example id",
-          "label": "Example label",
-          "title": "Example title",
-          "kind": "Example kind",
-          "recommended": true
-        }
-      },
-      "WidgetCodeChange": {
-        "type": "object",
-        "required": [
-          "path",
-          "status",
-          "additions",
-          "deletions",
-          "patch"
-        ],
-        "description": "One file a build changed, in `metadata.codeChanges.files`. The change is in `patch` as unified hunks (the format of GitLab's own commit diff, without the file header): each hunk starts with `@@ -oldStart,oldCount +newStart,newCount @@` (a count of one is left out; a file that is new starts at `-0,0`) and its lines start with a space (unchanged, for context), `-` (taken out) or `+` (put in). A client that draws it reads the hunk until the next `@@` line and does not depend on the counts, because a cut patch ends in the middle of a hunk.",
-        "properties": {
-          "path": {
-            "type": "string",
-            "description": "The path in the repository, for example `src/routes/+page.svelte`."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "added",
-              "modified"
-            ],
-            "description": "`added` for a file that did not exist before the build, `modified` for one that did."
-          },
-          "additions": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Lines put in, counted over the whole file even when `patch` was cut."
-          },
-          "deletions": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Lines taken out, counted over the whole file even when `patch` was cut."
-          },
-          "patch": {
-            "type": "string",
-            "description": "The change as unified hunks, with three unchanged lines of context around every change. Empty when it did not fit (then `truncated` is true)."
-          },
-          "truncated": {
-            "type": "boolean",
-            "description": "Present and true when `patch` was cut short or left out (a size bound, or a line so long it was cut). The counts stay the true ones."
-          }
-        },
-        "example": {
-          "path": "Example path",
-          "status": "Example status",
-          "additions": 42,
-          "deletions": 42,
-          "patch": "Example patch",
-          "truncated": true
-        }
-      },
-      "WidgetCodeChanges": {
-        "type": "object",
-        "required": [
-          "files",
-          "omittedFiles"
-        ],
-        "description": "What a completed build changed, in `metadata.codeChanges` of its operation, for a client that declared `clientCapabilities.codeChanges`. Present only for a build that was kept (a version was saved and the preview compiled) on a follow-up round of a conversation (the first message replaces what the repository held, so there is nothing to compare), and only when something a person could see changed (a change of line endings alone is none). The size is bounded: a few files, and a few tens of thousands of characters in all.",
-        "properties": {
-          "files": {
-            "type": "array",
-            "maxItems": 8,
-            "description": "The files that changed, the code first, then data files such as JSON, then anything else.",
-            "items": {
-              "$ref": "#/components/schemas/WidgetCodeChange"
-            }
-          },
-          "omittedFiles": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "How many more files changed than `files` lists. 0 when every changed file is listed."
-          }
-        },
-        "example": {
-          "files": [
-            "Example WidgetCodeChange"
-          ],
-          "omittedFiles": 42
         }
       },
       "ErrorResponse": {
@@ -27038,12 +27327,6 @@
             "description": "Unique identifier for the widget.",
             "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
           },
-          "creatorId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "ID of the user who created the widget.",
-            "example": "a4d8b6e9-3c2d-4a1f-8b9c-5e2d3f4a1b6c"
-          },
           "name": {
             "type": "string",
             "description": "Name of the widget.",
@@ -27079,12 +27362,6 @@
             "description": "Whether the widget is a draft.",
             "example": true
           },
-          "shareId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Unique ID for sharing the widget publicly.",
-            "example": "shwgt_7f1d34acf2"
-          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -27097,49 +27374,24 @@
             "description": "When the widget was last updated.",
             "example": "2025-09-16T08:12:45.000Z"
           },
-          "jsPath": {
+          "thumbnailUrl": {
             "type": "string",
             "nullable": true,
-            "description": "Path to the JavaScript file for this widget.",
-            "example": "/widgets/chart/main.js"
+            "description": "The widget's thumbnail: a picture of the widget, at a public address you can use as the `src` of an image. Widgetic makes it itself, a little after the widget's last build, when the widget has none. It is null until then, and for a widget that was never built. The address changes when the picture is replaced, so read it again rather than keeping it. Every composition made from the widget shows this same thumbnail.",
+            "example": "https://cdn.widgetic.com/widgets/3fa85f64-5717-4562-b3fc-2c963f66afa6/thumbnail.png?t=1795536526532"
           },
           "thumbnailSvg": {
             "type": "string",
             "nullable": true,
             "maxLength": 1200,
-            "description": "A small line drawing of the widget, as an SVG on a 32 x 32 canvas (a few flat shapes only, drawn in currentColor, no script, style, text, link or image). Show it as a mask, 32 pixels wide, in the middle of the standard grey tile, in the darker grey. Null until one is drawn."
+            "description": "A small line drawing of the widget, as an SVG on a 32 x 32 canvas (a few flat shapes only, drawn in currentColor, no script, style, text, link or image). Show it as a mask, 32 pixels wide, in the middle of the standard grey tile, in the darker grey. Widgetic draws it itself, a few minutes after the widget's last build, when the widget has none. It is null until then, for a widget that was never built and when the drawing could not be made, and a widget need not have one: when it is null, show `thumbnailUrl`. Every composition made from the widget shows this same drawing."
           },
           "canvasId": {
             "type": "string",
             "format": "uuid",
             "nullable": true,
-            "description": "ID of the canvas associated with this widget.",
+            "description": "The canvas the widget is on. A canvas holds one widget.",
             "example": "9f0c6b54-3e8f-4a2a-8b7d-1c5c6d9e0a1b"
-          },
-          "repoId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Repository identifier for source code.",
-            "example": "user/chart-widget"
-          },
-          "databaseId": {
-            "type": "string",
-            "nullable": true,
-            "description": "Legacy. The name of a Neon database that an earlier version made for this widget. A widget has no database now (what the visitors of a composition leave is kept in the tables of that composition), so widgets made now have none.",
-            "example": "widget_3fa85f64_5717_4562_b3fc_2c963f66afa6"
-          },
-          "version": {
-            "type": "number",
-            "format": "float",
-            "nullable": true,
-            "description": "Version number of the widget.",
-            "example": 1
-          },
-          "lastCommitSha": {
-            "type": "string",
-            "nullable": true,
-            "description": "Latest Git commit SHA of the widget's code repository.",
-            "example": "a1b2c3d4e5f6g7h8i9j0"
           },
           "hasUnpublishedChanges": {
             "type": "boolean",
@@ -27160,22 +27412,6 @@
             "description": "Organization ID if created in an organization workspace.",
             "example": "5e2d3f4a-1b6c-4a1f-8b9c-3c2d4e5f6a7b"
           },
-          "projectFolder": {
-            "type": "string",
-            "nullable": true,
-            "description": "Project folder reference for organization widgets.",
-            "example": "marketing/q4-launch"
-          },
-          "workspaceType": {
-            "type": "string",
-            "enum": [
-              "personal",
-              "organization"
-            ],
-            "nullable": true,
-            "description": "Workspace type when created.",
-            "example": "personal"
-          },
           "managedUserId": {
             "type": "string",
             "format": "uuid",
@@ -27186,7 +27422,6 @@
         },
         "example": {
           "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-          "creatorId": "a4d8b6e9-3c2d-4a1f-8b9c-5e2d3f4a1b6c",
           "name": "Chart Widget",
           "description": "Interactive chart widget for data visualization",
           "type": "chart",
@@ -27196,27 +27431,20 @@
           },
           "isPublic": false,
           "isDraft": true,
-          "shareId": "shwgt_7f1d34acf2",
           "createdAt": "2025-09-15T10:23:00.000Z",
           "updatedAt": "2025-09-16T08:12:45.000Z",
-          "jsPath": "/widgets/chart/main.js",
+          "thumbnailUrl": "https://cdn.widgetic.com/widgets/3fa85f64-5717-4562-b3fc-2c963f66afa6/thumbnail.png?t=1795536526532",
           "thumbnailSvg": "Example thumbnailSvg",
           "canvasId": "9f0c6b54-3e8f-4a2a-8b7d-1c5c6d9e0a1b",
-          "repoId": "user/chart-widget",
-          "databaseId": "widget_3fa85f64_5717_4562_b3fc_2c963f66afa6",
-          "version": 1,
-          "lastCommitSha": "a1b2c3d4e5f6g7h8i9j0",
           "hasUnpublishedChanges": false,
           "publishedAt": "2025-09-16T08:12:45.000Z",
           "organizationId": "5e2d3f4a-1b6c-4a1f-8b9c-3c2d4e5f6a7b",
-          "projectFolder": "marketing/q4-launch",
-          "workspaceType": "personal",
           "managedUserId": "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d0e"
         }
       },
       "NewWidget": {
         "type": "object",
-        "description": "What a new widget starts from. Only the fields listed here are used. The widget is created without\ncode: it is a record with a name, a type and some starting content, on a canvas (a new one, unless you\nname one of yours). It has no database: what the visitors of a composition leave is kept in the tables\nof that composition.\n",
+        "description": "What a new widget starts from. Only the fields listed here are used. The widget is created without\ncode: it is a record with a name, a type and some starting content, on a canvas (a new one, unless you\nname an empty one of yours: a canvas holds one widget). It has no database: what the visitors of a\ncomposition leave is kept in the tables of that composition.\n",
         "required": [
           "name",
           "type",
@@ -27259,7 +27487,7 @@
           "canvasId": {
             "type": "string",
             "format": "uuid",
-            "description": "Put the widget on this existing canvas instead of a new one. You must own the canvas.",
+            "description": "Put the widget on this existing canvas instead of a new one. You must own the canvas, and it must have no widget yet: a canvas holds one widget, and one that already has a widget is refused with 409 (`CANVAS_ALREADY_HAS_WIDGET`).",
             "example": "abc12345-def6-7890-ab12-cd3456ef7890"
           },
           "projectId": {
@@ -27274,24 +27502,16 @@
             "description": "The workspace the widget belongs to. You must be a member who may create widgets there. Leave it out and the widget goes where its project is, or, when it names no project, in the workspace your key, your connection or your workspace switcher is working in. Naming a project of one workspace and the id of another is refused (400).",
             "example": "5e2d3f4a-1b6c-4a1f-8b9c-3c2d4e5f6a7b"
           },
-          "workspaceType": {
-            "type": "string",
-            "enum": [
-              "organization"
-            ],
-            "description": "Always `organization`: every widget lives in a workspace, and there is no personal workspace any more. May be left out.",
-            "example": "organization"
-          },
           "managedUserId": {
             "type": "string",
             "format": "uuid",
-            "description": "Make the widget for one of your managed users, by Widgetic's id for the user. Send this or `managedUserExternalId`, not both. The managed user must be yours and active. The widget stays in your account; the tag lets you list one user's widgets and keeps it out of the others' lists. It is set here and does not change afterwards.",
+            "description": "Make the widget for one of your managed users, by Widgetic's id for the user. Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both. The managed user must be yours and active. The widget stays in your account; the tag lets you list one user's widgets and keeps it out of the others' lists. It is set here and does not change afterwards.",
             "example": "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d0e"
           },
           "managedUserExternalId": {
             "type": "string",
             "maxLength": 255,
-            "description": "The same, by your own identifier for the user, the `externalId` you gave when you created the managed user (answers show it as `externalId`). Send this or `managedUserId`, not both.",
+            "description": "The same, by your own identifier for the user, the `externalId` you gave when you created the managed user (answers show it as `externalId`). Partners only. Send this or `managedUserId`, not both.",
             "example": "user-8841"
           }
         },
@@ -27307,7 +27527,6 @@
           "canvasId": "abc12345-def6-7890-ab12-cd3456ef7890",
           "projectId": "7c1e2f30-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
           "organizationId": "5e2d3f4a-1b6c-4a1f-8b9c-3c2d4e5f6a7b",
-          "workspaceType": "organization",
           "managedUserId": "b7c8d9e0-1f2a-4b3c-8d4e-5f6a7b8c9d0e",
           "managedUserExternalId": "user-8841"
         }
@@ -27676,6 +27895,26 @@
         "example": {
           "success": true,
           "data": {}
+        }
+      },
+      "ManagedUserLabelResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Always `true` on a success.",
+            "example": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/ManagedUserLabel"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
         }
       },
       "GetWidgetsBatchResponse": {
@@ -28443,53 +28682,19 @@
               "metadata": {
                 "type": "object",
                 "additionalProperties": true,
-                "description": "What the operation tells about its work. A finished composition duplication names the new composition in `newCompositionId`, and lists any problem with its database in `warnings` (absent when there is none). A code generation whose request declared `clientCapabilities` also tells what that client asked to show: `plan` while it builds, `outcome` `needs_answers` with the card in `clarification` when it asked before building, `nextSteps` once it is done, and `codeChanges` (what the build changed in the files) with it. A key whose part the client did not declare is never present. During code generation, `stage` is a short status line. While the model streams code, `streamTail` holds the last portion of generated source (replaced periodically, cleared when streaming ends). While the model streams reasoning before code, `thinkingTail` holds the last portion of reasoning text (same cadence; cleared when code streaming starts or the run ends). Clients may read `thinkingTail` or `thinking_tail`.\n",
+                "description": "What the operation tells about its work. A finished composition duplication names the new composition in `newCompositionId`, and lists any problem with its database in `warnings` (absent when there is none).\n",
                 "properties": {
-                  "plan": {
-                    "nullable": true,
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/WidgetPlan"
-                      }
-                    ],
-                    "description": "The plan of a code generation, published when it is made and again each time a step changes (`pending`, `in_progress`, `done`, `failed`). `null` when the build was called off, so the client hides the plan it showed.\n"
-                  },
-                  "outcome": {
+                  "newCompositionId": {
                     "type": "string",
-                    "enum": [
-                      "needs_answers"
-                    ],
-                    "description": "`needs_answers` on a code generation that completed by asking questions: nothing was built, the credit was returned, and the card is in `clarification`. Absent on every other outcome.\n"
+                    "format": "uuid",
+                    "description": "The composition a finished duplication made."
                   },
-                  "clarification": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/WidgetClarification"
-                      }
-                    ],
-                    "description": "The card of questions, present with `outcome` `needs_answers`."
-                  },
-                  "nextSteps": {
+                  "warnings": {
                     "type": "array",
-                    "description": "Suggested next improvements of a completed code generation, the recommended one first. Absent when none were made in time or the build was not kept.\n",
+                    "description": "The problems with the duplicate's database (for example, tables that could not be made just now), one sentence each. Absent when there is none.\n",
                     "items": {
-                      "$ref": "#/components/schemas/WidgetNextStep"
+                      "type": "string"
                     }
-                  },
-                  "codeChanges": {
-                    "allOf": [
-                      {
-                        "$ref": "#/components/schemas/WidgetCodeChanges"
-                      }
-                    ],
-                    "description": "What a completed code generation changed in the widget's files, per file as unified hunks, for a client that declared `clientCapabilities.codeChanges`. Absent when the build was not kept, when it was the first message of a conversation (it replaces what the repository held, so there is nothing to compare), or when nothing a person could see changed.\n"
-                  },
-                  "startedBy": {
-                    "type": "string",
-                    "enum": [
-                      "agent"
-                    ],
-                    "description": "`agent` on a code generation that an agent began (the Widgetic assistant, or an MCP client through `create_widget`, `replicate_widget` or `revise_widget`): nobody pressed a button for it, so an editor that shows the widget can say who is building and offer to take over. Absent on a generation the person began in the editor.\n"
                   }
                 }
               },
@@ -29444,7 +29649,7 @@
         "name": "workspaceId",
         "in": "path",
         "required": true,
-        "description": "The workspace: the UUID of a workspace you belong to. There is no personal workspace: everything you make lives in\na workspace, and `personal` is refused with 400. A call made for one of your managed users (`X-Managed-User-Id`, or\nan editor session) always names your partner workspace, the one an editor session answers with (`workspaceId`): a\nmanaged user has no workspace of their own, and a call that names any other workspace is refused (403 for the\nkey, 404 for an editor session).\n",
+        "description": "The workspace: the UUID of a workspace you belong to. A call made for one of your managed users\n(`X-Managed-User-Id`, or an editor session) always names your partner workspace, the one an editor session\nanswers with (`workspaceId`): a managed user has no workspace of their own, and the id of any other workspace is\nanswered 404 (`RESOURCE_WORKSPACE_NOT_FOUND`).\n",
         "schema": {
           "type": "string",
           "format": "uuid"
@@ -29575,7 +29780,7 @@
         "in": "header",
         "name": "X-Managed-User-Id",
         "required": false,
-        "description": "The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. Send this header, or the other one, never both. Left out, the call works on your whole account, as it always has. With it, the call reaches only that user's compositions and workflows: a list shows only theirs, a composition or a workflow the call makes is filed under them, and one of another user, or one that does not exist, answers `404` (the same answer, so the call cannot be used to find out what another customer has). A managed user that is not yours answers `404` with `MANAGED_USER_NOT_FOUND`. An empty, repeated or malformed header is `400` with `MANAGED_USER_SCOPE_INVALID`; an empty header is never read as no header. A call that is about the whole account, such as the list of your managed users, is refused with `403` and `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`: send it without the header. Only your API key can send it. The header is a limit the call asks for: whoever holds the key can leave it out, so for a credential that a customer's browser holds, use an editor session. An `Idempotency-Key` is kept apart for each managed user.",
+        "description": "The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. Send this header, or the other one, never both. Left out, the call works on your whole account, as it always has. With it, the call reaches only that user's compositions and workflows: a list shows only theirs, a composition or a workflow the call makes is filed under them, and one of another user, or one that does not exist, answers `404` (the same answer, so the call cannot be used to find out what another customer has). A managed user that is not yours answers `404` with `MANAGED_USER_NOT_FOUND`. An empty, repeated or malformed header is `400` with `MANAGED_USER_SCOPE_INVALID`; an empty header is never read as no header. A call that is about the whole account, such as the list of your managed users, is refused with `403` and `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`: send it without the header. Only a partner's API key can send it, because only a partner has managed users: a call that is not made with an API key is refused with `403` and `MANAGED_USER_SCOPE_NOT_ALLOWED`, and an API key that is not a partner's finds no managed user (`404` with `MANAGED_USER_NOT_FOUND`). The header is a limit the call asks for: whoever holds the key can leave it out, so for a credential that a customer's browser holds, use an editor session. An `Idempotency-Key` is kept apart for each managed user.",
         "schema": {
           "type": "string",
           "format": "uuid",
@@ -29586,7 +29791,7 @@
         "in": "header",
         "name": "X-Managed-User-External-Id",
         "required": false,
-        "description": "Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. Send this header, or the other one, never both. Left out, the call works on your whole account, as it always has. With it, the call reaches only that user's compositions and workflows: a list shows only theirs, a composition or a workflow the call makes is filed under them, and one of another user, or one that does not exist, answers `404` (the same answer, so the call cannot be used to find out what another customer has). A managed user that is not yours answers `404` with `MANAGED_USER_NOT_FOUND`. An empty, repeated or malformed header is `400` with `MANAGED_USER_SCOPE_INVALID`; an empty header is never read as no header. A call that is about the whole account, such as the list of your managed users, is refused with `403` and `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`: send it without the header. Only your API key can send it. The header is a limit the call asks for: whoever holds the key can leave it out, so for a credential that a customer's browser holds, use an editor session. An `Idempotency-Key` is kept apart for each managed user.",
+        "description": "Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. Send this header, or the other one, never both. Left out, the call works on your whole account, as it always has. With it, the call reaches only that user's compositions and workflows: a list shows only theirs, a composition or a workflow the call makes is filed under them, and one of another user, or one that does not exist, answers `404` (the same answer, so the call cannot be used to find out what another customer has). A managed user that is not yours answers `404` with `MANAGED_USER_NOT_FOUND`. An empty, repeated or malformed header is `400` with `MANAGED_USER_SCOPE_INVALID`; an empty header is never read as no header. A call that is about the whole account, such as the list of your managed users, is refused with `403` and `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`: send it without the header. Only a partner's API key can send it, because only a partner has managed users: a call that is not made with an API key is refused with `403` and `MANAGED_USER_SCOPE_NOT_ALLOWED`, and an API key that is not a partner's finds no managed user (`404` with `MANAGED_USER_NOT_FOUND`). The header is a limit the call asks for: whoever holds the key can leave it out, so for a credential that a customer's browser holds, use an editor session. An `Idempotency-Key` is kept apart for each managed user.",
         "schema": {
           "type": "string",
           "minLength": 1,

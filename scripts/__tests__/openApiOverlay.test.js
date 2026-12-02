@@ -25,8 +25,9 @@ const {
   quoteMemberName,
   selectNodes,
   serializeOverlay,
+  withAccessLevelFixes,
 } = require('../lib/openApiOverlay');
-const { OVERLAY_PATH, SPEC_PATH, checkOverlayFile, generateOverlay } = require('../lib/openApiOverlayFiles');
+const { CONFIG_PATH, OVERLAY_PATH, SPEC_PATH, checkOverlayFile, generateOverlay } = require('../lib/openApiOverlayFiles');
 const { listSpecOperations } = require('../lib/navigationCoverage');
 
 /** A description the size of a test: one user, one partner and one public endpoint, and the five security schemes the gateway writes. */
@@ -469,6 +470,233 @@ test('an overlay that leaves the old words in, or loses the text, is caught afte
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
+// Words the gateway repeats, members the reference leaves out and levels it corrects
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** A description in which three descriptions end with the same words, and a schema has a field (with its example) that the reference leaves out. */
+function specificationWithRepeatedWords() {
+  const spec = smallSpecification();
+  spec.paths['/widgets'].get.description = 'Lists widgets (`workspaceId`; `personal` no longer names one).';
+  spec.paths['/widgets'].get.parameters = [{ name: 'workspaceId', in: 'query', description: 'The workspace; `personal` no longer names one.' }];
+  spec.paths['/widgets'].get.responses = { 200: { description: 'Fine.' }, 400: { description: 'A bad id; `personal` no longer names one.' } };
+  spec.components.schemas = {
+    Widget: {
+      type: 'object',
+      properties: { id: { type: 'string' }, kind: { type: 'string', description: 'The kind of workspace.' } },
+      example: { id: 'w1', kind: 'organization' },
+    },
+  };
+  return spec;
+}
+
+function configWithSweep(sweep) {
+  return { ...smallConfig(), textSweeps: [{ why: 'The word is not offered any more', from: '; `personal` no longer names one', to: '', ...sweep }] };
+}
+
+test('a sweep changes every description that has its words, one action each, and leaves the others alone', () => {
+  const spec = specificationWithRepeatedWords();
+  const config = configWithSweep({});
+  const overlay = buildOverlay({ spec, config });
+  assert.deepEqual(findOverlayProblems({ spec, overlay, config }), []);
+
+  const sweepTargets = overlay.actions.filter((action) => /The word is not offered any more/.test(action.description || '')).map((action) => action.target);
+  assert.deepEqual(sweepTargets.sort(), ["$.paths['/widgets'].get", "$.paths['/widgets'].get.parameters[0]", "$.paths['/widgets'].get.responses['400']"].sort());
+
+  const { result } = applyOverlay(spec, overlay);
+  assert.equal(result.paths['/widgets'].get.description, 'Lists widgets (`workspaceId`).');
+  assert.equal(result.paths['/widgets'].get.parameters[0].description, 'The workspace.');
+  assert.equal(result.paths['/widgets'].get.responses['400'].description, 'A bad id.');
+  assert.equal(result.paths['/widgets'].get.responses['200'].description, 'Fine.');
+  assert.match(spec.paths['/widgets'].get.description, /personal/, 'the description the gateway wrote is left alone');
+});
+
+test('a sweep and a fix of one text make one action, with both made and both reasons', () => {
+  const spec = specificationWithRepeatedWords();
+  const config = configWithSweep({});
+  config.textFixes = [{ why: 'The verb is old', target: "$.paths['/widgets'].get", field: 'description', from: 'Lists widgets', to: 'Finds widgets' }];
+  const overlay = buildOverlay({ spec, config });
+
+  const textActions = findAction(overlay, "$.paths['/widgets'].get").filter((action) => action.update && action.update.description !== undefined);
+  assert.equal(textActions.length, 1);
+  assert.deepEqual(textActions[0].update, { description: 'Finds widgets (`workspaceId`).' });
+  assert.match(textActions[0].description, /The word is not offered any more; The verb is old/);
+  assert.deepEqual(findOverlayProblems({ spec, overlay, config }), []);
+});
+
+test('the new words of a sweep are written as they are, even when they hold what a replacement would read as a pattern', () => {
+  const spec = specificationWithRepeatedWords();
+  const { result } = applyOverlay(spec, buildOverlay({ spec, config: configWithSweep({ to: ' costs $& or $1' }) }));
+  assert.equal(result.paths['/widgets'].get.description, 'Lists widgets (`workspaceId` costs $& or $1).');
+});
+
+test('a sweep that finds its words nowhere is reported, so it is removed once the gateway is corrected', () => {
+  const problems = findConfigProblems({ spec: smallSpecification(), config: configWithSweep({}) });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /textSweeps\[0\] \(The word is not offered any more\) sweeps words that no description of the specification has any more/);
+  assert.match(problems[0], /remove it from textSweeps/);
+  assert.throws(() => buildOverlay({ spec: smallSpecification(), config: configWithSweep({}) }), /The overlay cannot be built/);
+});
+
+test('a sweep needs a reason, words to find and words to put there (which may be none), and is refused when it changes nothing', () => {
+  const spec = specificationWithRepeatedWords();
+  const problemsOf = (config) => findConfigProblems({ spec, config }).join('\n');
+  assert.match(problemsOf(configWithSweep({ why: '' })), /textSweeps\[0\] has no "why"/);
+  assert.match(problemsOf(configWithSweep({ from: '' })), /textSweeps\[0\] \(The word is not offered any more\) has no "from"/);
+  assert.match(problemsOf(configWithSweep({ to: undefined })), /has no "to" \(it may be empty/);
+  assert.match(problemsOf(configWithSweep({ from: 'same', to: 'same' })), /replaces text with the same text/);
+  assert.match(problemsOf({ ...smallConfig(), textSweeps: 'no' }), /textSweeps must be a list/);
+});
+
+test('an overlay that leaves swept words in a description is caught after it is applied', () => {
+  const spec = specificationWithRepeatedWords();
+  const config = configWithSweep({});
+  const overlay = buildOverlay({ spec, config });
+  overlay.actions = overlay.actions.filter((action) => action.target !== "$.paths['/widgets'].get.responses['400']");
+  assert.match(findOverlayProblems({ spec, overlay, config }).join('\n'), /The words of "The word is not offered any more" are still in 1 description after the overlay, the first at \$\.paths\['\/widgets'\]\.get\.responses\['400'\]/);
+});
+
+function configWithRemovals() {
+  const why = 'Not offered any more';
+  return {
+    ...smallConfig(),
+    removals: [
+      { why, target: '$.components.schemas.Widget.properties.kind' },
+      { why, target: '$.components.schemas.Widget.example.kind' },
+    ],
+  };
+}
+
+test('a removal takes a member out of the result, after every other action, and the description it is applied to is left alone', () => {
+  const spec = specificationWithRepeatedWords();
+  const config = configWithRemovals();
+  const overlay = buildOverlay({ spec, config });
+  assert.deepEqual(findOverlayProblems({ spec, overlay, config }), []);
+
+  const removals = overlay.actions.filter((action) => action.remove === true && /Not offered any more/.test(action.description));
+  assert.deepEqual(removals.map((action) => action.target), ['$.components.schemas.Widget.properties.kind', '$.components.schemas.Widget.example.kind']);
+  assert.equal(overlay.actions[overlay.actions.length - 1].remove, true, 'the removals come last');
+
+  const { result } = applyOverlay(spec, overlay);
+  assert.deepEqual(Object.keys(result.components.schemas.Widget.properties), ['id']);
+  assert.deepEqual(result.components.schemas.Widget.example, { id: 'w1' });
+  assert.ok('kind' in spec.components.schemas.Widget.properties, 'the description the gateway wrote is left alone');
+});
+
+test('a removal of a member the gateway no longer has is reported, so it is removed once the gateway is corrected', () => {
+  const spec = specificationWithRepeatedWords();
+  delete spec.components.schemas.Widget.properties.kind;
+  const problems = findConfigProblems({ spec, config: configWithRemovals() });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /removals\[0\] \(Not offered any more\) removes \$\.components\.schemas\.Widget\.properties\.kind, which the specification no longer has/);
+  assert.match(problems[0], /remove it from removals/);
+});
+
+test('a removal needs a reason and a target, names a member once, and a target that cannot be followed is refused', () => {
+  const spec = specificationWithRepeatedWords();
+  const removalWith = (removal) => ({ ...smallConfig(), removals: [{ why: 'x', target: '$.components.schemas.Widget.properties.kind', ...removal }] });
+  const problemsOf = (config) => findConfigProblems({ spec, config }).join('\n');
+  assert.match(problemsOf(removalWith({ why: '' })), /removals\[0\] has no "why"/);
+  assert.match(problemsOf(removalWith({ target: '' })), /removals\[0\] \(x\) has no "target"/);
+  assert.match(problemsOf(removalWith({ target: '$..kind' })), /removals\[0\] \(x\): .*uses syntax this overlay does not/);
+  assert.match(problemsOf({ ...smallConfig(), removals: 'no' }), /removals must be a list/);
+  const twice = { ...smallConfig(), removals: [removalWith({}).removals[0], removalWith({}).removals[0]] };
+  assert.match(problemsOf(twice), /removals\[1\] \(x\) removes \$\.components\.schemas\.Widget\.properties\.kind, which an earlier removal removes already/);
+});
+
+test('an overlay that leaves a removed member in the result is caught after it is applied', () => {
+  const spec = specificationWithRepeatedWords();
+  const config = configWithRemovals();
+  const overlay = buildOverlay({ spec, config });
+  overlay.actions = overlay.actions.filter((action) => action.target !== '$.components.schemas.Widget.example.kind');
+  assert.match(findOverlayProblems({ spec, overlay, config }).join('\n'), /\$\.components\.schemas\.Widget\.example\.kind is still in the result after the overlay \("Not offered any more"\)/);
+});
+
+/** A description with a partner call that the gateway labels as one of any key. */
+function specificationWithWronglyLabelledOperation() {
+  const spec = smallSpecification();
+  spec.paths['/partners/{partnerId}/contract'].post = {
+    operationId: 'createPartnerThing',
+    summary: 'Create a thing',
+    tags: ['Partners'],
+    'x-access-level': 'user',
+    security: [{ ApiKeyAuth: [] }],
+  };
+  return spec;
+}
+
+function configWithLevelFix(fix) {
+  const config = smallConfig();
+  config.endpointTitles.createPartnerThing = 'Create a partner thing';
+  config.badges = { partner: 'Partner key', public: 'No key' };
+  config.accessLevelFixes = [{ why: 'Only a partner can make one', operationId: 'createPartnerThing', from: 'user', to: 'partner', ...fix }];
+  return config;
+}
+
+test('a call the gateway labels wrongly gets the corrected level: its key, its pill and the level in the description', () => {
+  const spec = specificationWithWronglyLabelledOperation();
+  const config = configWithLevelFix({});
+  const overlay = buildOverlay({ spec, config });
+  assert.deepEqual(findOverlayProblems({ spec, overlay, config }), []);
+
+  const { result } = applyOverlay(spec, overlay);
+  const corrected = result.paths['/partners/{partnerId}/contract'].post;
+  assert.equal(corrected['x-access-level'], 'partner');
+  assert.deepEqual(corrected.security, [{ partnerAuth: [] }]);
+  assert.deepEqual(corrected['x-mint'].metadata, { title: 'Create a partner thing', tag: 'Partner key' });
+  assert.equal(spec.paths['/partners/{partnerId}/contract'].post['x-access-level'], 'user', 'the description the gateway wrote is left alone');
+
+  const untouched = findAction(overlay, "$.paths['/partners/{partnerId}/contract'].get")[0];
+  assert.equal('x-access-level' in untouched.update, false, 'a call that is not corrected is not given a level');
+});
+
+test('the corrected description is the same one for everything that reads access levels, and leaves the one it is given alone', () => {
+  const spec = specificationWithWronglyLabelledOperation();
+  const snapshot = JSON.stringify(spec);
+  const fixes = configWithLevelFix({}).accessLevelFixes;
+  const corrected = withAccessLevelFixes(spec, fixes);
+  assert.deepEqual(corrected.problems, []);
+  assert.equal(corrected.spec.paths['/partners/{partnerId}/contract'].post['x-access-level'], 'partner');
+  assert.equal(JSON.stringify(spec), snapshot);
+  assert.equal(withAccessLevelFixes(spec, undefined).spec, spec, 'no fixes: the very description it was given');
+});
+
+test('a level fix whose call the gateway has corrected is reported, so it is removed once the gateway says it itself', () => {
+  const spec = specificationWithWronglyLabelledOperation();
+  spec.paths['/partners/{partnerId}/contract'].post['x-access-level'] = 'partner';
+  const problems = findConfigProblems({ spec, config: configWithLevelFix({}) });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /accessLevelFixes\[0\] \(Only a partner can make one\) changes createPartnerThing to "partner", which the gateway says itself now/);
+  assert.match(problems[0], /remove it from accessLevelFixes/);
+});
+
+test('a level fix has to fit what the gateway says: the level it expects, a call that exists, a reason, and one fix for a call', () => {
+  const spec = specificationWithWronglyLabelledOperation();
+  const problemsOf = (config, specification = spec) => findConfigProblems({ spec: specification, config }).join('\n');
+
+  const publicSpec = specificationWithWronglyLabelledOperation();
+  publicSpec.paths['/partners/{partnerId}/contract'].post['x-access-level'] = 'public';
+  assert.match(problemsOf(configWithLevelFix({}), publicSpec), /expects the gateway to say "user" for createPartnerThing, and it says "public"/);
+
+  assert.match(problemsOf(configWithLevelFix({ operationId: 'noSuchCall' })), /names noSuchCall, which the specification does not have/);
+  assert.match(problemsOf(configWithLevelFix({ why: '' })), /accessLevelFixes\[0\] has no "why"/);
+  assert.match(problemsOf(configWithLevelFix({ from: '' })), /accessLevelFixes\[0\] \(Only a partner can make one\) has no "from"/);
+  assert.match(problemsOf(configWithLevelFix({ from: 'partner', to: 'partner' })), /to the one it has/);
+  assert.match(problemsOf({ ...configWithLevelFix({}), accessLevelFixes: 'no' }), /accessLevelFixes must be a list/);
+  const twice = configWithLevelFix({});
+  twice.accessLevelFixes.push({ ...twice.accessLevelFixes[0] });
+  assert.match(problemsOf(twice), /accessLevelFixes\[1\] .* names createPartnerThing, which an earlier fix names already/);
+});
+
+test('an overlay that leaves a call at the level the gateway gives it is caught after it is applied', () => {
+  const spec = specificationWithWronglyLabelledOperation();
+  const config = configWithLevelFix({});
+  const overlay = buildOverlay({ spec, config });
+  const levelAction = findAction(overlay, "$.paths['/partners/{partnerId}/contract'].post")[0];
+  levelAction.update['x-access-level'] = 'user';
+  assert.match(findOverlayProblems({ spec, overlay, config }).join('\n'), /createPartnerThing has the access level "user" after the overlay, not "partner"/);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
 // The real files
 // ---------------------------------------------------------------------------------------------------------------------------------
 
@@ -484,7 +712,10 @@ test('the overlay on disk is exactly what the real description and config produc
 test('the real overlay puts the Partner key pill on every partner endpoint and the No key pill on every public one', () => {
   const { text } = generateOverlay();
   const overlay = JSON.parse(text);
-  const specOperations = listSpecOperations(JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'))).filter((operation) => !operation.isExcluded);
+  // The levels the gateway gives wrongly are the corrected ones (accessLevelFixes), the same as everything else that reads them.
+  const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+  const correctedSpec = withAccessLevelFixes(JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8')), config.accessLevelFixes).spec;
+  const specOperations = listSpecOperations(correctedSpec).filter((operation) => !operation.isExcluded);
   const badgeByOperationId = new Map();
   for (const action of overlay.actions) {
     const metadata = action.update && action.update['x-mint'] && action.update['x-mint'].metadata;
@@ -504,4 +735,146 @@ test('the real overlay titles every operation once', () => {
   const specOperations = listSpecOperations(JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8')));
   assert.equal(titles.length, specOperations.filter((operation) => !operation.isExcluded).length);
   assert.equal(new Set(titles).size, titles.length);
+});
+
+test('every call of the Managed Users group takes a partner key in the reference, because only a partner has managed users', () => {
+  const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+  const correctedSpec = withAccessLevelFixes(JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8')), config.accessLevelFixes).spec;
+  const managedUserCalls = listSpecOperations(correctedSpec).filter((operation) => operation.tag === 'Managed Users' && !operation.isExcluded);
+  assert.ok(managedUserCalls.length >= 18, `only ${managedUserCalls.length} calls are in the group`);
+  assert.deepEqual(managedUserCalls.filter((operation) => operation.accessLevel !== 'partner').map((operation) => operation.key), []);
+});
+
+test('the reference the real files make speaks of no workspace of one person, no kind of workspace and no canvas with several widgets', () => {
+  const spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
+  const overlay = JSON.parse(fs.readFileSync(OVERLAY_PATH, 'utf8'));
+  const { result, problems } = applyOverlay(spec, overlay);
+  assert.deepEqual(problems, []);
+
+  // Built from parts, like the words of forbiddenText.test.js: the forbidden-text check reads this file too.
+  const wordsTheReferenceDoesNotUse = [
+    ['personal', 'workspace'].join(' '),
+    ['personal', 'project'].join(' '),
+    ["person's", 'own', 'workspace'].join(' '),
+    ['personal', 'key'].join(' '),
+    'workspaceType',
+    ['every', 'widget', 'on', 'it'].join(' '),
+    ['widgets', 'on', 'this', 'canvas'].join(' '),
+    ['secondary', 'widgets'].join(' '),
+    ['also', 'holds', 'somebody', "else's", 'widgets'].join(' '),
+  ];
+  const text = JSON.stringify(result).toLowerCase();
+  for (const words of wordsTheReferenceDoesNotUse) {
+    assert.ok(!text.includes(words.toLowerCase()), `the reference still says "${words}": add a textFix, a textSweep or a removal to scripts/openapi-overlay.config.json`);
+  }
+});
+
+test('the reference the real files make lists none of the fields that only Widgetic\'s own apps read, in a schema or in its example, and keeps the ones a developer works with', () => {
+  const spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
+  const overlay = JSON.parse(fs.readFileSync(OVERLAY_PATH, 'utf8'));
+  const { result, problems } = applyOverlay(spec, overlay);
+  assert.deepEqual(problems, []);
+
+  // Where a widget's code is kept, who made a thing and the build the editor follows are for Widgetic's own apps: nothing a developer sends
+  // uses them. The gateway marks them `x-internal`, so its public description leaves them out.
+  const fieldsOfWidgeticsOwnApps = {
+    Widget: ['creatorId', 'shareId', 'jsPath', 'repoId', 'databaseId', 'version', 'lastCommitSha', 'projectFolder'],
+    Composition: ['creatorId', 'databaseId', 'direct', 'lastEditedBy', 'lastEditedAt'],
+    NewComposition: ['creatorId'],
+    Canvas: ['creatorId', 'activeOperation'],
+  };
+  for (const [schemaName, fieldNames] of Object.entries(fieldsOfWidgeticsOwnApps)) {
+    const schema = result.components.schemas[schemaName];
+    for (const fieldName of fieldNames) {
+      assert.equal(schema.properties[fieldName], undefined, `${schemaName} still lists ${fieldName}: add a removal to scripts/openapi-overlay.config.json`);
+      assert.equal(schema.example && schema.example[fieldName], undefined, `the example of ${schemaName} still shows ${fieldName}: add a removal for it too`);
+    }
+  }
+
+  // What a code generation tells its editor is not part of what an operation tells a developer.
+  const metadata = result.components.schemas.GetOperationResponse.properties.data.properties.metadata;
+  for (const fieldName of ['plan', 'outcome', 'clarification', 'nextSteps', 'codeChanges', 'startedBy', 'stage', 'streamTail', 'thinkingTail']) {
+    assert.equal((metadata.properties || {})[fieldName], undefined, `the metadata of an operation still lists ${fieldName}`);
+  }
+  assert.doesNotMatch(metadata.description, /code generation|clientCapabilities|streamTail|thinkingTail|codeChanges/);
+
+  // The fields a developer reads or controls are still there.
+  const fieldsOfDevelopers = {
+    // `thumbnailUrl` and `thumbnailSvg` are what a partner draws a tile of a widget (and of its compositions) from
+    Widget: ['id', 'name', 'description', 'type', 'content', 'isPublic', 'isDraft', 'canvasId', 'hasUnpublishedChanges', 'publishedAt', 'organizationId', 'managedUserId', 'thumbnailUrl', 'thumbnailSvg', 'createdAt', 'updatedAt'],
+    Composition: ['id', 'widgetId', 'name', 'content', 'contentVersion', 'status', 'embedSettings', 'design', 'projectId', 'managedUserId', 'createdAt', 'updatedAt'],
+    NewComposition: ['name', 'widgetId', 'content', 'status', 'embedSettings', 'design', 'databaseSchema', 'projectId', 'managedUserId', 'managedUserExternalId'],
+    Canvas: ['id', 'persistenceKey', 'canvasContent', 'primaryWidgetId', 'managedUserId', 'createdAt', 'updatedAt'],
+  };
+  for (const [schemaName, fieldNames] of Object.entries(fieldsOfDevelopers)) {
+    for (const fieldName of fieldNames) {
+      assert.notEqual(result.components.schemas[schemaName].properties[fieldName], undefined, `${schemaName} lost ${fieldName}, which a developer works with`);
+    }
+  }
+});
+
+test('the reference the real files make says, on every call that names a managed user and on each field and header for it, that only a partner has managed users', () => {
+  const spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
+  const overlay = JSON.parse(fs.readFileSync(OVERLAY_PATH, 'utf8'));
+  const { result, problems } = applyOverlay(spec, overlay);
+  assert.deepEqual(problems, []);
+
+  /** The node a `$ref` of the form `#/components/...` points at, or the node itself. */
+  const resolveReference = (node) => {
+    if (!node || typeof node.$ref !== 'string') return node;
+    return node.$ref.replace(/^#\//, '').split('/').reduce((value, key) => (value ? value[key] : undefined), result);
+  };
+  /** Every property a body schema declares, directly, through a `$ref` or through `allOf`. */
+  const bodyProperties = (schemaNode) => {
+    const schema = resolveReference(schemaNode);
+    const properties = { ...((schema && schema.properties) || {}) };
+    for (const part of (schema && schema.allOf) || []) Object.assign(properties, bodyProperties(part));
+    return properties;
+  };
+
+  // The request-side fields of the calls that are open to every key: a call of partner level says so with its own pill.
+  const managedUserFieldNames = new Set(['managedUserId', 'managedUserExternalId']);
+  const fields = [];
+  for (const pathItem of Object.values(result.paths)) {
+    for (const [method, operation] of Object.entries(pathItem)) {
+      if (!['get', 'post', 'put', 'patch', 'delete'].includes(method) || operation['x-access-level'] === 'partner') continue;
+      const operationFields = [];
+      for (const parameter of operation.parameters || []) {
+        const resolved = resolveReference(parameter);
+        if (resolved && resolved.in === 'query' && managedUserFieldNames.has(resolved.name)) {
+          operationFields.push({ label: `${operation.operationId}: ${resolved.name} (query)`, description: resolved.description || '' });
+        }
+      }
+      const media = Object.values((operation.requestBody && operation.requestBody.content) || {});
+      for (const { schema } of media) {
+        for (const [name, property] of Object.entries(bodyProperties(schema))) {
+          if (managedUserFieldNames.has(name)) {
+            operationFields.push({ label: `${operation.operationId}: ${name} (body)`, description: (resolveReference(property) || {}).description || '' });
+          }
+        }
+      }
+      if (operationFields.length === 0) continue;
+      // The paragraph is wrapped in the gateway's source, so a line break can fall anywhere between two words.
+      const operationText = String(operation.description || '').replace(/\s+/g, ' ');
+      assert.match(operationText, /only a partner has managed users/i, `${operation.operationId} names a managed user but does not say that only a partner has them`);
+      fields.push(...operationFields);
+    }
+  }
+  assert.ok(fields.length >= 17, `only ${fields.length} fields that name a managed user were found`);
+
+  // Every field has words of its own, and they say who can use it: a field without any (`managedUserId` of `createCompositionFromWidget`
+  // had none in the release before this one) fails here too, because its description is empty.
+  assert.deepEqual(
+    fields.filter((field) => !field.description.includes('Partners only')).map((field) => field.label),
+    [],
+    'a field that names a managed user must say "Partners only": add a textFix to scripts/openapi-overlay.config.json, or describe it in the gateway',
+  );
+
+  // The two headers that make a call for one managed user say which key can send them.
+  for (const name of ['ManagedUserScopeId', 'ManagedUserScopeExternalId']) {
+    const header = result.components.parameters[name];
+    assert.match(header.description, /Only a partner's API key can send it/, `${name} does not say who can send it`);
+    assert.match(header.description, /MANAGED_USER_SCOPE_NOT_ALLOWED/);
+    assert.match(header.description, /MANAGED_USER_NOT_FOUND/);
+  }
 });

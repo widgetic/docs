@@ -121,32 +121,11 @@
               "docs/cli/configuration",
               "docs/cli/keys-and-workspaces",
               "docs/cli/scripts-and-ci",
-              {
-                "group": "Command reference",
-                "pages": [
-                  "docs/cli/commands/index",
-                  "docs/cli/commands/api-brand-kit",
-                  "docs/cli/commands/api-canvases",
-                  "docs/cli/commands/api-compositions",
-                  "docs/cli/commands/api-credits",
-                  "docs/cli/commands/api-entitlements",
-                  "docs/cli/commands/api-invoices",
-                  "docs/cli/commands/api-managed-users",
-                  "docs/cli/commands/api-operations",
-                  "docs/cli/commands/api-organizations",
-                  "docs/cli/commands/api-partners",
-                  "docs/cli/commands/api-tokens",
-                  "docs/cli/commands/api-uploads",
-                  "docs/cli/commands/api-users",
-                  "docs/cli/commands/api-widgets",
-                  "docs/cli/commands/api-workflows",
-                  "docs/cli/commands/mcp"
-                ]
-              }
+              "docs/cli/find-a-command"
             ]
           },
           {
-            "group": "AI agents (MCP)",
+            "group": "MCP",
             "pages": [
               "docs/agents/overview",
               "docs/agents/connect",
@@ -177,9 +156,16 @@
                 "pages": [
                   "docs/partners/managed-users",
                   "docs/partners/editor-sessions",
-                  "docs/partners/ui-components",
-                  "docs/partners/canvas-embedding",
-                  "docs/partners/workflows",
+                  {
+                    "group": "UI Components",
+                    "root": "docs/partners/ui-components",
+                    "pages": [
+                      "docs/partners/ui-components/file-browser",
+                      "docs/partners/ui-components/composition-editor",
+                      "docs/partners/ui-components/widget-creator",
+                      "docs/partners/ui-components/workflows"
+                    ]
+                  },
                   "docs/partners/brand-kit",
                   "docs/partners/module-versions"
                 ]
@@ -196,7 +182,8 @@
                   "docs/partners/dashboard"
                 ]
               },
-              "docs/partners/go-live"
+              "docs/partners/go-live",
+              "docs/partners/ending-a-partnership"
             ]
           }
         ]
@@ -224,7 +211,9 @@
               "GET /widgets",
               "POST /widgets",
               "POST /widgets/batch",
-              "POST /widgets/{id}/composition"
+              "POST /widgets/{id}/composition",
+              "PUT /widgets/{id}/managed-user",
+              "DELETE /widgets/{id}/managed-user"
             ]
           },
           {
@@ -239,6 +228,8 @@
               "POST /compositions/{id}/duplicate",
               "GET /operations/{id}",
               "PUT /compositions/{id}/status",
+              "PUT /compositions/{id}/managed-user",
+              "DELETE /compositions/{id}/managed-user",
               "GET /compositions/{id}/versions",
               "GET /compositions/{id}/access",
               "GET /compositions/{id}/preview",
@@ -312,6 +303,8 @@
               "POST /workspaces/{workspaceId}/workflows/{workflowId}/resume",
               "POST /workspaces/{workspaceId}/workflows/{workflowId}/archive",
               "POST /workspaces/{workspaceId}/workflows/{workflowId}/unarchive",
+              "PUT /workspaces/{workspaceId}/workflows/{workflowId}/managed-user",
+              "DELETE /workspaces/{workspaceId}/workflows/{workflowId}/managed-user",
               "GET /workspaces/{workspaceId}/workflows/{workflowId}/stats",
               {
                 "group": "Versions",
@@ -338,6 +331,8 @@
               "GET /uploads",
               "GET /uploads/{id}",
               "DELETE /uploads/{id}",
+              "PUT /uploads/{id}/managed-user",
+              "DELETE /uploads/{id}/managed-user",
               "GET /uploads/limits"
             ]
           },
@@ -614,6 +609,22 @@
     {
       "source": "/docs/reference/webhooks",
       "destination": "/docs/webhooks/overview"
+    },
+    {
+      "source": "/docs/cli/commands",
+      "destination": "/docs/cli/find-a-command"
+    },
+    {
+      "source": "/docs/cli/commands/:slug*",
+      "destination": "/docs/cli/find-a-command"
+    },
+    {
+      "source": "/docs/partners/canvas-embedding",
+      "destination": "/docs/partners/ui-components/widget-creator"
+    },
+    {
+      "source": "/docs/partners/workflows",
+      "destination": "/docs/partners/ui-components/workflows"
     }
   ],
   "footer": {
@@ -712,5 +723,23 @@
     "examples": {
       "autogenerate": false
     }
+  },
+  "variables": {
+    "bashSdkVersion": "1.11.151",
+    "cliContractOperations": "169",
+    "cliContractsVersion": "3.1.1",
+    "cliMcpTools": "56",
+    "cliRestOperations": "159",
+    "cliToolContractVersion": "1.26.0",
+    "cliVersion": "0.1.17",
+    "csharpSdkVersion": "1.11.151",
+    "embedSdkVersion": "2.1.10",
+    "goSdkVersion": "1.11.151",
+    "javaSdkVersion": "1.11.151",
+    "phpSdkVersion": "1.11.151",
+    "pythonSdkVersion": "1.11.151",
+    "rubySdkVersion": "1.11.151",
+    "typescriptSdkVersion": "3.1.1",
+    "uiSdkVersion": "0.1.21"
   }
 }

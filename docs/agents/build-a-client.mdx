@@ -51,7 +51,7 @@ When a request to `create_widget` is very open ("a widget for my bakery"), the s
 
 **When it asks**
 
-Only for a request that is very open. A request with files, media library items or Figma links attached builds at once, and so does one with a longer description. When the server is not sure that a request is too open, or cannot decide, it builds as asked: a question can prevent a wasted build and never blocks a real one. A retry of a build that already started is never asked again.
+Only for a request that is very open. A request with files or media library items attached builds at once, and so does one with a longer description. When the server is not sure that a request is too open, or cannot decide, it builds as asked: a question can prevent a wasted build and never blocks a real one. A retry of a build that already started is never asked again.
 
 `suggest_widgets` asks questions of its own, up to three and once, when a goal is too open to suggest widgets from: its `status` is `needs_details`, the questions come in the answer, and you call the tool again with the answers in `details`. `create_widget_batch` and `replicate_widget` never ask.
 
@@ -62,7 +62,7 @@ Only for a request that is very open. A request with files, media library items 
     The call comes back as a tool error that says nothing was started and no credits were used, and lists the questions. Put them to the person, then call the same tool again with the whole request and the answers added to it. The server keeps nothing between the two calls, so the second call carries everything.
   </Tab>
   <Tab title="As a form (revision 2026-07-28)">
-    A client on revision `2026-07-28` that says it can show a form gets `resultType: "input_required"` with the questions in `inputRequests`, in place of the tool error. It says so with `elicitation` in the capabilities it sends in `_meta["io.modelcontextprotocol/clientCapabilities"]`, or with OpenAI's `openai/elicitation` extension for a form whose suggestions the person can type over. A client that declares neither is never sent a form.
+    A client on revision `2026-07-28` that says it can show a form gets `resultType: "input_required"` with the questions in `inputRequests`, in place of the tool error. It says so with `elicitation` in the capabilities it sends in `_meta["io.modelcontextprotocol/clientCapabilities"]`: an empty object, or one with `form`. A client that declares nothing, or only that it can open links, is never sent a form and gets the tool error described in the other tab.
 
     Show the form, then call the tool again, as a new request, with the answers in `params.inputResponses`. What the person did decides what follows:
 
@@ -132,7 +132,7 @@ While a widget is `queued` or `generating`, `revise_widget`, `publish_widget` an
 - **What it returns.** `saved` lists each file with its `media_id`, `name`, `kind`, `folder` and `thumbnail_url`. `failed` lists the `position` of each file that could not be saved and the `reason`, in words: the type is not supported, the file is too big, the link did not answer, or the storage allowance is full. One bad file does not stop the others.
 - **Room.** Saved files count against the storage allowance. `get_account_usage` reports `storage_used_mb` and `storage_limit_mb` before you save many.
 
-`create_widget` and `revise_widget` take up to 5 `files` of their own, up to 5 `media_ids` of images already in the media library and up to 3 `figma_links`. The `files` argument holds what ChatGPT hands over for an attachment (a temporary `download_url` and a `file_id`), and the server fetches those only from the file hosts of OpenAI and ChatGPT. Any other client saves the image with `save_to_media_library` first and passes the `media_id` it gets back. A file or a link that cannot be used refuses the whole call before any credit moves, and the answer names it and says why.
+`create_widget` and `revise_widget` take up to 5 `files` of their own and up to 5 `media_ids` of images already in the media library. The `files` argument holds what ChatGPT hands over for an attachment (a temporary `download_url` and a `file_id`), and the server fetches those only from the file hosts of OpenAI and ChatGPT. Any other client saves the image with `save_to_media_library` first and passes the `media_id` it gets back. A file that cannot be used refuses the whole call before any credit moves, and the answer names it and says why.
 
 ## Errors
 
@@ -187,7 +187,7 @@ Show the sentence to the person. Decide what to do from `isError` and from the t
 | A widget that changed | The `expected_revision` you passed is not the current one. Nothing was changed and no credits were used | Read the widget again, then decide: see [Several agents on one account](#several-agents-on-one-account) |
 | A build in progress, or one that was just stopped | The tool cannot act on the widget yet. Nothing was started, published or deleted | Wait for the build to finish, or try again in a few seconds |
 | Questions before a build | The request is too open and your client cannot show a form: see [Questions before a build](#questions-before-a-build). Nothing was started and no credits were used | Ask the questions, then call again with the answers |
-| A file, a text document or a Figma link | It cannot be used, and the sentence says why. The whole call is refused before any credit moves | Fix what it names, or leave it out |
+| A file or a text document | It cannot be used, and the sentence says why. The whole call is refused before any credit moves | Fix what it names, or leave it out |
 
 ## Several agents on one account
 

@@ -34,8 +34,6 @@ RateLimit-Reset: 540
 | `RateLimit-Remaining` | Requests remaining in window |
 | `RateLimit-Reset` | Seconds until the window ends (a number of seconds to wait, not a timestamp) |
 
-The older `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` headers are sent as well, for clients that still read them. The first two carry the same numbers. `X-RateLimit-Reset` does not: it is the time the window ends, in Unix seconds, not a number of seconds to wait. Read the `RateLimit-*` headers.
-
 ## When Rate Limited
 
 If you exceed a limit, you'll receive a `429 Too Many Requests` response with a `Retry-After` header. `Retry-After` and `error.retryAfter` are the same number, in whole seconds:

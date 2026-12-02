@@ -117,7 +117,7 @@ const { data: updated } = await canvases.updateCanvas({
 
 ### Create Managed Users
 
-A managed user is a record of one of your customers. It is not a login, and it does not own anything. See [Managed Users](/docs/partners/managed-users).
+A managed user is a record of one of your customers. It is not a login, and it does not own anything. Only partners can make managed users: it takes an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). See [Managed Users](/docs/partners/managed-users).
 
 ```typescript
 import { randomUUID } from 'node:crypto';

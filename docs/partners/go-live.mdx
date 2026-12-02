@@ -8,12 +8,16 @@ Use this with the test plan of the [integration guide](https://docs.superhuman.c
 ## Account and billing
 
 - [ ] Partner account **active** (`GET /partners/mine` → `standing: active`).
+- [ ] The owner login is a **shared mailbox** of your company that more than one person can read, and its password is in your team's password manager. A partner has one login and one workspace, so this is how your team gets in (see [Partner Overview](/docs/partners/overview#your-account)).
 - [ ] [Storage](/docs/partners/storage) saved and passing checks (required for activation and uploads).
-- [ ] Billing profile and tax details on file; you know your contract credits and billing cycle ([Credits & Billing](/docs/partners/credits-billing)).
+- [ ] Billing details and tax details on file (read them in **Billing details** of your [dashboard](/docs/partners/dashboard)); you know your contract credits and billing cycle ([Credits & Billing](/docs/partners/credits-billing)).
+- [ ] A [low-credit warning](/docs/partners/credits-billing#credits-on-your-account) in place: a [notification](/docs/partners/notifications) for `credits.low` that your team reads, and a plan for buying [extra credits](/docs/partners/credits-billing#getting-more-credits) before the credits run out.
+- [ ] Your team knows how the partnership ends: a last day written by Widgetic, then 60 days in which you can read and export but not change, then a close ([Ending a Partnership](/docs/partners/ending-a-partnership)). The `partner.ending` notice reaches the people who need to hear it, by email and, if you use one, your webhook.
 - [ ] (Optional) [Neon visitor database](/docs/partners/visitor-data-database) configured **before** any composition collects entries.
 
 ## Connectivity
 
+- [ ] A **partner key** for each integration, made by the owner in the workspace's Settings → API keys with only the access it needs, and named after what it serves ([API keys](/docs/api-keys#make-a-key)). Widgetic never makes or sends a key.
 - [ ] All [four connection checks](/docs/partners/connect) pass from your server environment.
 - [ ] Production API calls run only on your backend; browsers load embeds via CDN and public embed routes ([Embedding](/docs/api/embedding), [Security](/resources/security)).
 - [ ] Webhook URL and signing secret saved if you automate on events ([Partner webhooks](/docs/webhooks/partner-webhooks), [Notifications](/docs/partners/notifications)).
@@ -21,9 +25,10 @@ Use this with the test plan of the [integration guide](https://docs.superhuman.c
 ## Product
 
 - [ ] [Managed users](/docs/partners/managed-users) created for real customers (use `test-` prefix only for throwaway data; there is no separate sandbox).
+- [ ] Your support desk can find a customer's work from the id it knows them by: the **End users** page of your [dashboard](/docs/partners/dashboard#end-users) searches by it, or `GET /managed-users?search=` does ([Managed Users](/docs/partners/managed-users#find-the-work-of-one-customer)).
 - [ ] At least one composition published and shown with embed code on your allowed domain or platform domain.
 - [ ] (Optional) [Editor sessions](/docs/partners/editor-sessions) and UI SDK pieces tested on your origin.
-- [ ] Error handling for `429`, `503`, and partner standing changes documented for your team ([Account Status](/docs/partners/account-status), [Errors](/api-reference/errors)).
+- [ ] Error handling for `429`, `503`, and partner standing changes (a pause, an unpaid invoice, the wind-down and the close of a partnership) documented for your team ([Account Status](/docs/partners/account-status), [Ending a Partnership](/docs/partners/ending-a-partnership), [Errors](/api-reference/errors)).
 
 ## Support
 

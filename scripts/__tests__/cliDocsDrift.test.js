@@ -9,6 +9,7 @@ const {
   checkCliDocs,
   checkEnvironmentVariables,
   checkExitCodes,
+  checkFindACommandPage,
   checkNamedThings,
   checkPinnedVersions,
   checkReferenceCopy,
@@ -16,6 +17,8 @@ const {
   checkWrittenFor,
   findPinnedVersions,
 } = require('../lib/cliDocs/drift');
+const { renderWithVariables } = require('../lib/docsVariables');
+const { readSiteVariables } = require('../lib/docsVariablesFiles');
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // A small CLI and the pages written from it. Every rule is tried by changing one thing of this set.
@@ -48,11 +51,11 @@ const WIDGETS_PAGE = [
 const PARTNERS_PAGE = [
   '## `widgetic api partners get-my-partners`',
   '',
-  '- Needs a partner API key (wgt_prt_…), or a key made in a partner workspace (wdg_org_…).',
+  '- Needs a partner API key (wgt_prt_…).',
   '',
   '## `widgetic api partners get-partner`',
   '',
-  '- Needs a partner API key (wgt_prt_…), or a key made in a partner workspace (wdg_org_…).',
+  '- Needs a partner API key (wgt_prt_…).',
 ].join('\n');
 
 const MCP_PAGE = [
@@ -124,6 +127,56 @@ const PAGES = {
     '      - run: npm install -g @widgetic/cli@0.1.16',
     '```',
   ].join('\n'),
+  'find-a-command': [
+    '## From an endpoint to its command',
+    '',
+    'The last two parts of the address of an endpoint page are the group and the command:',
+    '',
+    '| The page | Its command |',
+    '| --- | --- |',
+    '| `/api-reference/widgets/get-widgets` | `widgetic api widgets get-widgets` |',
+    '| `/api-reference/partners/get-my-partners` | `widgetic api partners get-my-partners` |',
+    '',
+    '## The groups of the REST API',
+    '',
+    '| Group | What it covers | In the API reference |',
+    '| --- | --- | --- |',
+    '| `partners` | A partner account. | [Partners](/api-reference/partners/get-my-partners) |',
+    '| `widgets` | Your library of widgets. | [Widgets](/api-reference/widgets/get-widgets) |',
+  ].join('\n'),
+};
+
+/**
+ * What docs.json holds when it is current for this CLI: what `{{name}}` is on the pages. `cliContractOperations` is the operations of the
+ * reference (159) and the ones that browsers call (11), which is what `widgetic doctor` counts.
+ */
+const VARIABLES = {
+  cliContractOperations: '170',
+  cliContractsVersion: '1.11.148',
+  cliMcpTools: '56',
+  cliRestOperations: '159',
+  cliToolContractVersion: '1.26.0',
+  cliVersion: '0.1.16',
+};
+
+/**
+ * The pages as the files hold them: a number that a release changes is a variable. `PAGES` above is what the reader gets from them, with
+ * the numbers in place, and it is what the rules of each sentence read.
+ */
+const SOURCE_PAGES = {
+  'getting-started': PAGES['getting-started']
+    .replace('(current release **0.1.16**)', '(current release **{{cliVersion}}**)')
+    .replace('159 of them today', '{{cliRestOperations}} of them today')
+    .replace('56 today, at tool contract **1.26.0**', '{{cliMcpTools}} today, at tool contract **{{cliToolContractVersion}}**'),
+  configuration: PAGES.configuration
+    .replace('@widgetic/cli/0.1.16 on Node', '@widgetic/cli/{{cliVersion}} on Node')
+    .replace(
+      '@widgetic/api-contracts 1.11.148: 170 REST operations, 56 MCP tools, tool contract 1.26.0',
+      '@widgetic/api-contracts {{cliContractsVersion}}: {{cliContractOperations}} REST operations, {{cliMcpTools}} MCP tools, tool contract {{cliToolContractVersion}}',
+    ),
+  'keys-and-workspaces': PAGES['keys-and-workspaces'],
+  'scripts-and-ci': PAGES['scripts-and-ci'].replace('@widgetic/cli@0.1.16', '@widgetic/cli@{{cliVersion}}'),
+  'find-a-command': PAGES['find-a-command'],
 };
 
 const CONFIG = {
@@ -152,7 +205,7 @@ const CLI = {
   },
 };
 
-const INPUT = { pages: PAGES, siteReferencePages: REFERENCE_PAGES, registryVersion: '0.1.16', config: CONFIG, cli: CLI };
+const INPUT = { pages: SOURCE_PAGES, siteReferencePages: REFERENCE_PAGES, registryVersion: '0.1.16', config: CONFIG, cli: CLI, variables: VARIABLES };
 
 /** The set of pages with one text of one page changed: `from` must be there, so a test cannot change nothing. */
 function withChange(pages, pageName, from, to) {
@@ -164,6 +217,13 @@ describe('the set of pages the tests start from', () => {
   it('agrees with the small CLI', () => {
     const { problems } = checkCliDocs(INPUT);
     assert.deepEqual(problems, []);
+  });
+
+  it('is the same pages twice: with the variables, and with the numbers they stand for', () => {
+    for (const name of Object.keys(PAGES)) {
+      assert.equal(renderWithVariables(SOURCE_PAGES[name], VARIABLES), PAGES[name], `${name}: the source with its variables put in is the published page`);
+    }
+    assert.ok(Object.values(SOURCE_PAGES).some((text) => text.includes('{{cliVersion}}')), 'the source pages do use variables');
   });
 });
 
@@ -200,26 +260,26 @@ describe('checkPinnedVersions', () => {
     assert.deepEqual(mentions.map((mention) => mention.version), ['0.1.16', '0.1.16', '0.1.16']);
   });
 
-  it('accepts pages that pin the release on npm', () => {
-    assert.deepEqual(checkPinnedVersions({ pages: PAGES, registryVersion: '0.1.16', cliVersion: '0.1.16' }), []);
+  it('accepts pages that write the release as {{cliVersion}}', () => {
+    assert.deepEqual(checkPinnedVersions({ pages: SOURCE_PAGES, registryVersion: '0.1.16', cliVersion: '0.1.16' }), []);
   });
 
-  it('reports each page that pins another release', () => {
-    const pages = withChange(PAGES, 'scripts-and-ci', '@widgetic/cli@0.1.16', '@widgetic/cli@0.1.15');
-    const problems = checkPinnedVersions({ pages, registryVersion: '0.1.16' });
-    assert.equal(problems.length, 1);
-    assert.match(problems[0], /docs\/cli\/scripts-and-ci\.mdx is written for CLI 0\.1\.15/);
-    assert.match(problems[0], /npm is 0\.1\.16/);
+  it('reports each place that writes the release as a number, the one that is right today as well: it is wrong after the next release', () => {
+    const problems = checkPinnedVersions({ pages: PAGES, registryVersion: '0.1.16' });
+    assert.equal(problems.length, 3);
+    assert.match(problems[0], /^docs\/cli\/getting-started\.mdx writes the release of the CLI as a number, 0\.1\.16 \("current release \*\*0\.1\.16\*\*"\): write \{\{cliVersion\}\} there/);
+    assert.match(problems[1], /^docs\/cli\/configuration\.mdx writes the release of the CLI as a number, 0\.1\.16/);
+    assert.match(problems[2], /^docs\/cli\/scripts-and-ci\.mdx writes the release of the CLI as a number, 0\.1\.16 \("npm install -g @widgetic\/cli@0\.1\.16"\)/);
   });
 
   it('says to sync the registry first when the CLI is ahead of the snapshot of npm', () => {
-    const [problem] = checkPinnedVersions({ pages: PAGES, registryVersion: '0.1.16', cliVersion: '0.1.17' });
+    const [problem] = checkPinnedVersions({ pages: SOURCE_PAGES, registryVersion: '0.1.16', cliVersion: '0.1.17' });
     assert.match(problem, /CLI is at 0\.1\.17/);
     assert.match(problem, /sync-sdk-docs/);
   });
 
   it('says that the checkout is old when the CLI is behind', () => {
-    const [problem] = checkPinnedVersions({ pages: PAGES, registryVersion: '0.1.16', cliVersion: '0.1.15' });
+    const [problem] = checkPinnedVersions({ pages: SOURCE_PAGES, registryVersion: '0.1.16', cliVersion: '0.1.15' });
     assert.match(problem, /old checkout/);
   });
 });
@@ -441,18 +501,135 @@ describe('checkCliDocs', () => {
     assert.ok(notices.some((notice) => /not checked out next to this repository/.test(notice)));
   });
 
-  it('still checks the numbers and the pinned versions without the CLI', () => {
-    const pages = withChange(PAGES, 'getting-started', '159 of them today', '150 of them today');
+  it('still checks the numbers and the release without the CLI', () => {
+    const pages = withChange(SOURCE_PAGES, 'getting-started', '{{cliRestOperations}} of them today', '150 of them today');
     const { problems } = checkCliDocs({ ...INPUT, pages, cli: undefined });
     assert.equal(problems.length, 1);
-    const pinned = checkCliDocs({ ...INPUT, registryVersion: '0.1.17', cli: undefined });
-    assert.ok(pinned.problems.length >= 3, 'every place that pins 0.1.16 is reported');
+    assert.match(problems[0], /getting-started\.mdx says the number of REST operations is 150, and the reference says 159/);
+    const typedIn = checkCliDocs({ ...INPUT, pages: PAGES, cli: undefined });
+    assert.equal(typedIn.problems.length, 3, 'every place that writes the release as a number is reported');
+  });
+
+  it('reads the pages as the reader gets them: a number typed in is checked like the number of a variable', () => {
+    const { problems } = checkCliDocs({ ...INPUT, pages: withChange(SOURCE_PAGES, 'configuration', '{{cliContractOperations}} REST operations', '159 REST operations') });
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /configuration\.mdx says the number of REST operations `widgetic doctor` counts is 159, and the reference says 170/);
   });
 
   it('compares the copy of the reference with the CLI when it is there', () => {
     const cli = { ...CLI, referencePages: { ...REFERENCE_PAGES, 'api-new.mdx': '## `widgetic api new thing`' } };
     const { problems } = checkCliDocs({ ...INPUT, cli });
     assert.deepEqual(problems, ['docs/cli/commands/api-new.mdx is not here, and the CLI generates it. Run `npm run sync-cli-docs`.']);
+  });
+});
+
+describe('the variables of docs.json that the reference decides', () => {
+  const run = (variables, overrides = {}) => checkCliDocs({ ...INPUT, variables, ...overrides });
+
+  it('are the numbers of the generated index: operations, tools, tool contract, and the operations that doctor counts', () => {
+    assert.deepEqual(run(VARIABLES).problems, []);
+  });
+
+  it('a number that is not the reference is one problem that names the variable and the command, not one for each sentence it is in', () => {
+    const { problems } = run({ ...VARIABLES, cliMcpTools: '55' });
+    assert.deepEqual(problems, ['docs.json says cliMcpTools is 55, and the reference (docs/cli/commands/index.mdx) says 56: run npm run sync-cli-docs.']);
+  });
+
+  it('a variable that was never written is reported the same way, and the sentences that use it are still read', () => {
+    const withoutOne = { ...VARIABLES };
+    delete withoutOne.cliRestOperations;
+    assert.deepEqual(run(withoutOne).problems, ['docs.json has no variable cliRestOperations, and the reference (docs/cli/commands/index.mdx) says 159: run npm run sync-cli-docs.']);
+    assert.deepEqual(run({}).problems.length, 5, 'docs.json without any of them lacks the five the reference decides');
+  });
+
+  it('the release of the contracts is the one of the CLI lock file, and is only compared while the CLI is there', () => {
+    const stale = { ...VARIABLES, cliContractsVersion: '1.11.100' };
+    assert.deepEqual(run(stale).problems, ['docs.json says cliContractsVersion is 1.11.100, and the CLI (its package-lock.json) says 1.11.148: run npm run sync-cli-docs.']);
+    assert.deepEqual(run(stale, { cli: undefined }).problems, [], 'without the CLI there is nothing to compare it with');
+  });
+
+  it('the release of the CLI is the one on npm whatever docs.json says: the SDK check is the one that reports docs.json', () => {
+    assert.deepEqual(run({ ...VARIABLES, cliVersion: '0.0.1' }).problems, []);
+  });
+
+  it('a placeholder no variable defines leaves its sentence unread, which is reported', () => {
+    const pages = withChange(SOURCE_PAGES, 'getting-started', '{{cliMcpTools}} today', '{{cliMcpTool}} today');
+    const { problems } = run(VARIABLES, { pages });
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /getting-started\.mdx has no sentence like "56 today, at tool contract \*\*1\.26\.0\*\*"/);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+describe('checkFindACommandPage', () => {
+  const run = (pageText) => checkFindACommandPage({ pageText, siteReferencePages: REFERENCE_PAGES });
+  const change = (from, to) => withChange(PAGES, 'find-a-command', from, to)['find-a-command'];
+  const widgetsRow = '| `widgets` | Your library of widgets. | [Widgets](/api-reference/widgets/get-widgets) |';
+
+  it('accepts a page whose examples read the address as the command and whose table lists every group', () => {
+    assert.deepEqual(run(PAGES['find-a-command']), []);
+  });
+
+  it('reports a group of the reference that the table does not list', () => {
+    assert.deepEqual(run(change(`\n${widgetsRow}`, '')), [
+      'docs/cli/find-a-command.mdx does not list `widgets` in its table of groups, and `widgetic api widgets` is a group of the reference. Add a row that links to one of its endpoints.',
+    ]);
+  });
+
+  it('reports a row for a group the reference does not have, and a group listed twice', () => {
+    assert.deepEqual(run(change(widgetsRow, `${widgetsRow}\n| \`gadgets\` | Gadgets. | [Gadgets](/api-reference/gadgets/get-gadgets) |`)), [
+      'docs/cli/find-a-command.mdx lists `gadgets` among the groups of the REST API, and the reference has no group of that name.',
+    ]);
+    assert.deepEqual(run(change(widgetsRow, `${widgetsRow}\n${widgetsRow}`)), ['docs/cli/find-a-command.mdx lists `widgets` twice in its table of groups.']);
+  });
+
+  it('reports a row with no link to an endpoint page, or a link that is not one', () => {
+    const expected = 'docs/cli/find-a-command.mdx has no link to an endpoint page of the API reference in the row of `widgets`, like [Widgets](/api-reference/widgets/get-widgets).';
+    assert.deepEqual(run(change('| [Widgets](/api-reference/widgets/get-widgets) |', '| Widgets |')), [expected]);
+    assert.deepEqual(run(change('(/api-reference/widgets/get-widgets) |', '(/docs/cli/commands/api-widgets) |')), [expected]);
+    assert.deepEqual(run(change('(/api-reference/widgets/get-widgets) |', '(/api-reference/widgets) |')), [expected]);
+  });
+
+  it('reports a row that lands in another group, or on a command its group does not have', () => {
+    assert.deepEqual(run(change('[Widgets](/api-reference/widgets/get-widgets)', '[Widgets](/api-reference/partners/get-my-partners)')), [
+      'docs/cli/find-a-command.mdx links `widgets` to /api-reference/partners/get-my-partners, a page of the group `partners`: the row has to land in its own group.',
+    ]);
+    assert.deepEqual(run(change('[Widgets](/api-reference/widgets/get-widgets)', '[Widgets](/api-reference/widgets/get-gadgets)')), [
+      'docs/cli/find-a-command.mdx links `widgets` to /api-reference/widgets/get-gadgets, and `widgetic api widgets` has no command get-gadgets (the address of an endpoint page is its group and its command).',
+    ]);
+  });
+
+  it('reports an example whose command is not the address read as a command, or is not a command', () => {
+    assert.deepEqual(run(change('| `widgetic api widgets get-widgets` |', '| `widgetic api widgets create-widget` |')), [
+      'docs/cli/find-a-command.mdx says the command of /api-reference/widgets/get-widgets is `widgetic api widgets create-widget`, and the last two parts of the address make `widgetic api widgets get-widgets`.',
+    ]);
+    assert.deepEqual(
+      run(change('| `/api-reference/widgets/get-widgets` | `widgetic api widgets get-widgets` |', '| `/api-reference/widgets/get-gadgets` | `widgetic api widgets get-gadgets` |')),
+      ['docs/cli/find-a-command.mdx shows `widgetic api widgets get-gadgets` as an example, and the reference has no such command.'],
+    );
+    assert.deepEqual(run(change('| `/api-reference/widgets/get-widgets` |', '| `/docs/widgets/get-widgets` |')), [
+      'docs/cli/find-a-command.mdx shows /docs/widgets/get-widgets as the page of an endpoint, and that is not an address like /api-reference/<group>/<command>.',
+    ]);
+  });
+
+  it('reports a section that is gone, so that a reworded page does not quietly check nothing', () => {
+    assert.match(run(change('## The groups of the REST API', '## The groups')).join('\n'), /has no "The groups of the REST API" section/);
+    assert.match(run(change('## From an endpoint to its command', '## From an endpoint')).join('\n'), /has no "From an endpoint to its command" section/);
+  });
+
+  it('reports a group that is not written as code', () => {
+    const [problem] = run(change('| `widgets` |', '| widgets |'));
+    assert.match(problem, /has a row in its table of groups with no group in its first cell \("widgets"\)/);
+  });
+
+  it('is part of checkCliDocs when the page is there, and does not need the page when it is not (a set of pages that is not the site)', () => {
+    const withoutRow = withChange(SOURCE_PAGES, 'find-a-command', `\n${widgetsRow}`, '');
+    assert.equal(checkCliDocs({ ...INPUT, pages: withoutRow }).problems.length, 1);
+
+    const { 'find-a-command': removedPage, ...pagesWithout } = SOURCE_PAGES;
+    assert.ok(removedPage.length > 0);
+    assert.deepEqual(checkCliDocs({ ...INPUT, pages: pagesWithout }).problems, []);
   });
 });
 
@@ -480,13 +657,30 @@ describe('the real CLI pages', () => {
     assert.deepEqual([...files].sort(), [...config.handWrittenPages].sort());
   });
 
-  it('agree with the generated reference and the release on npm', () => {
-    const { problems } = checkCliDocs({ pages, siteReferencePages, registryVersion, config, cli: undefined });
+  it('agree with the generated reference and the release on npm, with the variables of docs.json put in', () => {
+    const { problems } = checkCliDocs({ pages, siteReferencePages, registryVersion, config, cli: undefined, variables: readSiteVariables(docsRoot) });
     assert.deepEqual(problems, []);
+  });
+
+  it('write the release of the CLI and its numbers as variables, so that a release does not touch them', () => {
+    assert.deepEqual(checkPinnedVersions({ pages, registryVersion, cliVersion: undefined }), []);
+    assert.match(pages['getting-started'], /current release \*\*\{\{cliVersion\}\}\*\*/);
+    assert.match(pages['getting-started'], /\{\{cliRestOperations\}\} of them today/);
   });
 
   it('has a phrase on its page for every constant the config lists', () => {
     const problems = checkWrittenFor({ entries: config.writtenFor, pages, readCliFile: undefined });
     assert.deepEqual(problems, []);
+  });
+
+  it('give "Find a command" a row for every group of the generated reference: take one away and the rule says which', () => {
+    const pageText = pages['find-a-command'];
+    assert.deepEqual(checkFindACommandPage({ pageText, siteReferencePages }), []);
+
+    const withoutWidgets = pageText.replace(/^\| `widgets` \|.*\n/m, '');
+    assert.notEqual(withoutWidgets, pageText, 'the real page has a row for widgets');
+    assert.deepEqual(checkFindACommandPage({ pageText: withoutWidgets, siteReferencePages }), [
+      'docs/cli/find-a-command.mdx does not list `widgets` in its table of groups, and `widgetic api widgets` is a group of the reference. Add a row that links to one of its endpoints.',
+    ]);
   });
 });

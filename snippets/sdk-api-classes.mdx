@@ -2,11 +2,11 @@
 
 | Class | What it covers | Calls | Key |
 | :-- | :-- | :-- | :-- |
-| `WidgetsApi` | The reusable pieces compositions are made from. The widgets of your account are your own library. | 4 | Organisation key |
-| `CompositionsApi` | A widget set up for one place: its content, design and embed settings, and what visitors sent to it. | 39 | Organisation key |
-| `CanvasesApi` | The editing surface where widgets are designed and configured. | 5 | Organisation key |
-| `WorkflowsApi` | Compositions chained together, with filters that decide which one a visitor sees next. | 19 | Organisation key |
-| `UploadsApi` | The files a workspace keeps, and the limits on what it accepts. | 5 | Organisation key |
+| `WidgetsApi` | The reusable pieces compositions are made from. The widgets of your account are your own library. | 6 | Organisation key; 2 of its 6 calls take a partner key |
+| `CompositionsApi` | A widget set up for one place: its content, design and embed settings, and what visitors sent to it. | 41 | Organisation key; 2 of its 41 calls take a partner key |
+| `CanvasesApi` | The editing surface where a widget is designed and configured. A canvas holds one widget. | 5 | Organisation key |
+| `WorkflowsApi` | Compositions chained together, with filters that decide which one a visitor sees next. | 21 | Organisation key; 2 of its 21 calls take a partner key |
+| `UploadsApi` | The files a workspace keeps, and the limits on what it accepts. | 7 | Organisation key; 2 of its 7 calls take a partner key |
 | `BrandKitApi` | The colors, fonts, icons, corner radius and style notes every widget your account makes is generated with. | 8 | Organisation key |
 | `TokensApi` | Check which account and workspace an API key belongs to, and what it may do. | 1 | Organisation key |
 | `UsersApi` | The API keys and adapter connections of an account. | 9 | Organisation key |
@@ -14,7 +14,7 @@
 | `OrganizationsApi` | The websites a workspace lets its widgets appear on. | 4 | Organisation key |
 | `OperationsApi` | Follow work that carries on after the response that started it. | 1 | Organisation key |
 | `PartnersApi` | Run Widgetic for your own customers: contract, billing, presets, storage, notifications, analytics and embeds. These endpoints need a partner key. | 41 | Partner key |
-| `ManagedUsersApi` | The customers of a partner, with their editor sessions, limits and usage. | 18 | Partner key; 2 of its 18 calls take an organisation key |
+| `ManagedUsersApi` | The customers of a partner, with their editor sessions, limits and usage. Only partners can make and work with managed users, with an active partner API key. | 18 | Partner key |
 | `InvoicesApi` | The invoices issued to a partner. | 1 | Partner key |
 | `EntitlementsApi` | What a partner and its managed users are entitled to. | 2 | Partner key |
 | `PublicEmbedApi` | What a published widget calls from a visitor's browser. These endpoints take no key. | 10 | No key |

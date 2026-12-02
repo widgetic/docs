@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * A small, complete set of inputs for the SDK pages: what the snippets are built from, and a scratch copy of the docs repository that
- * holds them. The tests of the snippets and of the drift check share it.
+ * A small, complete set of inputs for the SDK pages: what the snippets and the version variables of docs.json are built from, and a
+ * scratch copy of the docs repository that holds them. The tests of the snippets and of the drift check share it.
  */
 
 const fs = require('fs');
@@ -26,7 +26,7 @@ const CONFIG = {
       requirementEvidence: 'on Node.js 18, 20 and 22.',
       requirementVerifiedWith: '3.0.0',
     }),
-    sdkEntry('python', 'Python', 'PyPI', 'api-sdk-py', { requirementWhenNotDeclared: 'Python 3.7 or later', requirementNote: 'Python comes from the README.' }),
+    sdkEntry('python', 'Python', 'PyPI', 'api-sdk-py', { requirementWhenNotDeclared: 'Python 3.7 or later' }),
     sdkEntry('go', 'Go', 'Go modules', 'github.com/widgetic/api-sdk-go'),
     sdkEntry('java', 'Java', 'Maven Central', 'com.widgetic:api-sdk-java', { installLanguage: 'xml' }),
     sdkEntry('csharp', 'C#', 'NuGet', 'Widgetic.ApiSdk.Cs'),
@@ -34,19 +34,19 @@ const CONFIG = {
     sdkEntry('php', 'PHP', 'Packagist', 'widgetic/api-sdk-php'),
     sdkEntry('bash', 'Bash', 'GitHub', 'widgetic/api-sdk-bash', { requirementWhenNotDeclared: 'Bash 4.3 or later' }),
   ],
-  toolPackages: [{ packageName: '@widgetic/cli', purpose: 'The CLI', href: '/docs/cli/getting-started' }],
+  toolPackages: [{ packageName: '@widgetic/cli', variableName: 'cliVersion', purpose: 'The CLI', href: '/docs/cli/getting-started' }],
 };
 
 const REGISTRY = {
   sdks: {
-    typescript: { latest: '3.0.0', tags: { latest: '3.0.0', legacy: '1.11.151' }, declaredRequirement: 'Node.js 26.12.1 or later' },
-    python: { latest: '1.11.151', tags: {}, declaredRequirement: null },
-    go: { latest: '1.11.151', tags: {}, declaredRequirement: 'Go 1.18 or later' },
-    java: { latest: '1.11.151', tags: {}, declaredRequirement: 'Java 8 or later' },
-    csharp: { latest: '1.11.151', tags: {}, declaredRequirement: '.NET 8 or later' },
-    ruby: { latest: '1.11.151', tags: {}, declaredRequirement: 'Ruby 2.7 or later' },
-    php: { latest: '1.11.151', tags: {}, declaredRequirement: 'PHP ^7.4 or ^8.0' },
-    bash: { latest: '1.11.151', tags: {}, declaredRequirement: null },
+    typescript: { latest: '3.0.0', declaredRequirement: 'Node.js 26.12.1 or later' },
+    python: { latest: '1.11.151', declaredRequirement: null },
+    go: { latest: '1.11.151', declaredRequirement: 'Go 1.18 or later' },
+    java: { latest: '1.11.151', declaredRequirement: 'Java 8 or later' },
+    csharp: { latest: '1.11.151', declaredRequirement: '.NET 8 or later' },
+    ruby: { latest: '1.11.151', declaredRequirement: 'Ruby 2.7 or later' },
+    php: { latest: '1.11.151', declaredRequirement: 'PHP ^7.4 or ^8.0' },
+    bash: { latest: '1.11.151', declaredRequirement: null },
   },
   toolPackages: { '@widgetic/cli': { latest: '0.1.16', declaredRequirement: 'Node.js 22.12.0 or later' } },
 };
@@ -99,7 +99,10 @@ const TYPESCRIPT_SIGNATURES = {
 
 const TAG_DESCRIPTIONS = { Widgets: 'The reusable pieces.', Partners: 'Run Widgetic for your customers.' };
 
-/** A scratch copy of the docs repository with just the inputs of the snippets. */
+/** A docs.json as the repository has it (on lines of its own, the closing brace last), with no variables yet. */
+const DOCS_JSON_TEXT = `${JSON.stringify({ $schema: 'https://mintlify.com/docs.json', name: 'Scratch docs', navigation: { pages: ['docs/sdks/overview'] } }, null, 2)}\n`;
+
+/** A scratch copy of the docs repository with just the inputs of the snippets, and a docs.json that has no variables yet. */
 function makeScratchRepository() {
   const docsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'sdk-docs-'));
   const files = {
@@ -114,7 +117,8 @@ function makeScratchRepository() {
     fs.mkdirSync(path.dirname(path.join(docsRoot, relativePath)), { recursive: true });
     fs.writeFileSync(path.join(docsRoot, relativePath), JSON.stringify(content));
   }
+  fs.writeFileSync(path.join(docsRoot, 'docs.json'), DOCS_JSON_TEXT);
   return docsRoot;
 }
 
-module.exports = { CONFIG, REGISTRY, SIGNATURES, SPEC, TAG_DESCRIPTIONS, TYPESCRIPT_SIGNATURES, makeScratchRepository, overlayWith };
+module.exports = { CONFIG, DOCS_JSON_TEXT, REGISTRY, SIGNATURES, SPEC, TAG_DESCRIPTIONS, TYPESCRIPT_SIGNATURES, makeScratchRepository, overlayWith };

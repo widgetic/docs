@@ -58,7 +58,7 @@
       "description": "Describe the tag Canvases",
       "update": {
         "name": "Canvases",
-        "description": "The editing surface where widgets are designed and configured."
+        "description": "The editing surface where a widget is designed and configured. A canvas holds one widget."
       }
     },
     {
@@ -138,7 +138,7 @@
       "description": "Describe the tag Managed Users",
       "update": {
         "name": "Managed Users",
-        "description": "The customers of a partner, with their editor sessions, limits and usage."
+        "description": "The customers of a partner, with their editor sessions, limits and usage. Only partners can make and work with managed users, with an active partner API key."
       }
     },
     {
@@ -209,7 +209,7 @@
           "type": "http",
           "scheme": "bearer",
           "bearerFormat": "Partner key",
-          "description": "For partners. Send a key that acts as your partner as a bearer token: `Authorization: Bearer <your key>`. That is a key made in your partner's home workspace (`wdg_org_…`) or a partner key (`wgt_prt_…`); any other key is refused with `403`. See [API keys](/docs/api-keys) and [Partners](/docs/partners/overview)."
+          "description": "For partners. Send your partner key as a bearer token: `Authorization: Bearer <your partner key>`. It starts with `wgt_prt_` and you make it in your partner's home workspace, under **Settings → API keys**; any other key is refused with `403`. See [API keys](/docs/api-keys) and [Partners](/docs/partners/overview)."
         }
       }
     },
@@ -682,6 +682,40 @@
       }
     },
     {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/managed-user'].put",
+      "description": "setWorkspaceWorkflowManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set a workflow's managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/managed-user'].delete",
+      "description": "removeWorkspaceWorkflowManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a workflow's managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/workspaces/{workspaceId}/workflows/{workflowId}/stats'].get",
       "description": "getWorkspaceWorkflowStats",
       "update": {
@@ -738,6 +772,40 @@
         "x-mint": {
           "metadata": {
             "title": "Remove a workflow preset",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets/{id}/managed-user'].put",
+      "description": "setWidgetManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set a widget's managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/widgets/{id}/managed-user'].delete",
+      "description": "removeWidgetManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a widget's managed user",
             "tag": "Partner key"
           }
         },
@@ -968,6 +1036,40 @@
         "security": [
           {
             "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads/{id}/managed-user'].put",
+      "description": "setUploadManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set an upload's managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/uploads/{id}/managed-user'].delete",
+      "description": "removeUploadManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove an upload's managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
           }
         ]
       }
@@ -1839,12 +1941,13 @@
       "update": {
         "x-mint": {
           "metadata": {
-            "title": "Create a composition from a preset"
+            "title": "Create a composition from a preset",
+            "tag": "Partner key"
           }
         },
         "security": [
           {
-            "bearerAuth": []
+            "partnerAuth": []
           }
         ]
       }
@@ -1906,12 +2009,13 @@
       "update": {
         "x-mint": {
           "metadata": {
-            "title": "List a managed user's entries"
+            "title": "List a managed user's entries",
+            "tag": "Partner key"
           }
         },
         "security": [
           {
-            "bearerAuth": []
+            "partnerAuth": []
           }
         ]
       }
@@ -2109,6 +2213,40 @@
         "security": [
           {
             "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/managed-user'].put",
+      "description": "setCompositionManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set a composition's managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/compositions/{id}/managed-user'].delete",
+      "description": "removeCompositionManagedUser",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a composition's managed user",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
           }
         ]
       }
@@ -2995,27 +3133,6 @@
             "partnerAuth": []
           }
         ]
-      }
-    },
-    {
-      "target": "$.paths['/users/{id}/keys'].post",
-      "description": "Reword the description: Keys of one person from before workspace keys were never live, so the page does not speak of them",
-      "update": {
-        "description": "Makes a new API key for a partner (or staff) account and returns its secret in `key`. That is the only time the secret is shown: Widgetic keeps a hash, so a key that was not stored cannot be recovered, only replaced. To rotate a key, make the new one, switch the integration over to it, then delete the old one.\nThis route makes the keys of partner and staff accounts. A customer's keys are workspace keys, made in Settings, under API keys, for one workspace; they take the same presets and scopes as the ones below. A request for a customer account is refused with 403.\nOnly a person signed in on widgetic.com can make a key: a request made with an API key, or with an SDK token, is refused with 403. That way a leaked key cannot be used to make a second one that survives its revocation. Make keys from the dashboard; a key can still list, rename, switch off and delete keys.\nAn `Idempotency-Key` header is required (8 to 50 characters: letters, digits, `-` and `_`). A retry with the same header and the same body returns the same answer instead of making a second key, and the same header with a different body is refused with 422. Make keys one at a time: two requests for the same account that run at the same moment can overwrite each other.\nA key can be limited to what it needs. Send a `preset` (`read_only`, `content` or `full_access`) or a list of `scopes`, never both. Send neither for a key that can do everything its owner can, as every key made before scopes existed. A limited key is refused with 403 and the code `API_KEY_SCOPE_MISSING` on anything outside its scopes, so a key held by a build server or by a partner's backend can be given only the part of the API it uses. The scopes of a key are fixed when it is made: to widen one, make a new key and delete the old one. A limited key cannot make, change or delete keys, exchange tokens or reach the administration routes. The list of scopes is in the `ApiKeyScope` schema.\nA partner or staff account has no limit on how many keys it holds, and its keys name no workspace: they act as the account."
-      }
-    },
-    {
-      "target": "$.paths['/users/{id}/keys'].post.responses['403']",
-      "description": "Reword the description: The refusal of a customer account is a plain 403 for a reader: no retired kind of key to name",
-      "update": {
-        "description": "The request was made with an API key or an SDK token (only a person signed in on widgetic.com can make a key), the account belongs to someone else, or the account is a customer's (a customer makes workspace keys in Settings, under API keys)"
-      }
-    },
-    {
-      "target": "$.components.schemas.UserApiKey.properties.organizationId",
-      "description": "Reword the description: The workspace of a key is a plain fact, not the trace of keys from before workspace keys",
-      "update": {
-        "description": "The workspace the key was made for. The key works in that workspace and nowhere else, whichever workspace its owner is signed in to on widgetic.com. Absent for a key of a partner or staff account, which acts as the account"
       }
     }
   ]

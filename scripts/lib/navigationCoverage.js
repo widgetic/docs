@@ -17,6 +17,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { isIgnoredByMintlify } = require('./mintIgnore');
+
 const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
 
 /**
@@ -121,6 +123,11 @@ function collectNavigationEntries(navigation) {
 
     const nodeLabel = node.tab ?? node.group ?? node.anchor ?? node.dropdown ?? node.product ?? node.version ?? node.language ?? node.item;
     const nodeLocationPath = nodeLabel ? [...locationPath, String(nodeLabel)] : locationPath;
+
+    // The `root` of a group is a page of the navigation too: the page that the title of the group opens.
+    if (typeof node.root === 'string' && node.root.trim() !== '') {
+      pages.push({ page: node.root.replace(/^\/+/, ''), location: nodeLocationPath.join(' > ') });
+    }
     const [nodeSpecSource] = readSpecSources(node.openapi);
     const specSourceForChildren = nodeSpecSource ?? inheritedSpecSource;
 
@@ -209,20 +216,25 @@ function suggestGroupForOperation(operation, operationsByKey, navigationOperatio
 
 /**
  * @param {string} rootDirectory the folder of `docs.json`
+ * @param {string[]} [mintIgnoreEntries] what `.mintignore` lists: the files in those folders are not published, so they are not pages
+ *        and need no place in the navigation (the command reference the CLI generates is kept that way, as data for the scripts)
  * @returns {string[]} the MDX files that can be pages, without the extension: "docs/introduction", "index"
  */
-function listPageFiles(rootDirectory) {
+function listPageFiles(rootDirectory, mintIgnoreEntries = []) {
   const pageFiles = [];
 
   function walk(directoryPath) {
     for (const directoryEntry of fs.readdirSync(directoryPath, { withFileTypes: true })) {
       const entryPath = path.join(directoryPath, directoryEntry.name);
+      const relativePath = path.relative(rootDirectory, entryPath).split(path.sep).join('/');
       if (directoryEntry.isDirectory()) {
         // Hidden folders, dependencies and the folders that only hold assets or scripts never contain pages.
         if (directoryEntry.name.startsWith('.') || IGNORED_PAGE_DIRECTORIES.has(directoryEntry.name)) continue;
+        if (isIgnoredByMintlify(`${relativePath}/`, mintIgnoreEntries)) continue;
         walk(entryPath);
       } else if (directoryEntry.isFile() && directoryEntry.name.endsWith('.mdx')) {
-        pageFiles.push(path.relative(rootDirectory, entryPath).split(path.sep).join('/').replace(/\.mdx$/, ''));
+        if (isIgnoredByMintlify(relativePath, mintIgnoreEntries)) continue;
+        pageFiles.push(relativePath.replace(/\.mdx$/, ''));
       }
     }
   }

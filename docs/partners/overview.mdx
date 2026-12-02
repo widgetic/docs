@@ -3,7 +3,7 @@ title: Partner Overview
 description: Build widgets for your customers with the Widgetic API and show them in your platform
 ---
 
-Partners build widgets for their own customers with the Widgetic API, and show them in their own platform with the embed code. You can also mount Widgetic's own editors (a file browser, a composition editor, the AI widget creator and the screen where workflows are built) in your own page for one customer at a time, without your API key ever reaching the browser.
+Partners build widgets for their own customers with the Widgetic API, and show them in their own platform with the embed code. You can also mount Widgetic's own pieces (the File Browser, the Composition Editor, the Widget Creator with its agentic chat, and Workflows) in your own page for one customer at a time, without your API key ever reaching the browser.
 
 <Info>
   Partners have a step-by-step guide as well: the [Widgetic Partner integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/Widgetic-Partner-integration-guide_suGRjp1a). It gives the order to do things in, a brief you can hand to an AI agent, a test plan and a go-live checklist. This documentation is the reference for every call and answer, so use them together. Start with [section 1](https://docs.superhuman.com/d/_do4kTYR8IRR/_su1G6LIg) to choose your approach and [section 3](https://docs.superhuman.com/d/_do4kTYR8IRR/_suFm6jnK) to set up your partner account.
@@ -15,11 +15,11 @@ Partners build widgets for their own customers with the Widgetic API, and show t
   <Card title="Build and Embed Widgets" icon="palette">
     Create compositions with the API and show the published widgets in your platform with the embed code
   </Card>
-  <Card title="Keep Track of End-Users" icon="users">
-    Keep a record of your customers as managed users
+  <Card title="Keep Track of End-Users" icon="users" href="/docs/partners/managed-users">
+    Keep a record of your customers as managed users, and find one customer's widgets when they ask for help
   </Card>
   <Card title="Editors in Your Page" icon="paintbrush" href="/docs/partners/ui-components">
-    Mount Widgetic's File Browser, composition editor, AI widget creator and Workflows in your own page for one customer at a time
+    Mount Widgetic's File Browser, Composition Editor, AI Widget Creator and Workflows in your own page for one customer at a time
   </Card>
   <Card title="Credits & Billing" icon="credit-card" href="/docs/partners/credits-billing">
     Pay by invoice, with tax, and track the AI credits on your account
@@ -37,23 +37,27 @@ Partners build widgets for their own customers with the Widgetic API, and show t
 
 ## Partner API Key
 
-A key acts as your partner in one of two ways. [API keys](/docs/api-keys) compares it with an organisation key and says how to check which one you hold:
+A partner key starts with `wgt_prt_` and acts as your partner. You make it yourself: sign in with the shared mailbox that Widgetic invited, open your partner's home workspace and make the key under Settings → API keys. Make one key for each integration, named after what it serves (the checkout server, the support tool), with only the access that integration needs, so you can switch one off without stopping the others. **Widgetic never makes or sends you a key.** [API keys](/docs/api-keys) shows how.
 
-- **A workspace key (`wdg_org_`) made in your partner's home workspace.** Sign in, open that workspace and make the key under Settings → API keys. This is the key to make for a new integration.
-- **A partner key (`wgt_prt_`).** It belongs to the account that administers your partner record, and is made with `POST /users/{id}/keys` while signed in (see [Security](/resources/security#making-rotating-and-deleting-keys)) or by Widgetic's team.
+A partner key reaches everything your account can (compositions, widgets, uploads and workflows) and the partner endpoints: your managed users, your contract, your invoices and your credits.
 
-A workspace key made in any other workspace of yours acts as a customer there, so the partner endpoints refuse it. Either of the two has access to:
-
-- All user-level endpoints
-- Partner-specific endpoints (managed users, your contract, your invoices and your credits)
+An organisation key (`wdg_org_`) acts as the workspace it was made in and never as a partner, so the partner endpoints refuse it.
 
 Only a person who is signed in on widgetic.com can make a key: a request made with an API key is refused, so a leaked key cannot be used to make a second one. A key can still list, rename, switch off and delete keys.
 
 A key does everything its account may do, unless you limit it when you make it. A server that only reads your invoices, for example, can hold a key that cannot create anything. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 
+## Your Account
+
+A partner is **one login with one workspace**. Widgetic makes both for you when it invites you: you give it the address of a shared mailbox of your company (not the address of one person, so the account survives a change of staff), and Widgetic sends that mailbox an invitation with a link to choose a password. There is no sign-up, and you do not choose a plan: your contract decides your credits and features, and your workspace shows what it includes instead of a plan to buy.
+
+- **There is one workspace and nobody else in it.** You cannot add a second workspace, invite a person into yours, or join another workspace with this login. Your customers do not need logins: they are [managed users](/docs/partners/managed-users) and use your widgets and editors through you.
+- **Your account cannot be deleted by you.** A partnership ends on a date, not by deleting the account: after the last day there are 60 days in which you can read and export everything, and then the account closes. See [Ending a Partnership](/docs/partners/ending-a-partnership).
+- **One login is the owner of one partner, for good.** Widgetic does not move a partnership to another login. If the shared mailbox changes hands, ask Widgetic to replace the address of the owner login: the old password stops working, the people who held the old mailbox are signed out everywhere, and a new invitation goes to the new address.
+
 ## Your Account Status
 
-A partner account starts **inactive** and has no trial: you pay from the first day, and Widgetic activates the account once your contract is in force and your storage works. An invoice of your contract that is still unpaid after its due date stops the account by itself until it is paid, and Widgetic can also pause an account by hand. While the account is stopped, paused or not yet active, your customers cannot use your widgets or editors, and what you can change is limited to paying, buying credits, your storage, your notifications and your keys. See [Account Status](/docs/partners/account-status).
+A partner account starts **inactive** and has no trial: you pay from the first day, and Widgetic activates the account once your contract is in force and your storage works. An invoice of your contract that is still unpaid after its due date stops the account by itself until it is paid, and Widgetic can also pause an account by hand. While the account is stopped, paused or not yet active, your customers cannot use your widgets or editors, and what you can change is limited to paying, buying credits, your storage, your notifications and your keys. After the last day of a partnership the account only reads, and later it closes. See [Account Status](/docs/partners/account-status) and [Ending a Partnership](/docs/partners/ending-a-partnership).
 
 ## Architecture Overview
 
@@ -78,7 +82,7 @@ The dotted line is the short-lived token your server gives the page, so the edit
 
 ### Managed Users
 
-A managed user is a record of one of your customers in your partner registry. It is not a login, and it does not own anything: everything you create through the API belongs to your administering account. What you can do is file a composition, a widget or an upload under a managed user when you create it, and list your account's items by that managed user later, so each of your customers sees only their own. You create and manage managed users via the API.
+A managed user is a record of one of your customers in your partner registry. It is not a login, and it does not own anything: everything you create through the API belongs to your partner's workspace. What you can do is file a composition, a widget or an upload under a managed user when you create it, and list your workspace's items by that managed user later, so each of your customers sees only their own. You create and manage managed users via the API. When one of your customers asks for help, your dashboard's **End users** page finds them by their id, name or email and opens everything they made (see [Dashboard](/docs/partners/dashboard#end-users)).
 
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
@@ -103,23 +107,23 @@ The UI SDK (`@widgetic/ui-sdk`) mounts four pieces in your own page. Each draws 
 - **Widget Creator**: the whole Widgetic canvas, with the AI that builds a widget from a description.
 - **Workflows**: chain a customer's compositions into a path, with filters between them that decide which composition a visitor sees next.
 
-See [UI Components](/docs/partners/ui-components) for the SDK and the File Browser, [Canvas Embedding](/docs/partners/canvas-embedding) for the composition editor and the widget creator, and [Workflows](/docs/partners/workflows) for the screen where a customer builds a path.
+See [UI Components](/docs/partners/ui-components) for the SDK and what the pieces have in common, and for each piece its own page: the [File Browser](/docs/partners/ui-components/file-browser), the [Composition Editor](/docs/partners/ui-components/composition-editor), the [Widget Creator](/docs/partners/ui-components/widget-creator) and [Workflows](/docs/partners/ui-components/workflows), the screen where a customer builds a path.
 
 ### Preset Widgets
 
 A preset is a widget of your own that you offer your customers as a starting point, under a short key your code uses. Your server lists them and gives a customer a copy (or a composition) of the one they pick. See [Preset Widgets](/docs/partners/managed-users#preset-widgets).
 
-A workflow of yours can be a starting point too: your customers copy it, with a copy of every widget it chains, and build on it. See [Starting points](/docs/partners/workflows#starting-points).
+A workflow of yours can be a starting point too: your customers copy it, with a copy of every widget it chains, and build on it. See [Starting points](/docs/partners/ui-components/workflows#starting-points).
 
 ### Credits System
 
-You pay Widgetic by invoice, and Widgetic issues each invoice by itself: one for the credits of every billing period, at your price for a credit. Paying it adds those credits to your account, and when they run out you can buy extra credits with one API call. Credits pay for Widgetic's AI: each generation uses 1 credit (the list price of a credit is $0.10). Creating compositions, embedding widgets, storage and API calls do not use credits. An invoice of your contract that is unpaid after its due date stops the account until it is paid. See [Credits & Billing](/docs/partners/credits-billing).
+You pay Widgetic by invoice, and Widgetic issues each invoice by itself: one for the credits of every billing period, at your price for a credit. Paying it adds those credits to your account, and when they run out you can buy extra credits with one API call. Credits pay for Widgetic's AI: each generation uses 1 credit. Creating compositions, embedding widgets, storage and API calls do not use credits. An invoice of your contract that is unpaid after its due date stops the account until it is paid. See [Credits & Billing](/docs/partners/credits-billing).
 
 ## Getting Started
 
 <Steps>
-  <Step title="Make Your Partner API Key">
-    Contact our sales team to become a partner, and tell them the website where you will integrate Widgetic, such as `acme.com`. Widgetic sets up your partner account and records that website as your platform domain, so it and all of its subdomains can always show your widgets (see [Security](/resources/security#your-platform-is-always-allowed)). The account stays inactive until it is activated (see below). You then sign in, open your partner's home workspace and make your own API key under Settings → API keys: a workspace key (`wdg_org_`) made there acts as your partner. The secret is shown once, so store it when you make it. See [Security](/resources/security) for rotating and deleting keys.
+  <Step title="Accept the Invitation and Make Your Partner Key">
+    Contact our sales team to become a partner, and tell them the address of the shared mailbox of your company that will own your partner, and the website where you will integrate Widgetic, such as `acme.com`. Widgetic sets up your partner and its one workspace, records that website as your platform domain, so it and all of its subdomains can always show your widgets (see [Security](/resources/security#your-platform-is-always-allowed)), and sends an invitation to that mailbox. The account stays inactive until it is activated (see below). Open the invitation, choose a password, sign in, and make your own partner key under Settings → API keys in your partner's home workspace, named after the integration it serves. The secret is shown once, so store it when you make it. See [Security](/resources/security) for rotating and deleting keys.
   </Step>
   <Step title="Run the Four Connection Checks">
     With your partner id and key, run the [four checks](/docs/partners/connect) from your server before you write integration code.
@@ -146,11 +150,11 @@ You pay Widgetic by invoice, and Widgetic issues each invoice by itself: one for
 
 ## Partner Endpoints
 
-All partner endpoints require a partner key (`wgt_prt_`) or a workspace key (`wdg_org_`) made in your partner's home workspace. Key endpoints include:
+All partner endpoints require a partner key (`wgt_prt_`). Key endpoints include:
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /managed-users` | List your managed users |
+| `GET /managed-users` | List your managed users, find one by `search`, sort them and page through them |
 | `POST /managed-users` | Create a managed user |
 | `POST /managed-users/{id}/editor-sessions` | Make an editor session for one managed user |
 | `DELETE /managed-users/{id}/editor-sessions` | End every editor session of a managed user |

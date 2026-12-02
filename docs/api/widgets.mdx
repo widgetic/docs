@@ -79,9 +79,9 @@ for await (const widget of allWidgets()) {
 }
 ```
 
-### Widgets on One Canvas
+### The Widget on a Canvas
 
-Pass `canvasId` to list only the widgets on one of your canvases. That list is always returned whole, whatever `page` and `size` say.
+A canvas holds one widget. Pass `canvasId` to find the widget on one of your canvases: the list has that one widget, or none while the canvas is empty. It is always returned whole, whatever `page` and `size` say.
 
 ```typescript
 const { data: onThisCanvas } = await widgets.getWidgets({
@@ -91,6 +91,8 @@ const { data: onThisCanvas } = await widgets.getWidgets({
 
 ### Widgets for One Managed User
 
+This is for partners. Managed users exist only on a partner's account, and working with them takes an active partner API key (see [Managed Users](/docs/partners/managed-users)); no other key can make a managed user or file anything under one.
+
 If you file widgets under your customers (see [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user)), pass `managedUserId` (Widgetic's id for the managed user) or `managedUserExternalId` (your own id for them) to list only that customer's widgets. Send one of them, never both. It combines with `page`, `size` and `canvasId`, and it only narrows the list to your own account's widgets.
 
 ```bash
@@ -98,7 +100,7 @@ curl "https://api.widgetic.com/v1/widgets?managedUserExternalId=your-platform-us
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-A managed user that is not one of yours answers `404` with the code `MANAGED_USER_NOT_FOUND`.
+A managed user that is not one of yours answers `404` with the code `MANAGED_USER_NOT_FOUND`. With a key that is not a partner's, that is every managed user.
 
 <Note>
   The list takes no `sort` parameter, and no filter other than `canvasId` and the managed user: it is always newest first.
@@ -106,7 +108,7 @@ A managed user that is not one of yours answers `404` with the code `MANAGED_USE
 
 ## Create a Widget
 
-`POST /widgets` creates a widget for your account: a named record with a type and some starting content, on a canvas of its own (or one of yours that you name), with a database provisioned for it. It costs no credits and has no code yet; the code is generated for it afterwards. A widget is a draft until you send `isDraft: false`.
+`POST /widgets` creates a widget for your account: a named record with a type and some starting content, on a canvas of its own (or on an empty canvas of yours that you name: a canvas holds one widget). It costs no credits and has no code yet; the code is generated for it afterwards. A widget is a draft until you send `isDraft: false`.
 
 <CodeGroup>
 ```bash cURL
@@ -167,27 +169,28 @@ The response has status `201` and carries the new widget in `data` (shortened he
 | `content` | Yes | Starting content, as an object. `{}` is fine |
 | `isPublic` | No | Whether the widget is public. Default `false` |
 | `isDraft` | No | Whether the widget starts as a draft. Default `true` |
-| `canvasId` | No | Put the widget on this existing canvas instead of a new one. You must own the canvas |
+| `canvasId` | No | Put the widget on this existing canvas instead of a new one. You must own the canvas, and it must have no widget yet: a canvas holds one widget, and one that already has a widget is refused with `409` and the code `CANVAS_ALREADY_HAS_WIDGET` |
 | `projectId` | No | Project to file the widget in. You must be able to edit the project |
-| `organizationId` | No | Organization the widget belongs to. You must be a member who may create widgets there |
-| `workspaceType` | No | `organization`, the only kind of workspace there is. Leave it out. `personal` is refused with `400` |
-| `managedUserId` | No | File the widget under this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. The managed user must be one of yours and switched on |
-| `managedUserExternalId` | No | The same, by the `externalId` you registered the managed user with |
+| `organizationId` | No | Workspace the widget belongs to (the API calls a workspace an organization). You must be a member who may create widgets there |
+| `managedUserId` | No | Partners only, with an active partner API key. File the widget under this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. The managed user must be one of yours and switched on |
+| `managedUserExternalId` | No | Partners only. The same, by the `externalId` you registered the managed user with |
 
-Only the fields above are used. Anything else in the body is ignored, with one exception: `managed_user_id` and `managed_user_external_id` are refused with `400 MANAGED_USER_REFERENCE_INVALID`, so that a widget meant for a customer is never created without one. The answer carries `managedUserId`, and an update cannot change it. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes.
+Only the fields above are used. Anything else in the body is ignored, with one exception: `managed_user_id` and `managed_user_external_id` are refused with `400 MANAGED_USER_REFERENCE_INVALID`, so that a widget meant for a customer is never created without one. The answer carries `managedUserId`. An update does not change it: move the widget to another customer, or take the label off, with `PUT` or `DELETE /widgets/{id}/managed-user` (the canvas the widget sits on follows it). See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes, and [Moving Content to Another Managed User](/docs/partners/managed-users#moving-content-to-another-managed-user).
 
 ### Where a Widget Can Go
 
-`canvasId`, `projectId` and `organizationId` must name something you may use. Naming anything else is refused with `403`, and the answer is the same whether the id exists or not, so it never tells you whether an id you guessed is real. Leave `canvasId` out to give the widget a canvas of its own.
+`canvasId`, `projectId` and `organizationId` must name something you may use. Naming anything else is refused with `403`, and the answer is the same whether the id exists or not, so it never tells you whether an id you guessed is real.
+
+A canvas holds one widget at a time, so `canvasId` must name a canvas that has none yet. A canvas of yours that already has a widget is refused with `409` and the code `CANVAS_ALREADY_HAS_WIDGET`, and nothing is created. Leave `canvasId` out to give the widget a canvas of its own, which is what you want unless you are filling a canvas you made empty.
 
 ### Warnings
 
-If the widget's database cannot be provisioned, the widget is still created and `data.warnings` is a list of what did not go through. It is absent when everything did. Read it before relying on the widget.
+If the widget was created without all of its parts (for example, its canvas could not be told that this is its main widget), `data.warnings` is a list of what did not go through. It is absent when everything did. Read it before relying on the widget.
 
 ### Retrying and Limits
 
 - The `Idempotency-Key` header is required (`400` without it). Send the **same** value when you retry, so one widget is created, not two. See [Idempotency](/docs/reference/idempotency).
-- Creating a widget provisions its database, so this call has a limit of its own: 120 per minute for each account, counted across all of that account's keys. Past that the API answers `429` with a `Retry-After` header. If you need more, ask Widgetic. See [Rate Limits](/docs/reference/rate-limits).
+- Creating a widget has a limit of its own: 120 per minute for each account, counted across all of that account's keys. Past that the API answers `429` with a `Retry-After` header. If you need more, ask Widgetic. See [Rate Limits](/docs/reference/rate-limits).
 
 ## Batch Fetch Widgets
 
@@ -214,29 +217,36 @@ console.log(batch.errors);
 
 ## Widget Structure
 
-A widget object contains:
+A widget in an answer carries these fields:
 
-```typescript
-interface Widget {
-  id: string;                    // Unique identifier
-  name: string;                  // Display name
-  description?: string | null;   // Optional description
-  type: string;                  // What kind of widget this is
-  content: Record<string, unknown>; // Content configuration
-  creatorId: string;             // Owner's user ID
-  canvasId?: string | null;      // The canvas the widget is on
-  managedUserId?: string | null; // The managed user it was filed under, or null
-  repoId?: string | null;        // Associated repository
-  databaseId?: string | null;    // Associated database
-  version?: number | null;       // Current version number
-  isDraft: boolean;              // Draft status
-  isPublic: boolean;             // Public visibility
-  shareId?: string | null;       // ID for sharing the widget publicly
-  jsPath?: string | null;        // Path to the widget's JavaScript file
-  createdAt: string;             // ISO timestamp
-  updatedAt: string;             // ISO timestamp
-}
-```
+| Field | Type | What it holds |
+|-------|------|---------------|
+| `id` | string | The widget's identifier |
+| `name` | string | Display name |
+| `description` | string or `null` | What the widget is for, when it has a description |
+| `type` | string | What kind of widget this is, the label you gave it |
+| `content` | object | The content the widget started from |
+| `isDraft` | boolean | Whether the widget is a draft |
+| `isPublic` | boolean | Whether the widget is public |
+| `canvasId` | string or `null` | The canvas the widget is on. A canvas holds one widget |
+| `thumbnailUrl` | string or `null` | The widget's thumbnail: a public image address, or `null` until Widgetic has made one (see [Thumbnails](#thumbnails)) |
+| `thumbnailSvg` | string or `null` | A small line drawing of the widget, as SVG, or `null` until Widgetic has drawn one (see [Thumbnails](#thumbnails)) |
+| `hasUnpublishedChanges` | boolean | `true` when the widget was published and has been saved since. A widget that was never published is `false` |
+| `publishedAt` | string or `null` | When the widget was last published (an ISO timestamp), or `null` when it never was |
+| `organizationId` | string or `null` | The workspace the widget belongs to (the API calls a workspace an organization) |
+| `managedUserId` | string or `null` | The managed user the widget was filed under (partners only), or `null` when it is your own |
+| `createdAt` | string | When the widget was created (an ISO timestamp) |
+| `updatedAt` | string | When the widget was last changed (an ISO timestamp) |
+
+An answer can carry other fields. They are for Widgetic's own apps and can change without notice, so read only the ones above.
+
+## Thumbnails
+
+A widget has two thumbnails for the tiles of a list, and Widgetic makes both. A little after the last build of a widget that has none, Widgetic opens the widget in a browser of its own and saves what it shows: that is `thumbnailUrl`, a picture of what the widget looks like. A few minutes after the last build, Widgetic also draws `thumbnailSvg`, a small line drawing of the widget that stays clear in a small tile. Until then each is `null`, and each stays `null` for a widget that was never built.
+
+`thumbnailUrl` is a public image address: use it as the `src` of an `img`. It changes when the picture is replaced, for example when the widget is published, so read the widget again rather than keeping the address. `thumbnailSvg` is the drawing itself, as SVG text on a 32 by 32 canvas, drawn in `currentColor`, so the colour is yours. Show it as a mask, 32 pixels wide, in the middle of a tile. A widget need not have one: when it is `null`, show `thumbnailUrl`.
+
+A composition has no thumbnail of its own. It shows the thumbnail of its widget, which the composition's `widgetId` names, so every composition made from one widget shows the same picture. To draw a tile for each of a customer's widgets and compositions, see [Thumbnails of Widgets and Compositions](/docs/partners/managed-users#thumbnails-of-widgets-and-compositions).
 
 ## Widget Lifecycle
 
@@ -278,6 +288,6 @@ The widget needs a published version before it can be shown. Until then the publ
     Set a widget up for one place and embed it
   </Card>
   <Card title="Canvases" icon="palette" href="/docs/api/canvases">
-    Edit widgets on canvases
+    Edit the widget of a canvas
   </Card>
 </CardGroup>

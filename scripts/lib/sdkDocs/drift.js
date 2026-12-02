@@ -5,9 +5,10 @@
  *
  *  1. a snippet is not what its inputs produce (somebody edited it, or an input changed and `npm run sync-sdk-docs -- --offline`
  *     was not run);
- *  2. a page imports a snippet that is not there, or a generated snippet is imported by no page;
- *  3. the gateway names a package differently from the docs (only when the gateway is checked out);
- *  4. a registry has a release the docs do not show yet (only with `--live`: it needs the network).
+ *  2. a version variable of docs.json (`{{cliVersion}}` on a page) is not the release the registry snapshot has;
+ *  3. a page imports a snippet that is not there, or a generated snippet is imported by no page;
+ *  4. the gateway names a package differently from the docs (only when the gateway is checked out);
+ *  5. a registry has a release the docs do not show yet (only with `--live`: it needs the network).
  *
  * Everything that reads the outside world is a parameter, so the tests run it on scratch folders.
  */
@@ -15,9 +16,11 @@
 const fs = require('fs');
 const path = require('path');
 
-const { DOCS_ROOT, INPUT_PATHS, SNIPPET_PATHS, buildSnippets, findStaleSnippets, readInputs } = require('./build');
+const { DOCS_ROOT, INPUT_PATHS, SDK_VARIABLE_PATTERN, SNIPPET_PATHS, buildRegistryVariables, buildSnippets, findStaleSnippets, readInputs } = require('./build');
 const { listMdxFilesIn } = require('./pageFiles');
 const { fetchRegistrySnapshot } = require('./registries');
+const { findStaleVariables } = require('../docsVariables');
+const { readSiteVariables } = require('../docsVariablesFiles');
 
 /** The folders whose pages can import a snippet. */
 const MDX_FOLDERS = ['docs', 'api-reference', 'resources', 'snippets'];
@@ -113,7 +116,22 @@ async function findSdkDocsDrift({ docsRoot = DOCS_ROOT, gatewayRoot, live = fals
     problems.push(`${stalePath} is not what ${Object.values(INPUT_PATHS).join(', ')} produce: run npm run sync-sdk-docs -- --offline.`);
   }
 
-  // 2. The pages and the snippets belong together
+  // 2. The version variables of docs.json are the releases of the snapshot (what a page written by hand shows with `{{cliVersion}}`)
+  try {
+    problems.push(
+      ...findStaleVariables({
+        variables: readSiteVariables(docsRoot),
+        expected: buildRegistryVariables(inputs),
+        source: `the registry snapshot (${INPUT_PATHS.registry})`,
+        fix: 'npm run sync-sdk-docs -- --offline',
+        orphanPattern: SDK_VARIABLE_PATTERN,
+      }),
+    );
+  } catch (error) {
+    problems.push(error.message);
+  }
+
+  // 3. The pages and the snippets belong together
   const imports = findSnippetImports(docsRoot);
   for (const { page, snippetPath } of imports) {
     if (!fs.existsSync(path.join(docsRoot, snippetPath))) problems.push(`${page} imports ${snippetPath}, which does not exist.`);
@@ -123,7 +141,7 @@ async function findSdkDocsDrift({ docsRoot = DOCS_ROOT, gatewayRoot, live = fals
     if (!importedSnippetPaths.has(generatedPath)) problems.push(`${generatedPath} is generated but no page imports it: import it where the page needs it, or remove it from scripts/lib/sdkDocs/build.js.`);
   }
 
-  // 3. The gateway and the docs agree on the names
+  // 4. The gateway and the docs agree on the names
   if (gatewayRoot && fs.existsSync(gatewayRoot)) {
     const gatewayNames = readGatewayPackageNames(gatewayRoot);
     for (const sdk of inputs.config.sdks) {
@@ -136,7 +154,7 @@ async function findSdkDocsDrift({ docsRoot = DOCS_ROOT, gatewayRoot, live = fals
     notices.push('The gateway is not checked out: the package names were not compared with its manifests.');
   }
 
-  // 4. The registries have nothing the docs do not show
+  // 5. The registries have nothing the docs do not show
   if (live) {
     if (!io) throw new Error('A live check needs a network (`io`).');
     const liveSnapshot = await fetchRegistrySnapshot(inputs.config, io);

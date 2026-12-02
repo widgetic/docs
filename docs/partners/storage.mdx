@@ -118,6 +118,7 @@ When a step fails, nothing is saved, and the answer is `422` with the step, a st
 
 - `GET /partners/{partnerId}/storage` returns the destination without its secret: when it last passed the check (`verifiedAt`) and, if a later check failed, why (`lastVerificationError`). It answers `404` while you have none.
 - `POST /partners/{partnerId}/storage/verify` runs the check again against what is saved. Use it after you rotate a key or change a bucket policy, or when uploads fail with `502` or `503`. A pass refreshes `verifiedAt`. A failure answers `422` as above and is recorded, but it does not remove the destination or stop uploads from using it. You are told about it with a `storage.check_failed` [notification](/docs/partners/notifications), once a day at most however often you run the check.
+- The Overview of your [dashboard](/docs/partners/dashboard) shows the same: whether your destination works, when it last passed, and a **Check again** button that runs this check. It shows only the host of your endpoint, never the rest of the address, which may hold a token. The dashboard does not save a destination: you do that with the call above, or Widgetic's team enters it for you.
 - `DELETE /partners/{partnerId}/storage` removes the destination. After that your customers' uploads and your own are refused with `409` `PARTNER_STORAGE_REQUIRED` until you save a destination again, and no editor session can be made. Files already in the bucket are not touched and not moved: they stay where they are, at the addresses they were given, and keep working for as long as the bucket stays publicly readable.
 
 <Warning>
@@ -128,7 +129,7 @@ When a step fails, nothing is saved, and the answer is `422` with the step, a st
 
 | What | Where it is kept |
 |------|------------------|
-| A file a customer uploads in a Widgetic editor: the file browser, pictures dropped on a canvas, a chat attachment in the widget creator | Your bucket, filed under that customer |
+| A file a customer uploads in a Widgetic editor: the File Browser, pictures dropped on a canvas, a chat attachment in the Widget Creator | Your bucket, filed under that customer |
 | A file you upload with `POST /uploads` and your API key or an SDK token | Your bucket |
 | What a session makes for itself, such as a widget's code and its previews | Widgetic |
 | A file you upload into your account's media library signed in on widgetic.com, or through an AI assistant or the MCP server | Your bucket. A large file waits in Widgetic's temporary staging area while it is sent, and nothing is left there once it is finished |
@@ -175,7 +176,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 }
 ```
 
-A file is counted for a customer when it was filed under them: by naming `managed_user_id` or `managed_user_external_id` when you upload it, or because it came through that customer's editor session, which files everything under them. The row whose `managedUserId` is `null` holds the files that are not filed under anyone: your own, and the ones you uploaded without naming a customer. Deleted files are not counted. To list the files of one customer, use the `managed_user_id` filter of `GET /uploads`. The dashboard shows the same figures next to each customer (see [Partner Dashboard](/docs/partners/dashboard)).
+A file is counted for a customer when it was filed under them: by naming `managed_user_id` or `managed_user_external_id` when you upload it, or because it came through that customer's editor session, which files everything under them. The row whose `managedUserId` is `null` holds the files that are not filed under anyone: your own, and the ones you uploaded without naming a customer. Deleted files are not counted. To list the files of one customer, use the `managed_user_id` filter of `GET /uploads`. To count a file for another customer, [move it](/docs/partners/managed-users#moving-content-to-another-managed-user). The dashboard shows the same figures on the page of each end user (see [Partner Dashboard](/docs/partners/dashboard#end-users)).
 
 The call needs the `partner:read` scope when your key is limited to some scopes (see [Authentication](/docs/authentication#limit-what-a-key-can-do)).
 
@@ -188,7 +189,7 @@ The call needs the `partner:read` scope when your key is limited to some scopes 
 | 409 | `PARTNER_STORAGE_REQUIRED` | An upload or an editor session needs a destination and you have none | Save a destination |
 | 422 | `STORAGE_DESTINATION_UNVERIFIED` | The check failed. `details.step` and `details.reason` say where and why | See the table above |
 | 502 | `STORAGE_DESTINATION_WRITE_FAILED` | Your bucket rejected the file | Check the key's permission and the bucket's limits |
-| 503 | `STORAGE_DESTINATION_UNAVAILABLE` | A destination is saved but cannot be used: it is switched off, its credentials cannot be opened, or your account administers two partners that each have one | Save the destination again, and write to Widgetic if it persists |
+| 503 | `STORAGE_DESTINATION_UNAVAILABLE` | A destination is saved but cannot be used: it is switched off, or its credentials cannot be opened | Save the destination again, and write to Widgetic if it persists |
 | 503 | `PARTNER_STORAGE_DISABLED` | Storage destinations are not switched on for the server | Write to [the support team](/docs/introduction#need-help) |
 
 <CardGroup cols={2}>

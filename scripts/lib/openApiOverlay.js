@@ -4,8 +4,9 @@
  * The Mintlify overlay of the API reference.
  *
  * The OpenAPI description comes from the gateway and the docs do not edit it. What the API reference says on top of it (the name of the
- * API, the verb-first title of each endpoint, the key each kind of endpoint takes and the badge that says so, and the few sentences of the
- * description that the reference says in other words until the gateway says them so itself) is written down in
+ * API, the verb-first title of each endpoint, the key each kind of endpoint takes and the badge that says so, and, until the gateway says
+ * them so itself, the few sentences of the description that the reference says in other words (`textFixes`), the words it leaves out
+ * wherever they appear (`textSweeps`), the members it leaves out (`removals`) and the access levels it corrects (`accessLevelFixes`)) is written down in
  * `scripts/openapi-overlay.config.json`. This module turns that file and the description into an OpenAPI Overlay document
  * (https://spec.openapis.org/overlay/v1.0.0.html), which `docs.json` applies through the `overlays` list of the `openapi` object.
  *
@@ -119,14 +120,215 @@ function planTextFixes({ spec, fixes }) {
   return { problems, actions: [...plannedByMember.values()] };
 }
 
+/** A member of a JSONPath, as the overlay writes it: `.name` for a plain name, `['/a/{id}']` for any other, `[0]` for a list item. */
+function appendToJsonPath(parentPath, key) {
+  if (typeof key === 'number') return `${parentPath}[${key}]`;
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? `${parentPath}.${key}` : `${parentPath}${quoteMemberName(key)}`;
+}
+
+/**
+ * The words that the reference leaves out or says differently wherever the gateway writes them (`textSweeps` of the config), worked out
+ * on the description: which texts change, and what is wrong with a sweep.
+ *
+ * Where a fix names one text, a sweep names some words and changes every `description` of the specification that has them: the same
+ * sentence fragment is often repeated in the answers of fifteen endpoints, and fifteen fixes would only repeat each other. `to` may be
+ * empty (the words are left out). A sweep that finds its words nowhere is a problem on purpose: the gateway has been corrected at the
+ * source, and the sweep has done its work.
+ *
+ * @param {{ spec: object, sweeps: unknown }} input the parsed description and `textSweeps` of the config
+ * @returns {{ problems: string[], actions: Array<{ target: string, field: string, text: string, reasons: string[] }>, sweptSpec: object }}
+ *   `sweptSpec` is a copy of the description with the sweeps made, for the fixes that come after them
+ */
+function planTextSweeps({ spec, sweeps }) {
+  const problems = [];
+  if (sweeps === undefined) return { problems, actions: [], sweptSpec: spec };
+  if (!Array.isArray(sweeps)) return { problems: ['textSweeps must be a list.'], actions: [], sweptSpec: spec };
+
+  const validSweeps = [];
+  sweeps.forEach((sweep, sweepIndex) => {
+    const label = `textSweeps[${sweepIndex}]${isPlainObject(sweep) && typeof sweep.why === 'string' && sweep.why !== '' ? ` (${sweep.why})` : ''}`;
+    for (const requiredField of ['why', 'from']) {
+      if (!isPlainObject(sweep) || typeof sweep[requiredField] !== 'string' || sweep[requiredField] === '') {
+        problems.push(`${label} has no "${requiredField}".`);
+        return;
+      }
+    }
+    if (typeof sweep.to !== 'string') {
+      problems.push(`${label} has no "to" (it may be empty, which leaves the words out).`);
+      return;
+    }
+    if (sweep.from === sweep.to) {
+      problems.push(`${label} replaces text with the same text.`);
+      return;
+    }
+    validSweeps.push({ why: sweep.why, from: sweep.from, to: sweep.to, label, occurrences: 0 });
+  });
+  if (problems.length > 0) return { problems, actions: [], sweptSpec: spec };
+
+  const sweptSpec = cloneJson(spec);
+  const actions = [];
+  const visit = (node, nodePath) => {
+    if (Array.isArray(node)) {
+      node.forEach((item, itemIndex) => visit(item, appendToJsonPath(nodePath, itemIndex)));
+      return;
+    }
+    if (!isPlainObject(node)) return;
+    if (typeof node.description === 'string') {
+      let text = node.description;
+      const reasons = [];
+      for (const sweep of validSweeps) {
+        const parts = text.split(sweep.from);
+        if (parts.length === 1) continue;
+        sweep.occurrences += parts.length - 1;
+        // join, not replace: `$&` or `$1` in the new words must stay as written.
+        text = parts.join(sweep.to);
+        if (!reasons.includes(sweep.why)) reasons.push(sweep.why);
+      }
+      if (reasons.length > 0) {
+        node.description = text;
+        actions.push({ target: nodePath, field: 'description', text, reasons });
+      }
+    }
+    for (const [memberName, member] of Object.entries(node)) {
+      if (member !== null && typeof member === 'object') visit(member, appendToJsonPath(nodePath, memberName));
+    }
+  };
+  visit(sweptSpec, '$');
+
+  for (const sweep of validSweeps) {
+    if (sweep.occurrences === 0) {
+      problems.push(`${sweep.label} sweeps words that no description of the specification has any more. The gateway has changed its descriptions, so the sweep has done its work: remove it from textSweeps.`);
+    }
+  }
+  return { problems, actions, sweptSpec };
+}
+
+/**
+ * The members of the description that the reference leaves out (`removals` of the config), worked out on the description: one action
+ * for each, and what is wrong with a removal. A removal whose target the description no longer has is a problem on purpose: the gateway
+ * has been corrected at the source, and the removal has done its work.
+ *
+ * @param {{ spec: object, removals: unknown }} input the parsed description and `removals` of the config
+ * @returns {{ problems: string[], actions: Array<{ target: string, why: string }> }}
+ */
+function planRemovals({ spec, removals }) {
+  const problems = [];
+  const actions = [];
+  if (removals === undefined) return { problems, actions };
+  if (!Array.isArray(removals)) return { problems: ['removals must be a list.'], actions };
+
+  removals.forEach((removal, removalIndex) => {
+    const label = `removals[${removalIndex}]${isPlainObject(removal) && typeof removal.why === 'string' && removal.why !== '' ? ` (${removal.why})` : ''}`;
+    for (const requiredField of ['why', 'target']) {
+      if (!isPlainObject(removal) || typeof removal[requiredField] !== 'string' || removal[requiredField] === '') {
+        problems.push(`${label} has no "${requiredField}".`);
+        return;
+      }
+    }
+    let nodes;
+    try {
+      nodes = selectNodes(spec, removal.target);
+    } catch (error) {
+      problems.push(`${label}: ${error.message}`);
+      return;
+    }
+    if (nodes.length === 0) {
+      problems.push(`${label} removes ${removal.target}, which the specification no longer has. The gateway has been corrected, so the removal has done its work: remove it from removals.`);
+      return;
+    }
+    if (actions.some((action) => action.target === removal.target)) {
+      problems.push(`${label} removes ${removal.target}, which an earlier removal removes already.`);
+      return;
+    }
+    actions.push({ target: removal.target, why: removal.why });
+  });
+  return { problems, actions };
+}
+
+/**
+ * The access levels the gateway gives to a few operations wrongly (`accessLevelFixes` of the config), worked out on the description: which
+ * operation gets which level, and what is wrong with a fix.
+ *
+ * The access level (`x-access-level`) decides the pill beside an endpoint, the key its Authorizations block names, and what the key tables
+ * of the SDK pages count. A fix names the operation, the level the gateway says now (`from`) and the level it should say (`to`). A fix whose
+ * `from` is no longer what the gateway says is a problem on purpose: the gateway has been corrected at the source, and the fix has done its work.
+ *
+ * @param {{ spec: object, fixes: unknown }} input the parsed description and `accessLevelFixes` of the config
+ * @returns {{ problems: string[], levelByOperationId: Map<string, string> }}
+ */
+function planAccessLevelFixes({ spec, fixes }) {
+  const problems = [];
+  const levelByOperationId = new Map();
+  if (fixes === undefined) return { problems, levelByOperationId };
+  if (!Array.isArray(fixes)) return { problems: ['accessLevelFixes must be a list.'], levelByOperationId };
+
+  const operationById = new Map(listSpecOperations(spec).map((operation) => [operation.operationId, operation]));
+  fixes.forEach((fix, fixIndex) => {
+    const label = `accessLevelFixes[${fixIndex}]${isPlainObject(fix) && typeof fix.why === 'string' && fix.why !== '' ? ` (${fix.why})` : ''}`;
+    for (const requiredField of ['why', 'operationId', 'from', 'to']) {
+      if (!isPlainObject(fix) || typeof fix[requiredField] !== 'string' || fix[requiredField] === '') {
+        problems.push(`${label} has no "${requiredField}".`);
+        return;
+      }
+    }
+    if (fix.from === fix.to) {
+      problems.push(`${label} changes the access level of ${fix.operationId} to the one it has.`);
+      return;
+    }
+    const operation = operationById.get(fix.operationId);
+    if (!operation) {
+      problems.push(`${label} names ${fix.operationId}, which the specification does not have (renamed or removed?).`);
+      return;
+    }
+    if (levelByOperationId.has(fix.operationId)) {
+      problems.push(`${label} names ${fix.operationId}, which an earlier fix names already.`);
+      return;
+    }
+    if (operation.accessLevel !== fix.to) {
+      if (operation.accessLevel !== fix.from) {
+        problems.push(`${label} expects the gateway to say "${fix.from}" for ${fix.operationId}, and it says "${operation.accessLevel}".`);
+        return;
+      }
+    } else {
+      problems.push(`${label} changes ${fix.operationId} to "${fix.to}", which the gateway says itself now. The gateway has been corrected, so the fix has done its work: remove it from accessLevelFixes.`);
+    }
+    levelByOperationId.set(fix.operationId, fix.to);
+  });
+  return { problems, levelByOperationId };
+}
+
+/**
+ * A copy of the description with the access levels of `accessLevelFixes` set, for everything that is worked out from the access levels. The
+ * description given is left alone, and is returned as it is when no fix applies.
+ *
+ * @param {object} spec the parsed OpenAPI description
+ * @param {unknown} fixes `accessLevelFixes` of the config
+ * @returns {{ spec: object, problems: string[] }}
+ */
+function withAccessLevelFixes(spec, fixes) {
+  const { problems, levelByOperationId } = planAccessLevelFixes({ spec, fixes });
+  if (levelByOperationId.size === 0) return { spec, problems };
+  const correctedSpec = cloneJson(spec);
+  for (const operation of listSpecOperations(correctedSpec)) {
+    if (levelByOperationId.has(operation.operationId)) {
+      correctedSpec.paths[operation.path][operation.method.toLowerCase()]['x-access-level'] = levelByOperationId.get(operation.operationId);
+    }
+  }
+  return { spec: correctedSpec, problems };
+}
+
 /**
  * What is wrong with the config as far as the description can tell, as sentences. An empty list means the overlay can be built.
  *
  * @param {{ spec: object, config: object }} input the parsed description and the parsed config
  * @returns {string[]}
  */
-function findConfigProblems({ spec, config }) {
+function findConfigProblems({ spec: gatewaySpec, config }) {
   const problems = [];
+  // The access levels the gateway gives wrongly are corrected first: what follows is about the description the reference is built from.
+  const levelFixes = withAccessLevelFixes(gatewaySpec, config.accessLevelFixes);
+  problems.push(...levelFixes.problems);
+  const spec = levelFixes.spec;
   const operations = listSpecOperations(spec).filter((operation) => !operation.isExcluded);
   const operationIds = new Set(operations.map((operation) => operation.operationId));
   const endpointTitles = isPlainObject(config.endpointTitles) ? config.endpointTitles : {};
@@ -197,8 +399,12 @@ function findConfigProblems({ spec, config }) {
   if (!config.info || !config.info.title || !config.info.description) problems.push('info needs a title and a description.');
   if (!Array.isArray(spec.servers) || spec.servers.length === 0) problems.push('The specification has no servers, so the production server cannot be described.');
 
-  // 5. Every sentence the reference says in other words is still in the description, once.
-  problems.push(...planTextFixes({ spec, fixes: config.textFixes }).problems);
+  // 5. Every sentence the reference says in other words is still in the description, once; every word it sweeps away is still somewhere
+  //    in it (the fixes are worked out on the description after the sweeps); and every member it removes is still there.
+  const sweeps = planTextSweeps({ spec, sweeps: config.textSweeps });
+  problems.push(...sweeps.problems);
+  problems.push(...planTextFixes({ spec: sweeps.sweptSpec, fixes: config.textFixes }).problems);
+  problems.push(...planRemovals({ spec, removals: config.removals }).problems);
 
   return problems;
 }
@@ -212,12 +418,15 @@ function findConfigProblems({ spec, config }) {
  * @param {{ spec: object, config: object }} input the parsed description and the parsed config
  * @returns {object} the Overlay document
  */
-function buildOverlay({ spec, config }) {
-  const problems = findConfigProblems({ spec, config });
+function buildOverlay({ spec: gatewaySpec, config }) {
+  const problems = findConfigProblems({ spec: gatewaySpec, config });
   if (problems.length > 0) {
     throw new Error(`The overlay cannot be built:\n  - ${problems.join('\n  - ')}`);
   }
 
+  // The operations as the reference has them: the access levels the gateway gives wrongly are the corrected ones (`accessLevelFixes`).
+  const spec = withAccessLevelFixes(gatewaySpec, config.accessLevelFixes).spec;
+  const correctedOperationIds = new Set((Array.isArray(config.accessLevelFixes) ? config.accessLevelFixes : []).map((fix) => fix.operationId));
   const operations = listSpecOperations(spec).filter((operation) => !operation.isExcluded);
   const actions = [];
 
@@ -269,6 +478,8 @@ function buildOverlay({ spec, config }) {
     const badge = isPlainObject(config.badges) ? config.badges[operation.accessLevel] : undefined;
     if (badge) metadata.tag = badge;
     const update = { 'x-mint': { metadata } };
+    // A level the gateway gives wrongly is set in the description the reference reads, too, so nothing in it disagrees with the pill.
+    if (correctedOperationIds.has(operation.operationId)) update['x-access-level'] = operation.accessLevel;
     // An endpoint of level "public" is called by a visitor's browser and takes no key.
     const scheme = config.securitySchemes[operation.accessLevel];
     if (scheme) update.security = [{ [scheme.name]: [] }];
@@ -283,13 +494,34 @@ function buildOverlay({ spec, config }) {
     });
   }
 
-  // The sentences the reference says in other words: one action for each text, set with the whole text once the fixes are made.
-  for (const fixed of planTextFixes({ spec, fixes: config.textFixes }).actions) {
+  // The words the reference leaves out or says differently wherever the gateway writes them, and the sentences it says in other words:
+  // one action for each text, set with the whole new text. The fixes are worked out on the text the sweeps left, so a text that has both
+  // gets one action with both made (and both reasons).
+  const sweeps = planTextSweeps({ spec, sweeps: config.textSweeps });
+  const fixes = planTextFixes({ spec: sweeps.sweptSpec, fixes: config.textFixes }).actions;
+  const textKey = (target, field) => `${target}\u0000${field}`;
+  const sweepReasonsByText = new Map(sweeps.actions.map((swept) => [textKey(swept.target, swept.field), swept.reasons]));
+  const fixedTexts = new Set(fixes.map((fixed) => textKey(fixed.target, fixed.field)));
+  for (const swept of sweeps.actions) {
+    if (fixedTexts.has(textKey(swept.target, swept.field))) continue; // the fix below sets this text with the sweep made as well
+    actions.push({
+      target: swept.target,
+      description: `Reword the ${swept.field}: ${swept.reasons.join('; ')}`,
+      update: { [swept.field]: swept.text },
+    });
+  }
+  for (const fixed of fixes) {
+    const reasons = [...new Set([...(sweepReasonsByText.get(textKey(fixed.target, fixed.field)) || []), ...fixed.reasons])];
     actions.push({
       target: fixed.target,
-      description: `Reword the ${fixed.field}: ${fixed.reasons.join('; ')}`,
+      description: `Reword the ${fixed.field}: ${reasons.join('; ')}`,
       update: { [fixed.field]: fixed.text },
     });
+  }
+
+  // What the reference leaves out. Last, so that nothing above is made on a member that is gone.
+  for (const removed of planRemovals({ spec, removals: config.removals }).actions) {
+    actions.push({ target: removed.target, description: `Remove ${removed.target}: ${removed.why}`, remove: true });
   }
 
   return {
@@ -518,6 +750,36 @@ function findOverlayProblems({ spec, overlay, config }) {
     if (!text.includes(fix.to)) found.push(`The "${fix.field}" of ${fix.target} does not have the new words of "${fix.why}" after the overlay.`);
     if (text.includes(fix.from)) found.push(`The "${fix.field}" of ${fix.target} still has the old words of "${fix.why}" after the overlay.`);
   }
+
+  // A word the reference sweeps away is in no description of the result.
+  for (const sweep of Array.isArray(config.textSweeps) ? config.textSweeps : []) {
+    const placesLeft = [];
+    const visit = (node, nodePath) => {
+      if (Array.isArray(node)) {
+        node.forEach((item, itemIndex) => visit(item, appendToJsonPath(nodePath, itemIndex)));
+      } else if (isPlainObject(node)) {
+        if (typeof node.description === 'string' && node.description.includes(sweep.from)) placesLeft.push(nodePath);
+        for (const [memberName, member] of Object.entries(node)) {
+          if (member !== null && typeof member === 'object') visit(member, appendToJsonPath(nodePath, memberName));
+        }
+      }
+    };
+    visit(result, '$');
+    if (placesLeft.length > 0) found.push(`The words of "${sweep.why}" are still in ${placesLeft.length} description${placesLeft.length === 1 ? '' : 's'} after the overlay, the first at ${placesLeft[0]}.`);
+  }
+
+  // A member the reference leaves out is not in the result.
+  for (const removal of Array.isArray(config.removals) ? config.removals : []) {
+    if (selectNodes(result, removal.target).length > 0) found.push(`${removal.target} is still in the result after the overlay ("${removal.why}").`);
+  }
+
+  // An access level the gateway gives wrongly is the corrected one in the result.
+  const resultLevelByOperationId = new Map(listSpecOperations(result).map((operation) => [operation.operationId, operation.accessLevel]));
+  for (const fix of Array.isArray(config.accessLevelFixes) ? config.accessLevelFixes : []) {
+    if (resultLevelByOperationId.get(fix.operationId) !== fix.to) {
+      found.push(`${fix.operationId} has the access level "${resultLevelByOperationId.get(fix.operationId)}" after the overlay, not "${fix.to}" ("${fix.why}").`);
+    }
+  }
   return found;
 }
 
@@ -531,8 +793,12 @@ module.exports = {
   findOverlayProblems,
   getOperationTarget,
   parseJsonPath,
+  planAccessLevelFixes,
+  planRemovals,
   planTextFixes,
+  planTextSweeps,
   quoteMemberName,
   selectNodes,
   serializeOverlay,
+  withAccessLevelFixes,
 };

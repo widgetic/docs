@@ -28,6 +28,76 @@
       "flags": "i",
       "problem": "Wording about a kind of key that belonged to one person, from before workspace keys. Those keys were never live, so a reader has nothing to do with them and the mention only confuses.",
       "fix": "Do not mention them. Say workspace key or partner key, as API keys explains."
+    },
+    {
+      "id": "organisation-key-as-partner",
+      "pattern": "(?:organi[sz]ation|workspace) key[^.\\n|]{0,40} made in (?:a|your) partner(?:'s)?(?: home)? workspace|made in (?:a|your) partner(?:'s)?(?: home)? workspace[^.\\n|]{0,12}wdg_or[g]_|wdg_or[g]_[^\\n|]{0,80}(?:acts?|work)s? as (?:the |your )?partner",
+      "flags": "i",
+      "problem": "A key of the ordinary kind (wdg_org_) spoken of as one that acts as a partner. It does not: a partner has one kind of key, wgt_prt_, which the owner makes in the partner's home workspace under Settings, API keys, and the workspace decides the kind. Widgetic never makes or sends a key for a partner.",
+      "fix": "Say partner key (it starts with wgt_prt_), made in your partner's home workspace. Say organisation key only for the key of any other workspace, which acts as a customer."
+    },
+    {
+      "id": "personal-workspace",
+      "pattern": "personal (?:w[o]rkspace|pr[o]ject)|person's own (?:w[o]rkspace|sp[a]ce)",
+      "flags": "i",
+      "problem": "A workspace or a project that belongs to one person, spoken of as if it existed. It does not: everything lives in a workspace, and a request for one of one person is refused with 400.",
+      "fix": "Do not mention it. Say workspace: the one a key was made for (for a partner key, your partner workspace), or the one a person is working in on widgetic.com."
+    },
+    {
+      "id": "older-rate-limit-headers",
+      "pattern": "X-RateLimi[t]",
+      "flags": "i",
+      "problem": "The name of the older rate limit headers. The API does not send them: every response that is counted carries the RateLimit-* headers, which say the same, so a reader has nothing to do with the older ones and the mention only confuses.",
+      "fix": "Name the RateLimit-* headers (RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset), as Rate limits explains. Do not say that other headers exist."
+    },
+    {
+      "id": "mcp-events-status-label",
+      "pattern": "MCP events?[^.\\n]{0,30}\\(?[p]review|[p]review[^.\\n]{0,20}MCP events?",
+      "flags": "i",
+      "problem": "A status label on MCP events. They are offered as they are, and a label that calls them unfinished tells a reader not to rely on them.",
+      "fix": "Write MCP events with nothing beside the name: no label in a title, a card, a table heading, a changelog line or a page tag."
+    },
+    {
+      "id": "removed-design-page",
+      "pattern": "widgetic[.]com/[d]esign(?![\\w/-])|[C]onnect Figma",
+      "flags": "i",
+      "problem": "The Design page of the Widgetic site, where a person connected their Figma account, no longer exists: the page and its button for connecting Figma were removed. A reader who follows this text finds a page that is gone.",
+      "fix": "Do not send anyone to the Design page. Designs, photos and documents are attached in the Widgetic chat, and these pages do not describe how Figma links are read."
+    },
+    {
+      "id": "fields-of-widgetic-own-apps",
+      "pattern": "\\b(?:js[P]ath|rep[o]Id|lastCommit[S]ha|share[I]d|streamTai[l]|thinkingTai[l]|codeChange[s]|activeOperatio[n]|database[I]d|creator[I]d)\\b",
+      "flags": "i",
+      "problem": "The name of a field that only Widgetic's own apps read: where a widget's code is kept, who made a thing, the build the editor follows, what a code generation tells its editor. Nothing a developer sends uses it, and the pages show a developer only what they read or control.",
+      "fix": "Do not list it. A structure table names the fields a developer works with and says that an answer can carry others. The gateway marks these fields x-internal, so the next public description leaves them out too."
+    },
+    {
+      "id": "ui-sdk-loading-label",
+      "pattern": "loading[L]abel",
+      "flags": "",
+      "problem": "The mount option that set the words a screen reader says for the loading spinner of a UI piece. The words are fixed in the SDK (\"Loading\", in English): a page does not set them, so no page lists an option for them.",
+      "fix": "Do not list it. When a page must say what the spinner does, say that a screen reader says \"Loading\"."
+    },
+    {
+      "id": "old-theme-config-shape",
+      "pattern": "(?:old|previous|former) Theme[C]onfig|Theme[C]onfig shape",
+      "flags": "i",
+      "problem": "A theme shape that was never live ({ mode, colors, spacing }), spoken of as if a developer had used it. Saying that something that never existed is gone only sends a reader looking for it.",
+      "fix": "Describe the settings a theme has now, and leave the old shape out."
+    },
+    {
+      "id": "customer-workflow-limit",
+      "pattern": "(?:50|fifty) workflows[^.\\n]{0,60}(?:customer|managed user)|(?:customer|managed user)[^.\\n]{0,60}(?:50|fifty) workflows|\\b51st[^.\\n]{0,20}workflow",
+      "flags": "i",
+      "problem": "A number of workflows that one customer can hold. The gateway keeps a high guard against a runaway client and the pages do not state it: a customer does not meet it by working normally, and a number in a page reads as a plan limit that a partner has to plan around.",
+      "fix": "Do not state how many workflows a customer can hold. The error a call can answer with (`422`, `details.reason` is `too_many_workflows`) is listed in the errors of the call, without the number."
+    },
+    {
+      "id": "ui-piece-names-in-lower-case",
+      "pattern": "\\b(?:composition [e]ditor|widget [c]reator)\\b",
+      "flags": "",
+      "problem": "The name of one of Widgetic's own pieces, written in lower case. The four pieces are named with capital letters wherever a page names them, as the File Browser and Workflows are: File Browser, Composition Editor, Widget Creator and Workflows.",
+      "fix": "Write Composition Editor and Widget Creator. The words of a module's own name stay as they are in code (`composition-editor`, `widget-creator`), and \"the creator\" and \"the editor\" on their own are not names of a piece."
     }
   ],
   "allowed": [
@@ -37,14 +107,44 @@
       "reason": "This page is generated from the license text of every Widgetic package (scripts/package-license/LICENSE in the gateway), word for word, and the text names the address in its last section. Change the license there, apply it to the packages, and the page follows."
     },
     {
-      "rule": "retired-key-wording",
-      "file": "openapi/widgetic-api-public.json",
-      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the gateway still writes about keys of one person in the text of POST /users/{id}/keys and of the UserApiKey schema. The API reference shows those texts reworded through textFixes of scripts/openapi-overlay.config.json. When the gateway release has the corrected text and the file is synced, this allowance stops being used and the check asks for it to be removed."
+      "rule": "personal-workspace",
+      "file": "docs/cli/commands/api-workflows.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), which is written from the gateway release the CLI was generated from, and that release still has a sentence about a workspace of one person in the text of the workspace option. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
     },
     {
-      "rule": "retired-key-wording",
-      "file": "scripts/openapi-overlay.config.json",
-      "reason": "textFixes quotes the sentences of the gateway's description that the API reference rewords, and a fix has to quote the words it replaces. Each fix is removed once the gateway release no longer writes them (the build says so), and this allowance with the last one."
+      "rule": "personal-workspace",
+      "file": "docs/cli/commands/api-widgets.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), which is written from the gateway release the CLI was generated from, and that release still has the --workspace-type option, whose text speaks of a workspace of one person. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-entitlements.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-invoices.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-managed-users.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-partners.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "scripts/__tests__/openApiOverlay.test.js",
+      "reason": "The test that holds these fields out of the reference has to name them."
+    },
+    {
+      "rule": "ui-sdk-loading-label",
+      "file": "docs/reference/changelog.mdx",
+      "reason": "The changelog records what was removed, for a developer who passed the option to a piece."
     }
   ],
   "skip": {

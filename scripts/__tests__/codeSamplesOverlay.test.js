@@ -243,9 +243,30 @@ test('the real description: every endpoint has its samples, cURL first and one s
   }
 });
 
-test('the real description: the only language left out is the one the config explains, and it says why', () => {
+test('the real samples are written for the description the reference shows: a body carries no field the reference leaves out', () => {
+  // The creator of a new composition is the account of the key and the body's own is ignored, so the reference does not offer it
+  // (a removal of scripts/openapi-overlay.config.json). Built from parts, like the words of forbiddenText.test.js: that check reads this file too.
+  const ignoredField = ['creator', 'Id'].join('');
+  const overlay = JSON.parse(fs.readFileSync(CODE_SAMPLES_OVERLAY_PATH, 'utf8'));
+  const action = overlay.actions.find((candidate) => candidate.description === 'createComposition');
+  assert.ok(action, 'createComposition has its samples');
+  assert.ok(action.update['x-codeSamples'].length >= 9, 'cURL, the seven SDKs and the CLI');
+  for (const sample of action.update['x-codeSamples']) {
+    assert.ok(!sample.source.includes(ignoredField), `the ${sample.label} sample of createComposition sends ${ignoredField}`);
+  }
+});
+
+test('the real description: the only languages left out are the ones the config explains, and it says why', () => {
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   const knownOperations = Object.keys(config.knownGaps);
-  assert.deepEqual(knownOperations, ['uploadPublicCompositionAdapterFile']);
-  assert.ok(config.knownGaps.uploadPublicCompositionAdapterFile.reason.length > 20);
+  // The upload an embedded widget makes is left out of the SDKs for good (they cannot send a file under its own media type) ...
+  assert.equal(knownOperations[0], 'uploadPublicCompositionAdapterFile');
+  // ... and any other gap is the CLI of a call that is in no CLI release yet. It goes with the sync of the CLI release that follows the
+  // gateway release: the check of the samples says when an entry is no longer a gap.
+  for (const operationId of knownOperations) {
+    assert.ok(config.knownGaps[operationId].reason.length > 20, `${operationId} says why it is left out`);
+    if (operationId !== 'uploadPublicCompositionAdapterFile') {
+      assert.deepEqual(config.knownGaps[operationId].languages, ['cli'], `${operationId}: the only gap that goes with a release is the CLI`);
+    }
+  }
 });

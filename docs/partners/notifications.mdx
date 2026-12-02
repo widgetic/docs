@@ -3,7 +3,7 @@ title: Notifications
 description: What Widgetic tells you about your account, by email, in your dashboard and as signed calls to your own system
 ---
 
-Widgetic tells you what happens to your partner account: an invoice, a payment, credits running low, a pause or a stop. The same event reaches you in up to three places, and what you see in each one is the same facts:
+Widgetic tells you what happens to your partner account: an invoice, a payment, credits running low, a pause or a stop, the last day of your partnership. The same event reaches you in up to three places, and what you see in each one is the same facts:
 
 - **Email**, to the addresses you choose.
 - **Your dashboard**, as a list (see [Partner Dashboard](/docs/partners/dashboard)). The API returns the same list.
@@ -84,6 +84,8 @@ curl -sS -X PUT "https://api.widgetic.com/v1/partners/$WIDGETIC_PARTNER_ID/notif
 Changing the settings needs an API key with full access, because they decide where your notifications go. Reading them does not.
 
 The first time you set a webhook address, the answer carries the signing secret. [Partner webhooks](/docs/webhooks/partner-webhooks) shows what a call looks like, how it is answered and tried again, and how to rotate the secret.
+
+In your dashboard, the Notifications tab has the same controls: under the webhook settings, a **Send a test event** box sends the event you choose to your saved address and says in words what your receiver answered and what to try (see [Send a test event](/docs/webhooks/partner-webhooks#send-a-test-event)), and every webhook delivery in the list has a **Send again** button (the replay described below).
 
 ## See what was sent
 
