@@ -31,7 +31,7 @@ An API key. Looking at the kit needs the `account:read` scope. **Changing it nee
 
 - A **partner key** works the kit of your partner workspace.
 - A **workspace key** works the kit of its workspace, and no other: naming another workspace with it is refused (`403`, `not_a_member`). To change the workspace's kit, the person the key acts as has to be allowed to manage the workspace's settings (`403`, `not_allowed_to_edit` otherwise).
-- A partner key may name another workspace with the `organizationId` query parameter (`GET /brand-kit?organizationId=...`), when the person who administers the partner is an active member of it.
+- A partner has one workspace, so a partner key has no other kit to name. `organizationId` (`GET /brand-kit?organizationId=...`) is accepted only for a workspace the person who administers the partner is an active member of, which in practice is your partner workspace itself.
 - A managed user has no kit. See above.
 
 ## Read Your Kit
