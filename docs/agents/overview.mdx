@@ -63,7 +63,7 @@ The full list of tools is in the [tools reference](/docs/agents/tools).
 ## What it costs
 
 - **Creating and revising** a widget uses **1 credit per call**, charged when the build starts. Starting several at once uses **1 credit per widget**, charged as each build starts, and the assistant tells you the total before it starts them.
-- **`replicate_widget`** offers a stored copy of a Widgetic capture link (`wgc_…` from the browser extension). It does not start a build and uses **no credits**.
+- **`replicate_widget`** only offers the copy that the Widgetic browser extension stored from a web page (the `wgc_…` link): it runs no model, builds nothing and uses **no credits**. The widget itself is made in the Widgetic chat, where you paste the same link. That is a build like any other, so it uses **1 credit**, like a new widget: it starts from the real code of the original when the copy shows a Widgetic widget you are allowed to open, and the model draws it from the copy when it shows anything else on the web.
 - Everything else (suggesting which widgets to build, previews, listing, versions, copies, renaming, deleting, customization, embed code, workflows, A/B tests, translations, the media library, checking your usage) uses no credits. Saved files count against your storage allowance.
 - **Publishing** needs a plan that includes it and a connection approved with the publish permission. If either is missing, builds stay drafts and the assistant tells you.
 
@@ -71,8 +71,7 @@ The full list of tools is in the [tools reference](/docs/agents/tools).
 
 - A Widgetic account whose plan **includes API access**. Without it the connection is refused with a message saying so.
 - New widgets are made in this connection's workspace, the one you chose when you connected (or the one the API key was made for). Your role has to allow making widgets there, the credit comes from the workspace's own credits, and the workspace's Brand Kit applies. See [Where a new widget goes](/docs/agents/tools#where-a-new-widget-goes).
-- To chain widgets into workflows, a plan that **includes workflows**, and this connection's workspace is the one they are made in.
-- For A/B tests and translations, a plan that **includes those features** (Teams, or a partner agreement), in the same workspace.
+- For **workflows**, **A/B tests** and **translations**, a **Teams** account, or a **partner** account. What counts is the plan of the workspace this connection works in, the one you chose when you connected, not the plan of your other workspaces. On any other plan the assistant is told that the feature is not included, and nothing is changed.
 - An assistant that supports remote MCP servers. See [Connect your assistant](/docs/agents/connect) for ChatGPT, Codex, Cursor, Claude Code and VS Code.
 
 ## Good to know

@@ -40,7 +40,7 @@ It needs Node 22.12 or later. Run `npm install -g @widgetic/cli`, then `widgetic
 - `widgetic --help` is the menu. `widgetic schema api GROUP COMMAND` and `widgetic schema mcp COMMAND` print everything one command takes: read it before you run a command you do not know.
 - `--json` prints the result alone, as one line of JSON on stdout, and an error as one line of JSON on stderr. `--dry-run` prints the request and sends nothing.
 - A command that changes or deletes something asks first on a terminal and needs `--yes` without one. Pass `--yes` only after the user said yes.
-- `create-widget`, `replicate-widget` and `revise-widget` return at once; `--wait` waits for the build (up to 15 minutes). A build stays a draft unless you pass `--publish`.
+- `create-widget` and `revise-widget` return at once; `--wait` waits for the build (up to 15 minutes). A build stays a draft unless you pass `--publish`. `replicate-widget` builds nothing: it only offers the copy the browser extension stored.
 - Exit codes: 0 ok, 1 any other failure, 2 the command line is wrong (nothing was sent), 3 no key or the plan does not allow it, 4 not found, 5 refused by the server, 6 rate limited or unavailable, 7 this CLI is too old (`widgetic update`).
 
 ## Rules for the user's account

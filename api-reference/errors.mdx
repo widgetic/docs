@@ -89,7 +89,7 @@ A key and an assistant's connection are credentials of one workspace, so they ar
 
 #### Plan restrictions
 
-Advanced analytics, A/B testing, translations and inviting teammates are part of the Teams plan. A request for one of them from an account on another plan fails with `AUTHZ_PLAN_RESTRICTION`, and the response says which capability was needed and what would unlock it:
+Advanced analytics, workflows, A/B testing, translations and inviting teammates are part of the Teams plan, and a partner account has them all. A request for one of them from an account on another plan fails with `AUTHZ_PLAN_RESTRICTION`, and the response says which capability was needed and what would unlock it. The plan that counts is the one of the workspace the key was made for. The CLI gets the same answer, and the [MCP server](/docs/agents/overview) refuses the same calls in one plain sentence:
 
 ```json
 {
@@ -108,7 +108,7 @@ Advanced analytics, A/B testing, translations and inviting teammates are part of
 
 | `details` field | Description |
 |-----------------|-------------|
-| `feature` | The capability the request needed: `analytics.advanced`, `experiments.ab_testing`, `experiments.translations` or `team.collaboration` |
+| `feature` | The capability the request needed: `analytics.advanced`, `experiments.workflows`, `experiments.ab_testing`, `experiments.translations` or `team.collaboration` |
 | `upgradeTo` | The plan that includes it (`"teams"`), or `null` when buying a plan would not help. `null` is what a member of a team whose subscription has lapsed receives: the team's owner has to update billing |
 
 ### Validation Errors (400)
