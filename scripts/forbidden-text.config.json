@@ -102,11 +102,6 @@
   ],
   "allowed": [
     {
-      "rule": "widgetic-mailbox",
-      "file": "resources/license.mdx",
-      "reason": "This page is generated from the license text of every Widgetic package (scripts/package-license/LICENSE in the gateway), word for word, and the text names the address in its last section. Change the license there, apply it to the packages, and the page follows."
-    },
-    {
       "rule": "organisation-key-as-partner",
       "file": "docs/cli/commands/api-entitlements.mdx",
       "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
