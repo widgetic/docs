@@ -1,6 +1,6 @@
 ---
 title: UI Components
-description: Put Widgetic's File Browser, composition editor, widget creator and Workflows in your own page
+description: Put Widgetic's File Browser, composition editor, Embed editor, widget creator and Workflows in your own page
 ---
 
 The UI SDK (`@widgetic/ui-sdk`) puts Widgetic's ready-made pieces in your own web page with a few lines of code. Your customers use them without leaving your product and without a Widgetic account.
@@ -11,10 +11,11 @@ The UI SDK (`@widgetic/ui-sdk`) puts Widgetic's ready-made pieces in your own we
 |--------|--------------------------|-------------------|
 | `file-browser` | Browse, upload and pick files, from Widgetic's media library (files kept in your own storage) or from your own | `files` (nothing, with your own [media library](#show-your-own-media-library)) |
 | `composition-editor` | Change the texts, pictures, colours and fonts of a widget beside a live preview, and save | `editor` and `files` |
+| `embed-editor` | Decide how and where a widget shows on a page, get the embed code to paste, and have an assistant set the options from a sentence | `editor` |
 | `widget-creator` | The whole Widgetic canvas: draw, describe a widget to the AI, watch it being built, change it and publish it | `creator`, `editor` and `files` |
 | `workflows` | Where a team, or one of your customers, builds workflows: compositions chained together, with filters between them that decide which one a visitor sees next. The list of their workflows and, one click away, the editor of one: blocks and lines on a canvas, a draft that is saved while you work, and versions you publish | `workflows`. A signed-in person of your own team uses their own token instead (see [Workflows](#workflows)) |
 
-The File Browser is covered on this page, and so is [Workflows](#workflows). The composition editor and the widget creator have their own options and events, in [Canvas Embedding](/docs/partners/canvas-embedding).
+The File Browser is covered on this page, and so is [Workflows](#workflows). The composition editor, the Embed editor and the widget creator have their own options and events, in [Canvas Embedding](/docs/partners/canvas-embedding).
 
 Four things hold for all of them:
 
@@ -87,7 +88,7 @@ await fileBrowser.unmount();
 | `version` | `string` | Pin an exact version of the piece, such as `0.1.0`. Default: the newest. Pin it in production, and read [what changed](/docs/partners/module-versions) before you move. |
 | `theme` | `'light'`, `'dark'`, `'system'`, or `{ preset, mode, colors, radius, font }` | Default `light`. `system` follows the customer's setting. An object gives the piece your colours, corner radius and font. See [Make the pieces look like your product](#make-the-pieces-look-like-your-product). |
 | `locale` | `string` | A BCP 47 tag such as `en` or `de`. Every piece uses it for plural forms and for how numbers, dates and file sizes are written, and for the `lang` of its elements; a language written right to left also turns each piece around. See [Show the pieces in the language of your customers](#show-the-pieces-in-the-language-of-your-customers). |
-| `messages` | `{ [key]: string }` | The words you want to change, in the File Browser, the composition editor, the widget creator and Workflows. A key you leave out stays English. See [Show the pieces in the language of your customers](#show-the-pieces-in-the-language-of-your-customers). |
+| `messages` | `{ [key]: string }` | The words you want to change, in the File Browser, the composition editor, the Embed editor, the widget creator and Workflows. A key you leave out stays English. See [Show the pieces in the language of your customers](#show-the-pieces-in-the-language-of-your-customers). |
 | `apiUrl` | `string` | The Widgetic API. Default `https://api.widgetic.com`. |
 | `moduleBaseUrl` | `string` | Where pieces are served from. Default `https://cdn.widgetic.com/modules`. See [Versions and self-hosting](#versions-and-self-hosting). |
 | `on` | `{ [event]: handler }` | Event handlers, connected before the piece starts so you see `ready`. |
@@ -121,7 +122,7 @@ await fileBrowser.unmount();
 | `openWorkflow` | `{ workflowId }` | Workflows: the person opened a workflow, or went back to the list (`workflowId` is then `null`). Use it to keep your page's address in step. |
 | `showEmbedCode` | `{ workflowId }` | Workflows: the person asked for the embed code of a workflow. You show it, because your page knows how its embed tag is built. |
 
-The composition editor and the widget creator add events of their own (`dirty`, `saved`, `canvasChanged`, `widgetPublished`, `limitReached` and more), and say more in `ready` and `error`. They are listed in [Canvas Embedding](/docs/partners/canvas-embedding).
+The composition editor, the Embed editor and the widget creator add events of their own (`dirty`, `saved`, `canvasChanged`, `widgetPublished`, `limitReached` and more), and say more in `ready` and `error`. They are listed in [Canvas Embedding](/docs/partners/canvas-embedding).
 
 ### Several pieces on one page
 
@@ -210,7 +211,7 @@ A font can only be defined by the page itself, never from inside a piece. Give t
 
 ## Show the pieces in the language of your customers
 
-The File Browser, the composition editor, the widget creator and Workflows can speak your customers' language. Every word they show is a message with a key. You hand over the words you want to change, and every key you leave out stays English, so you can add a language one screen at a time. The examples are the File Browser's; [The composition editor](#the-composition-editor), [The widget creator](#the-widget-creator) and [The Workflows screen](#the-workflows-screen) say what is different.
+The File Browser, the composition editor, the Embed editor, the widget creator and Workflows can speak your customers' language. Every word they show is a message with a key. You hand over the words you want to change, and every key you leave out stays English, so you can add a language one screen at a time. The examples are the File Browser's; [The composition editor](#the-composition-editor), [The Embed editor](#the-embed-editor), [The widget creator](#the-widget-creator) and [The Workflows screen](#the-workflows-screen) say what is different.
 
 ```javascript
 const fileBrowser = await mountModule('file-browser', {
@@ -297,6 +298,30 @@ editor.setLanguage({ locale: 'pl', messages: polishMessages });
 - **A change of language reaches what is on screen.** Labels and buttons change at once, and so do the banners of a composition that could not be opened and of a save that failed. A sentence the editor said once, such as why there is no preview, keeps its language until the editor says something new.
 - **Pop-ups from its file picker.** A rename, a delete, a new folder and a pick raise a small pop-up inside the module's box, in your language (`toast.` keys, including `toast.regionLabel` and `toast.closeLabel`). After a pick the module says "Files selected", not "Added … to the editor".
 
+### The Embed editor
+
+The Embed editor takes the same `locale`, `messages` and `setLanguage`, and its `module.defaultMessages` and `module.checkMessages(messages)` work as above. **One `messages` object covers the whole editor**: its own words (the `editor.embed.` keys: the code box, the copy button, the status line, the banners of a failed load or save), the assistant's (`editor.embedAssistant.`) and the words of the controls the options are made of (the other `editor.` keys). `embed.module.defaultMessages` lists them all, with their English text. A key that is in none of them is said once in the console as `[Editor] ...`, with the nearest real key, and ignored.
+
+```javascript
+const embed = await mountModule('embed-editor', {
+  container: document.querySelector('#embed'),
+  compositionId,
+  getToken,
+  locale: 'de',
+  messages: {
+    'editor.embed.copy': 'In die Zwischenablage kopieren', // the button that copies the code
+    'editor.embedAssistant.composerPlaceholder': 'Beschreibe, wie es erscheinen soll', // the assistant's text box
+  },
+});
+
+// labels and buttons change at once, and what the customer typed stays
+embed.setLanguage({ locale: 'pl', messages: polishMessages });
+```
+
+- **There are no built-in languages yet.** `locale` decides the plural forms, how numbers and dates are written and which way the screen reads, and the words stay English unless your `messages` say otherwise.
+- **The options keep their English names.** The name of each option, its group, its hint and the choices of its menus come from the widget's embed options, not from the editor, so `messages` does not reach them. The assistant answers in the language the customer writes in.
+- **The embed code is read left to right in every language**, and the editor's own `error` events keep their English `message` (use `code`).
+
 ### The widget creator
 
 The widget creator takes the same `locale`, `messages` and `setLanguage`, and its `module.defaultMessages` and `module.checkMessages(messages)` work as above. Like the composition editor, **one `messages` object covers the whole creator.** It is made of parts with words of their own, and it splits what you give between them, so you never need to know which part says a word:
@@ -336,7 +361,7 @@ Workflows takes the same `locale`, `messages` and `setLanguage`, and its `module
 
 ### Right to left
 
-The File Browser, the composition editor, the widget creator and Workflows are read the way your customer's language is written. For Arabic, Hebrew, Persian, Urdu and the other languages written from right to left, the whole screen turns around and a line starts on the right. `setLanguage({ locale: 'ar' })` turns a piece that is on screen around, and `setLanguage({ locale: 'de' })` turns it back, with no new mount.
+The File Browser, the composition editor, the Embed editor, the widget creator and Workflows are read the way your customer's language is written. For Arabic, Hebrew, Persian, Urdu and the other languages written from right to left, the whole screen turns around and a line starts on the right. `setLanguage({ locale: 'ar' })` turns a piece that is on screen around, and `setLanguage({ locale: 'de' })` turns it back, with no new mount.
 
 ```javascript
 const fileBrowser = await ui.mount('file-browser', { container: '#media', getToken, locale: 'ar' }); // read right to left from the first paint
@@ -344,6 +369,7 @@ const fileBrowser = await ui.mount('file-browser', { container: '#media', getTok
 
 - **The File Browser.** The list starts on the right, the search box, the sort and filter controls, the selection bar, the upload panel and the windows are laid out from the right, the close button of a window is in the corner where a line starts, menus open toward the end of the line, the pop-ups come up in the bottom left corner, and the arrows that mean back and forward are mirrored. In the preview, the arrow key that points toward the end of the line goes on to the next file.
 - **The composition editor.** The settings panel is docked at the start of the line, on the right, and the preview on the other side, the same distance from the middle as in English. The Design and Content tabs run from the start of the line, the label of a control is at the start of its row, the calendars start their week at the start of the line, and sliders and switches run from the start. The file picker that opens from a file field is the File Browser above.
+- **The Embed editor.** The options panel is docked at the start of the line, on the right, and the assistant's column on the other side, the label of an option is at the start of its row, and menus open toward the end of the line. **The embed code is the exception**: it is code, so it is read from left to right in every language, and a right to left screen keeps the `<` of its first tag at the left.
 - **The widget creator.** The tools of the toolbar run from the start of the line, the properties panel is docked at the end of it, the menus, the list of shapes, the publish history and the starting-point picker are laid out from the start. The composition editor and the File Browser inside it are turned around the same way.
 - **Workflows.** The list, the top bar of the editor, the tabs, the side panel, the menus and the dialogs are laid out from the start of the line, as a whole. **The canvas is the exception**: a workflow is read from its first block forward, so it is drawn from left to right in every language, and its lines run from a block on the left to the next one on its right.
 - **What a customer types.** A text field, the tags of the editor, the chat and the text fields of the quick edit are read by their own first letter: a sentence in Latin letters is set from the left and one in Arabic from the right, side by side. A field with nothing in it yet takes the direction of the screen. An email, a link and a colour code stay left to right on every screen.
@@ -474,6 +500,7 @@ worker-src  blob:;                                     # only to preview a PDF: 
 `img-src` also needs the address your customers' files are served from (the `url` of a picked file). To preview a PDF, that address also goes in `connect-src` (the PDF is downloaded with a request, so the file server has to allow your page's origin with CORS) and the policy needs the `worker-src blob:` above; without it the preview says "Failed to load PDF" and everything else works. No `data:` in `script-src` and no `'unsafe-eval'` are needed. The PDF viewer is downloaded when the first PDF is previewed, from the same folder of the CDN as the piece itself, so `script-src` needs nothing more.
 
 - The **composition editor** works under the same policy plus `frame-src https://cdn.widgetic.com` (the live preview is the widget's published page). Its font picker also needs `style-src https://fonts.googleapis.com` and `font-src https://fonts.gstatic.com`.
+- The **Embed editor** needs the least: `script-src`, `style-src 'unsafe-inline'`, `font-src data:` and `connect-src` for the API (your `apiUrl`, `https://api.widgetic.com` unless you run your own), where the options are read and saved and where the assistant answers as a stream. It needs no `img-src`, no `frame-src`, no `worker-src`, no inline script and no `eval`. Together: `default-src 'none'; script-src 'self' https://cdn.widgetic.com; connect-src https://cdn.widgetic.com https://api.widgetic.com; style-src 'unsafe-inline'; font-src data:`. The `connect-src https://cdn.widgetic.com` is the SDK's request for the manifest, as for every piece, and it is not made when you pin a `version`. The Widgetic build tests open the editor under a policy with exactly these sources, edit and save the options and talk to the assistant under it, and fail on any violation.
 - A **font of your own** (`theme.font.stylesheetUrl`) needs its stylesheet's host in `style-src` and its font files' host in `font-src`. See [A font your page does not load yet](#a-font-your-page-does-not-load-yet).
 - The **widget creator** needs what the composition editor needs plus `frame-src https://wbuilder.widgetic.com` and `connect-src https://wbuilder.widgetic.com` (the live previews of widgets are served from there).
 - **Workflows** needs less than the File Browser: `script-src`, `style-src 'unsafe-inline'` and `font-src data:`, plus two sources that the first version of the screen did not need. `connect-src` has to allow the API (your `apiUrl`, `https://api.widgetic.com` unless you run your own), and `img-src https://cdn.widgetic.com` is for the pictures of compositions in the list and on the canvas. It needs no `frame-src`, no `worker-src`, no inline script and no `eval`. Together: `default-src 'none'; script-src 'self' https://cdn.widgetic.com; connect-src https://cdn.widgetic.com https://api.widgetic.com; style-src 'unsafe-inline'; font-src data:; img-src https://cdn.widgetic.com`. The `connect-src https://cdn.widgetic.com` is the SDK's request for the manifest, as for every piece, and it is not made when you pin a `version`. **A page that allowed only what version 0.1.5 needed has to add the API and the pictures.**
@@ -520,7 +547,7 @@ export function MediaLibrary({ getToken, onPick }) {
 }
 ```
 
-The same component mounts the other pieces: give `mountModule` the piece's name (`'composition-editor'`, `'widget-creator'` or `'workflows'`) and its options. The Widgetic build tests run it in a React 18 page, with and without `<React.StrictMode>`, for all four pieces. The same pattern works in Vue and Svelte: mount in the component's mount hook with an `AbortController`, and abort and unmount when it goes away. Mounting needs a page, so start it from an effect or an event handler: calling `mountModule` while rendering on a server rejects with `NOT_IN_BROWSER`.
+The same component mounts the other pieces: give `mountModule` the piece's name (`'composition-editor'`, `'embed-editor'`, `'widget-creator'` or `'workflows'`) and its options. The Widgetic build tests run it in a React 18 page, with and without `<React.StrictMode>`, for all five pieces. The same pattern works in Vue and Svelte: mount in the component's mount hook with an `AbortController`, and abort and unmount when it goes away. Mounting needs a page, so start it from an effect or an event handler: calling `mountModule` while rendering on a server rejects with `NOT_IN_BROWSER`.
 
 ## Versions and self-hosting
 

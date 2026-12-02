@@ -1,14 +1,15 @@
 ---
 title: Canvas Embedding
-description: Let your customers create and edit widgets with Widgetic's canvas and AI inside your platform
+description: Let your customers create and edit widgets, and decide how they show on a page, with Widgetic's canvas, editors and AI inside your platform
 ---
 
-Two of Widgetic's pieces let your customers make widgets without leaving your product:
+Three of Widgetic's pieces let your customers make widgets, and decide how they show them, without leaving your product:
 
 - The **widget creator** is the whole Widgetic canvas. Your customer draws frames, describes a widget to the AI in the chat, watches it being built, changes its settings and publishes it.
 - The **composition editor** changes the texts, pictures, colours and fonts of a widget your customer owns, beside a live preview, and saves it.
+- The **Embed editor** decides how and where a widget your customer owns shows on a page: its size, whether it sits in the page or opens in an overlay, what makes it appear and for whom. It writes the embed code to paste, and an assistant sets the options from a sentence.
 
-Both are mounted with the [UI SDK](/docs/partners/ui-components) and use an [editor session](/docs/partners/editor-sessions) for one of your [managed users](/docs/partners/managed-users). This page covers what is specific to them.
+All three are mounted with the [UI SDK](/docs/partners/ui-components) and use an [editor session](/docs/partners/editor-sessions) for one of your [managed users](/docs/partners/managed-users). This page covers what is specific to them.
 
 ## Before you start
 
@@ -17,7 +18,7 @@ Both are mounted with the [UI SDK](/docs/partners/ui-components) and use an [edi
     One for each of your customers. See [Managed Users](/docs/partners/managed-users). Widgetic's `id` for the managed user is what your server uses to make sessions.
   </Step>
   <Step title="Make an editor session on your server">
-    Ask for the surfaces the piece needs: `["creator", "editor", "files"]` for the widget creator, `["editor", "files"]` for the composition editor. See [Editor Sessions](/docs/partners/editor-sessions).
+    Ask for the surfaces the piece needs: `["creator", "editor", "files"]` for the widget creator, `["editor", "files"]` for the composition editor and `["editor"]` for the Embed editor. See [Editor Sessions](/docs/partners/editor-sessions).
   </Step>
   <Step title="Mount the piece in your page">
     With the UI SDK's `mountModule`, as below. Give the container a height: the piece fills it.
@@ -187,14 +188,75 @@ await editor.unmount();
 - **Another customer's composition** is answered with `404`, and the editor says it cannot be opened.
 - **One composition editor per page** for now. A second is refused with a clear message.
 
+## The Embed editor
+
+Let a customer decide how and where a widget of theirs shows on a page: how big it is, whether it sits in the page or opens in an overlay and where, what makes it appear (the visitor leaving the page, a delay, scrolling, page views), which pages and visitors it is for, when it runs and how often it may be shown. The editor writes the embed code to paste from those options, and an assistant beside the options sets them from a sentence the customer types. It is the Embed panel of Widgetic's own site, drawn in your page.
+
+<Frame caption="The Embed panel and its assistant on Widgetic's own site. The Embed editor draws the panel (the code and the options) and the assistant column in your page.">
+  <img src="/images/partners/embed-editor.png" alt="The Embed panel over the preview of a composition. It shows the embed code with a copy button and a Learn more link, the options Use iframe, Resize mode, Height and Autoscale, and under Layout and overlay the Embed target and a nine-square Overlay position. Beside it the Embed assistant asks 'Show it on mobile too?' with the answers 'Yes' and 'No, desktop only', above a box that says 'Describe how it should appear'." />
+</Frame>
+
+The composition editor changes what a widget says; this one changes how it is shown, so a page that offers both mounts both. [Embed Settings](/docs/api/embed-settings) says what each option is called and what it does.
+
+Create the composition on your server with your key and file it under the customer, as for the composition editor. Then mount the editor on it:
+
+```javascript
+const embed = await mountModule('embed-editor', {
+  container: '#embed', // give it a height: it fills its container
+  compositionId: 'cmp_123', // the composition of the customer who is on the page; one editor takes one composition
+  getToken: async () => (await fetch('/widgetic-session', { method: 'POST' })).json(), // { token, expiresAt }
+  on: {
+    ready: ({ embedCode }) => showCode(embedCode),
+    dirty: ({ dirty }) => markUnsaved(dirty),
+    saved: ({ settings, embedCode, savedAt }) => markSaved(savedAt),
+    error: ({ message, code, fatal, sessionEnded }) => report(code, message),
+  },
+});
+
+// later: saves what is unsaved first, then takes the editor away
+await embed.unmount();
+```
+
+| Option | |
+|--------|---|
+| `compositionId` | **Required.** The composition whose embed options to edit. |
+| `assistant` | `true` (the default) draws the assistant beside the options. `false` leaves it out. |
+| `autosaveDelayMs` | How long after the last change the editor saves by itself. Default 1500. `0` turns autosave off, and the *Save* button still works. |
+| `snippetBases` | `{ cdnBase, apiBase }`: the addresses the embed code names for the Widgetic script and for the frame, for a page that runs against another environment. |
+| `helpUrl` | Where the *Learn more* link under the code leads. An `http` or `https` address. |
+| `locale` | A BCP 47 tag such as `de`: plural forms, numbers and dates. |
+| `messages` | The editor's words in your language: one object for the whole editor. A key you leave out stays English. See [Show the pieces in the language of your customers](/docs/partners/ui-components#show-the-pieces-in-the-language-of-your-customers). |
+
+`getToken`, `theme`, `themeFromHost` and `apiUrl` work as for every piece. Methods on `embed.module` are described below, and `embed.setTheme(theme)` and `embed.setLanguage({ locale?, messages? })` change the look and the language while it is on screen.
+
+- **The session needs the `editor` surface.** Make it with `surfaces: ["editor"]`. This editor has no file picker, so `files` is not needed, and the same session can serve the composition editor beside it. The session reads and changes the embed options of the compositions of the customer it was made for, and nothing else. Another customer's composition is answered with `404`, and the editor says it cannot be opened.
+- **Saving.** The editor saves by itself shortly after the last change. `embed.module.save()` saves what is unsaved now, `embed.module.flush()` saves everything unsaved and waits until it is (both resolve `true` when nothing is left unsaved), `embed.module.isDirty()` tells whether anything is unsaved, and `embed.module.reload()` reads the options again, which drops unsaved changes. A tab that is closed or hidden saves what is unsaved on its way out.
+- **`unmount()` saves first**, for up to 10 seconds, so closing the editor never loses the last changes. If some could not be saved you hear an `error` with the code `UNSAVED_ON_UNMOUNT`. `embed.module.unmount({ discard: true })` throws unsaved changes away instead.
+- **The code.** `ready` and `saved` carry `embedCode`, the code the options make, and `embed.module.getEmbedCode()` reads it at any moment, unsaved changes included, for a page that shows the code somewhere else too. The code names the Widgetic embed script and the frame; `snippetBases` says where. The `settings` of `saved` are the options as they were sent, so a number a field gave may be text (`"481"`) where the API keeps the number.
+- **The assistant** is a second column beside the options. The customer writes what they want ("show it when they are about to leave, once a day"), and it sets the options, asks a question when it needs to, and shows every change it makes in the options before they are saved. It uses no AI credits. A customer can send up to 30 messages a minute, counted for each customer, so one busy customer does not slow another down. A message over the limit is refused with `429` and `RATE_LIMIT_USER_EXCEEDED`, and the assistant tells the customer to wait. What the assistant writes is shown as text: markup, a script or a `javascript:` link in an answer never runs. `assistant: false` leaves the column out.
+- **Next to the composition editor.** The composition editor saves the size of its preview in the same `embedSettings` that this editor saves everything else in, and each sends back what it loaded with every save, so tell each about the other's saves or a later save puts the old options back:
+
+  ```javascript
+  embed.on('saved', ({ settings }) => editor.module.adoptEmbedSettings(settings));
+  editor.on('saved', ({ composition }) => embed.module.adoptEmbedSettings(composition.embedSettings));
+  ```
+
+  Nothing becomes unsaved by it, and what the customer changed here and has not saved yet stays as it is.
+- **A customer's options are their own.** The options a customer saves stay on their composition. They never become the starting options of the widget for anyone else, so no other customer's composition begins from them.
+- **Problems** are shown to the customer by the editor itself, with *Try again* where that helps. `error` is for your page and adds `during` (`'load'`, `'save'`, `'token'` or `'unmount'`), `status`, `retryable`, `sessionEnded` and `correlationId` to the usual fields. `fatal: true` means the editor cannot go on: the composition cannot be opened, or the session is over (`sessionEnded: true`). Mint a new session or take the editor away. Quote `correlationId` to Widgetic's support.
+- **What it leaves alone.** One `<widgetic-ui-module>` in your container, and a second at the end of your `<body>` for menus, both removed by `unmount()`, and one `<style>` with font rules in `<head>`, shared with the other pieces, which stays. Nothing on `<html>`, no cookie, and no `localStorage` key outside the prefix `widgetic:`.
+- **More than one Embed editor on a page** is fine: each takes one composition and keeps its own options.
+
 ## Content Security Policy and CORS
 
-If your page sends a Content-Security-Policy, the widget creator needs, in addition to what the File Browser needs, `frame-src` and `connect-src` for the preview hosts, and the composition editor needs `frame-src https://cdn.widgetic.com`. The full list is in [UI Components](/docs/partners/ui-components#content-security-policy). You do not have to ask Widgetic for anything to allow your page (CORS): the API accepts a session token from any origin (see [Editor Sessions](/docs/partners/editor-sessions#browsers)). Bind the session to your page with `allowedOrigin` instead.
+If your page sends a Content-Security-Policy, the widget creator needs, in addition to what the File Browser needs, `frame-src` and `connect-src` for the preview hosts, and the composition editor needs `frame-src https://cdn.widgetic.com`. The Embed editor needs less than all of them: the script from the CDN, `style-src 'unsafe-inline'`, `font-src data:` and `connect-src` for the API, and no picture, frame or worker. The full list is in [UI Components](/docs/partners/ui-components#content-security-policy). You do not have to ask Widgetic for anything to allow your page (CORS): the API accepts a session token from any origin (see [Editor Sessions](/docs/partners/editor-sessions#browsers)). Bind the session to your page with `allowedOrigin` instead.
 
 ## Not there yet
 
 - **One creator and one composition editor per page.** Their state (the signed-in customer, the chat, the file lists) belongs to the page, so a second one is refused with a clear message. Unmount the first before mounting another.
-- **No composition steps in the creator.** The creator's *Edit* step (a widget's compositions) and *Embed* step are off in a session, and a page cannot switch them on. Edit compositions with the composition editor.
+- **No composition steps in the creator.** The creator's *Edit* step (a widget's compositions) and *Embed* step are off in a session, and a page cannot switch them on. Edit compositions with the composition editor and set how they are embedded with the Embed editor.
+- **The Embed editor speaks English only, for now.** `locale` and `messages` change its words, its plural forms and its direction, and a language written right to left turns the screen around, but there are no ready-made translations yet, and the names, hints and choices of the options (they come from the widget's embed options, not from the editor) stay English whatever `messages` says.
+- **The small info button beside an option has no name for a screen reader.** The hint it shows is read with a pointer, not with the keyboard or a screen reader. The composition editor's panel has the same buttons.
 - **A chat attachment over 10 MB is refused** before anything is sent. A session cannot use the resumable upload.
 - **Stop gives the credit back only if the model had not started writing.** The *Stop* button in the chat cancels the generation on the server: the request to the model is aborted, the run ends at its next checkpoint, and nothing is built or saved from it. A generation stopped before the model began to write returns its credit. Once the answer has begun to stream it keeps the credit, because a generation costs one whole credit and there is no part to return.
 - **Tabs share a generation only inside one browser.** A second tab of the same browser is told that a generation is running on the widget, follows it until it ends and then brings the widget up to date, so the customer is not left generating the same widget twice. A customer who opens the same widget in another browser or on another device is not told. Only a widget's id and the operation's id pass between the tabs, and each tab checks with the API, with its own sign-in, whether the operation is its customer's.
