@@ -95,7 +95,7 @@ await fileBrowser.unmount();
 | `signal` | `AbortSignal` | Cancels the mount, for components that can go away before the piece is up. |
 | `placeholder` | `boolean` | `false` skips the loading spinner shown while the piece downloads. |
 | `loadingLabel` | `string` | The words a screen reader says for that spinner. Default `Loading`. |
-| anything else | | Handed to the piece. File Browser: `maxSelections`, `initialFilter`, `selectLabel`, `mediaLibrary`. Workflows: `workspaceId` (required) and `workflowId`. |
+| anything else | | Handed to the piece. File Browser: `maxSelections`, `initialFilter`, `selectLabel`, `mediaLibrary`. Embed editor: `compositionId` (required), `assistant` (default `true`), `autosaveDelayMs`, `snippetBases`, `helpUrl`. Workflows: `workspaceId` (required) and `workflowId`. |
 
 `mountModule` resolves with a handle once the piece is on screen:
 
@@ -302,15 +302,27 @@ editor.setLanguage({ locale: 'pl', messages: polishMessages });
 
 The Embed editor takes the same `locale`, `messages` and `setLanguage`, and its `module.defaultMessages` and `module.checkMessages(messages)` work as above. **One `messages` object covers the whole editor**: its own words (the `editor.embed.` keys: the code box, the copy button, the status line, the banners of a failed load or save), the assistant's (`editor.embedAssistant.`) and the words of the controls the options are made of (the other `editor.` keys). `embed.module.defaultMessages` lists them all, with their English text. A key that is in none of them is said once in the console as `[Editor] ...`, with the nearest real key, and ignored.
 
+**The assistant is on by default** (`assistant: true`). It is a second column beside the options. The customer writes what they want ("show it when they are about to leave, once a day"), and it sets the options, asks a question when it needs to, and shows every change in the options before they are saved. Pass `assistant: false` when you want only the options and the code, with no chat column and no call to the assistant:
+
 ```javascript
 const embed = await mountModule('embed-editor', {
   container: document.querySelector('#embed'),
   compositionId,
   getToken,
+  assistant: false, // options and embed code only: no assistant column
   locale: 'de',
   messages: {
-    'editor.embed.copy': 'In die Zwischenablage kopieren', // the button that copies the code
-    'editor.embedAssistant.composerPlaceholder': 'Beschreibe, wie es erscheinen soll', // the assistant's text box
+    'editor.embed.copy': 'In die Zwischenablage kopieren',
+  },
+});
+
+const embedWithAssistant = await mountModule('embed-editor', {
+  container: document.querySelector('#embed-assistant'),
+  compositionId,
+  getToken,
+  // assistant is true unless you turn it off
+  messages: {
+    'editor.embedAssistant.composerPlaceholder': 'Beschreibe, wie es erscheinen soll',
   },
 });
 
@@ -318,9 +330,13 @@ const embed = await mountModule('embed-editor', {
 embed.setLanguage({ locale: 'pl', messages: polishMessages });
 ```
 
+- **What the assistant costs.** Each message uses **no AI credits**: nothing is charged to your account or to the customer for the assistant's answers. Other AI inside an editor session (the widget creator's chat, for example) still spends your account's credits.
+- **What the session must allow.** The assistant talks to `POST /compositions/{id}/embed-assistant/stream` with the same editor session token as the options. Mint the session with the **`editor` surface** (`surfaces: ['editor']`), which the Embed editor already needs to read and save embed options. If Widgetic has switched the embed assistant off for every caller, that route answers `404` and the assistant shows that it could not respond, while the options panel keeps working.
 - **There are no built-in languages yet.** `locale` decides the plural forms, how numbers and dates are written and which way the screen reads, and the words stay English unless your `messages` say otherwise.
 - **The options keep their English names.** The name of each option, its group, its hint and the choices of its menus come from the widget's embed options, not from the editor, so `messages` does not reach them. The assistant answers in the language the customer writes in.
 - **The embed code is read left to right in every language**, and the editor's own `error` events keep their English `message` (use `code`).
+
+See [The Embed editor](/docs/partners/canvas-embedding#the-embed-editor) for every option, event and method.
 
 ### The widget creator
 
@@ -369,7 +385,7 @@ const fileBrowser = await ui.mount('file-browser', { container: '#media', getTok
 
 - **The File Browser.** The list starts on the right, the search box, the sort and filter controls, the selection bar, the upload panel and the windows are laid out from the right, the close button of a window is in the corner where a line starts, menus open toward the end of the line, the pop-ups come up in the bottom left corner, and the arrows that mean back and forward are mirrored. In the preview, the arrow key that points toward the end of the line goes on to the next file.
 - **The composition editor.** The settings panel is docked at the start of the line, on the right, and the preview on the other side, the same distance from the middle as in English. The Design and Content tabs run from the start of the line, the label of a control is at the start of its row, the calendars start their week at the start of the line, and sliders and switches run from the start. The file picker that opens from a file field is the File Browser above.
-- **The Embed editor.** The options panel is docked at the start of the line, on the right, and the assistant's column on the other side, the label of an option is at the start of its row, and menus open toward the end of the line. **The embed code is the exception**: it is code, so it is read from left to right in every language, and a right to left screen keeps the `<` of its first tag at the left.
+- **The Embed editor.** With the assistant on (the default), the options panel is docked at the start of the line, on the right, and the assistant's column on the other side; with `assistant: false` only the options panel is shown. The label of an option is at the start of its row, and menus open toward the end of the line. **The embed code is the exception**: it is code, so it is read from left to right in every language, and a right to left screen keeps the `<` of its first tag at the left.
 - **The widget creator.** The tools of the toolbar run from the start of the line, the properties panel is docked at the end of it, the menus, the list of shapes, the publish history and the starting-point picker are laid out from the start. The composition editor and the File Browser inside it are turned around the same way.
 - **Workflows.** The list, the top bar of the editor, the tabs, the side panel, the menus and the dialogs are laid out from the start of the line, as a whole. **The canvas is the exception**: a workflow is read from its first block forward, so it is drawn from left to right in every language, and its lines run from a block on the left to the next one on its right.
 - **What a customer types.** A text field, the tags of the editor, the chat and the text fields of the quick edit are read by their own first letter: a sentence in Latin letters is set from the left and one in Arabic from the right, side by side. A field with nothing in it yet takes the direction of the screen. An email, a link and a colour code stay left to right on every screen.
