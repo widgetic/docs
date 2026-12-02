@@ -403,7 +403,6 @@ function buildMcpSubmissionOperation({ config, snapshot, page }) {
       summary: submission.summary,
       description,
       tags: [page.tag],
-      'x-mint': { metadata: { tag: 'Preview' } },
       parameters: [
         { $ref: '#/components/parameters/McpWebhookId' },
         { $ref: '#/components/parameters/WebhookTimestamp' },
@@ -450,7 +449,6 @@ function buildMcpVerificationOperation({ config, snapshot, page }) {
         `Your address has ${formatSecondsForSentence(delivery.verifyTimeoutSeconds)} to answer.`,
       ].join('\n\n'),
       tags: [page.tag],
-      'x-mint': { metadata: { tag: 'Preview' } },
       parameters: [
         { $ref: '#/components/parameters/McpWebhookId' },
         { $ref: '#/components/parameters/WebhookTimestamp' },
