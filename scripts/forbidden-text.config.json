@@ -60,11 +60,6 @@
   ],
   "allowed": [
     {
-      "rule": "widgetic-mailbox",
-      "file": "resources/license.mdx",
-      "reason": "This page is generated from the license text of every Widgetic package (scripts/package-license/LICENSE in the gateway), word for word, and the text names the address in its last section. Change the license there, apply it to the packages, and the page follows."
-    },
-    {
       "rule": "retired-key-wording",
       "file": "openapi/widgetic-api-public.json",
       "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the gateway still writes about keys of one person in the text of POST /users/{id}/keys and of the UserApiKey schema. The API reference shows those texts reworded through textFixes of scripts/openapi-overlay.config.json. When the gateway release has the corrected text and the file is synced, this allowance stops being used and the check asks for it to be removed."
