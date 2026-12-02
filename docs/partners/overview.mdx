@@ -37,18 +37,11 @@ Partners build widgets for their own customers with the Widgetic API, and show t
 
 ## Partner API Key
 
-A partner key starts with `wgt_prt_` and acts as your partner. You make it yourself: sign in, open your partner's home workspace and make the key under Settings → API keys. Make one key for each integration, with only the access that integration needs. Widgetic does not make or send you a key.
+A partner key starts with `wgt_prt_` and acts as your partner. You make it yourself: sign in to widgetic.com, open your partner's home workspace and make the key under Settings → API keys. Widgetic does not make or send you a key. Make one key for each integration, so you can switch one off without stopping the others. [API keys](/docs/api-keys) shows how.
 
-You do not choose the kind of a key, because the workspace does: a key made in your partner's home workspace is a partner key, and a key made in any other workspace is an organisation key (`wdg_org_`), which acts as a customer there, so the partner endpoints refuse it. [API keys](/docs/api-keys) compares the two and says how to check which one you hold.
+A partner key reaches everything your account can (compositions, widgets, uploads and workflows) and the partner endpoints: your managed users, your contract, your invoices and your credits.
 
-A partner key has access to:
-
-- All user-level endpoints
-- Partner-specific endpoints (managed users, your contract, your invoices and your credits)
-
-Only a person who is signed in on widgetic.com can make a key: a request made with an API key is refused, so a leaked key cannot be used to make a second one. A key can still list, rename, switch off and delete keys.
-
-A key does everything its account may do, unless you limit it when you make it. A server that only reads your invoices, for example, can hold a key that cannot create anything. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
+A key does everything your account may do, unless you limit it when you make it. A server that only reads your invoices, for example, can hold a key that cannot create anything. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 
 ## Your Account Status
 
