@@ -38,6 +38,8 @@ A composition in an answer carries these fields:
 
 An answer can carry other fields. They are for Widgetic's own apps and can change without notice, so read only the ones above.
 
+A composition has no thumbnail of its own. It shows the thumbnail of its widget: read `thumbnailUrl` on the widget that `widgetId` names (see [Thumbnails](/docs/api/widgets#thumbnails)).
+
 Everything the API sends back is camelCase, including the keys inside `content`, `design` and `embedSettings`.
 
 ## List Compositions
