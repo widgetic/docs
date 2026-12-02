@@ -53,7 +53,7 @@ With an unpaid invoice, `standing` is `payment_arrears` and `overdueSince` has t
 </Note>
 
 <Note>
-  A **security hold** is a pause with a lock, and Widgetic puts it on an account that may be compromised. Everything is refused with `PARTNER_SECURITY_HOLD`, reads included, nobody can sign in, and every API key stops working until Widgetic lifts the hold. Nothing is deleted. The owner gets an email, and what to do is in [If you think an account or a key was compromised](/resources/security#if-you-think-an-account-or-a-key-was-compromised).
+  A **security hold** is not a pause. Widgetic puts it on an account that may be compromised, and it locks only the way into the account: nobody can sign in, every session of the owner ends, and a request that carries a session is refused with `PARTNER_SECURITY_HOLD`, reads included. Your API keys, your customers' editors and embeds, your webhooks, billing and credits carry on as normal, and `standing` does not change. Nothing is deleted. The owner gets an email, and what to do is in [If you think an account or a key was compromised](/resources/security#if-you-think-an-account-or-a-key-was-compromised).
 </Note>
 
 ## Getting Activated
@@ -162,7 +162,7 @@ They are also in the list of your dashboard and, when you have set one up, sent 
 | 403 | `PARTNER_INACTIVE` | The account has not been activated yet | Finish your [storage](/docs/partners/storage) and wait for the activation |
 | 403 | `PARTNER_WINDING_DOWN` | The partnership has ended and is in its wind-down, and the request would make or change something | Read and export your data. `details.windDownEndsOn` is the last day |
 | 403 | `PARTNER_CLOSED` | The partnership is closed and the call is not one of the owner's reads on widgetic.com | Contact Widgetic if you think this is a mistake. See [Ending a Partnership](/docs/partners/ending-a-partnership) |
-| 403 | `PARTNER_SECURITY_HOLD` | Widgetic put a security hold on the account because it may be compromised. Every request is refused, reads included, and nobody can sign in | Write to Widgetic from the address of the account owner. The hold is lifted after a check. See [Security](/resources/security#the-security-hold-on-a-partner-account) |
+| 403 | `PARTNER_SECURITY_HOLD` | Widgetic put a security hold on the account because it may be compromised, and the request carries a session of the owner. Every such request is refused, reads included, and nobody can sign in. Requests made with an API key are not refused by the hold | Write to Widgetic from the address of the account owner. The hold is lifted after a check. See [Security](/resources/security#the-security-hold-on-a-partner-account) |
 
 <CardGroup cols={2}>
   <Card title="Credits & Billing" icon="credit-card" href="/docs/partners/credits-billing">
