@@ -203,7 +203,9 @@
               "GET /widgets",
               "POST /widgets",
               "POST /widgets/batch",
-              "POST /widgets/{id}/composition"
+              "POST /widgets/{id}/composition",
+              "PUT /widgets/{id}/managed-user",
+              "DELETE /widgets/{id}/managed-user"
             ]
           },
           {
@@ -218,6 +220,8 @@
               "POST /compositions/{id}/duplicate",
               "GET /operations/{id}",
               "PUT /compositions/{id}/status",
+              "PUT /compositions/{id}/managed-user",
+              "DELETE /compositions/{id}/managed-user",
               "GET /compositions/{id}/versions",
               "GET /compositions/{id}/access",
               "GET /compositions/{id}/preview",
@@ -291,6 +295,8 @@
               "POST /workspaces/{workspaceId}/workflows/{workflowId}/resume",
               "POST /workspaces/{workspaceId}/workflows/{workflowId}/archive",
               "POST /workspaces/{workspaceId}/workflows/{workflowId}/unarchive",
+              "PUT /workspaces/{workspaceId}/workflows/{workflowId}/managed-user",
+              "DELETE /workspaces/{workspaceId}/workflows/{workflowId}/managed-user",
               "GET /workspaces/{workspaceId}/workflows/{workflowId}/stats",
               {
                 "group": "Versions",
@@ -317,6 +323,8 @@
               "GET /uploads",
               "GET /uploads/{id}",
               "DELETE /uploads/{id}",
+              "PUT /uploads/{id}/managed-user",
+              "DELETE /uploads/{id}/managed-user",
               "GET /uploads/limits"
             ]
           },

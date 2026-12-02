@@ -185,12 +185,21 @@ test('the last two parts of the address of an endpoint page are the group and th
   const commandsByOperationId = readCliCommands();
   assert.ok(commandsByOperationId.size > 100, 'the command reference is on disk');
 
+  // A call that is in no CLI release yet has no command until the CLI release that follows the gateway release is synced: the samples
+  // config lists it as a gap of the CLI, with the reason
+  const codeSamplesConfig = JSON.parse(fs.readFileSync(path.join(DOCS_ROOT, 'scripts/code-samples.config.json'), 'utf8'));
+  const operationsWithoutCliYet = new Set(
+    Object.entries(codeSamplesConfig.knownGaps)
+      .filter(([, gap]) => gap.languages.includes('cli'))
+      .map(([operationId]) => operationId),
+  );
+
   const mismatches = [];
   const withoutCommand = [];
   for (const page of pages) {
     const command = commandsByOperationId.get(page.operationId);
     if (!command) {
-      withoutCommand.push(page.tag);
+      if (!operationsWithoutCliYet.has(page.operationId)) withoutCommand.push(page.tag);
       continue;
     }
     const expectedCommandPath = `widgetic api ${page.group} ${page.command}`;

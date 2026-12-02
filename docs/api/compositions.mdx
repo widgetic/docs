@@ -91,7 +91,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/compositions" \
   -d '{ "name": "Homepage slider", "widgetId": "WIDGET_ID" }'
 ```
 
-A partner can file the composition under one of its customers, with an active partner API key: add `managedUserId` or `managedUserExternalId` to the body (one of them, never both). The answer then carries `managedUserId`, and `PUT /compositions/{id}` cannot change it later. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes.
+A partner can file the composition under one of its customers, with an active partner API key: add `managedUserId` or `managedUserExternalId` to the body (one of them, never both). The answer then carries `managedUserId`. `PUT /compositions/{id}` does not change it: move the composition to another customer, or take the label off, with `PUT` or `DELETE /compositions/{id}/managed-user`. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes, and [Moving Content to Another Managed User](/docs/partners/managed-users#moving-content-to-another-managed-user).
 
 Save the values with `PUT /compositions/{id}`. It accepts `name`, `widgetId`, `content`, `design`, `embedSettings`, `databaseSchema`, `status` and `projectId`. Send only what changes, but note that `content` is **replaced as a whole**:
 

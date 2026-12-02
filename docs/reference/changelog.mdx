@@ -7,6 +7,12 @@ This page tracks changes that affect integrators. The [OpenAPI specification](/a
 
 ## 2026
 
+### December
+
+- **Find a managed user by your own id, and move content to another managed user (REST API):**
+  - `GET /managed-users` takes `externalId`, the id you gave a managed user when you made it, and lists that one managed user, or none. The match is exact, and `GET /users/{managerId}/managed-users` takes it too. Before, the list could be sorted by `externalId` but not searched by it. See [Finding a Customer by Your Own Id](/docs/partners/managed-users#finding-a-customer-by-your-own-id).
+  - A composition, a widget, an upload and a workflow can be filed under another managed user after it was made, or have its label taken off so it is yours again. Each has a `PUT` and a `DELETE` at `/compositions/{id}/managed-user`, `/widgets/{id}/managed-user`, `/uploads/{id}/managed-user` and `/workspaces/{workspaceId}/workflows/{workflowId}/managed-user`. The `PUT` names the managed user by `managedUserId` or `managedUserExternalId`, and every call answers `{ id, managedUserId }`. They take your own partner key: a call made for one customer is refused with `403` and `MANAGED_USER_SCOPE_MISMATCH`. In the [SDKs](/docs/sdks/api-classes) the calls are `setCompositionManagedUser` and `removeCompositionManagedUser`, and the same with `Widget`, `Upload` and `WorkspaceWorkflow` in place of `Composition`. See [Moving Content to Another Managed User](/docs/partners/managed-users#moving-content-to-another-managed-user).
+
 ### November
 
 - **One kind of partner key (API keys):** a partner has one kind of key, `wgt_prt_`, and makes it itself: the owner opens the partner's home workspace, then Settings → API keys, and makes one key for each integration, with Full access, Content, Read only or Custom. A key made in your partner's home workspace is a partner key, and a key made in any other workspace is an organisation key (`wdg_org_`), which is for that workspace and nothing else: you do not choose the kind. Widgetic does not make or send a partner key, and a partner account makes no key of its own any more. See [API keys](/docs/api-keys#what-makes-a-key-a-partner-key) and [Partner overview](/docs/partners/overview#partner-api-key).

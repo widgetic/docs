@@ -176,7 +176,9 @@ A session reaches only content that was **filed under its managed user**:
 - **Compositions:** create them on your server with your key and name the customer (`managedUserId` or `managedUserExternalId`, see [Filing Content Under a Managed User](/docs/partners/managed-users#filing-content-under-a-managed-user)), then mount the composition editor on the composition's `id`. A composition you made without naming a customer is not reachable by any session.
 - **Widgets, canvases and compositions made in the widget creator** are filed under the session's managed user automatically. List them from your server with the same `managedUserId` filter.
 - **Files** a session uploads are filed under its managed user and listed back only for it.
-- **Workflows** a session makes are filed under its managed user automatically, and a session can chain only that customer's compositions. A workflow of yours that was made without a customer is not reachable by any session. See [Workflows](/docs/partners/workflows#what-belongs-to-whom).
+- **Workflows** a session makes are filed under its managed user automatically, and a session can chain only that customer's compositions. A workflow of yours that was made without a customer is not reachable by any session. See [Workflows](/docs/partners/ui-components/workflows#what-belongs-to-whom).
+
+What a session reaches follows the label. When you [move an item to another customer](/docs/partners/managed-users#moving-content-to-another-managed-user), or take its label off, the sessions of the new customer reach it from then on, and the sessions of the previous customer, and of nobody when the label is off, get `404`.
 
 ## Bind it to your page
 

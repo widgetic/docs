@@ -175,7 +175,7 @@ The response has status `201` and carries the new widget in `data` (shortened he
 | `managedUserId` | No | Partners only, with an active partner API key. File the widget under this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. The managed user must be one of yours and switched on |
 | `managedUserExternalId` | No | Partners only. The same, by the `externalId` you registered the managed user with |
 
-Only the fields above are used. Anything else in the body is ignored, with one exception: `managed_user_id` and `managed_user_external_id` are refused with `400 MANAGED_USER_REFERENCE_INVALID`, so that a widget meant for a customer is never created without one. The answer carries `managedUserId`, and an update cannot change it. See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes.
+Only the fields above are used. Anything else in the body is ignored, with one exception: `managed_user_id` and `managed_user_external_id` are refused with `400 MANAGED_USER_REFERENCE_INVALID`, so that a widget meant for a customer is never created without one. The answer carries `managedUserId`. An update does not change it: move the widget to another customer, or take the label off, with `PUT` or `DELETE /widgets/{id}/managed-user` (the canvas the widget sits on follows it). See [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user) for the checks Widgetic makes, and [Moving Content to Another Managed User](/docs/partners/managed-users#moving-content-to-another-managed-user).
 
 ### Where a Widget Can Go
 
