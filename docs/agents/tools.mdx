@@ -175,7 +175,7 @@ In a client that can draw them, the suggestions appear as a list you tick and th
     Puts files from your media library on a widget's content list: images, videos and data files beside each item. Files are matched by their name without the extension, so `video1.mp4` and `image1.jpg` become one item, and a file the widget has no field for stays in the library only. Without `apply` the assistant gets the plan and shows it to you; with `apply` it writes the content list and the answer says which items changed. Files must already be in your library (`save_to_media_library`). Nothing is renamed or deleted, and it uses no credits.
   </Accordion>
   <Accordion title="get_embed_code" icon="code">
-    Plain HTML, an iframe, or a React, Vue, Svelte or Angular component, at a fixed size or fully responsive, plus a share link. If embeds are not being served right now because of your account's state, the result says so.
+    The standard JavaScript embed code of a published widget, at a fixed size or fully responsive, plus a share link. For a page that cannot run a script, the assistant can give an iframe instead. If embeds are not being served right now because of your account's state, the result says so.
   </Accordion>
 </AccordionGroup>
 

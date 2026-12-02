@@ -1,6 +1,6 @@
 ---
 name: widgetic
-description: Build, preview, publish and embed Widgetic widgets (interactive quizzes, countdowns, galleries, timelines, FAQs, charts, calculators, carousels) from a coding agent, and integrate the Widgetic REST API. Use when the user wants to create, change, publish, delete or embed a Widgetic widget, get its embed code (HTML, iframe, React, Vue, Svelte, Angular), manage workflows, A/B tests or translations, or call the Widgetic API from code. Covers the three ways in - the Widgetic MCP server, the widgetic command line and the REST API.
+description: Build, preview, publish and embed Widgetic widgets (interactive quizzes, countdowns, galleries, timelines, FAQs, charts, calculators, carousels) from a coding agent, and integrate the Widgetic REST API. Use when the user wants to create, change, publish, delete or embed a Widgetic widget, get its embed code (the standard JavaScript embed code, or an iframe), manage workflows, A/B tests or translations, or call the Widgetic API from code. Covers the three ways in - the Widgetic MCP server, the widgetic command line and the REST API.
 compatibility: Needs network access to mcp.widgetic.com and api.widgetic.com. The widgetic command line needs Node 22.12 or later.
 metadata:
   mintlify-proj: widgetic
@@ -57,9 +57,9 @@ It needs Node 22.12 or later. Run `npm install -g @widgetic/cli`, then `widgetic
 2. Call `show_widget` right away so the user watches the build (it answers in text in a client that cannot show a card). Poll `get_widget` every 5 to 10 seconds until `phase` is `ready`, `failed` or `cancelled`: it also has the link to the preview.
 3. For a change that needs new code, call `revise_widget` with the user's feedback. The texts, images, colors, fonts and sizes of a published widget change without a rebuild (`update_widget_customization`).
 4. Call `publish_widget` once the user approved the preview. It is not needed when the build was published on its own. The result has the `composition_id`.
-5. Call `get_embed_code` with that `composition_id` and a `format`: `html`, `iframe`, `react`, `vue`, `svelte` or `angular`, at a fixed `width` and `height` or `responsive`. It works only for a published widget.
+5. Call `get_embed_code` with that `composition_id` and a `format`: `html` (the standard JavaScript embed code, the default) or `iframe` (for a page that cannot run a script), at a fixed `width` and `height` or `responsive`. It works only for a published widget.
 
-With the command line the same steps are `widgetic mcp create-widget --title "Launch countdown" --brief "A countdown to 14 March 2027" --wait`, `widgetic mcp show-widget --widget-id ID`, `widgetic mcp publish-widget --widget-id ID` and `widgetic mcp get-embed-code --composition-id ID --format react`.
+With the command line the same steps are `widgetic mcp create-widget --title "Launch countdown" --brief "A countdown to 14 March 2027" --wait`, `widgetic mcp show-widget --widget-id ID`, `widgetic mcp publish-widget --widget-id ID` and `widgetic mcp get-embed-code --composition-id ID --format html`.
 
 ## Call the REST API from code
 
