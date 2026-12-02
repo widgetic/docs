@@ -147,7 +147,7 @@ Two things about the code samples:
 
 `docs.json` has three tabs, **Guides**, **API reference** and **Resources**.
 
-- The Guides groups are written by hand (Get started, Build, SDKs, CLI, AI agents (MCP), Webhooks and events, Partners).
+- The Guides groups are written by hand (Get started, Build, SDKs, CLI, MCP, Webhooks and events, Partners).
 - The API reference is **curated**: every operation is listed in a group as `"METHOD /path"`, under a tab-level `openapi` of `{ "source": "openapi/widgetic-api-public.json", "slug": "operationId" }`. Mintlify only makes pages for the operations the navigation lists, so a new endpoint never appears by itself: `check-navigation` fails until you list it.
 - The URL of an endpoint page is `/api-reference/<tag>/<operationId in kebab-case>`. It depends on the tag and the `operationId`, not on the group, so an operation can move between groups without breaking a link. Renaming an `operationId` changes its URL: add a redirect.
 - The webhook events are in the same tab, under **Webhook events**, from `openapi/widgetic-webhooks.json`.
