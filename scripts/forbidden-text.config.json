@@ -51,6 +51,13 @@
       "fix": "Name the RateLimit-* headers (RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset), as Rate limits explains. Do not say that other headers exist."
     },
     {
+      "id": "removed-design-page",
+      "pattern": "widgetic[.]com/[d]esign(?![\\w/-])|[C]onnect Figma",
+      "flags": "i",
+      "problem": "The Design page of the Widgetic site, where a person connected their Figma account, no longer exists: the page and its button for connecting Figma were removed. A reader who follows this text finds a page that is gone.",
+      "fix": "Do not send anyone to the Design page. Designs, photos and documents are attached in the Widgetic chat, and these pages do not describe how Figma links are read."
+    },
+    {
       "id": "fields-of-widgetic-own-apps",
       "pattern": "\\b(?:js[P]ath|rep[o]Id|lastCommit[S]ha|share[I]d|streamTai[l]|thinkingTai[l]|codeChange[s]|activeOperatio[n]|database[I]d|creator[I]d)\\b",
       "flags": "i",

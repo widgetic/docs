@@ -17,6 +17,7 @@ This page tracks changes that affect integrators. The [OpenAPI specification](/a
   - The embed code of a finished widget is the standard JavaScript embed code you paste into a page, with a share link (and an iframe, for a page that cannot run a script). It is not a component for React, Vue, Svelte or Angular.
   - `replicate_widget` only offers the copy that the browser extension stored: it runs no model, builds nothing and uses no credits. The widget itself is made in the Widgetic chat, where you paste the same link, and that build uses 1 credit, like a new widget.
   - Workflows, A/B tests and translations need a Teams account, or a partner account, in the workspace the connection works in. On any other plan the REST API answers `403` with `AUTHZ_PLAN_RESTRICTION`, the CLI shows that answer, and an MCP tool refuses in one plain sentence and changes nothing.
+  - To build from a picture or a file, attach it in the Widgetic chat. The [tools reference](/docs/agents/tools#what-a-build-can-start-from) lists what a build can start from.
 
 ### November
 

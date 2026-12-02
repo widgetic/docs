@@ -54,9 +54,11 @@ That address is the whole setup: every supported assistant uses the same one.
 
 For a page or a workflow made of several widgets, ask which widgets the assistant would suggest. It answers with a list, you choose, and it starts the chosen ones together (up to 25 at a time), after telling you how many credits that is. See [Several widgets at once](/docs/agents/tools#several-widgets-at-once).
 
-With published widgets you can also ask for a **workflow**: widgets chained on one embed, so that a visitor who sends a form sees the thank-you card next, in the same place. The assistant writes it for you, tries it with made-up visitors, and publishes it only after you have seen it tried. See [Workflows](/docs/agents/tools#workflows).
+With published widgets you can also ask for a **workflow**: widgets chained on one embed, one after the other, so that a visitor who sends a form sees the thank-you card next, in the same place. The assistant writes it for you, tries it with made-up visitors, and publishes it only after you have seen it tried. See [Workflows](/docs/agents/tools#workflows).
 
-On plans that include them, you can **A/B test** two to four published widgets on one embed and read which reaches a goal, or **translate** a widget into several languages on one embed. Both work in this connection's workspace (Teams, or a partner agreement). Turn on **Always translate** and every new widget in the workspace is translated into the languages you chose, and kept up to date when its original changes. See [A/B tests](/docs/agents/tools#a/b-tests) and [Translations](/docs/agents/tools#translations).
+With a Teams account (or a partner account) you can also **A/B test** two to four published widgets on one embed and read which reaches a goal, or **translate** a widget into several languages on one embed. Turn on **Always translate** and every new widget in the workspace is translated into the languages you chose, and kept up to date when its original changes. See [A/B tests](/docs/agents/tools#a/b-tests) and [Translations](/docs/agents/tools#translations).
+
+Workflows, A/B tests and translations are part of the Teams plan and of a partner account: see [What you need](#what-you-need).
 
 The full list of tools is in the [tools reference](/docs/agents/tools).
 
@@ -91,9 +93,6 @@ The full list of tools is in the [tools reference](/docs/agents/tools).
   </Accordion>
   <Accordion title="Files you attach or link">
     Images (PNG, JPEG, WebP, GIF, HEIC, SVG), videos (MP4, WebM, MOV), audio (MP3, WAV, OGG, M4A), PDFs and data files (CSV, JSON, Excel `.xlsx`) can be saved to your media library from attached files or HTTPS links, up to 250 MB each (an SVG up to 2 MB, JSON and Excel files up to 10 MB). An SVG is cleaned of scripts and other active content before it is saved. A JSON or Excel file is read before it is saved and kept only if it holds a table; an Excel file is read from its first sheet, as the values it stores. FLAC and AAC audio and the old `.xls` Excel format cannot be saved.
-  </Accordion>
-  <Accordion title="Designs and documents to build from">
-    Besides a description, a build can start from up to 5 attached files (images, videos, PDFs, data files such as CSV, JSON or Excel, and Markdown or text files) and up to 3 Figma links. Figma links are read with your own connected Figma account, which you connect once from the [Design page](https://widgetic.com/design). See [what a build can start from](/docs/agents/tools#what-a-build-can-start-from).
   </Accordion>
   <Accordion title="Your prompts are screened">
     Requests to create or revise a widget are checked with a content moderation service before they are acted on, and so are the words you use to ask which widgets to build. Those words are also sent to a language model, which writes the suggestions. See the [privacy policy](https://widgetic.com/legal/privacy) for what is sent and why.
