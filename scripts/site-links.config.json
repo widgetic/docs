@@ -22,6 +22,41 @@
       "what": "Plans and prices."
     },
     {
+      "path": "/integrations",
+      "route": "src/routes/integrations/+page.svelte",
+      "what": "The ready-made connectors, in five groups: build from, put widgets inside, keep content in sync, automate and sales follow-up."
+    },
+    {
+      "path": "/for/ecommerce",
+      "route": "src/routes/for/ecommerce/+page.svelte",
+      "what": "The audience page for online stores: what they put on the page."
+    },
+    {
+      "path": "/for/brands",
+      "route": "src/routes/for/brands/+page.svelte",
+      "what": "The audience page for campaigns and landing pages: what they put on the page."
+    },
+    {
+      "path": "/for/newsrooms",
+      "route": "src/routes/for/newsrooms/+page.svelte",
+      "what": "The audience page for newsrooms and blogs: what they put on the page."
+    },
+    {
+      "path": "/for/agencies",
+      "route": "src/routes/for/agencies/+page.svelte",
+      "what": "The audience page for agencies: what they put on the page."
+    },
+    {
+      "path": "/for/startups",
+      "route": "src/routes/for/startups/+page.svelte",
+      "what": "The audience page for startups and product teams: what they put on the page."
+    },
+    {
+      "path": "/for/developers",
+      "route": "src/routes/for/developers/+page.svelte",
+      "what": "The audience page for developer teams: what they put on the page."
+    },
+    {
       "path": "/profile/connected-apps",
       "route": "src/routes/(authenticated)/profile/connected-apps/+page.svelte",
       "what": "The assistants and apps a person has allowed to use their account, each with a way to disconnect it."

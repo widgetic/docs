@@ -51,6 +51,13 @@
       "fix": "Name the RateLimit-* headers (RateLimit-Policy, RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset), as Rate limits explains. Do not say that other headers exist."
     },
     {
+      "id": "mcp-events-status-label",
+      "pattern": "MCP events?[^.\\n]{0,30}\\(?[p]review|[p]review[^.\\n]{0,20}MCP events?",
+      "flags": "i",
+      "problem": "A status label on MCP events. They are offered as they are, and a label that calls them unfinished tells a reader not to rely on them.",
+      "fix": "Write MCP events with nothing beside the name: no label in a title, a card, a table heading, a changelog line or a page tag."
+    },
+    {
       "id": "removed-design-page",
       "pattern": "widgetic[.]com/[d]esign(?![\\w/-])|[C]onnect Figma",
       "flags": "i",
@@ -84,6 +91,13 @@
       "flags": "i",
       "problem": "A number of workflows that one customer can hold. The gateway keeps a high guard against a runaway client and the pages do not state it: a customer does not meet it by working normally, and a number in a page reads as a plan limit that a partner has to plan around.",
       "fix": "Do not state how many workflows a customer can hold. The error a call can answer with (`422`, `details.reason` is `too_many_workflows`) is listed in the errors of the call, without the number."
+    },
+    {
+      "id": "ui-piece-names-in-lower-case",
+      "pattern": "\\b(?:composition [e]ditor|widget [c]reator)\\b",
+      "flags": "",
+      "problem": "The name of one of Widgetic's own pieces, written in lower case. The four pieces are named with capital letters wherever a page names them, as the File Browser and Workflows are: File Browser, Composition Editor, Widget Creator and Workflows.",
+      "fix": "Write Composition Editor and Widget Creator. The words of a module's own name stay as they are in code (`composition-editor`, `widget-creator`), and \"the creator\" and \"the editor\" on their own are not names of a piece."
     }
   ],
   "allowed": [

@@ -1,13 +1,27 @@
 ---
 title: Integrations
-description: Integrate Widgetic with other platforms
+description: Build from an assistant or a terminal, put widgets on any page, keep their content in sync, and react to what visitors send
 ---
 
-Widgetic can be integrated with various platforms and services to enhance your workflow. A widget is shown on a page through a composition, and the page needs only the composition id: there is no key in the page.
+Widgetic works with the tools around it in five ways. The ready-made connectors for each are on [widgetic.com/integrations](https://widgetic.com/integrations). This page is for what you can set up yourself, with the embed code, the API, MCP and webhooks, where there is no connector or you would rather do it in code.
+
+## The Five Ways
+
+| On widgetic.com | What it is for | How to do it yourself |
+|-----------------|----------------|-----------------------|
+| **Build from** | Starting a widget from the assistant, chat or tool you already work in | [Build From Your Assistant or Terminal](#build-from-your-assistant-or-terminal) |
+| **Put widgets inside** | Showing a widget in a store, a help center, a chat, a CRM page, a link page or any site | [Embed Code](#embed-code) and [Where to Put It](#where-to-put-it) |
+| **Keep content in sync** | A widget that changes when its source does | [Keep Content in Sync](#keep-content-in-sync) |
+| **Automate** | Creating widgets and updating live content from any app | [Automate](#automate) |
+| **Sales follow-up** | Sending what visitors answer to the tools where your team follows up | [React to What Visitors Send](#react-to-what-visitors-send) |
+
+## Build From Your Assistant or Terminal
+
+Connect an MCP client to `https://mcp.widgetic.com` and describe the widget in plain words. The assistant builds it, shows a preview, publishes it and gives you the embed code. [Connect an assistant](/docs/agents/connect) has the steps for ChatGPT, Codex, Cursor, Claude Code, VS Code and any other client, and [AI agents (MCP)](/docs/agents/overview) says what you can ask for. The [CLI](/docs/cli/getting-started) makes any call of the API from a terminal or a script.
 
 ## Embed Code
 
-This is the code that every example below uses. Put your own composition id in it:
+A widget is shown on a page through a composition, and the page needs only the composition id: there is no key in the page. This is the code that every example below uses. Put your own composition id in it:
 
 ```html
 <script src="https://cdn.widgetic.com/sdks/browser/embed-sdk.js?v=6"></script>
@@ -20,7 +34,7 @@ The Embed tab writes the same code from the composition's saved settings. See [E
   If you limit the websites that may show your widgets, add every address that will show one, including preview and staging addresses. A page on an address that is not on the list shows nothing. See [Security](/resources/security).
 </Note>
 
-## CMS Integrations
+## Where to Put It
 
 Paste the embed code wherever the platform lets you add custom HTML.
 
@@ -42,27 +56,11 @@ Paste the embed code wherever the platform lets you add custom HTML.
 2. Paste the embed code
 3. Save the theme
 
-## Places that take an address, not a script
+### Places That Take an Address, Not a Script
 
-A chat messenger, a link page, a site builder or a notes tool often takes an address or an iframe and no script. A composition has a frame for that, and so does a workflow: `https://api.widgetic.com/embed/workflows/YOUR_WORKFLOW_ID/frame`. See [Show a workflow where you cannot add a tag](/docs/api/embedding-workflows#show-a-workflow-where-you-cannot-add-a-tag) for the frame, for the oEmbed card, and for what a workflow cannot do inside a frame: it moves a visitor on only by what the frame can see itself, so a step that waits for an event from your page does not start there.
+A chat messenger, a link page, a site builder or a notes tool often takes an address or an iframe and no script. A composition has a frame for that (see [Use iframe](/docs/api/embedding#use-iframe-a-frame-with-no-script)), and so does a workflow: `https://api.widgetic.com/embed/workflows/YOUR_WORKFLOW_ID/frame`. See [Show a workflow where you cannot add a tag](/docs/api/embedding-workflows#show-a-workflow-where-you-cannot-add-a-tag) for the frame, for the oEmbed card, and for what a workflow cannot do inside a frame: it moves a visitor on only by what the frame can see itself, so a step that waits for an event from your page does not start there.
 
-## E-commerce
-
-### Product Configurators
-
-Use widgets as interactive product configurators. The embed shows what its composition holds, so keep the widget up to date by saving your product data to the composition from your server whenever your catalogue changes. See [Compositions](/docs/api/compositions) for how to save a composition.
-
-### Pricing Calculators
-
-The same applies to pricing calculators: save your plans and prices to the composition, and every page that embeds it shows them.
-
-<Note>
-  This page does not document a way for the `<widgetic>` tag to hand a visitor's choice back to your page, for example to add a configured product to a cart. Build that step on your own page, around the embed.
-</Note>
-
-## Marketing Tools
-
-### Email Marketing
+### Email
 
 Email programs do not run scripts or embedded frames, so a widget cannot run inside an email. Send a static image of your own (a screenshot of the widget) that links to a page where the widget is embedded:
 
@@ -74,20 +72,37 @@ Email programs do not run scripts or embedded frames, so a widget cannot run ins
 </a>
 ```
 
-### Landing Pages
+## Keep Content in Sync
 
-Use widgets for interactive landing page elements:
+The embed shows what its composition holds, so a widget stays current when the new content is saved to the composition. Do that from your server, or from any job that can send an HTTPS request, whenever the source changes: a product catalogue, a price list, a sheet, a list of scores. The tag on the page stays the same and every page that embeds the composition shows the change. See [Compositions](/docs/api/compositions#content-design-and-embed) for how to save content, and [Scripts and CI](/docs/cli/scripts-and-ci) for running it from a scheduled job.
 
-- Calculators and configurators
-- Interactive demos
-- Data visualization
-- Lead capture forms
+- **Product configurators.** Save your product data to the composition whenever your catalogue changes.
+- **Pricing calculators.** Save your plans and prices to the composition, and every page that embeds it shows them.
 
-## Analytics
+<Note>
+  This page does not document a way for the `<widgetic>` tag to hand a visitor's choice back to your page, for example to add a configured product to a cart. Build that step on your own page, around the embed.
+</Note>
+
+## React to What Visitors Send
+
+Some widgets collect something from the people who use them: votes, ratings, answers, sign-ups. These are the entries of a composition. To get them to the tools where your team follows up, a CRM, a help desk or a spreadsheet, your server can read them when it likes ([Read What Visitors Sent](/docs/api/compositions#read-what-visitors-sent)), or be told when one arrives, and pass it on.
+
+Widgetic can call your server in two ways, and both are signed in the same way (see [Verify signatures](/docs/webhooks/verify-signatures)):
+
+- **Partner webhooks.** A partner account can have a signed call made to its own server when an invoice is paid, when its credits run low, when a customer's composition is created or saved, when a visitor sends an entry, and for the other [events](/docs/webhooks/events). See [Partner webhooks](/docs/webhooks/partner-webhooks) for how to set the address.
+- **MCP events.** Any workspace on a plan with API access can be called when a visitor sends an entry into one of its published widgets. See [MCP events](/docs/webhooks/mcp-events).
+
+A workspace that is not a partner has no webhook for its own invoices, credits or widgets, and there is no Webhooks page in the dashboard. [Webhooks and events](/docs/webhooks/overview) compares the two.
+
+## Automate
+
+Creating a widget, saving a composition's content and reading entries are API calls, made from your server with an [API key](/docs/api-keys). Make them from a library (Widgetic publishes one for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash: see [SDKs](/docs/sdks/overview)), from the [CLI](/docs/cli/getting-started) in a scheduled job or in [GitHub Actions](/docs/cli/scripts-and-ci#github-actions), or from any automation tool that can send an HTTPS request. For any other language, send HTTPS requests to the REST API: every endpoint in the [API Reference](/api-reference/introduction) has a cURL sample, and the [OpenAPI description](https://raw.githubusercontent.com/widgetic/docs/main/openapi/widgetic-api-public.json) can feed a generator of your own.
+
+## Measure
+
+To count how many visitors actually see a widget in your own analytics tool, send an event once it scrolls into view. (A partner account also sees the views, interactions and visitors of its customers' compositions in the [dashboard](/docs/partners/dashboard#analytics).)
 
 ### Google Analytics
-
-Count how many visitors actually see the widget, by sending an event once it scrolls into view:
 
 ```typescript
 const widgetElement = document.querySelector('widgetic[composition-id="YOUR_COMPOSITION_ID"]');
@@ -126,15 +141,15 @@ if (widgetElement) {
 }
 ```
 
-## Webhooks
+## Start From What You Build
 
-Widgetic can call your server in two ways, and both are signed in the same way (see [Verify signatures](/docs/webhooks/verify-signatures)):
+The audience pages of widgetic.com show what each kind of team puts on the page. This is where to go in these docs for each.
 
-- **Partner webhooks.** A partner account can have a signed call made to its own server when an invoice is paid, when its credits run low, when a customer's composition is created or saved, when a visitor sends an entry, and for the other [events](/docs/webhooks/events). See [Partner webhooks](/docs/webhooks/partner-webhooks) for how to set the address.
-- **MCP events (preview).** Any workspace on a plan with API access can be called when a visitor sends an entry into one of its published widgets. See [MCP events](/docs/webhooks/mcp-events).
-
-A workspace that is not a partner has no webhook for its own invoices, credits or widgets, and there is no Webhooks page in the dashboard. [Webhooks and events](/docs/webhooks/overview) compares the two.
-
-## Other Languages
-
-Widgetic publishes a library for TypeScript, Python, Go, Java, C#, Ruby, PHP and Bash: see [SDKs](/docs/sdks/overview). For any other language, send HTTPS requests to the REST API: every endpoint in the [API Reference](/api-reference/introduction) has a cURL sample, and the [OpenAPI description](/openapi/widgetic-api-public.json) can feed a generator of your own.
+| You work on | What people put on the page | Where to go next |
+|-------------|-----------------------------|------------------|
+| [An online store](https://widgetic.com/for/ecommerce) | Product finders, quizzes, entry forms and timed offers beside the catalogue | [Shopify](#shopify), [Keep Content in Sync](#keep-content-in-sync) |
+| [Campaigns and landing pages](https://widgetic.com/for/brands) | Contests, quizzes, polls and lead forms | [Embed Code](#embed-code), [React to What Visitors Send](#react-to-what-visitors-send) |
+| [A newsroom or a blog](https://widgetic.com/for/newsrooms) | Explorable numbers, timelines, live scores and reader polls | [Where to Put It](#where-to-put-it), [Keep Content in Sync](#keep-content-in-sync) |
+| [An agency](https://widgetic.com/for/agencies) | A prototype the client can click through, then the same embed on every client's site | [Embed Code](#embed-code), [API keys](/docs/api-keys) (one for each client's workspace) |
+| [A startup or a product team](https://widgetic.com/for/startups) | Live demos, and pricing or ROI calculators beside the sign-up | [Embed Code](#embed-code), [Measure](#measure) |
+| [A developer team](https://widgetic.com/for/developers) | One tag that every edit reaches, changed from a terminal or an assistant | [Automate](#automate), [Build From Your Assistant or Terminal](#build-from-your-assistant-or-terminal), [Events from the embed](/docs/api/embedding#events-from-the-embed) |

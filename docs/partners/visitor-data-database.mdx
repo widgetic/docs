@@ -3,7 +3,7 @@ title: 'Visitor data in your Neon database'
 description: 'Optional Neon database for visitor entries in partner widgets'
 ---
 
-By default, entries visitors send to your widgets (votes, ratings, form fields) are stored in Widgetic's database. Partners can optionally point Widgetic at a **Neon** database they control instead. Your own **storage bucket** (required) is separate: this page is only about visitor entry tables.
+By default, entries visitors send to your widgets (votes, ratings, form fields) are stored in Widgetic's database. Partners can optionally point Widgetic at a **Neon** database they control instead. Your own **storage bucket** (required) is separate: this page is only about visitor entry tables. Like the storage bucket, the Neon database is set with the API: the dashboard has no setting for it.
 
 <Warning>
   Set this **before** customers collect data. Widgetic never moves data between databases. Adding a Neon destination is refused while any composition already holds data in Widgetic's database (`PARTNER_DATABASE_HOLDS_DATA`).
