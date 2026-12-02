@@ -34,7 +34,7 @@ npm test           # the tests of the scripts
 
 In the Widgetic code base, the `docs` session of Terminal Keeper (`.vscode/sessions.json` of the code base folder, next to `api` and the others) opens a terminal here and runs `npm run dev`.
 
-Mintlify's v4 CLI has no `build` command; `npm run build` is `mintlify validate`. The preview does not serve `/llms.txt`, `/mcp`, `/skill.md` or the OpenAPI files (`/openapi/widgetic-api-public.json`, which the API pages and the SDK overview link to, answers 404 in it and 200 on the published site: see "Deployment and the address"), and a change to `docs.json`, `style.css`, an overlay or `.mintignore` needs the preview restarted.
+Mintlify's v4 CLI has no `build` command; `npm run build` is `mintlify validate`. The preview does not serve `/llms.txt`, `/mcp`, `/skill.md` or the OpenAPI files (`/openapi/widgetic-api-public.json` answers 404 in it and 200 on the published site: see "Deployment and the address"; no page links to that address, see below), and a change to `docs.json`, `style.css`, an overlay or `.mintignore` needs the preview restarted.
 
 ## What is generated and what is written by hand
 
@@ -183,7 +183,7 @@ PROJECT_HOST=widgetic.mintlify.app      # docs.widgetic.com once the CNAME point
 curl -s "https://$PROJECT_HOST/docs/introduction" | grep -o 'rel="canonical" href="[^"]*"'
 ```
 
-The JSON files of `openapi/` are served from their path in the repository, and the API pages and the SDK overview link to the description of the API at `/openapi/widgetic-api-public.json`. The preview of `npm run dev` does not serve them (it answers 404 there), so the published site is where to look. This prints `200 application/json` and the size of the file (about a megabyte):
+The JSON files of `openapi/` are served from their path in the repository on the published site (`/openapi/widgetic-api-public.json`). The preview of `npm run dev` does not serve them (it answers 404 there), so no page links to that address: the API reference, the SDK overview and the changelog link the description of the API at its address on GitHub, `https://raw.githubusercontent.com/widgetic/docs/main/openapi/widgetic-api-public.json`, which opens from the preview and from the published site alike. It shows the file on `main`, so it is the description of the last push; a test (`scripts/__tests__/openApiLink.test.js`) holds every link to it to that address. This prints `200 application/json` and the size of the file (about a megabyte) for the copy the published site serves:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download} bytes\n' "https://$PROJECT_HOST/openapi/widgetic-api-public.json"

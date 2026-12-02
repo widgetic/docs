@@ -7,7 +7,7 @@ description: The Widgetic libraries for TypeScript, Python, Go, Java, C#, Ruby, 
 import SdkVersions from '/snippets/sdk-versions.mdx';
 import SdkToolPackages from '/snippets/sdk-tool-packages.mdx';
 
-Widgetic publishes a library for the API in eight languages. Each one is generated from the same [OpenAPI description](/openapi/widgetic-api-public.json) as the [API reference](/api-reference/introduction), so every public endpoint is a method with the same name and the same arguments in every language, and an answer has the same shape.
+Widgetic publishes a library for the API in eight languages. Each one is generated from the same [OpenAPI description](https://raw.githubusercontent.com/widgetic/docs/main/openapi/widgetic-api-public.json) as the [API reference](/api-reference/introduction), so every public endpoint is a method with the same name and the same arguments in every language, and an answer has the same shape.
 
 <Warning>
   A library holds your API key, so use it on a server, in a script or in a build, and never in a web page or in an app you give to others. To show a widget on a page you need no key: use the [embed script](/docs/api/embedding).
@@ -39,7 +39,7 @@ The API does not make this check for the other languages, or for a call you send
 | Show a published widget on a page | The [embed script](/docs/api/embedding) |
 | Put Widgetic's editors in your own product | The [UI SDK](/docs/partners/ui-components) |
 | Be told when something happens | [Webhooks and events](/docs/webhooks/overview) |
-| Call the API from a language we do not publish for | Plain HTTPS: every endpoint in the [API reference](/api-reference/introduction) has a cURL sample, and the [OpenAPI description](/openapi/widgetic-api-public.json) feeds a generator of your own |
+| Call the API from a language we do not publish for | Plain HTTPS: every endpoint in the [API reference](/api-reference/introduction) has a cURL sample, and the [OpenAPI description](https://raw.githubusercontent.com/widgetic/docs/main/openapi/widgetic-api-public.json) feeds a generator of your own |
 
 ## Other packages
 

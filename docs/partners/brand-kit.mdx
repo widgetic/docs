@@ -21,7 +21,7 @@ The examples on this page are for your server. Keep the key in an environment va
 | `instructions` | Your own style notes, up to 500 characters. See [Style Notes](#style-notes) |
 | icons | SVG icons you upload and name. A widget that needs an icon uses yours, by name, before any other. See [Your Own Icons](#your-own-icons) |
 
-Widgetic's default kit is a green palette (Forest `#314F2F`, Sage `#7BA668`, Sunny `#F5CE5A`, Coral `#F55A5A`, and white, mist and ink for the background, surfaces and text), Inter for every text, corner radii of 8, 12 and 15 px, and the style note "Widget backgrounds to be white whenever possible."
+Widgetic's default kit is green: a forest green is its `primary` color, white its `background` and a dark ink its `text`. It sets every text in Inter, has corner radii of 8, 12 and 15 px, and carries the style note "Widget backgrounds to be white whenever possible." Its exact values are in `tokens` while `isDefault` is `true`, so read the kit before you save yours.
 
 ## What You Need
 
@@ -259,6 +259,6 @@ The answer is the [usual error body](/api-reference/errors); the `code` tells wh
 
 A kit is one thing with several doors:
 
-- The account holder can set it on widgetic.com, under **Settings**, **Brand Kit**, where colors, fonts and icons are shown and can be changed.
+- The account holder can set it on widgetic.com, under **Settings**, **Brand Kit**, where colors, fonts and icons are shown and can be changed. A kit that is still Widgetic's default starts there with three colors, the forest green, the white and the ink, and the first change you save keeps them as your own.
 - A person who connects an AI assistant to Widgetic can ask it to read or change their own kit: see the `get_brand_kit` and `update_brand_kit` [tools](/docs/agents/tools#brand-kit).
 - Each call above is a command of the [Widgetic CLI](/docs/cli/getting-started) and a method of the SDKs, so a script can set the kit from a deploy.

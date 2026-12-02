@@ -482,7 +482,7 @@ https://cdn.widgetic.com/modules/<name>/<version>/chunks/<file>.js    the parts 
 ```
 
 - Without `version` the SDK reads the manifest and loads the newest version. With `version: '0.1.0'` it loads that file directly. **Pin the version in production** and upgrade when you have looked at the release.
-- **Read what changed before you move.** Every version has an entry in the changelog, and a version that can break your page is marked `breaking` and is always a new major version (a new minor version while the number starts with `0`). See [Versions & Changelog](/docs/partners/module-versions).
+- **Read what changed before you move.** Every version has an entry in the changelog, and a version that can break your page is marked `breaking`. See [Versions & Changelog](/docs/partners/module-versions).
 - To serve the pieces yourself, copy that layout to your own origin (the whole `<version>` folder: `index.js` fetches its `chunks/` files from the folder it was loaded from) and set `moduleBaseUrl`. The manifest's `entry` must be a `.js` file inside the piece's own folder on the same origin.
 - Failed downloads are retried twice (network errors and server errors, not 404). A piece also asks twice more, the same way, when a file it fetches later fails. Requests to the CDN carry no cookies.
 

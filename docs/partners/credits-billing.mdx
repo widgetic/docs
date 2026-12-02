@@ -17,13 +17,9 @@ The examples on this page are for your server. Keep the key in an environment va
 
 ## What a Credit Costs
 
-One AI generation uses **1 credit**. Credits are whole numbers. The list price of a credit is **$0.10**, and that is what you pay for [extra credits](#getting-more-credits).
+One AI generation uses **1 credit**. Credits are whole numbers.
 
-Your contract can set a price of its own for the credits of its billing periods. In the contract, `creditPriceUsd` is that price and `effectiveCreditPriceUsd` is what one credit costs you in the end: the agreed price, or the list price when none was agreed.
-
-<Note>
-  The list price is today's, and the price in your contract can differ from it. Ask Widgetic for the figures that apply to you.
-</Note>
+What a credit costs you is in your contract. `creditPriceUsd` is the price agreed for the credits of its billing periods, and `effectiveCreditPriceUsd` is what one credit costs you in the end: the agreed price, or Widgetic's list price when none was agreed. Read both with `GET /partners/{partnerId}/contract` (see [Contract and Billing Overview](#contract-and-billing-overview)). The list price is what you pay for [extra credits](#getting-more-credits).
 
 ## What Spends Credits
 
@@ -79,7 +75,7 @@ You are warned before that happens. When what you can spend falls below 500 cred
 
 ## Getting More Credits
 
-When the credits of a period are used up, buy extra credits yourself with `POST /partners/{partnerId}/credits/extra-invoice`. The body has one number, `usd`: the dollars you want to spend, from 10 to 100,000 in one request, to the cent. You are invoiced for the most whole credits that money buys at the **list price** of a credit ($0.10), whatever price your contract has, so the invoice is never for more than you asked: 12.34 dollars buys 123 credits and the invoice says 12.30. For more than 100,000 dollars in one go, ask Widgetic for an invoice.
+When the credits of a period are used up, buy extra credits yourself with `POST /partners/{partnerId}/credits/extra-invoice`. The body has one number, `usd`: the dollars you want to spend, from 10 to 100,000 in one request, to the cent. You are invoiced for the most whole credits that money buys at the **list price** of a credit, whatever price your contract has, so the invoice is never for more than you asked, and can be under it by less than the price of one credit. `credits` and `creditPriceUsd` in the answer say what you bought and at what price. For more than 100,000 dollars in one go, ask Widgetic for an invoice.
 
 ```bash
 # One key for each purchase you mean to make. Send the same key again to retry it.
@@ -131,7 +127,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 }
 ```
 
-The types are `debit`, `credit`, `subscription`, `refund`, `reserve`, `release`, `adjustment`, `expiration`, `transfer_out` and `transfer_in`. The list can grow, so ignore a type you do not know. Add up the `amount` of the `debit` entries over a period to get the credits used in it.
+The types are `debit`, `credit`, `subscription`, `refund`, `reserve`, `release`, `adjustment`, `expiration`, `transfer_out` and `transfer_in`. The list can grow, so ignore a type you do not know. Add up the `amount` of the `debit` entries over a period to get the credits used in it. The ledger does not say which of your customers an entry is for: what a customer's editor sessions spent is in [What a Managed User Spent](/docs/partners/managed-users#what-a-managed-user-spent).
 
 ## Contract and Billing Overview
 
@@ -178,10 +174,10 @@ Your contract includes no storage: your files go to your own bucket (see [Storag
 
 ## How and When You Pay
 
-1. **Widgetic issues the invoice, by itself.** It is for the credits of one billing period at your price for a credit, in US dollars, with one line such as `Widgetic credits for 2026-10-01 to 2026-12-31: 10,000 credits at $0.10 each. The credits expire when the period ends.` The first invoice is issued on the day your contract starts, and each later one seven days before the period it is for begins. The periods are counted from the start date, one billing cycle at a time. One invoice is made for a period, however often the check runs. Nothing is invoiced for a period that has already ended, nor while an invoice of your contract is overdue. Nothing is charged automatically, and there is no trial: you pay from the first day.
+1. **Widgetic issues the invoice, by itself.** It is for the credits of one billing period at your price for a credit, in US dollars, with one line such as `Widgetic credits for 2026-10-01 to 2026-12-31: 10,000 credits at $<price> each. The credits expire when the period ends.` The first invoice is issued on the day your contract starts, and each later one seven days before the period it is for begins. The periods are counted from the start date, one billing cycle at a time. One invoice is made for a period, however often the check runs. Nothing is invoiced for a period that has already ended, nor while an invoice of your contract is overdue. Nothing is charged automatically, and there is no trial: you pay from the first day.
 2. **You are told at once.** Stripe emails the invoice to the billing email of your billing profile, and Widgetic sends an `invoice.issued` [notification](/docs/partners/notifications) to your chosen recipients, your dashboard and your webhook.
 3. **You pay on the invoice page** (`hostedInvoiceUrl`), using the payment methods that page offers. The same link is in the Billing page of your [dashboard](/docs/partners/dashboard). A PDF is at `pdfUrl`. If you need a way of paying that the page does not offer, such as a bank transfer, ask Widgetic: when the money arrives, Widgetic records the payment against the invoice.
-4. **The due date** is the number of days printed on the invoice after it is issued. It follows the payment terms of your billing profile, which are 7 days unless you agreed another number from 1 to 120. It is in `dueDate`. With the default, the invoice of the next period falls due the day that period starts.
+4. **The due date** is the number of days printed on the invoice after it is issued. It follows the payment terms of your billing profile, which are 7 days unless you agreed another number from 1 to 14. It is in `dueDate`. With the default, the invoice of the next period falls due the day that period starts.
 5. **When the payment is confirmed,** by Stripe, or recorded by Widgetic for a payment that arrived outside it, the invoice's `status` becomes `paid`, and `paidDate` and `amountPaid` are filled in. You get an `invoice.paid` notification, and Widgetic's own team is told that the payment arrived. **You do not need to tell Widgetic that you paid.**
 6. **If a card payment fails,** the invoice stays payable: its `status` becomes `failed`, `failureReason` says why in the card holder's words, and you get an `invoice.failed` notification. Pay it again from `hostedInvoiceUrl`.
 
@@ -236,19 +232,6 @@ Your contract includes no storage. Every file goes to your own bucket, which is 
 
 Your credits are in one place: the account of the person who administers your partner record, which is the account behind your API key. You do not create, fund or manage any other account or balance to get started. What you build with the key is charged to that account, an invoice you pay adds its credits to it, and every figure that shows your credits reads it: the account calls, the two partner credit calls and `operationalCredits` in the billing overview.
 
-An earlier version of Widgetic also kept a separate balance on the partner record, and `operationalCredits` used to show it. That balance is gone, and `operationalCredits` now shows your account's credits. If a script or a screen of yours still reads or tops up a "partner balance", point it at the account balance in [Checking Your Balance](#checking-your-balance).
-
-<Warning>
-  `POST /partners/{partnerId}/credits/add` and `PUT /partners/{partnerId}/credits/auto-reload` no longer exist, so do not call them: they answer `404`. To get more credits, buy [extra credits](#getting-more-credits).
-</Warning>
-
-## Not Available Yet
-
-- Paying an invoice through the API, or with a card on file. Extra credits are an invoice that you ask for through the API and pay on its page.
-- Credits paid for by card on the spot, or added before the invoice is paid.
-- Changing your contract, your billing profile (name, address, tax ID, billing emails, payment terms) or your payment method yourself. Tell Widgetic.
-- Usage per customer for the credits you spend with your own key. They are counted for your account as a whole, so your product has to record which of your customers caused what. The credits that a customer's [editor sessions](/docs/partners/editor-sessions#what-each-customer-spent) spend are the exception: you can read them for each customer, and hold one session to a number of them. What each customer keeps in storage is in the [storage report](/docs/partners/storage#what-each-customer-keeps).
-
 ## Error Handling
 
 | Status | Code | Description |
@@ -276,7 +259,7 @@ An earlier version of Widgetic also kept a separate balance on the partner recor
     // Credits reserved for a running operation cannot be spent
     const creditsAvailable = data.balance - data.reservedBalance;
 
-    if (creditsAvailable < 100) { // under 100 credits ($10)
+    if (creditsAvailable < 100) { // under 100 credits
       alertOps('Widgetic credits are running low: buy extra credits');
     }
     ```
