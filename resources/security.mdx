@@ -70,12 +70,12 @@ The dashboard asks for your password a second time before it does anything that 
 | Your sign-in email address | Yes, and the old address is told (see [below](#emails-about-your-account)) |
 | Your password | Yes, and the account's address is told |
 | An API key: making one, switching one back on, deleting one, or changing the addresses that may use it | Yes |
-| A partner's webhook address or storage destination (where its events and files go) | Yes, when a person makes the change in the dashboard |
+| A partner's webhook address, or saving or removing its storage destination (where its events and files go) | Yes, when a person makes the change in the dashboard |
 | Deleting your account | Yes (a partner account cannot be deleted from the dashboard) |
 
 A few wrong passwords in a row make the dashboard wait before it takes another try, even a right one. If you sign in with Google or GitHub there is no password to ask for, so it does not ask, and choosing a new password with the link from a "Forgot password" email is proof enough on its own.
 
-A server cannot type a password, so a call made with an API key is not asked. That matters for the two partner settings that are also public API calls, the webhook address and the storage destination: the owner is emailed when either changes, whoever changed it, and the change is written to the [security activity](#security-activity-and-signed-in-devices) of the account. Keep API keys on your servers only, and use the allowed addresses of a key to narrow where it works.
+A server cannot type a password, so a call made with an API key is not asked. That matters for the two partner settings that are also public API calls, the webhook address and the storage destination: the owner is emailed when either changes (or when the storage destination is removed), whoever changed it, and the change is written to the [security activity](#security-activity-and-signed-in-devices) of the account. Keep API keys on your servers only, and use the allowed addresses of a key to narrow where it works.
 
 ### Two-Step Sign-In
 
@@ -106,6 +106,7 @@ Widgetic emails the owner of the account when something that is hard to undo hap
 | An API key is made, switched back on or deleted | When, the workspace and the name of the key. It goes to the owner of the workspace |
 | The addresses that may use an API key change | The key and the new list (or that the list was cleared) |
 | A partner's webhook address or storage destination changes | The host the events or files now go to (never the whole address), the bucket for storage, who changed it (a person signed in to the account, an API key or Widgetic) and when |
+| A partner's storage destination is removed | The host and the bucket it had (when they could be read), who removed it (a person signed in to the account or an API key), when, and what it costs: uploads and editor sessions are refused until a destination is set again. Files already in your bucket are not touched |
 | Widgetic puts a security hold on a partner account, or lifts it | When, and what to do next (see [below](#the-security-hold-on-a-partner-account)) |
 
 The first sign-in of a new account is not announced, and a browser that has not been used for a long time counts as a new device again. An email holds no password, no code and no link that signs you in: its button opens your security settings. (The email that says a hold was lifted holds a link to choose a new password, because the old one stops working.) Use a shared mailbox that your team reads as the owner address, so the email reaches someone the same day.
@@ -117,7 +118,7 @@ If an email is about something you did not do, follow [If you think an account o
 Two lists in your account settings show what is happening to the account, so that you can see it before an email does.
 
 - **Signed-in devices** lists every browser and app that is signed in to the account now: the device, when it signed in, when it was last active and whether it gave the code of [two-step sign-in](#two-step-sign-in). The one you are using is marked. Sign a device out one by one, or choose **Sign out of all other devices**. A device that was signed out has to sign in again, with the code if the account asks for one. What it already holds can work for the rest of its hour (an access token lasts at most one hour), so after a compromise also change the password and [rotate the keys](#making-rotating-and-deleting-keys).
-- **Security activity** lists what happened to the account, newest first: a sign-in from a new device, a device signed out, a change of password or email, two-step sign-in turned on or off or reset by Widgetic, a key made, switched back on or deleted, a change of the addresses that may use a key, a change of the allowed websites, of a partner's webhook address or of its storage destination, and a security hold put on or lifted. Each line says what happened and when. It never holds a password, a code, a key or an address, and Widgetic keeps a line for 400 days.
+- **Security activity** lists what happened to the account, newest first: a sign-in from a new device, a device signed out, a change of password or email, two-step sign-in turned on or off or reset by Widgetic, a key made, switched back on or deleted, a change of the addresses that may use a key, a change of the allowed websites, of a partner's webhook address or of its storage destination (set or removed), and a security hold put on or lifted. Each line says what happened and when. It never holds a password, a code, a key or an address, and Widgetic keeps a line for 400 days.
 
 A line you do not recognise is a reason to act the same day: see [If you think an account or a key was compromised](#if-you-think-an-account-or-a-key-was-compromised).
 
