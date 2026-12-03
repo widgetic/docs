@@ -203,6 +203,33 @@ test('the rules of this repository find the older rate limit headers and leave t
   );
 });
 
+test('the rules of this repository find the name of a piece written with a small letter, and leave the names with capitals and the words of the code alone', () => {
+  // Built from parts, like the words above: this file is scanned too.
+  const compositionEditorInSmallLetters = ['composition', 'editor'].join(' ');
+  const embedEditorWithSmallEditor = ['Embed', 'editor'].join(' ');
+  const widgetCreatorWithSmallCreator = ['Widget', 'creator'].join(' ');
+  const configuration = readConfiguration();
+  const files = [
+    { file: 'docs/a.mdx', text: `Open the ${compositionEditorInSmallLetters} in your page.` },
+    { file: 'docs/b.mdx', text: `${embedEditorWithSmallEditor} writes the code.` },
+    { file: 'docs/c.mdx', text: `${widgetCreatorWithSmallCreator} has a chat.` },
+    {
+      file: 'docs/d.mdx',
+      text: 'The Composition Editor, the Embed Editor and the Widget Creator, the modules `composition-editor`, `embed-editor` and `widget-creator`, and the editor and the creator on their own.',
+    },
+  ];
+  const { matches } = findForbiddenText({ files, configuration: { ...configuration, allowed: [] } });
+
+  assert.deepEqual(
+    matches.map((match) => `${match.file} ${match.ruleId}`),
+    [
+      'docs/a.mdx ui-piece-names-in-lower-case',
+      'docs/b.mdx ui-piece-names-in-lower-case',
+      'docs/c.mdx ui-piece-names-in-lower-case',
+    ],
+  );
+});
+
 test('the rules of this repository find the fields that only the own apps of Widgetic read, and leave the fields a developer works with alone', () => {
   // Built from parts, like the words above: this file is scanned too.
   const whereTheCodeIsKept = ['js', 'Path'].join('');

@@ -162,6 +162,7 @@
                     "pages": [
                       "docs/partners/ui-components/file-browser",
                       "docs/partners/ui-components/composition-editor",
+                      "docs/partners/ui-components/embed-editor",
                       "docs/partners/ui-components/widget-creator",
                       "docs/partners/ui-components/workflows"
                     ]

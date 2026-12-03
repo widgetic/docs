@@ -3,7 +3,7 @@ title: Partner Overview
 description: Build widgets for your customers with the Widgetic API and show them in your platform
 ---
 
-Partners build widgets for their own customers with the Widgetic API, and show them in their own platform with the embed code. You can also mount Widgetic's own pieces (the File Browser, the Composition Editor, the Widget Creator with its agentic chat, and Workflows) in your own page for one customer at a time, without your API key ever reaching the browser.
+Partners build widgets for their own customers with the Widgetic API, and show them in their own platform with the embed code. You can also mount Widgetic's own pieces (the File Browser, the Composition Editor, the Embed Editor, the Widget Creator with its agentic chat, and Workflows) in your own page for one customer at a time, without your API key ever reaching the browser.
 
 <Info>
   Partners have a step-by-step guide as well: the [Widgetic Partner integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/Widgetic-Partner-integration-guide_suGRjp1a). It gives the order to do things in, a brief you can hand to an AI agent, a test plan and a go-live checklist. This documentation is the reference for every call and answer, so use them together. Start with [section 1](https://docs.superhuman.com/d/_do4kTYR8IRR/_su1G6LIg) to choose your approach and [section 3](https://docs.superhuman.com/d/_do4kTYR8IRR/_suFm6jnK) to set up your partner account.
@@ -19,7 +19,7 @@ Partners build widgets for their own customers with the Widgetic API, and show t
     Keep a record of your customers as managed users, and find one customer's widgets when they ask for help
   </Card>
   <Card title="Editors in Your Page" icon="paintbrush" href="/docs/partners/ui-components">
-    Mount Widgetic's File Browser, Composition Editor, AI Widget Creator and Workflows in your own page for one customer at a time
+    Mount Widgetic's File Browser, Composition Editor, Embed Editor, AI Widget Creator and Workflows in your own page for one customer at a time
   </Card>
   <Card title="A/B Tests and Translations" icon="language" href="/docs/partners/ab-tests-and-translations">
     Make and run A/B tests and translations from your server, for one customer at a time
@@ -71,7 +71,7 @@ flowchart TD
     API --> Sessions[Editor Sessions]
     Embed --> Published[Published Widget]
     Partner --> UI["UI SDK"]
-    UI --> Editors["File Browser, Composition Editor, Widget Creator, Workflows"]
+    UI --> Editors["File Browser, Composition Editor, Embed Editor, Widget Creator, Workflows"]
     Sessions -.-> Editors
 ```
 
@@ -99,14 +99,15 @@ An editor session is a short-lived token that your server makes for one managed 
 
 ### UI Components
 
-The UI SDK (`@widgetic/ui-sdk`) mounts four pieces in your own page. Each draws inside a shadow root, so your page's styles and its own do not touch each other:
+The UI SDK (`@widgetic/ui-sdk`) mounts five pieces in your own page. Each draws inside a shadow root, so your page's styles and its own do not touch each other:
 
 - **File Browser**: browse, upload and pick files, from Widgetic's media library or from your own.
 - **Composition Editor**: change the texts, pictures, colours and fonts of a widget, beside a live preview.
+- **Embed Editor**: decide how and where a widget shows on a page and get the embed code to paste, with an assistant that sets the options from a sentence.
 - **Widget Creator**: the whole Widgetic canvas, with the AI that builds a widget from a description.
 - **Workflows**: chain a customer's compositions into a path, with filters between them that decide which composition a visitor sees next.
 
-See [UI Components](/docs/partners/ui-components) for the SDK and what the pieces have in common, and for each piece its own page: the [File Browser](/docs/partners/ui-components/file-browser), the [Composition Editor](/docs/partners/ui-components/composition-editor), the [Widget Creator](/docs/partners/ui-components/widget-creator) and [Workflows](/docs/partners/ui-components/workflows), the screen where a customer builds a path.
+See [UI Components](/docs/partners/ui-components) for the SDK and what the pieces have in common, and for each piece its own page: the [File Browser](/docs/partners/ui-components/file-browser), the [Composition Editor](/docs/partners/ui-components/composition-editor), the [Embed Editor](/docs/partners/ui-components/embed-editor), the [Widget Creator](/docs/partners/ui-components/widget-creator) and [Workflows](/docs/partners/ui-components/workflows), the screen where a customer builds a path.
 
 ### Preset Widgets
 

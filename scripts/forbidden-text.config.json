@@ -94,10 +94,10 @@
     },
     {
       "id": "ui-piece-names-in-lower-case",
-      "pattern": "\\b(?:composition [e]ditor|widget [c]reator)\\b",
+      "pattern": "\\b(?!Composition Editor\\b|Embed Editor\\b|Widget Creator\\b)(?:[Cc]omposition [Ee]ditor|[Ee]mbed [Ee]ditor|[Ww]idget [Cc]reator)\\b",
       "flags": "",
-      "problem": "The name of one of Widgetic's own pieces, written in lower case. The four pieces are named with capital letters wherever a page names them, as the File Browser and Workflows are: File Browser, Composition Editor, Widget Creator and Workflows.",
-      "fix": "Write Composition Editor and Widget Creator. The words of a module's own name stay as they are in code (`composition-editor`, `widget-creator`), and \"the creator\" and \"the editor\" on their own are not names of a piece."
+      "problem": "The name of one of Widgetic's own pieces, written with a small letter. The five pieces are named with capital letters wherever a page names them, as the File Browser and Workflows are: File Browser, Composition Editor, Embed Editor, Widget Creator and Workflows.",
+      "fix": "Write Composition Editor, Embed Editor and Widget Creator. The words of a module's own name stay as they are in code (`composition-editor`, `embed-editor`, `widget-creator`), and \"the creator\" and \"the editor\" on their own are not names of a piece."
     }
   ],
   "allowed": [
