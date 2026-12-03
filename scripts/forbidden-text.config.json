@@ -142,11 +142,6 @@
       "reason": "The test that holds these fields out of the reference has to name them."
     },
     {
-      "rule": "ui-sdk-loading-label",
-      "file": "docs/reference/changelog.mdx",
-      "reason": "The changelog records what was removed, for a developer who passed the option to a piece."
-    },
-    {
       "rule": "fields-of-widgetic-own-apps",
       "file": "openapi/widgetic-api-public.json",
       "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway still lists the id of the maker in the schemas of an A/B test and of a translation. The API reference shows both without it through the removals of scripts/openapi-overlay.config.json. When the gateway release has the field marked x-internal and the file is synced, this allowance stops being used and the check asks for it to be removed."
