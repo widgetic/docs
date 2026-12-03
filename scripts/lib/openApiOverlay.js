@@ -36,7 +36,8 @@ const PUBLIC_EMBED_SERVER_URL = PRODUCTION_SERVER_URL.replace(/\/v1\/?$/, '');
 const ALLOWED_TITLE_VERBS = new Set([
   'Add', 'Archive', 'Bind', 'Buy', 'Call', 'Change', 'Check', 'Clear', 'Confirm', 'Connect', 'Copy', 'Count', 'Create', 'Delete',
   'Describe', 'Discard', 'Duplicate', 'End', 'Export', 'Find', 'Get', 'List', 'Pause', 'Publish', 'Read', 'Remove', 'Replay', 'Report',
-  'Resolve', 'Restore', 'Resume', 'Reset', 'Rotate', 'Save', 'Send', 'Set', 'Unarchive', 'Update', 'Upload', 'Validate', 'Verify',
+  'Resolve', 'Restore', 'Resume', 'Reset', 'Retranslate', 'Rotate', 'Save', 'Send', 'Set', 'Start', 'Stop', 'Unarchive', 'Update',
+  'Upload', 'Validate', 'Verify',
 ]);
 
 function isPlainObject(value) {

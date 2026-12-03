@@ -37,8 +37,9 @@ function toTagSegment(tagName) {
 /**
  * The part of the address that an `operationId` becomes: kebab case, with only ASCII letters and numbers kept (`getWidgets` is
  * `get-widgets`, `create_action` is `create-action`). It was checked against Mintlify's own addresses for the identifiers of the
- * specification, which are plain camel case: one with a digit or an acronym is a case the test of the real specification flags, so
- * that the rule is looked at again before it is trusted.
+ * specification, which are plain camel case, and for the acronym `AB` between two words (`listWorkspaceABTests` is
+ * `list-workspace-ab-tests`, not `list-workspace-a-b-tests`: Mintlify's preview serves the first and refuses the second). One with a
+ * digit or any other acronym is a case the test of the real specification flags, so that the rule is looked at again before it is trusted.
  * @param {string} operationId
  * @returns {string}
  */

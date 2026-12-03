@@ -23,13 +23,14 @@ Your credits running low, and a customer of yours using all of its monthly credi
 
 ### Your account
 
-Your partner account being activated, paused or resumed.
+Your partner account being activated, paused or resumed, and your partnership coming to its end.
 
 | Event | When it happens | Email |
 |-------|-----------------|-------|
 | [`partner.activated`](/api-reference/events/partner-activated) | Widgetic activated your partner account. | Always |
 | [`partner.paused`](/api-reference/events/partner-paused) | Your partner account was stopped, because Widgetic paused (suspended) it or because an invoice is past its due date and unpaid: your customers cannot see your widgets or make new ones. | Always |
 | [`partner.resumed`](/api-reference/events/partner-resumed) | Your partner account is active again, after Widgetic resumed it from a pause or after the overdue invoice was settled. | Always |
+| [`partner.ending`](/api-reference/events/partner-ending) | The partnership has an end date: told when the date is set or changed, again at 60, 30, 7 and 1 days before it, when the read-only wind-down starts and ends, and when the account closes. | Always |
 
 ### Storage
 

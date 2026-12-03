@@ -94,10 +94,10 @@
     },
     {
       "id": "ui-piece-names-in-lower-case",
-      "pattern": "\\b(?:composition [e]ditor|widget [c]reator)\\b",
+      "pattern": "\\b(?!Composition Editor\\b|Embed Editor\\b|Widget Creator\\b)(?:[Cc]omposition [Ee]ditor|[Ee]mbed [Ee]ditor|[Ww]idget [Cc]reator)\\b",
       "flags": "",
-      "problem": "The name of one of Widgetic's own pieces, written in lower case. The four pieces are named with capital letters wherever a page names them, as the File Browser and Workflows are: File Browser, Composition Editor, Widget Creator and Workflows.",
-      "fix": "Write Composition Editor and Widget Creator. The words of a module's own name stay as they are in code (`composition-editor`, `widget-creator`), and \"the creator\" and \"the editor\" on their own are not names of a piece."
+      "problem": "The name of one of Widgetic's own pieces, written with a small letter. The five pieces are named with capital letters wherever a page names them, as the File Browser and Workflows are: File Browser, Composition Editor, Embed Editor, Widget Creator and Workflows.",
+      "fix": "Write Composition Editor, Embed Editor and Widget Creator. The words of a module's own name stay as they are in code (`composition-editor`, `embed-editor`, `widget-creator`), and \"the creator\" and \"the editor\" on their own are not names of a piece."
     }
   ],
   "allowed": [
@@ -142,9 +142,24 @@
       "reason": "The test that holds these fields out of the reference has to name them."
     },
     {
-      "rule": "ui-sdk-loading-label",
-      "file": "docs/reference/changelog.mdx",
-      "reason": "The changelog records what was removed, for a developer who passed the option to a piece."
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "openapi/widgetic-api-public.json",
+      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway still lists the id of the maker in the schemas of an A/B test and of a translation. The API reference shows both without it through the removals of scripts/openapi-overlay.config.json. When the gateway release has the field marked x-internal and the file is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "scripts/openapi-overlay.config.json",
+      "reason": "The removals name the fields of the gateway's description that the reference leaves out. Each is removed once the gateway release no longer writes the field (the build says so), and this allowance with the last one."
+    },
+    {
+      "rule": "fields-of-widgetic-own-apps",
+      "file": "openapi/overlays/widgetic.overlay.json",
+      "reason": "This file is written by npm run build-openapi-overlay from the config above, and the actions of a removal name the field they remove. It follows the config."
+    },
+    {
+      "rule": "personal-workspace",
+      "file": "openapi/widgetic-api-public.json",
+      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway words the workspaceType of an A/B test with the idea of a workspace of one person, which no longer exists. The API reference leaves the field out through the removals of scripts/openapi-overlay.config.json. When the gateway release no longer has the field and the file is synced, this allowance stops being used and the check asks for it to be removed."
     }
   ],
   "skip": {

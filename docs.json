@@ -162,10 +162,12 @@
                     "pages": [
                       "docs/partners/ui-components/file-browser",
                       "docs/partners/ui-components/composition-editor",
+                      "docs/partners/ui-components/embed-editor",
                       "docs/partners/ui-components/widget-creator",
                       "docs/partners/ui-components/workflows"
                     ]
                   },
+                  "docs/partners/ab-tests-and-translations",
                   "docs/partners/brand-kit",
                   "docs/partners/module-versions"
                 ]
@@ -325,6 +327,57 @@
             ]
           },
           {
+            "group": "A/B tests",
+            "pages": [
+              "GET /workspaces/{workspaceId}/ab-tests",
+              "POST /workspaces/{workspaceId}/ab-tests",
+              "GET /workspaces/{workspaceId}/ab-tests/{testId}",
+              "PUT /workspaces/{workspaceId}/ab-tests/{testId}",
+              "DELETE /workspaces/{workspaceId}/ab-tests/{testId}",
+              "POST /workspaces/{workspaceId}/ab-tests/{testId}/start",
+              "POST /workspaces/{workspaceId}/ab-tests/{testId}/pause",
+              "POST /workspaces/{workspaceId}/ab-tests/{testId}/stop",
+              "GET /workspaces/{workspaceId}/ab-tests/{testId}/auto-stop-check",
+              "PUT /workspaces/{workspaceId}/ab-tests/{testId}/duration",
+              {
+                "group": "Goals",
+                "pages": [
+                  "GET /metrics/available",
+                  "POST /workspaces/{workspaceId}/ab-tests/validate-goal-tracking",
+                  "GET /workspaces/{workspaceId}/compositions/{id}/ab-goal-targets"
+                ]
+              },
+              {
+                "group": "Results",
+                "pages": [
+                  "GET /workspaces/{workspaceId}/ab-tests/{testId}/statistics",
+                  "GET /workspaces/{workspaceId}/ab-tests/{testId}/diagnosis"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Translations",
+            "pages": [
+              "GET /organizations/{orgId}/translations",
+              "POST /organizations/{orgId}/translations",
+              "GET /translations/{id}",
+              "DELETE /translations/{id}",
+              "POST /translations/{id}/languages",
+              "DELETE /translations/{id}/languages/{languageCode}",
+              "POST /translations/{id}/retranslate",
+              "PUT /translations/{id}/status",
+              "GET /translations/{id}/analytics",
+              {
+                "group": "Languages",
+                "pages": [
+                  "GET /translations/supported-languages",
+                  "GET /translations/language-presets"
+                ]
+              }
+            ]
+          },
+          {
             "group": "Uploads",
             "pages": [
               "POST /uploads",
@@ -356,11 +409,11 @@
                 "group": "API keys",
                 "pages": [
                   "GET /tokens/validate",
-                  "GET /users/{id}/keys",
-                  "POST /users/{id}/keys",
-                  "PUT /users/{id}/keys/{keyId}",
-                  "DELETE /users/{id}/keys/{keyId}",
-                  "GET /users/{id}/api-keys/{keyId}/logs"
+                  "GET /organizations/{orgId}/api-keys",
+                  "POST /organizations/{orgId}/api-keys",
+                  "PUT /organizations/{orgId}/api-keys/{keyId}",
+                  "DELETE /organizations/{orgId}/api-keys/{keyId}",
+                  "GET /organizations/{orgId}/api-keys/{keyId}/logs"
                 ]
               },
               {
@@ -539,7 +592,8 @@
                 "pages": [
                   "api-reference/events/partner-activated",
                   "api-reference/events/partner-paused",
-                  "api-reference/events/partner-resumed"
+                  "api-reference/events/partner-resumed",
+                  "api-reference/events/partner-ending"
                 ]
               },
               {

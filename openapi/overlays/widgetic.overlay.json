@@ -71,6 +71,22 @@
     },
     {
       "target": "$.tags",
+      "description": "Describe the tag A/B Testing",
+      "update": {
+        "name": "A/B Testing",
+        "description": "Show two to four versions of a composition to different visitors, and see which one reaches the goal you chose."
+      }
+    },
+    {
+      "target": "$.tags",
+      "description": "Describe the tag Translations",
+      "update": {
+        "name": "Translations",
+        "description": "Copies of a composition in other languages, translated by a language model, and the views each language gets."
+      }
+    },
+    {
+      "target": "$.tags",
       "description": "Describe the tag Uploads",
       "update": {
         "name": "Uploads",
@@ -98,7 +114,7 @@
       "description": "Describe the tag Users",
       "update": {
         "name": "Users",
-        "description": "The API keys and adapter connections of an account."
+        "description": "The adapter connections of an account."
       }
     },
     {
@@ -114,7 +130,7 @@
       "description": "Describe the tag Organizations",
       "update": {
         "name": "Organizations",
-        "description": "The websites a workspace lets its widgets appear on."
+        "description": "The websites a workspace lets its widgets appear on, the API keys of a workspace and the translations made in it."
       }
     },
     {
@@ -871,86 +887,6 @@
         "x-mint": {
           "metadata": {
             "title": "Get widgets in a batch"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/users/{id}/keys'].get",
-      "description": "getUserApiKeys",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List API keys"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/users/{id}/keys'].post",
-      "description": "createUserApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Create an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/users/{id}/keys/{keyId}'].put",
-      "description": "updateUserApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Update an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/users/{id}/keys/{keyId}'].delete",
-      "description": "deleteUserApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Delete an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/users/{id}/api-keys/{keyId}/logs'].get",
-      "description": "getUserApiKeyUsageLogs",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Get API key usage logs"
           }
         },
         "security": [
@@ -3134,6 +3070,568 @@
           }
         ]
       }
+    },
+    {
+      "target": "$.paths['/translations/supported-languages'].get",
+      "description": "getSupportedLanguages",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List supported languages"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/language-presets'].get",
+      "description": "getLanguagePresets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List language presets"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}'].get",
+      "description": "getTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}'].delete",
+      "description": "deleteTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/languages'].post",
+      "description": "addLanguagesToTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add languages to a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/languages/{languageCode}'].delete",
+      "description": "removeLanguageFromTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a language from a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/retranslate'].post",
+      "description": "retranslateExperiment",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Retranslate a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/status'].put",
+      "description": "updateTranslationStatus",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Change a translation's status"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/analytics'].get",
+      "description": "getTranslationAnalytics",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a translation's analytics"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys'].get",
+      "description": "getOrganizationApiKeys",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List API keys"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys'].post",
+      "description": "createOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].put",
+      "description": "updateOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].delete",
+      "description": "deleteOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}/logs'].get",
+      "description": "getOrganizationApiKeyUsageLogs",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get API key usage logs"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/translations'].get",
+      "description": "listOrganizationTranslations",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List translations"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/translations'].post",
+      "description": "createOrganizationTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/metrics/available'].get",
+      "description": "getAvailableMetrics",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List the goals a test can measure"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests'].get",
+      "description": "listWorkspaceABTests",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List A/B tests"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests'].post",
+      "description": "createWorkspaceABTest",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}'].get",
+      "description": "getWorkspaceABTest",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}'].put",
+      "description": "updateWorkspaceABTest",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}'].delete",
+      "description": "deleteWorkspaceABTest",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}/start'].post",
+      "description": "startWorkspaceABTest",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Start an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}/pause'].post",
+      "description": "pauseWorkspaceABTest",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Pause an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}/stop'].post",
+      "description": "stopWorkspaceABTest",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Stop an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}/auto-stop-check'].get",
+      "description": "checkWorkspaceABTestAutoStop",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Check whether an A/B test should stop"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}/duration'].put",
+      "description": "setWorkspaceABTestDuration",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Set an A/B test's duration"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/validate-goal-tracking'].post",
+      "description": "validateWorkspaceGoalTracking",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Validate goal tracking"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/compositions/{id}/ab-goal-targets'].get",
+      "description": "getCompositionABGoalTargets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List a composition's goal elements"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}/statistics'].get",
+      "description": "getWorkspaceABTestStatistics",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get an A/B test's statistics"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/ab-tests/{testId}/diagnosis'].get",
+      "description": "getWorkspaceABTestDiagnosis",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get an AI review of an A/B test"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get",
+      "description": "Reword the description: Only a partner has managed users, so the call says so where it names one, as the guides do",
+      "update": {
+        "description": "Lists the workspace's workflows, newest first unless `sort` says otherwise. Archived workflows are left out\nunless `status` asks for them (`archived`, or `all`).\nThe workspace is named by its UUID. Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n"
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[2]",
+      "description": "Reword the description: Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "update": {
+        "description": "Only the workflows made for this customer of yours (a managed user, by Widgetic's id). Partners only, with an active partner API key. Not together with `managedUserExternalId`."
+      }
+    },
+    {
+      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[3]",
+      "description": "Reword the description: Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "update": {
+        "description": "Only the workflows made for the customer you registered with this id of your own (a managed user's `externalId`). Partners only. Not together with `managedUserId`."
+      }
+    },
+    {
+      "target": "$.components.schemas.ABTest.properties.workspaceType",
+      "description": "Remove $.components.schemas.ABTest.properties.workspaceType: Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.ABTest.example.workspaceType",
+      "description": "Remove $.components.schemas.ABTest.example.workspaceType: Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.CreateABTestRequest.properties.workspaceType",
+      "description": "Remove $.components.schemas.CreateABTestRequest.properties.workspaceType: Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.CreateABTestRequest.example.workspaceType",
+      "description": "Remove $.components.schemas.CreateABTestRequest.example.workspaceType: Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.ABTestListAnswer.properties.meta.properties.workspaceType",
+      "description": "Remove $.components.schemas.ABTestListAnswer.properties.meta.properties.workspaceType: Every test lives in a workspace, so the kind of workspace is not something to send or read",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.ABTest.properties.creatorId",
+      "description": "Remove $.components.schemas.ABTest.properties.creatorId: Who made the thing is read by Widgetic's own apps only: nothing a developer sends uses it, so the reference does not list it",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.ABTest.example.creatorId",
+      "description": "Remove $.components.schemas.ABTest.example.creatorId: Who made the thing is read by Widgetic's own apps only: nothing a developer sends uses it, so the reference does not list it",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.Translation.properties.creatorId",
+      "description": "Remove $.components.schemas.Translation.properties.creatorId: Who made the thing is read by Widgetic's own apps only: nothing a developer sends uses it, so the reference does not list it",
+      "remove": true
+    },
+    {
+      "target": "$.components.schemas.Translation.example.creatorId",
+      "description": "Remove $.components.schemas.Translation.example.creatorId: Who made the thing is read by Widgetic's own apps only: nothing a developer sends uses it, so the reference does not list it",
+      "remove": true
     }
   ]
 }

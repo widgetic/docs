@@ -52,6 +52,10 @@ With an unpaid invoice, `standing` is `payment_arrears` and `overdueSince` has t
   A pause is a person's decision: a person at Widgetic decides, and writes the reason you read here. Payment arrears is different, because nobody decides it. An invoice of your contract that is still unpaid after its due date stops the account by itself, and paying the invoice ends the stop by itself. Widgetic reminds you before and after the due date (see [When an invoice is not paid](/docs/partners/credits-billing#when-an-invoice-is-not-paid)). An unpaid invoice for extra credits stops nothing.
 </Note>
 
+<Note>
+  A **security hold** is not a pause. Widgetic puts it on an account that may be compromised, and it locks only the way into the account: nobody can sign in, every session of the owner ends, and a request that carries a session is refused with `PARTNER_SECURITY_HOLD`, reads included. Your API keys, your customers' editors and embeds, your webhooks, billing and credits carry on as normal, and `standing` does not change. Nothing is deleted. The owner gets an email, and what to do is in [If you think an account or a key was compromised](/resources/security#if-you-think-an-account-or-a-key-was-compromised).
+</Note>
+
 ## Getting Activated
 
 Widgetic makes your account for you. You give it the address of a shared mailbox of your company, and that mailbox gets an invitation with a link to choose a password: there is no sign-up form, and you do not choose a plan. If the invitation never arrived, or it went to a wrong address, write to Widgetic: it sends the invitation again, or replaces the address of the owner login. Once someone has signed in, a lost password is recovered with **Forgot password** on the sign-in page.
@@ -99,7 +103,7 @@ And for an unpaid invoice:
 }
 ```
 
-`details.partnerStatus` is `suspended`, `payment_arrears`, `inactive`, `winding_down` or `closed`. `details.reason` is the reason recorded with a pause, `details.overdueSince` is the due date of the oldest unpaid invoice, and `details.endsOn` and `details.windDownEndsOn` are the two dates of an ending partnership. Branch on `error.code` (`PARTNER_SUSPENDED`, `PARTNER_PAYMENT_ARREARS`, `PARTNER_INACTIVE`, `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED`), not on the message.
+`details.partnerStatus` is `suspended`, `payment_arrears`, `inactive`, `winding_down`, `closed` or `security_hold`. `details.reason` is the reason recorded with a pause, `details.overdueSince` is the due date of the oldest unpaid invoice, and `details.endsOn` and `details.windDownEndsOn` are the two dates of an ending partnership. Branch on `error.code` (`PARTNER_SUSPENDED`, `PARTNER_PAYMENT_ARREARS`, `PARTNER_INACTIVE`, `PARTNER_WINDING_DOWN`, `PARTNER_CLOSED` or `PARTNER_SECURITY_HOLD`), not on the message.
 
 **What stays open to you.** Reading everything, so that you can see what is stopped and why. And what you need to get going again: [billing, invoices, buying credits and your credits](/docs/partners/credits-billing), your contract, your [storage](/docs/partners/storage), your [notifications](/docs/partners/notifications), your API keys (a leaked key can still be revoked) and signing in and out. A generation that is already running can still be stopped, since stopping only saves credits.
 
@@ -158,6 +162,7 @@ They are also in the list of your dashboard and, when you have set one up, sent 
 | 403 | `PARTNER_INACTIVE` | The account has not been activated yet | Finish your [storage](/docs/partners/storage) and wait for the activation |
 | 403 | `PARTNER_WINDING_DOWN` | The partnership has ended and is in its wind-down, and the request would make or change something | Read and export your data. `details.windDownEndsOn` is the last day |
 | 403 | `PARTNER_CLOSED` | The partnership is closed and the call is not one of the owner's reads on widgetic.com | Contact Widgetic if you think this is a mistake. See [Ending a Partnership](/docs/partners/ending-a-partnership) |
+| 403 | `PARTNER_SECURITY_HOLD` | Widgetic put a security hold on the account because it may be compromised, and the request carries a session of the owner. Every such request is refused, reads included, and nobody can sign in. Requests made with an API key are not refused by the hold | Write to Widgetic from the address of the account owner. The hold is lifted after a check. See [Security](/resources/security#the-security-hold-on-a-partner-account) |
 
 <CardGroup cols={2}>
   <Card title="Credits & Billing" icon="credit-card" href="/docs/partners/credits-billing">

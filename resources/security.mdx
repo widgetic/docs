@@ -35,15 +35,96 @@ This guide covers security best practices when integrating with the Widgetic API
 You make and manage your keys in the dashboard: open the workspace, then Settings → API keys (the owner of a workspace opens it). There you make a key (a name and what the key may do), rename it, switch it off, delete it and read what it was used for. The workspace's plan must include API access (the home workspace of a [partner](/docs/partners/overview#partner-api-key) has no plan: its keys work while the partner account is in force). A key works in the workspace it was made for and in no other, whichever workspace you have open afterwards. When the workspace's plan ends the key is switched off, not deleted, in the REST API, the CLI and the MCP server alike, and it works again when the workspace has a plan (see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan)); deleting the workspace deletes its keys.
 
 - **Only a person signed in on widgetic.com can make a key.** A request made with an API key or an SDK token is refused with `403`, so a leaked key cannot make a second one that outlives its revocation. Switching a key back on needs a person signed in too.
+- **The dashboard asks for your password again** before it makes a key, switches one back on or deletes one, although you are signed in. A browser session that was left open, or stolen, then cannot hand out your keys or delete the ones your integrations run on. A few wrong passwords in a row make it wait before it takes another try, even a right one. If you sign in with Google or GitHub there is no password to ask for, so it does not ask. Renaming a key and switching one off need no password, because they can only make a key do less.
+- The owner is emailed when a key is made, switched back on or deleted (see [Emails About Your Account](#emails-about-your-account)), so a key that someone else made does not go unnoticed.
 - The secret is shown once, when the key is made, and cannot be shown again.
 - Choose what the key may do when you make it: Full access, Content, Read only or Custom. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 - **A partner makes its keys the same way.** In your partner's home workspace the key you make is a partner key (`wgt_prt_`): make one for each integration, named after it (the checkout server, the support tool), with only the access that integration needs. Widgetic does not make or send you a key. A partner has one workspace and nobody else joins it, so the keys of that workspace are the only keys your integration holds. When the partnership ends they can read for 60 days and then stop (see [Ending a Partnership](/docs/partners/ending-a-partnership)).
 
-To rotate a key, make the new one in the dashboard, switch your servers over, then delete the old one. A key that is switched off or deleted is refused at once by the server that took the request, and within a minute by the others. The limit of a key cannot be changed once it is made: to widen or narrow it, rotate the key the same way.
+### Limit Where a Key Can Be Used
+
+A key works from any address by default. If a key lives on one server, or on a few, with an address that does not change, you can list the addresses that may use it, so that a copy of the key that leaks is of no use anywhere else.
+
+- **Where:** in the dashboard, when you make a key (**Allowed IP addresses**, optional) or afterwards, from the menu of the key. Write one address or range on each line: `203.0.113.5`, `203.0.113.0/24` or `2001:db8::/32`. A list holds up to 20 entries.
+- **What happens:** a request that carries the key from an address that is not on the list is refused with `403` and the code `API_KEY_IP_NOT_ALLOWED`. The address that counts is the one Widgetic sees the request come from. Leave the list empty to allow every address, which is how every key starts. The ranges that mean every address (`0.0.0.0/0` and `::/0`) are refused as a list, since they would say nothing.
+- **When it applies:** at once on the server that took your change, and within five minutes on the others.
+- **It limits the key, not you:** you, signed in on widgetic.com, are not affected by a list, and can always change it. Changing the list asks for your password again, like deleting a key does, and emails the owner.
+- **Do not use it for a host whose address changes** (most serverless platforms, and any server behind an address that moves). The key stops working from the new address, and you have to open the dashboard to put it right.
+
+To rotate a key, make the new one in the dashboard, switch your servers over, then delete the old one. A key that is switched off or deleted is refused at once by the server that took the request, and within a minute by the others. What a key may do cannot be changed once it is made: to widen or narrow it, rotate the key the same way. (The addresses that may use it can be changed at any time.)
 
 <Warning>
   A key cannot make another key, so a leaked key cannot be used to get back in after you revoke it. If a key leaks, delete it in the dashboard and make a new one there.
 </Warning>
+
+## Protecting Your Account
+
+Whoever signs in as you can make API keys, change the websites your embeds may appear on and read everything in your workspaces. A partner login is worth the most, because it holds the keys of a whole platform. These measures apply to every account, unless a line says that it is for partners.
+
+### Asking for Your Password Again
+
+The dashboard asks for your password a second time before it does anything that would hand your account to someone else, although you are signed in. A browser session that was left open, or stolen, then cannot take the account over, because the person at the keyboard does not know the password.
+
+| What you change | Asks for the password |
+|-----------------|-----------------------|
+| Your sign-in email address | Yes, and the old address is told (see [below](#emails-about-your-account)) |
+| Your password | Yes, and the account's address is told |
+| An API key: making one, switching one back on, deleting one, or changing the addresses that may use it | Yes |
+| A partner's webhook address, or saving or removing its storage destination (where its events and files go) | Yes, when a person makes the change in the dashboard |
+| Deleting your account | Yes (a partner account cannot be deleted from the dashboard) |
+
+A few wrong passwords in a row make the dashboard wait before it takes another try, even a right one. If you sign in with Google or GitHub there is no password to ask for, so it does not ask, and choosing a new password with the link from a "Forgot password" email is proof enough on its own.
+
+A server cannot type a password, so a call made with an API key is not asked. That matters for the two partner settings that are also public API calls, the webhook address and the storage destination: the owner is emailed when either changes (or when the storage destination is removed), whoever changed it, and the change is written to the [security activity](#security-activity-and-signed-in-devices) of the account. Keep API keys on your servers only, and use the allowed addresses of a key to narrow where it works.
+
+### Two-Step Sign-In
+
+Two-step sign-in asks for a six-digit code from an authenticator app (1Password, Google Authenticator, Authy or any other app that reads a QR code) as well as your password, so a stolen or guessed password is not enough to sign in.
+
+1. Open your account settings and find **Two-step sign-in**.
+2. Enter your password, scan the QR code with your authenticator app (or type in the secret it shows) and enter the first code the app gives you.
+3. From then on, signing in asks for a code after the password, whether you sign in with a password, Google or GitHub.
+
+- Turning it on signs you out of your other devices, so nobody who had your password before keeps a session.
+- You can add up to three authenticator apps. Add a second one, on another device, as your spare: there are no backup codes. Removing an app asks for your password again.
+- API keys and SDK tokens do not ask for a code, because a server cannot type one. The rules for keys above protect them.
+- If you lose every device, [the support team](/docs/introduction#need-help) can remove the second step after they have checked that it is you. You get an email when it is removed, and you set it up again once you are back in.
+- **Partners must have it.** A partner login holds the keys of a whole platform, so two-step sign-in is required for every partner account. A partner that has no authenticator app yet can still sign in, but the dashboard offers nothing except the setup (and signing out) until it is done. **API keys keep working meanwhile**: the requirement is about the person who signs in, so your integration is not interrupted.
+- **Partners cannot remove their last app.** Add the new app first, then remove the old one. Two apps on two devices is the way back in when one phone is lost.
+
+### Emails About Your Account
+
+Widgetic emails the owner of the account when something that is hard to undo happens, so that a change you did not make does not go unnoticed. Nothing is switched on in the dashboard: it applies to every account.
+
+| What happened | What the email says |
+|---------------|---------------------|
+| A sign-in from a device the account has not been used from before, or from a country that device has not signed in from | When, the device (for example "Chrome on macOS"), the approximate location and how the person signed in (password, Google or GitHub) |
+| The list of [allowed websites](#domain-validation) of a workspace changes | What was added and removed, who changed it (a person, an API key or Widgetic) and when. It goes to the owners and administrators of a team workspace, and to the owner of a partner account |
+| Two-step sign-in is turned on or off | When, and who turned it off: you, or Widgetic after you lost your authenticator app |
+| Your password is changed | When, with a button to choose a new password if it was not you |
+| A change of your sign-in email is asked for, and again when it is confirmed | When, and the new address with part of it hidden (`a***@example.com`). It goes to the **old** address, because that is the one the person who changed it cannot read |
+| An API key is made, switched back on or deleted | When, the workspace and the name of the key. It goes to the owner of the workspace |
+| The addresses that may use an API key change | The key and the new list (or that the list was cleared) |
+| A partner's webhook address or storage destination changes | The host the events or files now go to (never the whole address), the bucket for storage, who changed it (a person signed in to the account, an API key or Widgetic) and when |
+| A partner's storage destination is removed | The host and the bucket it had (when they could be read), who removed it (a person signed in to the account or an API key), when, and what it costs: uploads and editor sessions are refused until a destination is set again. Files already in your bucket are not touched |
+| Widgetic puts a security hold on a partner account, or lifts it | When, and what to do next (see [below](#the-security-hold-on-a-partner-account)) |
+
+The first sign-in of a new account is not announced, and a browser that has not been used for a long time counts as a new device again. An email holds no password, no code and no link that signs you in: its button opens your security settings. (The email that says a hold was lifted holds a link to choose a new password, because the old one stops working.) Use a shared mailbox that your team reads as the owner address, so the email reaches someone the same day.
+
+If an email is about something you did not do, follow [If you think an account or a key was compromised](#if-you-think-an-account-or-a-key-was-compromised).
+
+### Security Activity and Signed-In Devices
+
+Two lists in your account settings show what is happening to the account, so that you can see it before an email does.
+
+- **Signed-in devices** lists every browser and app that is signed in to the account now: the device, when it signed in, when it was last active and whether it gave the code of [two-step sign-in](#two-step-sign-in). The one you are using is marked. Sign a device out one by one, or choose **Sign out of all other devices**. A device that was signed out has to sign in again, with the code if the account asks for one. What it already holds can work for the rest of its hour (an access token lasts at most one hour), so after a compromise also change the password and [rotate the keys](#making-rotating-and-deleting-keys).
+- **Security activity** lists what happened to the account, newest first: a sign-in from a new device, a device signed out, a change of password or email, two-step sign-in turned on or off or reset by Widgetic, a key made, switched back on or deleted, a change of the addresses that may use a key, a change of the allowed websites, of a partner's webhook address or of its storage destination (set or removed), and a security hold put on or lifted. Each line says what happened and when. It never holds a password, a code, a key or an address, and Widgetic keeps a line for 400 days.
+
+A line you do not recognise is a reason to act the same day: see [If you think an account or a key was compromised](#if-you-think-an-account-or-a-key-was-compromised).
+
+### Partner Accounts
+
+A partner account has one login and one workspace, and neither can be deleted from the dashboard: the option is not offered. This is on purpose. Your customers' editors, embeds and files depend on that account, so a partnership ends by a date that Widgetic writes down, and not by a click (see [Ending a Partnership](/docs/partners/ending-a-partnership)). Deleting a partner key still asks for your password, like on every account.
 
 ## Client-Side Authentication
 
@@ -83,6 +164,8 @@ You can limit the websites an embedded widget may appear on. If you list nothing
 1. Open Allowed Domains in the dashboard (for a team workspace, use that workspace's settings; only its admins and owners can change the list)
 2. Add each website: `example.com` also covers `www.example.com`, and `*.example.com` covers the domain and every subdomain
 3. Leave `localhost` out: a page on your own machine always works, however short the list is (see below)
+
+Every change to the list is emailed to the owners and administrators of the workspace (to the owner of a partner account), whoever made it: you, a teammate, an API key or Widgetic. There is nothing to switch on. A website that someone adds to the list may show your embeds, so an email about a change you did not make is a reason to act the same day (see [Emails About Your Account](#emails-about-your-account)).
 
 You can also keep the list with the API, using the id of your workspace as `{orgId}` (`GET /tokens/validate` answers it as `data.workspace.id`). `GET /organizations/{orgId}/domains` reads it, `POST` on the same path adds a website with the body `{ "domain": "example.com" }`, `PUT /organizations/{orgId}/domains/{domainId}` changes one, and `DELETE` on that path removes one. A wildcard such as `*.example.com` is one entry, however many subdomains it covers. The list of an ordinary account holds up to 50 websites, and the 51st answers `409` with the code `BUSINESS_STATE_CONFLICT`. If you are a partner, the list of your partner's workspace has no limit: your customers may publish on their own domains, and you can add each of those by code, one `POST` for each website. A change applies within about 15 seconds.
 
@@ -197,13 +280,45 @@ curl -sS -X DELETE -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 
 Deleting the record removes the managed user, not what you filed under it. The compositions, widgets and uploads stay in your account, and lose only their `managedUserId` label. To erase a customer's content as well, list it with the `managedUserId` filter and delete it first, then delete the record (see [Managed Users](/docs/partners/managed-users#filing-content-under-a-managed-user)).
 
+## If You Think an Account or a Key Was Compromised
+
+Do the first two steps at once.
+
+1. **Stop the key.** Switch it off or delete it in the dashboard (Settings → API keys). A key that is switched off or deleted is refused at once by the server that took the request, and within a minute by the others.
+2. **Tell Widgetic, and say that it is urgent.** Write to [the support team](/docs/introduction#need-help) from the address of the account. If you think the login itself is in somebody else's hands, say so: for a partner account Widgetic can put a [security hold](#the-security-hold-on-a-partner-account) on it, which is the one step that locks a login you can no longer trust. A hold does not stop your keys, so say as well if a key may have leaked.
+3. **Change your password and turn on two-step sign-in.** Turning it on signs out your other devices. If you can no longer sign in, because the password was changed under you, say so when you write: that is the case the hold is for.
+4. **Sign out the devices you do not recognise** (account settings, **Signed-in devices**), and read the **Security activity**: it shows what was done with the account, and when.
+5. **Look at what was changed.** The list of allowed websites, your webhook address and its secret (make a new secret: see [Rotate a secret](/docs/webhooks/verify-signatures#rotate-a-secret)), your storage destination, and any key you do not recognise.
+6. **Rotate what the intruder could have read.** Make the new key, switch your servers over and delete the old one, as in [Making, Rotating and Deleting Keys](#making-rotating-and-deleting-keys).
+
+### The Security Hold on a Partner Account
+
+When Widgetic is told that a partner account may be compromised, it can put a **security hold** on it. A hold locks the way **into** the account and nothing else:
+
+- Nobody can sign in to the account, with a password, Google or GitHub, and every session of the owner ends, on every device. A request that carries a session of the owner is refused with `403` and the code `PARTNER_SECURITY_HOLD`.
+- **Everything that does not need the owner's login carries on as normal.** Your API keys, the calls your servers make, your customers' editors and embeds, your published widgets, your webhooks, billing, credits and usage keep working, and your customers see nothing and are not told.
+- A hold is **not a pause**. A [pause](/docs/partners/account-status) is what stops your customers' embeds and calls, for a reason such as a late payment; a hold is only about who may open the account. A hold does not switch your keys off either, so if a key may have leaked, tell Widgetic when you report it: the account can be paused separately while you rotate the keys.
+- Nothing is deleted. Your keys, widgets, compositions, managed users, files and invoices stay as they are, and no date of your contract changes.
+
+Widgetic emails the owner when the hold starts, and lifts it after it has checked with the owner. The email that says the hold was lifted holds a link to choose a new password, because the old one stops working, and the two-step sign-in is removed, so that nothing an intruder added stays. When you are back in, set the two-step sign-in up again, sign out the devices you do not recognise, delete the keys you do not recognise, rotate the ones the intruder could have read and look at the allowed websites, the webhook address, the storage destination and the security activity. A hold does not rotate or delete a key by itself.
+
 ## Security Checklist
 
 <Accordion title="API Key Management">
 - [ ] Keys stored in environment variables
 - [ ] Keys rotated quarterly
 - [ ] Separate keys for dev/staging/production
+- [ ] Keys that nothing uses are deleted
 - [ ] Access logged and monitored
+</Accordion>
+
+<Accordion title="Your Account">
+- [ ] Two-step sign-in is on (partner accounts must have it), with a second authenticator app as a spare
+- [ ] The owner address is a mailbox your team reads, so the security emails reach someone the same day
+- [ ] An email about a sign-in or a change you did not make is acted on the same day
+- [ ] The signed-in devices and the security activity are looked at now and then, and what you do not recognise is signed out
+- [ ] A key that lives on a server with a fixed address is limited to that address
+- [ ] Partner accounts: you know how to reach [the support team](/docs/introduction#need-help) in an emergency
 </Accordion>
 
 <Accordion title="Client Security">

@@ -3,6 +3,26 @@
     {
       "operation": "GET /health",
       "reason": "The liveness route of the API, outside /v1, with no key: the first of the four checks of docs/partners/connect.mdx and of the partner integration guide. It is not in the OpenAPI description."
+    },
+    {
+      "operation": "POST /users/{id}/keys",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), written from the gateway release the CLI was generated from. That release listed the keys of a user in its public description, and the released CLI still has the command. The public description of the gateway no longer lists the call, and neither does the API reference. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "operation": "DELETE /users/{id}/keys/{keyId}",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), written from the gateway release the CLI was generated from. That release listed the keys of a user in its public description, and the released CLI still has the command. The public description of the gateway no longer lists the call, and neither does the API reference. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "operation": "GET /users/{id}/api-keys/{keyId}/logs",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), written from the gateway release the CLI was generated from. That release listed the keys of a user in its public description, and the released CLI still has the command. The public description of the gateway no longer lists the call, and neither does the API reference. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "operation": "GET /users/{id}/keys",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), written from the gateway release the CLI was generated from. That release listed the keys of a user in its public description, and the released CLI still has the command. The public description of the gateway no longer lists the call, and neither does the API reference. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "operation": "PUT /users/{id}/keys/{keyId}",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), written from the gateway release the CLI was generated from. That release listed the keys of a user in its public description, and the released CLI still has the command. The public description of the gateway no longer lists the call, and neither does the API reference. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
     }
   ],
   "allowedPaths": [
