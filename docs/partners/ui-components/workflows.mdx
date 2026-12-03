@@ -9,6 +9,10 @@ You can put the screen where workflows are built (see it in [the gallery](/docs/
 
 Like every piece, it is mounted with the [UI SDK](/docs/partners/ui-components), and installing the SDK, tokens, the theme, the language and the Content Security Policy are the same for every piece, and are on [the UI Components page](/docs/partners/ui-components). This page covers what is specific to Workflows.
 
+<Note>
+  A customer can make workflows in their own browser. A/B tests and translations have no screen in a session: your server makes them for the customer, with your key and the customer's header (see [A/B Tests and Translations](/docs/partners/ab-tests-and-translations)).
+</Note>
+
 ## How it works
 
 <Steps>
@@ -41,8 +45,8 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users/$MANAGED_USER_ID/edi
   }'
 ```
 
-- **`workflows` is enough on its own.** The screen uploads no file and calls nothing outside its own workflow calls. A page that also mounts the Composition Editor or the Widget Creator asks for their surfaces in the same call, because [the surfaces do not imply one another](/docs/partners/editor-sessions#surfaces).
-- **The rest is the same as for every session.** The token is shown once, the session lasts up to four hours, `allowedOrigin` binds it to your page, and it is made only while your account is in force and your own [storage](/docs/partners/storage) works, even though this screen stores no file.
+- **`workflows` is enough on its own.** The screen, its assistant included, calls nothing outside its own workflow calls. Add `files` only when your customers should be able to attach a file to a message of [the assistant](#the-assistant-beside-the-canvas): the screen then uploads it first, with the same session. A page that also mounts the Composition Editor or the Widget Creator asks for their surfaces in the same call, because [the surfaces do not imply one another](/docs/partners/editor-sessions#surfaces).
+- **The rest is the same as for every session.** The token is shown once, the session lasts up to four hours, `allowedOrigin` binds it to your page, and it is made only while your account is in force and your own [storage](/docs/partners/storage) works, even though this screen stores no file of its own (an attached file goes to your storage).
 - **One endpoint of yours serves every piece.** The endpoint in [A server endpoint for your page](/docs/partners/editor-sessions#a-server-endpoint-for-your-page) makes the session with the surfaces the page needs.
 
 ## Mount the screen
@@ -95,6 +99,7 @@ With a session, the screen offers a customer what it offers anybody:
 - **Settings.** The time zone, the **Embed code** button, **pause** and **resume**, **archive** and **unarchive**.
 - **Duplicate and delete.** A duplicate is a new draft. A customer can delete a workflow in any state (see [Delete a workflow](#delete-a-workflow)).
 - **Runs.** How many visitors went through each block.
+- **The assistant.** A chat beside the canvas that reads the open workflow, tries it and changes the draft for them, with their own compositions (see [The assistant beside the canvas](#the-assistant-beside-the-canvas)).
 
 A session reaches nothing else of the customer's account, and nothing of yours (see [What a session never does](/docs/partners/editor-sessions#what-a-session-never-does)). It may set only the fields the screen sets: a request that names another one, such as the customer or the state of a workflow, is refused with `403` and `EDITOR_SESSION_FIELD_NOT_ALLOWED`.
 
@@ -105,6 +110,29 @@ A customer can delete a workflow in **any state**: a draft, a live workflow, a p
 A page whose embed still names the deleted workflow does not break. It shows the embed's first composition, as it does for a paused workflow. Your webhook is told (`workflow.deleted`, see [What you are told](#what-you-are-told)).
 
 Your server deletes with `DELETE /workspaces/{workspaceId}/workflows/{workflowId}` and the customer's header (see [From your server](#from-your-server)). A workflow that is already gone answers `404` with `RESOURCE_WORKFLOW_NOT_FOUND`.
+
+## The assistant beside the canvas
+
+The screen has a chat beside the canvas, the **Workflow assistant**. With a session your customer has it too, and it works for that customer alone: it is the chat a person signed in on widgetic.com uses, in a smaller edition.
+
+Your customer can ask it, in their own words, to:
+
+- **Read the workflow that is open** and say what it does.
+- **Change the draft**: add or remove blocks, rename the workflow and change how the blocks lead to one another. The screen shows the new draft while the assistant is still answering. It only ever changes the **draft**, so the live version does not move until the customer publishes.
+- **Try it.** It plays a visitor through the draft, as **Test run** does, without publishing anything.
+- **Use their own compositions** as the blocks of the path, by name.
+
+When it needs an answer it asks first, with a question the customer clicks.
+
+It stays inside the workflow that is open and inside what that customer made:
+
+- **Their own compositions only.** The compositions it can offer, and the ones the customer mentions in a message, are the ones filed under that customer. Another customer's composition, one you made for yourself and one that does not exist all read as missing, and a message that names a workflow or a composition that is not theirs is refused with `404`, the same one that answers for something that does not exist.
+- **Never a publish, a pause or a delete.** Those are the buttons of the screen, and the customer presses them.
+- **No widgets, no templates, no plans.** It does not build widgets, copy templates or make a plan, so it changes nothing outside the open workflow.
+- **No suggestions in the box.** The box does not offer what to write next for a customer.
+- **A file is an extra.** A customer can attach a file to a message when the session also has the `files` surface (see [Make a session](#make-a-session)). The file is theirs, in your storage, and the assistant does not put a file into a composition.
+
+It uses **no credits**, yours or the customer's, and is counted for each customer on its own (see [Limits and cost](#limits-and-cost)). A partner's key does not call it: it is the panel of the screen, and your server has nothing to ask it.
 
 ## What belongs to whom
 
@@ -119,6 +147,7 @@ Your server deletes with `DELETE /workspaces/{workspaceId}/workflows/{workflowId
 ## Limits and cost
 
 - **Workflows take no credits.** Making, saving and publishing one is not an AI call, so it does not use your credits and it is not counted against a customer's allowance. Neither does starting one from a starting point: that copies what already exists and generates nothing.
+- **The assistant uses no credits and has a limit of its own.** A customer can send up to 30 messages a minute, counted for each customer, so one busy customer does not slow another down. A message over the limit is refused with `429` and `RATE_LIMIT_USER_EXCEEDED`, and the screen tells the customer to wait.
 - **A workflow has up to 25 blocks.**
 - **You can offer up to 50 starting points, and each chains at most 10 different widgets.** See [What can be offered](#what-can-be-offered).
 
