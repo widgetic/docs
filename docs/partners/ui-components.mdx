@@ -125,8 +125,8 @@ await fileBrowser.unmount();
 | `getToken` | `({ reason }) => Promise<string \| { token, expiresAt }>` | Required to show the customer's Widgetic data. Not needed for the File Browser with your own `mediaLibrary`. See [Tokens](#tokens). |
 | `version` | `string` | Pin an exact version of the piece, such as `0.1.0`. Default: the newest. Pin it in production, and read [what changed](/docs/partners/module-versions) before you move. |
 | `theme` | `'light'`, `'dark'`, `'system'`, or `{ preset, mode, colors, radius, font }` | Default `light`. `system` follows the customer's setting. An object gives the piece your colours, corner radius and font. See [Make the pieces look like your product](#make-the-pieces-look-like-your-product). |
-| `locale` | `string` | A BCP 47 tag such as `en` or `de`. Every piece uses it for plural forms and for how numbers, dates and file sizes are written, and for the `lang` of its elements; a language written right to left also turns each piece around. See [Show the pieces in the language of your customers](#show-the-pieces-in-the-language-of-your-customers). |
-| `messages` | `{ [key]: string }` | The words you want to change, in the File Browser, the Composition Editor, the Embed Editor, the Widget Creator and Workflows. A key you leave out stays English. See [Show the pieces in the language of your customers](#show-the-pieces-in-the-language-of-your-customers). |
+| `locale` | `string` | A BCP 47 tag such as `en` or `de`. Every piece uses it for plural forms and for how numbers, dates and file sizes are written, and for the `lang` of its elements. For 65 languages it also brings the words (every piece but the Embed Editor, which has none yet), and a language written right to left turns each piece around. See [Show the pieces in the language of your customers](#show-the-pieces-in-the-language-of-your-customers). |
+| `messages` | `{ [key]: string }` | The words you want to change, in the File Browser, the Composition Editor, the Embed Editor, the Widget Creator and Workflows. They win over the built-in words of the `locale`, and a key you leave out keeps those words (English when the `locale` has none). See [Show the pieces in the language of your customers](#show-the-pieces-in-the-language-of-your-customers). |
 | `apiUrl` | `string` | The Widgetic API. Default `https://api.widgetic.com`. |
 | `moduleBaseUrl` | `string` | Where pieces are served from. Default `https://cdn.widgetic.com/modules`. See [Versions and self-hosting](#versions-and-self-hosting). |
 | `on` | `{ [event]: handler }` | Event handlers, connected before the piece starts so you see `ready`. |
@@ -244,37 +244,132 @@ A font can only be defined by the page itself, never from inside a piece. Give t
 
 ## Show the pieces in the language of your customers
 
-The File Browser, the Composition Editor, the Embed Editor, the Widget Creator and Workflows can speak your customers' language. Every word they show is a message with a key. You hand over the words you want to change, and every key you leave out stays English, so you can add a language one screen at a time. The examples are the File Browser's; [The Composition Editor](#the-composition-editor), [The Embed Editor](#the-embed-editor), [The Widget Creator](#the-widget-creator) and [The Workflows screen](#the-workflows-screen) say what is different.
+The File Browser, the Composition Editor, the Embed Editor, the Widget Creator and Workflows speak your customers' language. 65 languages come with the File Browser, the Composition Editor, the Widget Creator and Workflows, so `locale: 'pl'` is enough to get their words in Polish. For a language that is not among them, and for the Embed Editor, which has no built-in words yet, you hand over the words yourself. Every word a piece shows is a message with a key. You hand over the words you want to say differently, and every key you leave out keeps the built-in words of the `locale` (English when it has none), so you can also add a language one screen at a time. The examples are the File Browser's; [The Composition Editor](#the-composition-editor), [The Embed Editor](#the-embed-editor), [The Widget Creator](#the-widget-creator) and [The Workflows screen](#the-workflows-screen) say what is different.
 
 ```javascript
 const fileBrowser = await mountModule('file-browser', {
   container: document.querySelector('#media-library'),
   getToken,
-  locale: 'pl', // plural forms, numbers, dates and file sizes
+  locale: 'pl', // the built-in Polish words, plural forms, numbers, dates and file sizes
   messages: {
+    // only what you want to say differently from the built-in words
     'action.cancel': 'Anuluj',
     'action.addToEditor': 'Wybierz', // the button that hands the pick to your page
     'toolbar.deleteMany': '{count, plural, one {Usuń # plik} few {Usuń # pliki} many {Usuń # plików} other {Usuń # pliku}}',
   },
 });
 
-// later, while the piece is on screen, without mounting it again:
+// later, while the piece is on screen, without mounting it again (the built-in German words, and yours over them):
 fileBrowser.setLanguage({ locale: 'de', messages: germanMessages });
 ```
 
 | Setting | |
 |---------|---|
-| `locale` | A BCP 47 tag (`de`, `pt-BR`). It decides the plural forms and how numbers, dates ("2 days ago") and file sizes are written. For twelve languages it also brings the words (see [Languages that come with the pieces](#languages-that-come-with-the-pieces)); for any other it translates nothing. Blank or left out is English. It is also the `lang` of the piece's elements, so a screen reader says the words in that language, and a language written right to left (`ar`, `he`, `fa`, `ur` and others) turns the whole screen of a piece around: see [Right to left](#right-to-left). `new WidgeticUI({ locale })` hands it to every piece of the page. |
-| `messages` | The words you want to change, as `{ 'action.cancel': 'Anuluj', ... }`. |
+| `locale` | A BCP 47 tag (`de`, `pt-BR`). It decides the plural forms and how numbers, dates ("2 days ago") and file sizes are written. For the 65 languages the pieces ship it also brings the words (see [Languages that come with the pieces](#languages-that-come-with-the-pieces)); for any other it translates nothing. Blank or left out is English. It is also the `lang` of the piece's elements, so a screen reader says the words in that language, and a language written right to left (`ar`, `he`, `fa`, `ur` and others) turns the whole screen of a piece around: see [Right to left](#right-to-left). `new WidgeticUI({ locale })` hands it to every piece of the page. |
+| `messages` | The words you want to change, as `{ 'action.cancel': 'Anuluj', ... }`. They win over the built-in words of the `locale`. |
 | `selectLabel` | The text of the button that hands the pick to your page, for a page that only wants to rename that button (default `Select`). `messages['action.addToEditor']` does the same and wins when both are given. |
 | `setLanguage({ locale?, messages? })` | Changes the language at once, with no new mount. A value you leave out keeps what it was. The `messages` you give **replace** all the earlier ones: a page that switches from German to French passes the French only, and `setLanguage({ locale: '', messages: {} })` goes back to English. |
 
 ### Languages that come with the pieces
 
-Twelve languages are built in: French (`fr`), German (`de`), Spanish (`es`), Brazilian Portuguese (`pt-BR`), Dutch (`nl`), Danish (`da`), Swedish (`sv`), Simplified Chinese (`zh-CN`), Arabic (`ar`), Hebrew (`he`), Persian (`fa`) and Urdu (`ur`). When your `locale` is one of them, or a regional form of one (`fr-CA` reads French, `pt` and `pt-PT` read `pt-BR`, `zh-Hans` reads `zh-CN`, `ar-EG` reads Arabic, and the old tag `iw` reads Hebrew), the piece downloads that language's words as one small file from the same folder of the CDN as the piece itself, and its first paint is already in that language. Any other `locale` (English, `zh-TW`, a tag nobody wrote words for) downloads nothing and the words stay English: plural forms, dates and direction still follow `locale`.
+65 languages are built in, for the File Browser, the Composition Editor, the Widget Creator and Workflows. When your `locale` is one of them, or a regional form of one, the piece downloads that language's words as one small file from the same folder of the CDN as the piece itself, and its first paint is already in that language. Any other `locale` (`en`, `af`, a tag nobody wrote words for) downloads nothing and the words stay English: plural forms, dates and direction still follow `locale`. The Embed Editor has no built-in words yet, so its words stay English whatever the `locale` is, unless your `messages` say otherwise.
+
+<Accordion title="The 65 languages">
+
+| Language | `locale` |
+|----------|----------|
+| Albanian | `sq` |
+| Arabic (written right to left) | `ar` |
+| Armenian | `hy` |
+| Basque | `eu` |
+| Bengali | `bn` |
+| Bosnian | `bs` |
+| Brazilian Portuguese | `pt-BR` |
+| Bulgarian | `bg` |
+| Canadian French | `fr-CA` |
+| Catalan | `ca` |
+| Chinese, Simplified | `zh-CN` |
+| Chinese, Traditional (Hong Kong) | `zh-HK` |
+| Chinese, Traditional (Taiwan) | `zh-TW` |
+| Croatian | `hr` |
+| Czech | `cs` |
+| Danish | `da` |
+| Dutch | `nl` |
+| Estonian | `et` |
+| European Portuguese | `pt-PT` |
+| European Spanish | `es-ES` |
+| Filipino | `fil` |
+| Finnish | `fi` |
+| French | `fr` |
+| Galician | `gl` |
+| Georgian | `ka` |
+| German | `de` |
+| Greek | `el` |
+| Gujarati | `gu` |
+| Hebrew (written right to left) | `he` |
+| Hindi | `hi` |
+| Hungarian | `hu` |
+| Indonesian | `id` |
+| Irish | `ga` |
+| Italian | `it` |
+| Japanese | `ja` |
+| Kannada | `kn` |
+| Korean | `ko` |
+| Latin American Spanish | `es-419` |
+| Latvian | `lv` |
+| Lithuanian | `lt` |
+| Malay | `ms` |
+| Malayalam | `ml` |
+| Maltese | `mt` |
+| Marathi | `mr` |
+| Montenegrin | `cnr` |
+| Norwegian | `no` |
+| Occitan | `oc` |
+| Persian (written right to left) | `fa` |
+| Polish | `pl` |
+| Punjabi | `pa` |
+| Romanian | `ro` |
+| Russian | `ru` |
+| Serbian (Latin script) | `sr-Latn` |
+| Slovak | `sk` |
+| Slovenian | `sl` |
+| Spanish | `es` |
+| Swahili | `sw` |
+| Swedish | `sv` |
+| Tamil | `ta` |
+| Telugu | `te` |
+| Thai | `th` |
+| Turkish | `tr` |
+| Ukrainian | `uk` |
+| Urdu (written right to left) | `ur` |
+| Vietnamese | `vi` |
+
+</Accordion>
+
+You do not have to pass one of these tags exactly. The piece reads the closest language it has, so the language of a visitor's browser can go straight into `locale`:
+
+| You pass | The piece reads |
+|----------|-----------------|
+| `pt` | Brazilian Portuguese (`pt-BR`) |
+| `pt-PT`, `pt-AO` | European Portuguese (`pt-PT`) |
+| `fr`, `fr-FR`, `fr-BE`, `fr-CH` | French (`fr`) |
+| `fr-CA` | Canadian French (`fr-CA`) |
+| `es`, and a Spanish-speaking region with no words of its own (`es-GQ`) | Spanish (`es`) |
+| `es-ES` | European Spanish (`es-ES`) |
+| `es-MX`, `es-AR`, `es-US`, `es-419` | Latin American Spanish (`es-419`) |
+| `zh`, `zh-Hans`, `zh-SG` | Simplified Chinese (`zh-CN`) |
+| `zh-TW`, `zh-Hant` | Traditional Chinese for Taiwan (`zh-TW`) |
+| `zh-HK`, `zh-MO`, `yue` | Traditional Chinese for Hong Kong (`zh-HK`); Simplified is never used for them |
+| `nb`, `nn` | Norwegian (`no`) |
+| `sr`, `sr-Cyrl` | Serbian (`sr-Latn`): the one Serbian set of words is written in Latin script |
+| `ar-EG`, `ar-SA`, `he-IL`, `iw`, `fa-IR`, `ur-PK` | Arabic (`ar`), Hebrew (`he`; `iw` is its old tag), Persian (`fa`), Urdu (`ur`) |
+| `in`, `tl` | Indonesian (`id`), Filipino (`fil`) |
+| `de-AT`, `nl-BE`, `ro-MD` and the other regions of a language in the list | that language (the rows above are the exceptions) |
+| `en`, `en-GB`, `af`, a tag nobody wrote words for | no words are downloaded: English |
 
 - **Your `messages` win.** The built-in words come first and yours replace them, key by key.
-- **They are provisional.** The built-in words are machine translations that no native speaker has read yet. `module.localePackStatus('de')` says `'provisional'` (and `null` for a language with no words), and `module.supportedLocales` lists the twelve. Tell [the support team](/docs/introduction#need-help) about a word that is wrong, with the piece, the `locale` and the message key.
+- **They are provisional.** The built-in words are machine translations that no native speaker has read yet. `module.localePackStatus('de')` says `'provisional'` (it says `'reviewed'` for a language a native speaker has read, and `null` for a tag with no words), and `module.supportedLocales` lists the 65 tags. Tell [the support team](/docs/introduction#need-help) about a word that is wrong, with the piece, the `locale` and the message key.
+- **How a number or a date is written comes from the browser.** The words come with the piece, but the browser knows how a language writes numbers, dates and file sizes and which plural forms it has. A browser that has no data for a language writes them the English way, chooses only "one" and "other" for a plural, and the piece says so once in the console; the words are still the language's. Chrome 158 has no data for Irish, Maltese, Albanian, Georgian, Armenian, Galician, Basque and Occitan; Safari and Firefox have not been checked.
 - **A file that cannot be downloaded** is said once in the console, and the piece goes on in English.
 
 ### Which keys there are
@@ -388,7 +483,7 @@ creator.setLanguage({ locale: 'de', messages: germanMessages });
 
 ### The Workflows screen
 
-Workflows takes the same `locale`, `messages` and `setLanguage`, and its `module.defaultMessages` and `module.checkMessages(messages)` work as above. It has **one** `messages` object for all of it: a few hundred messages whose keys start with `workflows.`, for the list, the editor and its panels, the names of blocks, operators and units, what is wrong with a workflow that cannot be published, what a failed request means, and the words of the screen that says a part could not be drawn. The words of a block are made of parts the screen puts together (`{field} {value}`, `{count, plural, ...}`), so a language that puts them in another order can say so in its own message. All twelve [built-in languages](#languages-that-come-with-the-pieces) come with these words. A key you leave out stays English.
+Workflows takes the same `locale`, `messages` and `setLanguage`, and its `module.defaultMessages` and `module.checkMessages(messages)` work as above. It has **one** `messages` object for all of it: a few hundred messages whose keys start with `workflows.`, for the list, the editor and its panels, the names of blocks, operators and units, what is wrong with a workflow that cannot be published, what a failed request means, and the words of the screen that says a part could not be drawn. The words of a block are made of parts the screen puts together (`{field} {value}`, `{count, plural, ...}`), so a language that puts them in another order can say so in its own message. All 65 [built-in languages](#languages-that-come-with-the-pieces) come with these words. A key you leave out keeps them (English when your `locale` has none).
 
 ### Right to left
 
