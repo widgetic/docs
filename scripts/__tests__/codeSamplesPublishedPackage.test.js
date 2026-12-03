@@ -59,6 +59,59 @@ test('the property of a missing call is told from every message the compiler giv
   assert.equal(verdict.unexpected.size, 0);
 });
 
+test('a class of calls that the package lacks is a missing call too: a new release adds a group such as ABTestingApi', () => {
+  const output = [
+    "samples/listWorkspaceABTests.ts(1,10): error TS2305: Module '\"@widgetic/api-sdk-ts\"' has no exported member 'ABTestingApi'.",
+    "samples/getTranslation.ts(1,10): error TS2305: Module '\"@widgetic/api-sdk-ts\"' has no exported member 'TranslationsApi'.",
+  ].join('\n');
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(output),
+    notPublishedYet: { listWorkspaceABTests: 'a reason', getTranslation: 'another reason' },
+    sampleNames: ['listWorkspaceABTests', 'getTranslation', 'createWidget'],
+  });
+  assert.deepEqual(verdict.expected.sort(), ['getTranslation', 'listWorkspaceABTests']);
+  assert.equal(verdict.unexpected.size, 0);
+});
+
+test('a missing export is excused only when it is a class of calls of the SDK: another module or another name is still a problem', () => {
+  const output = [
+    "samples/listWorkspaceABTests.ts(1,10): error TS2305: Module '\"@widgetic/api-sdk-ts\"' has no exported member 'ABTestSettings'.",
+    "samples/getTranslation.ts(1,10): error TS2305: Module '\"somewhere-else\"' has no exported member 'TranslationsApi'.",
+  ].join('\n');
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(output),
+    notPublishedYet: { listWorkspaceABTests: 'a reason', getTranslation: 'another reason' },
+    sampleNames: ['listWorkspaceABTests', 'getTranslation', 'createWidget'],
+  });
+  assert.deepEqual([...verdict.unexpected.keys()].sort(), ['getTranslation', 'listWorkspaceABTests']);
+  assert.deepEqual(verdict.expected, []);
+});
+
+test('a parameter that the package lacks is a missing call too, with the compiler\'s suggestion or without it (TS2561 and TS2353)', () => {
+  const output = [
+    "samples/listWorkspaceWorkflows.ts(8,3): error TS2561: Object literal may only specify known properties, but 'managedUserId' does not exist in type 'ListWorkspaceWorkflowsRequest'. Did you mean to write 'xManagedUserId'?",
+    "samples/getWidgets.ts(6,3): error TS2353: Object literal may only specify known properties, and 'managedUserExternalId' does not exist in type 'GetWidgetsRequest'.",
+  ].join('\n');
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(output),
+    notPublishedYet: { listWorkspaceWorkflows: 'a reason', getWidgets: 'another reason' },
+    sampleNames: ['listWorkspaceWorkflows', 'getWidgets', 'createWidget'],
+  });
+  assert.deepEqual(verdict.expected.sort(), ['getWidgets', 'listWorkspaceWorkflows']);
+  assert.equal(verdict.unexpected.size, 0);
+});
+
+test('an unknown field in a value that is no request of a call is still a problem, listed or not', () => {
+  const output = "samples/createWidget.ts(7,5): error TS2353: Object literal may only specify known properties, and 'colour' does not exist in type 'NewWidget'.";
+  const verdict = judgeErrorsAgainstPublishedPackage({
+    errorsByOperation: groupCompilerErrors(output),
+    notPublishedYet: { createWidget: 'a reason' },
+    sampleNames: ['createWidget'],
+  });
+  assert.deepEqual([...verdict.unexpected.keys()], ['createWidget']);
+  assert.deepEqual(verdict.expected, []);
+});
+
 test('a listed operation whose sample type-checks is out of date: the package has the call now', () => {
   const verdict = judgeErrorsAgainstPublishedPackage({ errorsByOperation: new Map(), notPublishedYet: NOT_PUBLISHED_YET, sampleNames: SAMPLE_NAMES });
   assert.deepEqual(verdict.stale, [{ operationId: 'clearPublicCompositionEntries', why: 'type-checks against the published package now' }]);

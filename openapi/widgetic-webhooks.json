@@ -16,7 +16,7 @@
     },
     {
       "name": "Account status",
-      "description": "Your partner account being activated, paused or resumed."
+      "description": "Your partner account being activated, paused or resumed, and your partnership coming to its end."
     },
     {
       "name": "Storage",
@@ -1939,6 +1939,99 @@
         }
       }
     },
+    "partner.ending": {
+      "post": {
+        "operationId": "partnerEnding",
+        "summary": "Partnership ending",
+        "description": "The partnership has an end date: told when the date is set or changed, again at 60, 30, 7 and 1 days before it, when the read-only wind-down starts and ends, and when the account closes.\n\nOne event for every step of the end, each told once: when the last day is set or changes, again 60, 30, 7 and 1 days before it, when the wind-down starts, 30, 7 and 1 days before it ends, and when the account closes. Switch on `phase`. It is emailed whatever your notification settings say, and your dashboard lists it. If you chose which events your webhook gets, add it to that list. See [Ending a Partnership](/docs/partners/ending-a-partnership).\n\nIt is emailed whatever you choose, listed in your dashboard and sent to your webhook. Your webhook is sent it when `webhookEvents` is `null` or lists `partner.ending`.",
+        "tags": [
+          "Account status"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookId"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookTimestamp"
+          },
+          {
+            "$ref": "#/components/parameters/WebhookSignature"
+          },
+          {
+            "$ref": "#/components/parameters/WidgeticEvent"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "type",
+                  "createdAt",
+                  "partnerId",
+                  "data"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "The id of the event: `evt_` and 32 hexadecimal characters. The same as the `webhook-id` header, and the same on every try."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "partner.ending"
+                    ],
+                    "description": "The type of the event. Here always `partner.ending`."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the event was told. A call sent again by a replay carries the time of the replay."
+                  },
+                  "partnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Your partner account."
+                  },
+                  "data": {
+                    "$ref": "#/components/schemas/PartnerEndingData"
+                  }
+                }
+              },
+              "example": {
+                "id": "evt_5f0c2a9e4b7d4c1e8a3b6d9f1c2e4a7b",
+                "type": "partner.ending",
+                "createdAt": "2026-11-10T09:30:05.000Z",
+                "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
+                "data": {
+                  "phase": "ending",
+                  "endsOn": "2026-12-10",
+                  "windDownEndsOn": "2027-02-08",
+                  "daysLeft": 30
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Received. Answer with any `2xx` status within 10 seconds. Widgetic reads at most 16 KiB of your answer and ignores what it says, so keep it short: a longer answer counts as a failure."
+          },
+          "410": {
+            "description": "Gone. The delivery ends here and is not tried again."
+          },
+          "413": {
+            "description": "Payload too large. The delivery ends here and is not tried again."
+          },
+          "default": {
+            "description": "Any other status, a redirect, or no answer within 10 seconds: the call failed and is tried again, up to 8 times in all. See [Partner webhooks](/docs/webhooks/partner-webhooks#answer-and-retries)."
+          }
+        }
+      }
+    },
     "submission.created": {
       "post": {
         "operationId": "submissionCreated",
@@ -2618,6 +2711,44 @@
               "null"
             ],
             "description": "For a pause, the reason Widgetic wrote; for `payment_arrears`, a sentence that names the overdue invoice. `null` otherwise."
+          }
+        }
+      },
+      "PartnerEndingData": {
+        "type": "object",
+        "description": "Where the partnership is on its way to its end: the last day, the last day of the wind-down and the days that are left.",
+        "required": [
+          "phase",
+          "endsOn",
+          "windDownEndsOn",
+          "daysLeft"
+        ],
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "ending",
+              "winding_down",
+              "closed"
+            ],
+            "description": "`ending` from the day a last day is set until it has passed, `winding_down` for the 60 days after it, and `closed` once the wind-down is over. Switch on this, not on the text of the notice."
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the partnership, as `YYYY-MM-DD` (UTC)."
+          },
+          "windDownEndsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the wind-down, as `YYYY-MM-DD` (UTC). After it the account is closed."
+          },
+          "daysLeft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The whole days to `endsOn` while the partnership is `ending`, and to `windDownEndsOn` during the wind-down (0 on the last of those days). `null` once the account is `closed`."
           }
         }
       },

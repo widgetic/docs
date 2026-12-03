@@ -91,8 +91,21 @@ function groupCompilerErrors(compilerOutput, windowsByOperation = new Map()) {
   return errorsByOperation;
 }
 
-/** An error that says the SDK has no such call: what a sample for a call that is not published yet gets (`Property 'x' does not exist on type`). */
-const MISSING_CALL_ERROR = /^line \d+: TS(?:2339|2551) Property '[^']+' does not exist on type/;
+/**
+ * An error that says the SDK has no such call: what a sample for a call that is not published yet gets. The package can lack
+ * - a method or a field (`Property 'x' does not exist on type`),
+ * - a whole group of calls, a class such as `ABTestingApi` that a new release adds (`Module '"@widgetic/api-sdk-ts"' has no exported member 'XApi'`),
+ * - a parameter of a call that exists (`Object literal may only specify known properties, but 'x' does not exist in type 'YRequest'`: the compiler words it
+ *   with "but" and a suggestion when a name is close to it, and with "and" when none is).
+ * Anything else, such as a wrong type or an unknown name, is a real problem of the sample.
+ */
+const MISSING_CALL_ERROR = new RegExp(
+  [
+    "^line \\d+: TS(?:2339|2551) Property '[^']+' does not exist on type",
+    "^line \\d+: TS2305 Module '\"@widgetic/api-sdk-ts\"' has no exported member '[A-Za-z0-9]+Api'",
+    "^line \\d+: TS(?:2353|2561) Object literal may only specify known properties, (?:but|and) '[^']+' does not exist in type '[A-Za-z0-9]+Request'",
+  ].join('|'),
+);
 
 /**
  * Judges the errors of a check against the package that is published. The SDK built from the gateway can be ahead of the package on npm: a

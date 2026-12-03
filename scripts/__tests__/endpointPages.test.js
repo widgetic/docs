@@ -67,6 +67,16 @@ test('an operationId becomes a part of the address in kebab case', () => {
   assert.equal(toOperationSegment('widgets'), 'widgets');
 });
 
+test('an operationId with the acronym AB between two words keeps AB as one word, as Mintlify\'s preview does', () => {
+  // Checked on 2 Dec 2026 against `mintlify dev`: these addresses were served, and the same ones spelled `a-b` were refused (404).
+  assert.equal(toOperationSegment('listWorkspaceABTests'), 'list-workspace-ab-tests');
+  assert.equal(toOperationSegment('getWorkspaceABTestStatistics'), 'get-workspace-ab-test-statistics');
+  assert.equal(toOperationSegment('checkWorkspaceABTestAutoStop'), 'check-workspace-ab-test-auto-stop');
+  assert.equal(toOperationSegment('getCompositionABGoalTargets'), 'get-composition-ab-goal-targets');
+  // The tag of those calls: the slash goes, so "A/B Testing" is `ab-testing`
+  assert.equal(toTagSegment('A/B Testing'), 'ab-testing');
+});
+
 test('an operationId keeps only ASCII letters and numbers', () => {
   assert.equal(toOperationSegment('get.Widgets!'), 'get-widgets');
   assert.equal(toOperationSegment('getWidgétsList'), 'get-widgts-list');
@@ -173,10 +183,16 @@ test('this site has an endpoint page for each of its operations, and the identif
   assert.equal(pages.length, operationCount, 'every operation of the public description is listed in the navigation, and has a page');
   assert.equal(new Set(pages.map((page) => page.slug)).size, pages.length, 'no two operations share an address');
 
-  // The rule for the address was checked against Mintlify's own for names of this shape (digits, acronyms and symbols were not
-  // in any of them). A new kind of name has to be looked at before the check trusts the address it computes.
+  // The rule for the address was checked against Mintlify's own for names of this shape (digits and symbols were not in any of
+  // them). A new kind of name has to be looked at before the check trusts the address it computes.
+  //
+  // One acronym has been looked at: `AB`, between two words, in the 13 names of the A/B test calls (`listWorkspaceABTests`,
+  // `getCompositionABGoalTargets`). On 2 Dec 2026 Mintlify's own preview (`mintlify dev`, run from this repository) served every one of
+  // those pages at the address the rule computes, with `ab` as one word (`api-reference/ab-testing/list-workspace-ab-tests`), and
+  // answered 404 for the same address spelled `a-b`. Any other run of capitals is still a name nobody has looked at.
+  const NAME_SHAPE_CHECKED_AGAINST_MINTLIFY = /^[a-z]+(?:[A-Z][a-z]+|AB(?=[A-Z][a-z]))*$/;
   for (const page of pages) {
-    assert.match(page.operationId, /^[a-z]+(?:[A-Z][a-z]+)*$/, `${page.operationId}: the address of this name is not checked against Mintlify's`);
+    assert.match(page.operationId, NAME_SHAPE_CHECKED_AGAINST_MINTLIFY, `${page.operationId}: the address of this name is not checked against Mintlify's`);
   }
 });
 

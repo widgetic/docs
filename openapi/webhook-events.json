@@ -181,6 +181,15 @@
         "description": "A workflow belonging to one of your managed users was deleted, in whatever state it was, with its versions and counts.",
         "alwaysEmailed": false,
         "delivery": "webhook"
+      },
+      {
+        "type": "partner.ending",
+        "group": "account",
+        "tone": "warning",
+        "label": "Partnership ending",
+        "description": "The partnership has an end date: told when the date is set or changed, again at 60, 30, 7 and 1 days before it, when the read-only wind-down starts and ends, and when the account closes.",
+        "alwaysEmailed": true,
+        "delivery": "all"
       }
     ],
     "samples": {
@@ -350,6 +359,12 @@
         "externalId": "customer-42",
         "previousStatus": "paused",
         "deletedAt": "2026-11-10T10:15:00.000Z"
+      },
+      "partner.ending": {
+        "phase": "ending",
+        "endsOn": "2026-12-10",
+        "windDownEndsOn": "2027-02-08",
+        "daysLeft": 30
       }
     },
     "delivery": {
