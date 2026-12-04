@@ -24,6 +24,22 @@ const RETIRED_HOSTS = ['widgetic.mintlify.app'];
 const PLATFORM_PATHS = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/robots.txt', '/skill.md', '/mcp'];
 const PLATFORM_PATH_PREFIXES = ['/.well-known/'];
 
+// The path of the MCP server of the docs site. A client speaks to it with a POST (streamable HTTP), so a HEAD or a GET gets
+// "405 Method Not Allowed" from a server that works: the live check asks it what a client asks first instead.
+const MCP_ENDPOINT_PATHS = ['/mcp'];
+
+// The first message of the protocol, and what a server that is up puts in its answer: its name, under `serverInfo`.
+const MCP_INITIALIZE_MESSAGE = JSON.stringify({
+  jsonrpc: '2.0',
+  id: 1,
+  method: 'initialize',
+  params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'check-doc-urls', version: '1.0.0' } },
+});
+const MCP_SERVER_NAME_MARKER = '"serverInfo"';
+
+// The name of the server comes in the first lines of the answer: reading stops after this many characters.
+const MAXIMUM_MCP_ANSWER_CHARACTERS = 20_000;
+
 // The files of the repository that Mintlify serves as they are, each at its own path, so anyone can download them:
 //   - the OpenAPI descriptions the API reference reads (`/openapi/widgetic-api-public.json`); only a file that sits directly in the
 //     folder counts;
@@ -523,8 +539,38 @@ function scanDirectory({ rootDirectory, ignoredFiles = [], onUnreadableFile = ()
 }
 
 /**
+ * Reads the text of an answer until `marker` has arrived, the answer ends or `maximumCharacters` are in, then closes it: an
+ * answer that is an event stream may stay open after its message.
+ * @param {Response} response
+ * @param {string} marker
+ * @param {number} maximumCharacters
+ * @returns {Promise<string>} what was read (it holds `marker` when the server sent it)
+ */
+async function readAnswerUntil(response, marker, maximumCharacters) {
+  if (!response.body || typeof response.body.getReader !== 'function') {
+    return typeof response.text === 'function' ? (await response.text()).slice(0, maximumCharacters) : '';
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let answerText = '';
+  try {
+    while (!answerText.includes(marker) && answerText.length < maximumCharacters) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      answerText += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  return answerText;
+}
+
+/**
  * Asks the live site for each page path and reports the status it answers with (redirects are followed).
  * Run it right after a deploy or a change of the domain; it is the one check that needs the network.
+ * A page is asked with HEAD (and GET when HEAD is refused). The MCP server (`MCP_ENDPOINT_PATHS`) answers only a POST, so it is
+ * asked with the first message of the protocol, and it is up when it answers with its name.
  * @param {string[]} pagePaths unique paths such as "/docs/quickstart"
  * @param {{ baseOrigin: string, fetchImpl: typeof fetch, concurrency?: number, timeoutMs?: number }} options
  * @returns {Promise<Array<{ path: string, httpStatus: number|null, isOk: boolean, errorMessage?: string }>>}
@@ -533,19 +579,63 @@ async function checkLiveUrls(pagePaths, { baseOrigin, fetchImpl, concurrency = 6
   const results = new Array(pagePaths.length);
   let nextIndex = 0;
 
+  // The body of an answer is not needed: closing it frees the connection.
+  async function closeAnswer(response) {
+    if (response.body && typeof response.body.cancel === 'function') {
+      await response.body.cancel().catch(() => {});
+    }
+  }
+
   async function requestOnce(address, method) {
     const abortController = new AbortController();
     const timeoutHandle = setTimeout(() => abortController.abort(), timeoutMs);
     try {
       const response = await fetchImpl(address, { method, redirect: 'follow', signal: abortController.signal });
-      // The body is not needed: closing it frees the connection.
-      if (response.body && typeof response.body.cancel === 'function') {
-        await response.body.cancel().catch(() => {});
-      }
+      await closeAnswer(response);
       return response.status;
     } finally {
       clearTimeout(timeoutHandle);
     }
+  }
+
+  // A server that is up names itself in its answer to `initialize`; a page of another kind at the same path (a 404, a login, the
+  // old site) does not, so a 200 alone is not enough.
+  async function requestMcpInitialize(address) {
+    const abortController = new AbortController();
+    const timeoutHandle = setTimeout(() => abortController.abort(), timeoutMs);
+    try {
+      const response = await fetchImpl(address, {
+        method: 'POST',
+        redirect: 'follow',
+        signal: abortController.signal,
+        headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        body: MCP_INITIALIZE_MESSAGE,
+      });
+      const httpStatus = response.status;
+      if (httpStatus < 200 || httpStatus >= 300) {
+        await closeAnswer(response);
+        return { httpStatus, isOk: false };
+      }
+      const answerText = await readAnswerUntil(response, MCP_SERVER_NAME_MARKER, MAXIMUM_MCP_ANSWER_CHARACTERS);
+      if (answerText.includes(MCP_SERVER_NAME_MARKER)) return { httpStatus, isOk: true };
+      return {
+        httpStatus,
+        isOk: false,
+        errorMessage: `answers ${httpStatus} to the MCP "initialize" message, but not with the name of a server`,
+      };
+    } finally {
+      clearTimeout(timeoutHandle);
+    }
+  }
+
+  // One path, asked the way its kind of address wants to be asked.
+  async function askPath(address, pagePath) {
+    if (MCP_ENDPOINT_PATHS.includes(pagePath)) return requestMcpInitialize(address);
+
+    let httpStatus = await requestOnce(address, 'HEAD');
+    // Some servers do not answer HEAD the way they answer GET.
+    if ([403, 405, 501].includes(httpStatus)) httpStatus = await requestOnce(address, 'GET');
+    return { httpStatus, isOk: httpStatus >= 200 && httpStatus < 300 };
   }
 
   async function worker() {
@@ -555,10 +645,7 @@ async function checkLiveUrls(pagePaths, { baseOrigin, fetchImpl, concurrency = 6
       const pagePath = pagePaths[index];
       const address = `${baseOrigin.replace(/\/+$/, '')}${pagePath}`;
       try {
-        let httpStatus = await requestOnce(address, 'HEAD');
-        // Some servers do not answer HEAD the way they answer GET.
-        if ([403, 405, 501].includes(httpStatus)) httpStatus = await requestOnce(address, 'GET');
-        results[index] = { path: pagePath, httpStatus, isOk: httpStatus >= 200 && httpStatus < 300 };
+        results[index] = { path: pagePath, ...(await askPath(address, pagePath)) };
       } catch (error) {
         results[index] = { path: pagePath, httpStatus: null, isOk: false, errorMessage: error.message };
       }

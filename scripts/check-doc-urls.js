@@ -21,7 +21,7 @@
  *   npm run check-doc-urls -- --list                  print every address found, with where it is used
  *   npm run check-doc-urls -- --strict                a missing #fragment fails too
  *   npm run check-doc-urls -- --live                  also ask docs.widgetic.com for each page (run it right after a deploy)
- *   npm run check-doc-urls -- --live --live-base <origin>   ask another address of the site (the Mintlify one, before the domain is switched)
+ *   npm run check-doc-urls -- --live --live-base <origin>   ask another origin than docs.widgetic.com
  *   MONOREPO_ROOT=/path/to/code-base npm run check-doc-urls
  */
 
@@ -177,7 +177,8 @@ async function main() {
   if (liveFailures.length > 0) {
     console.error(`\n${options.liveBase} does not answer these pages:`);
     for (const result of liveFailures) {
-      console.error(`  - ${result.path}: ${result.httpStatus ?? result.errorMessage}`);
+      // The reason when there is one (a network error, a server that is not the MCP server), else the status the site answered with.
+      console.error(`  - ${result.path}: ${result.errorMessage ?? result.httpStatus}`);
     }
   }
 

@@ -477,3 +477,81 @@ test('the live check reports each page with the status the site answers, tries G
   assert.ok(requests.includes('GET https://docs.example/docs/head-refused'));
   assert.ok(!requests.includes('GET https://docs.example/docs/gone'));
 });
+
+test('the live check asks the MCP server with the first message of the protocol, because it answers HEAD and GET with 405', async () => {
+  const requests = [];
+  const fakeFetch = async (address, { method, headers, body }) => {
+    requests.push({ method, address, headers, body });
+    if (method === 'HEAD' && address.endsWith('/docs/quickstart')) return new Response(null, { status: 200 });
+    if (method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
+    return new Response(
+      'event: message\ndata: {"result":{"protocolVersion":"2025-03-26","serverInfo":{"name":"Developer documentation","version":"1.0.0"}},"jsonrpc":"2.0","id":1}\n\n',
+      { status: 200, headers: { 'content-type': 'text/event-stream' } },
+    );
+  };
+
+  const results = await checkLiveUrls(['/docs/quickstart', '/mcp'], { baseOrigin: 'https://docs.example', fetchImpl: fakeFetch });
+
+  assert.deepEqual(results, [
+    { path: '/docs/quickstart', httpStatus: 200, isOk: true },
+    { path: '/mcp', httpStatus: 200, isOk: true },
+  ]);
+  assert.deepEqual(
+    requests.map(({ method, address }) => `${method} ${address}`),
+    ['HEAD https://docs.example/docs/quickstart', 'POST https://docs.example/mcp'],
+  );
+  const mcpRequest = requests.find(({ method }) => method === 'POST');
+  assert.match(mcpRequest.headers.accept, /text\/event-stream/);
+  assert.equal(JSON.parse(mcpRequest.body).method, 'initialize');
+});
+
+test('the live check does not take another page at the MCP path for the MCP server, and says why', async () => {
+  const answers = {
+    'https://old-page.example/mcp': () => new Response('<html>the old page</html>', { status: 200, headers: { 'content-type': 'text/html' } }),
+    'https://missing.example/mcp': () => new Response('Not Found', { status: 404 }),
+    'https://refused.example/mcp': () => new Response('Method Not Allowed', { status: 405 }),
+    'https://offline.example/mcp': () => {
+      throw new Error('getaddrinfo ENOTFOUND offline.example');
+    },
+  };
+  const fakeFetch = async (address) => answers[address]();
+  const askMcpPath = async (baseOrigin) => (await checkLiveUrls(['/mcp'], { baseOrigin, fetchImpl: fakeFetch }))[0];
+
+  assert.deepEqual(await askMcpPath('https://old-page.example'), {
+    path: '/mcp',
+    httpStatus: 200,
+    isOk: false,
+    errorMessage: 'answers 200 to the MCP "initialize" message, but not with the name of a server',
+  });
+  assert.deepEqual(await askMcpPath('https://missing.example'), { path: '/mcp', httpStatus: 404, isOk: false });
+  assert.deepEqual(await askMcpPath('https://refused.example'), { path: '/mcp', httpStatus: 405, isOk: false });
+  assert.deepEqual(await askMcpPath('https://offline.example'), {
+    path: '/mcp',
+    httpStatus: null,
+    isOk: false,
+    errorMessage: 'getaddrinfo ENOTFOUND offline.example',
+  });
+});
+
+test('the live check stops reading the MCP answer once the server has named itself, even when the event stream stays open', { timeout: 5000 }, async () => {
+  let wasStreamCancelled = false;
+  const encoder = new TextEncoder();
+  const fakeFetch = async () => {
+    const openStream = new ReadableStream({
+      start(controller) {
+        // The name arrives in two pieces, and the server never ends the stream.
+        controller.enqueue(encoder.encode('event: message\ndata: {"result":{"serverI'));
+        controller.enqueue(encoder.encode('nfo":{"name":"Developer documentation"}}}\n\n'));
+      },
+      cancel() {
+        wasStreamCancelled = true;
+      },
+    });
+    return new Response(openStream, { status: 200, headers: { 'content-type': 'text/event-stream' } });
+  };
+
+  const results = await checkLiveUrls(['/mcp'], { baseOrigin: 'https://docs.example', fetchImpl: fakeFetch });
+
+  assert.deepEqual(results, [{ path: '/mcp', httpStatus: 200, isOk: true }]);
+  assert.equal(wasStreamCancelled, true);
+});
