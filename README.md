@@ -106,11 +106,11 @@ npm run check -- --skip check-code-samples     # for example offline
 | `check-endpoint-mentions` | A page (or `docs.json`) names a call, such as `POST /tokens/exchange`, that is not an operation of the public OpenAPI description, or a route that only Widgetic's own apps use. What a page may name on purpose, with the reason, is in `scripts/endpoint-mentions.config.json` | Nothing; the gateway checkout adds the routes named without a method |
 | `check-forbidden-text` | Any file of the repository holds text that must not be public, or that the docs no longer say: a mailbox on the Widgetic domain (crawlers collect addresses, and this repository is public), the address of the old dashboard, a kind of key or of workspace that does not exist, the older rate limit headers, or a field that only Widgetic's own apps read. The rules, why, what to write instead and the files allowed to keep a rule's text are in `scripts/forbidden-text.config.json`. A name that was removed from the product goes there, so that no page can bring it back | Nothing |
 | `check-site-links` | A page links to an address on widgetic.com that is not a page of the site, carries a parameter the site does not read, or opens a settings page the dialog does not have. The pages the docs link to, with the file of the site that draws each, are in `scripts/site-links.config.json` | Nothing for the list; the marketing site checkout (`SITE_ROOT`) for the list against its routes, otherwise it says what it did not compare |
-| `check-doc-urls` | Another repository (marketing site, gateway, CLI, SDKs) links to a page of this site that does not exist. With `--live`: docs.widgetic.com does not answer a page they link to | The other checkouts; `--live` for the network |
+| `check-doc-urls` | Another repository (marketing site, gateway, CLI, SDKs) links to a page of this site that does not exist. With `--live`: docs.widgetic.com does not answer a page they link to (the MCP server, `/mcp`, answers only a POST, so it is asked with its first message and must answer with its name) | The other checkouts; `--live` for the network |
 | `check-doc-variables` | A page or a snippet uses `{{name}}` for a variable that `docs.json` does not define (Mintlify stops building the page), or puts one in the front matter, where it is not replaced | Nothing |
 | `check-code-samples` | A TypeScript sample, or a TypeScript block on a page that imports `@widgetic/api-sdk-ts`, does not compile against the SDK | The compiler and the SDK, installed in `node_modules/.cache/code-samples-check` the first time |
 
-The docs repository has no CI yet. Run `npm run check` locally, and `npm run check -- --live` after a release and on a schedule: a release does not touch this repository, so only the live run notices it. Before the site is deployed (or while its address still points at the old one), `--live` fails on `check-doc-urls`: that is the check saying the pages are not there yet.
+The docs repository has no CI yet. Run `npm run check` locally, and `npm run check -- --live` after a release and on a schedule: a release does not touch this repository, so only the live run notices it.
 
 The repository is public, so a key in a commit is public once it is pushed. Before a push to `main`, scan the commits that go out: `gitleaks detect --source . --redact --no-banner --exit-code=1 --log-opts="origin/main..HEAD"`. `.gitleaks.toml` adds the default rules and allows only the placeholders of the examples (`YOUR_API_KEY`, `wdg_org_your_api_key`) and three sample values written out in full, so a real key is still reported.
 
@@ -176,23 +176,28 @@ Mintlify deploys `main`: every push to it builds the site and replaces what is l
 gh api repos/widgetic/docs/commits/<sha>/check-runs --jq '.check_runs[] | .name + " " + .status + " " + .conclusion'
 ```
 
-The address of the site is `docs.widgetic.com`: the custom domain of the Mintlify project (Mintlify dashboard, Settings, Custom domain), with a CNAME at Cloudflare. Mintlify keeps answering on its default address (`widgetic.mintlify.app`), but nothing links to it: link to `docs.widgetic.com` only (`check-doc-urls` fails on the other). The domain of the project is also what the canonical links, `/llms.txt` and `/.well-known/mcp.json` are built from. This prints `rel="canonical" href="https://docs.widgetic.com/docs/introduction"` when the project holds the right one, and another domain when it does not. Until the CNAME points at Mintlify, `docs.widgetic.com` still answers with the old page, so ask the default address (the host is a variable on purpose: `check-doc-urls` fails on the literal address, and this is the one place that needs it):
+The address of the site is `docs.widgetic.com`: the custom domain of the Mintlify project (Mintlify dashboard, Settings, Custom domain), with a CNAME at Cloudflare. Mintlify keeps answering on its default address (`widgetic.mintlify.app`), but nothing links to it: link to `docs.widgetic.com` only (`check-doc-urls` fails on the other). The domain of the project is also what the canonical links, `/llms.txt` and `/.well-known/mcp.json` are built from. This prints `rel="canonical" href="https://docs.widgetic.com/docs/introduction"` when the project holds the right one, and another domain when it does not:
 
 ```bash
-PROJECT_HOST=widgetic.mintlify.app      # docs.widgetic.com once the CNAME points at Mintlify
-curl -s "https://$PROJECT_HOST/docs/introduction" | grep -o 'rel="canonical" href="[^"]*"'
+curl -s https://docs.widgetic.com/docs/introduction | grep -o 'rel="canonical" href="[^"]*"'
+```
+
+`/.well-known/mcp.json` is cached for a day (`cache-control: public, max-age=86400`), so after a change of the domain it can keep showing the old address until the copy expires. This asks for a fresh copy (the query string makes it a new address), and its `url` is `https://docs.widgetic.com/mcp` when the project holds the right domain:
+
+```bash
+curl -s "https://docs.widgetic.com/.well-known/mcp.json?fresh=$(date +%s)"
 ```
 
 The JSON files of `openapi/` are served from their path in the repository on the published site (`/openapi/widgetic-api-public.json`). The preview of `npm run dev` does not serve them (it answers 404 there), so no page links to that address: the API reference, the SDK overview and the changelog link the description of the API at its address on GitHub, `https://raw.githubusercontent.com/widgetic/docs/main/openapi/widgetic-api-public.json`, which opens from the preview and from the published site alike. It shows the file on `main`, so it is the description of the last push; a test (`scripts/__tests__/openApiLink.test.js`) holds every link to it to that address. This prints `200 application/json` and the size of the file (about a megabyte) for the copy the published site serves:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download} bytes\n' "https://$PROJECT_HOST/openapi/widgetic-api-public.json"
+curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download} bytes\n' https://docs.widgetic.com/openapi/widgetic-api-public.json
 ```
 
 The numbers of a release are variables (see "A number that a release changes"), and the published page has to show the value, not the name. Mintlify reads the variables of `docs.json` when it builds, so look at the first deploy that carries them, and at every deploy that changes `docs.json`. This prints `0`, and prints more when a `{{name}}` reached a page without its value (the page does not use the braces for anything else; the one that does, Scripts and CI, has the GitHub Actions expression `${{ secrets.WIDGETIC_API_KEY }}`):
 
 ```bash
-curl -s "https://$PROJECT_HOST/docs/cli/getting-started" | grep -c '{{'
+curl -s https://docs.widgetic.com/docs/cli/getting-started | grep -c '{{'
 ```
 
 Redirects for pages that moved are in `docs.json`.
