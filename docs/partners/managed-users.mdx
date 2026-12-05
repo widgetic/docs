@@ -3,7 +3,7 @@ title: Managed Users
 description: Keep a record of your platform's customers in Widgetic, and file what they make under them
 ---
 
-A managed user is a record in your partner registry, one for each of your platform's customers. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, [move it to another customer](#moving-content-to-another-managed-user) later, and list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/ui-components/workflows), or that you make with your key and the customer's header, is filed under them by itself, and so is an [A/B test or a translation](/docs/partners/ab-tests-and-translations) that you make with your key and the customer's header. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
+A managed user is a record in your partner registry, one for each of your platform's customers, and each one has a **project of its own** in your partner's workspace, where what the customer makes is kept. **It is not a login, and it does not own anything.** Everything you create through the API still belongs to your administering account. What you can do is **file** a composition, a widget or an upload under a managed user when you create it, [move it to another customer](#moving-content-to-another-managed-user) later, and list only what one customer made, so your customers never see each other's work. A workflow that a customer makes in their own [editor session](/docs/partners/ui-components/workflows), or that you make with your key and the customer's header, is filed under them by itself, and so is an [A/B test or a translation](/docs/partners/ab-tests-and-translations) that you make with your key and the customer's header. The [integration guide](https://docs.superhuman.com/d/_do4kTYR8IRR/_sukFQiq2) walks through the same steps in order (section 5).
 
 <Warning>
   **Only partners can make and work with managed users.** Every call on this page needs an active [partner API key](/docs/api-keys#what-makes-a-key-a-partner-key). Any other key is refused: the `/managed-users` calls answer `403`, and a call that names a managed user (a widget, composition, canvas or upload call that sends `managedUserId` or `managedUserExternalId`, or a call that sends an `X-Managed-User` header) finds none and answers `404` with `MANAGED_USER_NOT_FOUND`. A partner key whose account is paused, inactive or in payment arrears is refused with `403` on any call that makes something or starts work (see [Account Status](/docs/partners/account-status)), and so is one whose partnership has ended: during the 60-day wind-down it can read but not make or change anything, and once the partnership is closed it is refused on every call (see [Ending a Partnership](/docs/partners/ending-a-partnership)). If you are not a partner, there are no managed users for you to make: see [Partners](/docs/partners/overview).
@@ -15,12 +15,13 @@ A managed user is:
 
 - A record with a Widgetic `id` (a UUID), your own `externalId` (unique among your managed users, for example your customer number), a free-form `metadata` object and an `isActive` switch.
 - Visible only to you. A record that belongs to another partner answers `404`, never `403`, so nothing about other partners can be learned.
-- A label you can put on compositions, widgets and uploads, to list them by customer, and change or take off later. See [Filing Content Under a Managed User](#filing-content-under-a-managed-user) and [Moving Content to Another Managed User](#moving-content-to-another-managed-user). A customer's editor session, and your key with the customer's header, put the same label on the [workflows](/docs/partners/ui-components/workflows) they make, and your key with the customer's header puts it on the [A/B tests and translations](/docs/partners/ab-tests-and-translations) you make for them.
+- Given a project of its own, `projectId`: the hidden project, in your partner's workspace, where everything this customer makes is filed (widgets, compositions, canvases, files, A/B tests, translations and workflows). It is made with the managed user and named after the customer, it is never listed among your projects, and your dashboard opens it from the **Managed users** tab.
+- A label you can put on compositions, widgets and uploads, to list them by customer, and change or take off later. See [Filing Content Under a Managed User](#filing-content-under-a-managed-user) and [Moving Content to Another Managed User](#moving-content-to-another-managed-user). A customer's editor session, and your key with the customer's header, put the same label on the [workflows](/docs/partners/ui-components/workflows) they make, and your key with the customer's header puts it on the [A/B tests and translations](/docs/partners/ab-tests-and-translations) you make for them. Whatever carries a customer's label is in that customer's project.
 
 A managed user is not:
 
 - **A login.** It has no password and no API key, and you cannot sign in as a managed user. The one thing that acts for a managed user is an [editor session](/docs/partners/editor-sessions): a short-lived token your server makes, so that the customer's browser can use Widgetic's editors on what is filed under them and nothing else.
-- **An owner.** Compositions, widgets, uploads, workflows, A/B tests, translations, credits, storage and the list of allowed websites belong to your partner's workspace, and an unscoped call with your key can read, change and delete all of them. To restrict a composition, workflow, A/B test or translation call made with your server key so it reaches only one customer's, send `X-Managed-User-Id` or `X-Managed-User-External-Id` on the request (see [Scoping a Composition Call to One Customer](#scoping-a-composition-call-to-one-customer), [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer) and [Scoping an A/B Test or Translation Call to One Customer](#scoping-an-a/b-test-or-translation-call-to-one-customer)), or mint an [editor session](/docs/partners/editor-sessions) for the customer's browser, for what a session has a screen for.
+- **An owner.** Compositions, widgets, uploads, workflows, A/B tests, translations, credits, storage and the list of allowed websites belong to your partner's workspace, and an unscoped call with your key can read, change and delete all of them. What a customer makes is kept in the customer's own project of that workspace. To restrict a composition, workflow, A/B test or translation call made with your server key so it reaches only one customer's, send `X-Managed-User-Id` or `X-Managed-User-External-Id` on the request (see [Scoping a Composition Call to One Customer](#scoping-a-composition-call-to-one-customer), [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer) and [Scoping an A/B Test or Translation Call to One Customer](#scoping-an-a/b-test-or-translation-call-to-one-customer)), or mint an [editor session](/docs/partners/editor-sessions) for the customer's browser, for what a session has a screen for.
 - **A billing unit.** There are no per-customer credits, storage or invoices. You are invoiced once, for the contract. What a customer's editor sessions spent on the AI can be read per customer, so you can bill them for it yourself (see [What a Managed User Spent](#what-a-managed-user-spent)). See [Credits & Billing](/docs/partners/credits-billing).
 
 The examples on this page are for your server. Keep the key in an environment variable, such as `WIDGETIC_PARTNER_KEY`.
@@ -49,6 +50,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
     "externalId": "your-platform-user-123",
     "metadata": { "firstName": "John", "lastName": "Doe", "email": "john@example.com", "role": "editor" },
     "isActive": true,
+    "projectId": "9d3b6e1c-4a52-4f08-b0a7-2c5e8f1d7a34",
     "createdAt": "2026-10-02T20:10:00.000Z",
     "updatedAt": "2026-10-02T20:10:00.000Z"
   }
@@ -57,6 +59,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
 
 - `201` on success. `409` if you already have a managed user with that `externalId`. `400` if `externalId` is missing. `403` if the key is not an active partner API key.
 - `managerId` is optional and defaults to you. Leave it out: you can only use your own, and another account's id is refused with `403`.
+- `projectId` is the customer's own project, made in the same moment as the managed user. Use it where a call asks for a project for this customer, such as the `project_id` of an [upload](#uploads). It is `null` for a managed user that has none yet, which happens when your partner has no workspace for it, and it is left out of an answer when it could not be read just now (read the managed user again).
 - Use camelCase keys inside `metadata`. The API converts every key in every answer to camelCase, so `company_name` would come back as `companyName`.
 
 <Note>
@@ -128,7 +131,7 @@ To find a customer by your own id, send `externalId` to `GET /managed-users` (se
 
 ## Filing Content Under a Managed User
 
-When you create a composition, a widget or an upload for one of your customers, name the managed user in the request. Widgetic records it on the new item, and you can list only that customer's items afterwards.
+When you create a composition, a widget or an upload for one of your customers, name the managed user in the request. Widgetic records it on the new item and keeps the item in that customer's project, and you can list only that customer's items afterwards.
 
 Name the managed user in one of two ways. Send one, never both (`400`):
 
@@ -168,16 +171,19 @@ The filter only narrows the list: you still get nothing but your own account's i
 
 `POST /uploads` is a multipart form, so its fields are snake_case like the rest of that call: send `managed_user_id` or `managed_user_external_id` as a form field next to `file`. `GET /uploads` takes the same two names in its query, and every upload in an answer says `managed_user_id` (`null` when there is none).
 
+Every file is in one project, so a call with your key also names it: send `project_id`, with the `projectId` of the managed user, and the file is kept in the customer's project. A call that names no project is refused with `400` and the code `PROJECT_REQUIRED`.
+
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/uploads" \
   -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
   -F "file=@logo.png" \
-  -F "managed_user_external_id=your-platform-user-123"
+  -F "managed_user_external_id=your-platform-user-123" \
+  -F "project_id=$CUSTOMER_PROJECT_ID"
 ```
 
 Your uploads with an API key are kept in your own [storage](/docs/partners/storage), which is required: without it `POST /uploads` is refused with `409` `PARTNER_STORAGE_REQUIRED`. A file that came through a customer's [editor session](/docs/partners/editor-sessions) is filed under that customer by itself.
 
-A file filed under a managed user carries `managedUserId`, is found with the `managed_user_id` filter of `GET /uploads`, and is counted for that customer in the [storage report](/docs/partners/storage#what-each-customer-keeps).
+A file filed under a managed user carries `managedUserId`, is in the customer's project (`project_id`), is found with the `managed_user_id` filter of `GET /uploads` (or with the customer's `project_id`), and is counted for that customer in the [storage report](/docs/partners/storage#what-each-customer-keeps).
 
 ### What Widgetic checks
 
@@ -186,6 +192,7 @@ A file filed under a managed user carries `managedUserId`, is found with the `ma
 - A value that is not a UUID (for `managedUserId`), is not text, or is longer than 255 characters (for `managedUserExternalId`) is refused with `400 MANAGED_USER_REFERENCE_INVALID`. So is a field spelled the other way (`managed_user_id` where the call reads `managedUserId`, or `managedUserId` on `/uploads`): it is refused, never ignored, so an item is never filed under no one, and a list is never unfiltered, without you knowing. Sending both fields is `400 MANAGED_USER_REFERENCE_AMBIGUOUS`.
 - The label is set from your request only. A `PUT` or `PATCH` that updates the item does not change it. To move an item to another managed user, or to take the label off, use the calls in [Moving Content to Another Managed User](#moving-content-to-another-managed-user).
 - A copy of a composition that you duplicate is filed under the same managed user as the original.
+- An item filed under a managed user is kept in that customer's project, whatever else the call names, and an item in a customer's project carries that customer's label.
 - A workflow is filed under a managed user when a customer's [editor session](/docs/partners/ui-components/workflows#what-belongs-to-whom) makes it, or when you make it with your key and the customer's header (see [Scoping a Workflow Call to One Customer](#scoping-a-workflow-call-to-one-customer)), and in no other way. A workflow you make or copy without the header is your account's own, not the customer's.
 - An A/B test or a translation is filed under a managed user when you make it with your key and the customer's header (see [Scoping an A/B Test or Translation Call to One Customer](#scoping-an-a/b-test-or-translation-call-to-one-customer)), and in no other way. One you make without the header is your account's own, not the customer's.
 
@@ -205,16 +212,17 @@ curl -sS "https://api.widgetic.com/v1/compositions/$COMPOSITION_ID/content" \
 
 In `@widgetic/api-sdk-ts`, pass `xManagedUserId` or `xManagedUserExternalId` in the request object (or set the header once on `new Configuration({ accessToken, headers: { 'X-Managed-User-External-Id': 'your-platform-user-123' } })` for a per-request client):
 
-- `GET /compositions` lists only that customer's compositions, and `POST /compositions` files the new composition under that customer.
+- `GET /compositions` lists only that customer's compositions, and `POST /compositions` files the new composition under that customer, in the customer's project.
 - Any call to `/compositions/{id}` or its sub-routes (content, design, entries, database records, duplicate, publish, delete) succeeds only if the composition is filed under that customer; another customer's composition or an unfiled composition returns `404`.
 - Calling an account-wide route with either header returns `403` `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`, and an empty or malformed header returns `400` `MANAGED_USER_SCOPE_INVALID`.
 - Only a partner's API key can send either header, because only a partner has managed users. A key that is not a partner's finds no managed user and returns `404` `MANAGED_USER_NOT_FOUND`, and a call that is not made with an API key (a signed-in person, say) returns `403` `MANAGED_USER_SCOPE_NOT_ALLOWED`.
+- **The header is the customer's project.** A call that carries it works in the customer's own project (`projectId` of the managed user) and in no other: it needs no `projectId`, and a `projectId` that names another project is refused with `403` and `PROJECT_OUT_OF_SCOPE`. A managed user that has no project yet returns `404` `MANAGED_USER_PROJECT_NOT_FOUND`, and a key made for selected projects cannot send the header (`403` `MANAGED_USER_SCOPE_NOT_ALLOWED`).
 
 ### Scoping a Workflow Call to One Customer
 
 The same two headers work on the calls of [Workflows](/docs/partners/ui-components/workflows#from-your-server), which are made in your partner workspace, named by its id (`{workspaceId}` below: the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions) carries):
 
-- `GET /workspaces/{workspaceId}/workflows` lists only that customer's workflows, and `POST /workspaces/{workspaceId}/workflows` files the new workflow under that customer, as does duplicating one of theirs.
+- `GET /workspaces/{workspaceId}/workflows` lists only that customer's workflows, and `POST /workspaces/{workspaceId}/workflows` files the new workflow under that customer, in the customer's project, as does duplicating one of theirs. The workflow chains only compositions of that project.
 - Any call on `/workspaces/{workspaceId}/workflows/{workflowId}` or its sub-routes (save, delete, publish, discard, versions, restore, pause, resume, archive, unarchive, counts) succeeds only if the workflow is filed under that customer. Another customer's workflow, one you made without a header, another account's and one that does not exist all return `404` `RESOURCE_WORKFLOW_NOT_FOUND`.
 - The id of any other workspace, a team you belong to included, returns `404` `RESOURCE_WORKSPACE_NOT_FOUND`. A word where the id belongs (`me`, say) returns `403` `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`.
 - A customer you switched off keeps its workflows and you can still read and change them, but making or copying one for it returns `409` `MANAGED_USER_INACTIVE`.
@@ -223,7 +231,7 @@ The same two headers work on the calls of [Workflows](/docs/partners/ui-componen
 
 The same two headers work on the calls of [A/B Tests and Translations](/docs/partners/ab-tests-and-translations), which are made in your partner workspace, named by its id as in the workflow calls above:
 
-- `GET /workspaces/{workspaceId}/ab-tests` and `GET /organizations/{orgId}/translations` list only that customer's tests and translations, and `POST` on either files the new one under that customer. Every composition a test compares, and the original of a translation, has to be one of that customer's.
+- `GET /workspaces/{workspaceId}/ab-tests` and `GET /organizations/{orgId}/translations` list only that customer's tests and translations, and `POST` on either files the new one under that customer, in the customer's project. Every composition a test compares, and the original of a translation, has to be one of that customer's.
 - Any call on one test (`/workspaces/{workspaceId}/ab-tests/{testId}` and its sub-routes) or on one translation (`/translations/{id}` and its sub-routes) succeeds only if it is filed under that customer. Another customer's, one you made without a header, another account's and one that does not exist all return `404`, `RESOURCE_AB_TEST_NOT_FOUND` for a test and `RESOURCE_TRANSLATION_NOT_FOUND` for a translation.
 - A customer you switched off keeps its tests and translations and you can still read and change them, but making one for it, or adding a language to a translation, returns `409` `MANAGED_USER_INACTIVE`.
 - A customer may hold up to 50 A/B tests and 25 translations: another one returns `422` `BUSINESS_OPERATION_INVALID`.
@@ -517,7 +525,7 @@ What the managed user already has stays, and can still be listed. Switching a ma
 
 ## Deleting Managed Users
 
-`DELETE /managed-users/{id}` removes the record and answers `200` with `{"message": "...", "id": "..."}`. It does not delete anything else, but it does remove the label: the compositions, widgets, uploads and workflows that were filed under the managed user stay in your account, with `managedUserId` back to `null`. Its editor sessions end. So when a customer leaves, list their items first (`GET /compositions?managedUserId=...`), delete what you want gone (`DELETE /compositions/{id}`), and only then delete the managed user.
+`DELETE /managed-users/{id}` removes the record and answers `200` with `{"message": "...", "id": "..."}`. It does not delete anything else, but it does remove the label: the compositions, widgets, uploads and workflows that were filed under the managed user stay in your account, in the customer's project, which stays hidden and keeps everything in it, with `managedUserId` back to `null`. Its editor sessions end. So when a customer leaves, list their items first (`GET /compositions?managedUserId=...`), delete what you want gone (`DELETE /compositions/{id}`), and only then delete the managed user.
 
 A customer's workflows stay too, and **keep running on every page that shows them**. Pause or delete the ones that should stop before you delete the managed user: a session made for that customer, or your key with their header, lists theirs, and your own sign-in lists every customer's (see [Workflows](/docs/partners/ui-components/workflows#what-belongs-to-whom)).
 
@@ -612,7 +620,7 @@ Widgetic stores this object and gives it back. It does not act on it: a `role` h
   </Accordion>
 
   <Accordion title="Handle User Deletion">
-    When a user leaves your platform, list their compositions with `managedUserId`, delete what you want gone, then delete their managed user. Deleting a managed user does not delete anything else, but the items that were filed under it lose the label and become your account's own. That includes the customer's workflows, A/B tests and translations, which keep running until you pause or delete them.
+    When a user leaves your platform, list their compositions with `managedUserId`, delete what you want gone, then delete their managed user. Deleting a managed user does not delete anything else, but the items that were filed under it lose the label and stay in the customer's project. That includes the customer's workflows, A/B tests and translations, which keep running until you pause or delete them.
   </Accordion>
 
   <Accordion title="Always Send the Filter From Your Server">
@@ -631,12 +639,14 @@ Common errors when working with managed users. Branch on `error.code` in the ans
 | 400 | `MANAGED_USER_REFERENCE_INVALID` | `managedUserId` is not a UUID, a field is not text, `managedUserExternalId` is longer than 255 characters, or a field is spelled the other way |
 | 400 | `MANAGED_USER_REFERENCE_AMBIGUOUS` | The request names the managed user twice, with both `managedUserId` and `managedUserExternalId` |
 | 400 | `MANAGED_USER_REFERENCE_REQUIRED` | A `PUT` that moves an item names no managed user (use the `DELETE` to take the label off) |
+| 400 | `PROJECT_REQUIRED` | An upload with your key names no project: send `project_id`, with the `projectId` of the managed user |
 | 403 | | The key is not a partner API key (only partners can make and work with managed users), or `managerId` names another account |
 | 403 | `PARTNER_INACTIVE`, `PARTNER_SUSPENDED` or `PARTNER_PAYMENT_ARREARS` | The partner account is not in force, and the call makes something or starts work (see [Account Status](/docs/partners/account-status)) |
 | 403 | `MANAGED_USER_SCOPE_MISMATCH` | A call that moves an item, or takes its label off, was made for one customer: with an editor session or the customer header |
 | 403 | `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED` | The partnership has ended: during the wind-down a call that makes or changes something is refused (listing and reading customers still works), and once it is closed every call is (see [Ending a Partnership](/docs/partners/ending-a-partnership)) |
 | 404 | | The managed user does not exist, or belongs to another partner |
 | 404 | `MANAGED_USER_NOT_FOUND` | A composition, widget or upload call names a managed user that is not one of yours (the same answer for one that belongs to another partner, and for any key that is not a partner's, which has none) |
+| 404 | `MANAGED_USER_PROJECT_NOT_FOUND` | A call made for one customer (with the customer's header, or an editor session) names a managed user that has no project to work in yet, because your partner has no workspace for it |
 | 404 | `RESOURCE_COMPOSITION_NOT_FOUND`, `RESOURCE_WIDGET_NOT_FOUND`, `UPLOAD_NOT_FOUND` or `RESOURCE_WORKFLOW_NOT_FOUND` | A call that moves an item names one that is not yours, or does not exist |
 | 409 | | A managed user with this `externalId` already exists |
 | 409 | `MANAGED_USER_INACTIVE` | A create call names a managed user that is switched off, or an editor session is asked for one |

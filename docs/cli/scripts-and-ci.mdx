@@ -90,7 +90,7 @@ A build that starts is charged a credit, so do not run a build command again jus
 
 ## GitHub Actions
 
-This workflow builds a widget from a brief that you type in when you start it, publishes it and prints the embed code. The key comes from a secret, and the workflow holds every change to the workspace you mean.
+This workflow builds a widget from a brief that you type in when you start it, publishes it and prints the embed code. The key comes from a secret, the workflow holds every change to the workspace you mean, and it files the widget in the project you mean.
 
 ```yaml
 name: Build a widget
@@ -107,6 +107,7 @@ jobs:
     env:
       WIDGETIC_API_KEY: ${{ secrets.WIDGETIC_API_KEY }}
       WIDGETIC_WORKSPACE: Acme Studio
+      WIDGETIC_PROJECT: Launch pages
       BRIEF: ${{ inputs.brief }}
     steps:
       - uses: actions/setup-node@v4
@@ -137,8 +138,9 @@ jobs:
         run: widgetic mcp get-embed-code --composition-id "$COMPOSITION_ID" --format html --json | jq -r .code
 ```
 
-- `WIDGETIC_API_KEY` is the **full access** key that `widgetic mcp` needs. Make it in the workspace you mean and keep it in the repository's secrets.
+- `WIDGETIC_API_KEY` is the **full access** key that `widgetic mcp` needs. Make it in the workspace you mean and keep it in the repository's secrets. A key made for selected projects works too, as long as it includes the project of `WIDGETIC_PROJECT`.
 - `WIDGETIC_WORKSPACE` makes `create-widget` refuse the call, and change nothing, if the key works in another workspace. See [Which workspace a change goes to](/docs/cli/keys-and-workspaces#which-workspace-a-change-goes-to).
+- `WIDGETIC_PROJECT` files the widget in that project of the workspace, and the server refuses the call if the key may not use it. See [Which project a command works in](/docs/cli/keys-and-workspaces#which-project-a-command-works-in).
 - The brief goes in through an environment variable (`$BRIEF`) and not into the script text, so nothing a person types can run as a command.
 - GitHub Actions sets `CI`, so the CLI never looks for a newer version or asks about one.
 - A build that finishes but cannot publish, because the plan does not include publishing or because the publish did not finish, has no `composition_id`. The `note` says why, and the job fails with it.

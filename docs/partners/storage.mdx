@@ -130,12 +130,12 @@ When a step fails, nothing is saved, and the answer is `422` with the step, a st
 
 | What | Where it is kept |
 |------|------------------|
-| A file a customer uploads in a Widgetic editor: the File Browser, pictures dropped on a canvas, a chat attachment in the Widget Creator | Your bucket, filed under that customer |
-| A file you upload with `POST /uploads` and your API key or an SDK token | Your bucket |
+| A file a customer uploads in a Widgetic editor: the File Browser, pictures dropped on a canvas, a chat attachment in the Widget Creator | Your bucket, filed under that customer, in the customer's project |
+| A file you upload with `POST /uploads` and your API key or an SDK token | Your bucket, in the project you name with `project_id` |
 | What a session makes for itself, such as a widget's code and its previews | Widgetic |
 | A file you upload into your account's media library signed in on widgetic.com, or through an AI assistant or the MCP server | Your bucket. A large file waits in Widgetic's temporary staging area while it is sent, and nothing is left there once it is finished |
 
-A partner account has no storage allowance. What is kept in your bucket takes none of Widgetic's, and Widgetic does not sell extra storage to a partner account (see [Credits & Billing](/docs/partners/credits-billing#storage)). The upload call and the customer's own filing are described in [Managed Users](/docs/partners/managed-users#uploads).
+A partner account has no storage allowance. What is kept in your bucket takes none of Widgetic's, and Widgetic does not sell extra storage to a partner account (see [Credits & Billing](/docs/partners/credits-billing#storage)). Every file is in one project, and the upload call and the customer's own filing are described in [Managed Users](/docs/partners/managed-users#uploads).
 
 When a destination is set, an upload is never stored with Widgetic instead of in it. If the destination cannot be used, the upload is refused (`503`), and if your bucket rejects the file, the answer is `502`. The customer reads one plain sentence, "This is not available right now. Please try again later.", that names neither your storage nor a limit, because it is your setup and not theirs.
 
@@ -177,7 +177,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 }
 ```
 
-A file is counted for a customer when it was filed under them: by naming `managed_user_id` or `managed_user_external_id` when you upload it, or because it came through that customer's editor session, which files everything under them. The row whose `managedUserId` is `null` holds the files that are not filed under anyone: your own, and the ones you uploaded without naming a customer. Deleted files are not counted. To list the files of one customer, use the `managed_user_id` filter of `GET /uploads`. To count a file for another customer, [move it](/docs/partners/managed-users#moving-content-to-another-managed-user). The dashboard shows the same figures on the page of each end user (see [Partner Dashboard](/docs/partners/dashboard#end-users)).
+A file is counted for a customer when it was filed under them: by naming `managed_user_id` or `managed_user_external_id` when you upload it, or because it came through that customer's editor session, which files everything under them, in their project. The row whose `managedUserId` is `null` holds the files that are not filed under anyone: your own, and the ones you uploaded without naming a customer. Deleted files are not counted. To list the files of one customer, use the `managed_user_id` filter of `GET /uploads`. To count a file for another customer, [move it](/docs/partners/managed-users#moving-content-to-another-managed-user). The dashboard shows the same figures on the page of each end user (see [Partner Dashboard](/docs/partners/dashboard#end-users)).
 
 The call needs the `partner:read` scope when your key is limited to some scopes (see [Authentication](/docs/authentication#limit-what-a-key-can-do)).
 

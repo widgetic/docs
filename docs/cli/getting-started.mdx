@@ -25,7 +25,7 @@ Prefer to let your agent set it up? [Copy the setup prompt](/docs/quickstart#sta
     ```
   </Step>
   <Step title="Make an API key">
-    In the dashboard, open [**Settings → API keys**](https://widgetic.com/workspaces?settings=api-keys), name the key and choose what it may do. Choose **Full access** if you want to use `widgetic mcp`: the MCP server refuses a key that is limited. [API keys](/docs/api-keys) explains which key you need.
+    In the dashboard, open [**Settings → API keys**](https://widgetic.com/workspaces?settings=api-keys), name the key and choose what it may do and which projects it may use. Choose **Full access** if you want to use `widgetic mcp`: the MCP server refuses a key that is limited to some scopes. [API keys](/docs/api-keys) explains which key you need.
   </Step>
   <Step title="Save the key">
     ```bash
@@ -39,7 +39,7 @@ Prefer to let your agent set it up? [Copy the setup prompt](/docs/quickstart#sta
     widgetic doctor
     ```
 
-    It checks the CLI, the key, the REST API and the MCP server, and says which workspace the key works in. When something is wrong it says what to do about it.
+    It checks the CLI, the key, the REST API and the MCP server, and says which workspace and which projects the key works in. When something is wrong it says what to do about it.
   </Step>
 </Steps>
 
@@ -49,7 +49,7 @@ Prefer to let your agent set it up? [Copy the setup prompt](/docs/quickstart#sta
 # REST: list your widgets, as one line of JSON
 widgetic api widgets get-widgets --json
 
-# MCP: see whose key this is and which workspace it works in
+# MCP: see whose key this is, which workspace it works in and which projects it may use
 widgetic mcp get-profile
 
 # Run a command by the name its contract gives it
@@ -98,7 +98,7 @@ widgetic mcp get-embed-code --composition-id <composition-id> --format html
     The key, profiles, environment variables, the files the CLI keeps and how it updates itself.
   </Card>
   <Card title="Keys and workspaces" icon="key" href="/docs/cli/keys-and-workspaces">
-    Which commands need a partner key, which workspace a change goes to and what a plan changes.
+    Which commands need a partner key, which workspace a change goes to, which project a command works in and what a plan changes.
   </Card>
   <Card title="Scripts and CI" icon="terminal" href="/docs/cli/scripts-and-ci">
     Exit codes, retries, waiting for a build and a recipe for GitHub Actions.
