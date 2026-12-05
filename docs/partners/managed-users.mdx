@@ -113,7 +113,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_PARTNER_KEY" \
 A request for help names a person, not a widget: "user 4821 cannot find their quiz". So Widgetic goes from your own id for the customer to what was made for them:
 
 1. **Find the customer** with your own id: `GET /managed-users?search=4821`. The record has Widgetic's `id`, your `externalId` and `lastActivityAt`.
-2. **List what they made.** The calls of [Filing Content Under a Managed User](#filing-content-under-a-managed-user) take `managedUserId` or `managedUserExternalId` in the query (`GET /compositions`, `GET /widgets`, `GET /uploads`), and so does the list of [workflows](/docs/partners/ui-components/workflows#from-your-server) of your workspace (one of the two, never both). The lists of [A/B tests and translations](/docs/partners/ab-tests-and-translations#name-the-customer) take the customer's header instead.
+2. **List what they made.** The calls of [Filing Content Under a Managed User](#filing-content-under-a-managed-user) take `managedUserId` or `managedUserExternalId` in the query (`GET /compositions` and `GET /widgets`; one of the two, never both). Files, [workflows](/docs/partners/ui-components/workflows#from-your-server), [A/B tests and translations](/docs/partners/ab-tests-and-translations#name-the-customer) are listed by project, and a customer's are in the customer's project, so a list of them names it: send `projectId` with the `projectId` of the managed user, or, for workflows, A/B tests and translations, the customer's header.
 3. **Read whose a row is.** In your partner workspace, the rows of the lists that are not filed by customer say whose they are, with `managedUserId` and `managedUserExternalId` (both `null` for what belongs to no customer in particular): the widgets, canvases and compositions of a project, the workflows, the A/B tests, the translations and the uploads. A list in any other workspace is sent as it always was, and an id that is not one of your customers has no label, so a list never shows another partner's customer. An A/B test or a translation that you made with a customer's header carries that customer's label itself. One made without it names the customer of the first of its versions that was filed under one, or of its original composition.
 
 The [dashboard](/docs/partners/dashboard#end-users) is built on these calls: its **End users** page is the search above, and the page of one end user is the lists of step 2.
@@ -169,7 +169,7 @@ The filter only narrows the list: you still get nothing but your own account's i
 
 ### Uploads
 
-`POST /uploads` is a multipart form, so its fields are snake_case like the rest of that call: send `managed_user_id` or `managed_user_external_id` as a form field next to `file`. `GET /uploads` takes the same two names in its query, and every upload in an answer says `managed_user_id` (`null` when there is none).
+`POST /uploads` is a multipart form, so its fields are snake_case like the rest of that call: send `managed_user_id` or `managed_user_external_id` as a form field next to `file`. `GET /uploads` takes the same two names in its query to narrow a list, and every upload in an answer says `managed_user_id` (`null` when there is none). A list that names no project holds the files of your own projects and none of a customer's: list a customer's files with `projectId`, the `projectId` of the managed user.
 
 Every file is in one project, so a call with your key also names it: send `project_id`, with the `projectId` of the managed user, and the file is kept in the customer's project. A call that names no project is refused with `400` and the code `PROJECT_REQUIRED`.
 
@@ -183,7 +183,7 @@ curl -sS -X POST "https://api.widgetic.com/v1/uploads" \
 
 Your uploads with an API key are kept in your own [storage](/docs/partners/storage), which is required: without it `POST /uploads` is refused with `409` `PARTNER_STORAGE_REQUIRED`. A file that came through a customer's [editor session](/docs/partners/editor-sessions) is filed under that customer by itself.
 
-A file filed under a managed user carries `managedUserId`, is in the customer's project (`project_id`), is found with the `managed_user_id` filter of `GET /uploads` (or with the customer's `project_id`), and is counted for that customer in the [storage report](/docs/partners/storage#what-each-customer-keeps).
+A file filed under a managed user carries `managedUserId`, is in the customer's project (`project_id`), is found with the customer's `projectId` on `GET /uploads` (narrowed with the `managed_user_id` filter if you like), and is counted for that customer in the [storage report](/docs/partners/storage#what-each-customer-keeps).
 
 ### What Widgetic checks
 
@@ -527,7 +527,7 @@ What the managed user already has stays, and can still be listed. Switching a ma
 
 `DELETE /managed-users/{id}` removes the record and answers `200` with `{"message": "...", "id": "..."}`. It does not delete anything else, but it does remove the label: the compositions, widgets, uploads and workflows that were filed under the managed user stay in your account, in the customer's project, which stays hidden and keeps everything in it, with `managedUserId` back to `null`. Its editor sessions end. So when a customer leaves, list their items first (`GET /compositions?managedUserId=...`), delete what you want gone (`DELETE /compositions/{id}`), and only then delete the managed user.
 
-A customer's workflows stay too, and **keep running on every page that shows them**. Pause or delete the ones that should stop before you delete the managed user: a session made for that customer, or your key with their header, lists theirs, and your own sign-in lists every customer's (see [Workflows](/docs/partners/ui-components/workflows#what-belongs-to-whom)).
+A customer's workflows stay too, and **keep running on every page that shows them**. Pause or delete the ones that should stop before you delete the managed user: a session made for that customer, or your key with their header, lists theirs, and your own sign-in reaches them in the customer's project (**Open project** on the **End users** page; see [Workflows](/docs/partners/ui-components/workflows#what-belongs-to-whom)).
 
 The same goes for a customer's A/B tests and translations: they stay in your account, and a test that is running or a translation that is active keeps being shown. Pause or delete them first, with your key and the customer's header (see [A/B Tests and Translations](/docs/partners/ab-tests-and-translations#what-belongs-to-whom)).
 
