@@ -151,6 +151,7 @@
         "name": { "type": "string", "description": "The name of the composition." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belongs to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the composition is filed in (the customer's own project), or `null` when it is in none." },
         "createdAt": { "type": "string", "format": "date-time", "description": "When it was created." }
       }
     },
@@ -162,6 +163,7 @@
         "name": { "type": "string", "description": "The name of the composition." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belongs to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the composition is filed in (the customer's own project), or `null` when it is in none." },
         "contentVersion": { "type": ["integer", "null"], "description": "The version of the composition's content after the save, or `null` when it could not be read." },
         "savedAt": { "type": "string", "format": "date-time", "description": "The save that was told: the first one of its five minutes." }
       }
@@ -173,6 +175,7 @@
         "name": { "type": "string", "description": "The name of the widget." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belongs to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the widget is filed in (the customer's own project), or `null` when it is in none." },
         "version": { "type": "integer", "description": "The version that was published." },
         "publishedAt": { "type": "string", "format": "date-time", "description": "When it was published." }
       }
@@ -187,6 +190,7 @@
         "address": { "type": "string", "format": "uri", "description": "Where the file can be read." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belongs to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the file is filed in (the customer's own project), or `null` for a file that is in none, such as a visitor's upload." },
         "purpose": { "type": ["string", "null"], "description": "What the upload is for, when it was said when the file was uploaded, or `null`." },
         "createdAt": { "type": "string", "format": "date-time", "description": "When the upload finished." }
       }
@@ -195,6 +199,7 @@
       "description": "Where an entry was saved. It carries none of the values the visitor entered.",
       "properties": {
         "compositionId": { "type": "string", "format": "uuid", "description": "The composition the entry was saved in." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the composition is filed in (the customer's own project), or `null` when it is in none." },
         "table": { "type": "string", "description": "The table the entry was saved in." },
         "entryId": { "type": "string", "description": "The id of the entry in that table." },
         "createdAt": { "type": "string", "format": "date-time", "description": "When the entry was saved." },
@@ -212,6 +217,7 @@
         "name": { "type": "string", "description": "The name of the workflow." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belongs to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the workflow is filed in (the customer's own project)." },
         "createdAt": { "type": "string", "format": "date-time", "description": "When it was created." },
         "presetKey": { "type": ["string", "null"], "description": "The key of your starting point when the workflow was started from one, `null` for a workflow drawn new or copied." }
       }
@@ -223,6 +229,7 @@
         "name": { "type": "string", "description": "The name of the workflow." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belongs to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the workflow is filed in (the customer's own project)." },
         "versionId": { "type": "string", "format": "uuid", "description": "The version that went live: what a visitor now gets, and what the counts of runs are kept by." },
         "versionNumber": { "type": "integer", "description": "Its number: 1 for the first time the workflow is published." },
         "publishedAt": { "type": "string", "format": "date-time", "description": "When it was published." }
@@ -235,6 +242,7 @@
         "name": { "type": "string", "description": "The name of the workflow." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belongs to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the workflow is filed in (the customer's own project)." },
         "action": { "type": "string", "enum": ["pause", "resume", "archive", "unarchive"], "description": "What was done to it." },
         "previousStatus": { "type": "string", "enum": ["draft", "live", "paused", "archived"], "description": "The state it was in before." },
         "status": { "type": "string", "enum": ["draft", "live", "paused", "archived"], "description": "The state it is in now. An archived workflow that was published comes back `paused`, and one that never was comes back `draft`." },
@@ -248,6 +256,7 @@
         "name": { "type": "string", "description": "The name it had." },
         "managedUserId": { "type": "string", "format": "uuid", "description": "The managed user it belonged to." },
         "externalId": { "type": ["string", "null"], "description": "The id you gave that managed user (`externalId`), or `null` when you gave none." },
+        "projectId": { "type": ["string", "null"], "format": "uuid", "description": "The project the workflow was filed in (the customer's own project), which it has left with the deletion." },
         "previousStatus": { "type": "string", "enum": ["draft", "live", "paused", "archived"], "description": "The state it was in when it was deleted: `draft` for one that was never published, otherwise what it had been left at." },
         "deletedAt": { "type": "string", "format": "date-time", "description": "When it was deleted." }
       }

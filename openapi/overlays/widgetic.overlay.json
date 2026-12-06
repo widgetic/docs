@@ -1011,6 +1011,150 @@
       }
     },
     {
+      "target": "$.paths['/translations/supported-languages'].get",
+      "description": "getSupportedLanguages",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List supported languages"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/language-presets'].get",
+      "description": "getLanguagePresets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List language presets"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}'].get",
+      "description": "getTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}'].delete",
+      "description": "deleteTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/languages'].post",
+      "description": "addLanguagesToTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add languages to a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/languages/{languageCode}'].delete",
+      "description": "removeLanguageFromTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a language from a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/retranslate'].post",
+      "description": "retranslateExperiment",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Retranslate a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/status'].put",
+      "description": "updateTranslationStatus",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Change a translation's status"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/analytics'].get",
+      "description": "getTranslationAnalytics",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a translation's analytics"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/tokens/validate'].get",
       "description": "validateToken",
       "update": {
@@ -1605,6 +1749,86 @@
       }
     },
     {
+      "target": "$.paths['/organizations/{orgId}/api-keys'].get",
+      "description": "getOrganizationApiKeys",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List API keys"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys'].post",
+      "description": "createOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].put",
+      "description": "updateOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].delete",
+      "description": "deleteOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}/logs'].get",
+      "description": "getOrganizationApiKeyUsageLogs",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get API key usage logs"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/organizations/{orgId}/domains'].get",
       "description": "getOrganizationDomains",
       "update": {
@@ -1659,6 +1883,38 @@
         "x-mint": {
           "metadata": {
             "title": "Delete an allowed domain"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/translations'].get",
+      "description": "listOrganizationTranslations",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List translations"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/translations'].post",
+      "description": "createOrganizationTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a translation"
           }
         },
         "security": [
@@ -3072,262 +3328,6 @@
       }
     },
     {
-      "target": "$.paths['/translations/supported-languages'].get",
-      "description": "getSupportedLanguages",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List supported languages"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/language-presets'].get",
-      "description": "getLanguagePresets",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List language presets"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}'].get",
-      "description": "getTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Get a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}'].delete",
-      "description": "deleteTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Delete a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/languages'].post",
-      "description": "addLanguagesToTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Add languages to a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/languages/{languageCode}'].delete",
-      "description": "removeLanguageFromTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Remove a language from a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/retranslate'].post",
-      "description": "retranslateExperiment",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Retranslate a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/status'].put",
-      "description": "updateTranslationStatus",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Change a translation's status"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/analytics'].get",
-      "description": "getTranslationAnalytics",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Get a translation's analytics"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys'].get",
-      "description": "getOrganizationApiKeys",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List API keys"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys'].post",
-      "description": "createOrganizationApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Create an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].put",
-      "description": "updateOrganizationApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Update an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].delete",
-      "description": "deleteOrganizationApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Delete an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}/logs'].get",
-      "description": "getOrganizationApiKeyUsageLogs",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Get API key usage logs"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/translations'].get",
-      "description": "listOrganizationTranslations",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List translations"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/translations'].post",
-      "description": "createOrganizationTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Create a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
       "target": "$.paths['/metrics/available'].get",
       "description": "getAvailableMetrics",
       "update": {
@@ -3571,21 +3571,7 @@
       "target": "$.paths['/workspaces/{workspaceId}/workflows'].get",
       "description": "Reword the description: Only a partner has managed users, so the call says so where it names one, as the guides do",
       "update": {
-        "description": "Lists the workspace's workflows, newest first unless `sort` says otherwise. Archived workflows are left out\nunless `status` asks for them (`archived`, or `all`).\nThe workspace is named by its UUID. Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n"
-      }
-    },
-    {
-      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[2]",
-      "description": "Reword the description: Only a partner has managed users, so a field that names one says who can send it, as the guides do",
-      "update": {
-        "description": "Only the workflows made for this customer of yours (a managed user, by Widgetic's id). Partners only, with an active partner API key. Not together with `managedUserExternalId`."
-      }
-    },
-    {
-      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[3]",
-      "description": "Reword the description: Only a partner has managed users, so a field that names one says who can send it, as the guides do",
-      "update": {
-        "description": "Only the workflows made for the customer you registered with this id of your own (a managed user's `externalId`). Partners only. Not together with `managedUserId`."
+        "description": "Lists the workspace's workflows, newest first unless `sort` says otherwise. Archived workflows are left out\nunless `status` asks for them (`archived`, or `all`).\n\nA workflow is in one project, and every row says which (`projectId`). The list holds the workflows of the projects you\nare part of; name one with `projectId` to list only that project's. A project you are not part of is 404\n(`PROJECT_NOT_FOUND`), and a key or a connection that covers selected projects lists only those.\nThe workspace is named by its UUID. Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own identifier for\nthe user) to list only the workflows made for that customer. Only a partner has managed users, so this needs an\nactive partner API key.\n"
       }
     },
     {

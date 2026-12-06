@@ -19,9 +19,9 @@ Create Canvas
 | Flag | Takes | Required | What it does |
 | --- | --- | --- | --- |
 | `--persistence-key <text>` | text |  | Key used for persistent storage and reference |
-| `--primary-widget-id <uuid>` | uuid |  | Optional primary widget id (usually set after widget create) |
-| `--managed-user-id <uuid>` | uuid |  | Make the canvas for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. The tag is set here and does not change afterwards. |
-| `--managed-user-external-id <text>` | text |  | Make the canvas for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both. |
+| `--primary-widget-id <uuid>` | uuid |  | Optional. The widget the canvas is for. A canvas holds one widget, and making a widget on the canvas sets this by itself. |
+| `--managed-user-id <uuid>` | uuid |  | Make the canvas for this managed user (Widgetic's id for the user). Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both. The tag is set here and does not change afterwards. |
+| `--managed-user-external-id <text>` | text |  | Make the canvas for the managed user you registered with this `externalId` (your own identifier for the user). Partners only. Send this or `managedUserId`, not both. |
 | `--project-id <uuid>` | uuid |  | Project this canvas belongs to. Empty canvases show on that project's list. |
 | `--data <json\|@file\|->` | JSON, `@path` or `-` |  | The whole request document as JSON, `@path` to a file that holds it, or `-` for standard input. The flags above override its keys. |
 
@@ -61,8 +61,8 @@ Get All Canvases
 | `--created-before <date-time>` | date-time |  | Filter canvases created before the specified date (ISO 8601 format) |
 | `--updated-after <date-time>` | date-time |  | Filter canvases updated after the specified date (ISO 8601 format) |
 | `--updated-before <date-time>` | date-time |  | Filter canvases updated before the specified date (ISO 8601 format) |
-| `--managed-user-id <uuid>` | uuid |  | List only the canvases made for this managed user (Widgetic's id for the user). Send this or `managedUserExternalId`, not both. |
-| `--managed-user-external-id <text>` | text |  | List only the canvases made for the managed user you registered with this `externalId` (your own identifier for the user). Send this or `managedUserId`, not both. |
+| `--managed-user-id <uuid>` | uuid |  | List only the canvases made for this managed user (Widgetic's id for the user). Partners only, with an active partner API key. Send this or `managedUserExternalId`, not both. |
+| `--managed-user-external-id <text>` | text |  | List only the canvases made for the managed user you registered with this `externalId` (your own identifier for the user). Partners only. Send this or `managedUserId`, not both. |
 
 The whole description and the schemas: `widgetic schema api canvases get-all-canvases`.
 
@@ -94,7 +94,7 @@ Update Canvas
 | --- | --- | --- | --- |
 | `--id <uuid>` | uuid | yes | ID of the canvas to update |
 | `--persistence-key <text>` | text |  | Updated key used for persistent storage and reference |
-| `--primary-widget-id <uuid>` | uuid |  | Primary widget for list/deep-link; omit to leave unchanged |
+| `--primary-widget-id <uuid>` | uuid |  | The widget the canvas is for. A canvas holds one widget. Omit to leave unchanged. |
 | `--data <json\|@file\|->` | JSON, `@path` or `-` |  | The whole request document as JSON, `@path` to a file that holds it, or `-` for standard input. The flags above override its keys. |
 
 The whole description and the schemas: `widgetic schema api canvases update-canvas`.
