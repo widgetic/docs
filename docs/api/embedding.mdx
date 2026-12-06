@@ -27,6 +27,7 @@ After you publish a composition, the dashboard (or `get_embed_code` in MCP) give
 
 - **Several widgets on one page** work with one script tag.
 - **`data-api-url`** is the API the script asks for the composition. Copy it as the dashboard gives it.
+- **Values of your own.** Add `content-*` and `design-*` attributes to fill the widget from your page, or show a widget with no composition at all: see [Dynamic content](/docs/api/dynamic-content). To show data that an MCP server answers every time the page loads, see [Live MCP data](/docs/api/live-mcp-data).
 - **Every other attribute is an option** of the **Embed code** screen. Together they decide how the widget fits its place ([Size and layout](#size-and-layout)), where it appears ([Choose how the widget appears](#choose-how-the-widget-appears)) and when ([Choose when a pop-up opens](#choose-when-a-pop-up-opens)).
 - **Where the widget runs.** The script mounts the widget in the page when it can, and in an iframe of its own when it cannot. Add `render-mode="iframe"` to ask for the iframe from the start.
 - **Allowed websites**: if you limited the websites that may show your widgets, the script shows nothing on other websites. Your own machine and Widgetic's own sites are always allowed, and so is a partner's platform website with all of its subdomains. See [Allowed domains](#allowed-domains).
@@ -371,6 +372,12 @@ document.addEventListener('widgetic:overlay-blocked', (event) => {
 <CardGroup cols={2}>
   <Card title="Embed settings" icon="sliders" href="/docs/api/embed-settings">
     Every option of the Embed code screen, with its key and its attribute
+  </Card>
+  <Card title="Dynamic content" icon="bolt" href="/docs/api/dynamic-content">
+    Fill a widget with your own content and design, with no composition
+  </Card>
+  <Card title="Live MCP data" icon="database" href="/docs/api/live-mcp-data">
+    Show what an MCP server answers every time the page loads
   </Card>
   <Card title="Embed a workflow" icon="route" href="/docs/api/embedding-workflows">
     Show a path of compositions in one place, or in a frame

@@ -1,0 +1,158 @@
+---
+title: Live MCP data
+description: Connect an MCP server to your workspace and let a composition show what it returns every time the page loads, such as your top 100 paying users
+---
+
+An MCP server is a service that gives an assistant tools to read, and sometimes change, its data: Supabase, Linear, or one you run yourself. **Live MCP data** lets Widgetic use one as the source of a composition. You connect the server once, tell the Workflows assistant what you want to show, and from then on every load of the composition's embed shows what the server answers, in place of the content you saved. The design stays as it is. Nothing changes in the page: the tag is the one you already have.
+
+Use it for data that changes without you touching the widget: a leaderboard, a price list, open issues, the newest sign-ups. To put your own values in a widget from your page or your server, see [Dynamic content](/docs/api/dynamic-content) instead.
+
+<Note>
+  Widgetic's own MCP server (see [MCP tools](/docs/agents/tools)) lets an assistant build and change widgets. An **Open MCP** is the other direction: a server of yours that Widgetic reads from. They are separate, and you can use both.
+</Note>
+
+## Example: the top 100 paying users
+
+You want a table widget that shows your 100 best customers, right as of the moment someone loads the page.
+
+1. **Connect Supabase.** In **Settings → Workspace settings → Open MCPs**, choose **Add an Open MCP**. For the address, use the hosted Supabase server, limited to one project and to reading: `https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true`. Press **Connect** and sign in to Supabase in the window that opens.
+2. **Ask.** In **Workflows**, open the **Assistant**, type `@` and pick the composition that holds your table widget, type `@` again and pick the Supabase server, and write: "Show the top 100 paying users from the customers table: name, plan and total paid, biggest first."
+3. **Check the preview.** The assistant writes one read-only call, runs it once and shows you the first rows in the chat, under "What Supabase would show". Only you see them. The call it will make is shown too, for example:
+
+   ```sql
+   SELECT name, plan, total_paid FROM public.customers ORDER BY total_paid DESC LIMIT 100
+   ```
+
+   together with which column fills which field of the widget.
+4. **Turn it on.** The plan card has a **Live data** block with the exact call and where each value comes from. Tick "I understand that anyone who opens these embeds sees this data, signed in or not", and press **Turn on live data**.
+
+From then on the table is filled by the answer of that query. Every load of the page shows the 100 best customers as the database had them a minute ago at most. If the server cannot answer, the table shows the content you saved in the composition.
+
+Say which table and which columns you mean. The assistant reads what a server's tools take and the shape of an answer (its field names and types), and it never reads the rows themselves, so it cannot find out on its own that your customers live in a table called `customers`.
+
+## What you need
+
+- A workspace on a plan that has Workflows (Teams and Enterprise). Open MCPs are part of Workflows, and the pane says so when the plan does not have them. Live data itself is not charged: no credits are taken for the calls to your server or for serving the data.
+- The address of an MCP server that you may read from, and its sign-in if it has one. The address has to be `https`.
+- A composition that you can edit, whose widget has the fields or the list the data should fill: a table, a chart, a list of cards.
+- To be signed in to the dashboard as yourself. A workspace that belongs to one customer of a partner has no Open MCPs, and neither do editor sessions or the Shopify app.
+
+## Connect an MCP server
+
+Servers are added in **Settings → Workspace settings → Open MCPs**, an accordion like **Connected apps** in the account settings. Each server belongs to the member who added it. Only you can see and use the servers you add, and every call to a server runs with your own sign-in.
+
+1. Choose **Add an Open MCP**, and paste the **Server address**. Any server that speaks MCP over `https` works: there is no list of supported providers.
+2. Press **Connect**. Widgetic connects once, takes the server's name from it, reads its list of tools and signs in the way the server asks. A server that wants a sign-in opens its own window: sign in there, and you come back to the settings.
+3. **Advanced sign-in options** is for the few servers that do not sign you in themselves. The standard is **Sign in with the server**. The others are **Access token or API key** (sent as a bearer token, or in a header you name), **Custom headers** (up to five), and **No sign-in** for a server that is open to anyone.
+4. **Manage tools** shows what the server offers, with a switch for each tool. A tool the server says only reads data is on. Every other tool is off until you switch it on, with a warning, and a tool the server marks as destructive can never be used.
+
+- **Limits:** 10 servers for each member and 50 for each workspace, and 40 additions or tests for each member in an hour. A server's list is cut to its first 100 tools, and a description to its first 800 characters.
+- **Health:** Widgetic looks at each server again at least once a day, so the badge on a server says the truth: **Connected**, **Needs sign-in**, **Not working** or **Not checked yet**. **Sign in** appears when a server needs it, and **Test** connects again and refreshes the list of tools.
+- **Remove** takes the server away as soon as you confirm, and live data that used it pauses.
+
+### How a server is reached and kept safe
+
+- **Sealed.** Everything secret about a server is kept in one value, encrypted with AES-256-GCM and tied to your workspace, to you, to that server and to this purpose, with a key only Widgetic's API holds: the full address (it can carry a key), a token or headers you typed, and the tokens of a sign-in. The pane shows only the host. Nothing secret is ever sent to a browser.
+- **MCP over `https`.** Widgetic is an MCP client. It connects over Streamable HTTP, and over the older HTTP with server-sent events when that is what the server offers, and it speaks the MCP protocol versions from 2024-10-07 to 2025-11-25: a server that needs a newer one cannot be connected yet. Sign-in is OAuth with PKCE, with Widgetic registering itself as a client named `Widgetic`, and a token is renewed shortly before it runs out. Only one renewal runs at a time, so a refresh token that rotates is not lost.
+- **Every address is checked twice.** It has to be `https` on the standard port, with no user name or password in it and a public website name. The name is then checked again at the moment of connecting, so a name that leads to a private address is refused. A redirect counts as a failed call, and a compressed reply is refused, and so is a reply over 2 MiB.
+- **What a server says is untrusted.** Tool names and descriptions are cut, cleaned of characters that hide text, and shown to the assistant as quoted data. The assistant is told never to follow an instruction found in them.
+- **Arguments are checked before they leave.** Each call's arguments are held to the tool's own input schema, and a call that cannot be checked is not sent.
+- **For a tool that takes SQL**, such as Supabase's `execute_sql`, only a plain read gets through: one `SELECT` with its columns listed, from tables of the `public` schema (joins are fine), with `WHERE`, `GROUP BY`, `HAVING` and `ORDER BY`, and a `LIMIT` of at most 100 rows. A second statement, a comment, `*` (except `count(*)`), a subquery, `WITH`, `UNION`, other schemas and any function that is not on Widgetic's short list are refused.
+
+## Turn on live data for a composition
+
+Live data is switched on in the **Workflows assistant**: it is the only place that can do it, and nothing is turned on without your yes.
+
+1. **Mention.** Type `@` and pick the composition from the **Compositions** group. Type `@` again and pick the server from the **Open MCPs** group. A server that cannot be used yet says why: it needs you to sign in again, it could not be reached, it is not checked yet, or no tools are switched on. A message that mentions both asks for live data. The assistant has the tools of a server **only in a message that mentions it**, and a message can mention up to five servers.
+2. **Describe the data**, naming the table and the columns, and say how often you want it refreshed if the default does not suit.
+3. **Preview.** The assistant learns the shape of what the server answers (names and types, never values), writes the call and the mapping, and runs the call once. The rows appear on your screen only: "Only you see these values. The assistant is told which fields were filled, never what is in them." A turn makes at most four calls to your server.
+4. **Approve.** The plan card has a **Live data** block with, for each composition, "Calls *tool* on *server*", whether the server says the tool only reads data, "Fetched again at most every *n* seconds", **The call** (its exact arguments) and **Where each value comes from**. A plan can give live data to up to three compositions. You tick that anyone who opens the embed sees these fields, and press **Turn on live data**. Widgetic makes the call once with your sign-in, saves the live data only if the answer fits, and says for each composition **Turned on**, with the number of rows, or **Failed**.
+
+What the data fills and how:
+
+- **A binding** is what is saved when you turn live data on: one tool, one set of arguments and one mapping, for one composition. Approving a new one replaces the old.
+- **The mapping** says which part of the answer fills which field: values for the fields of the widget, and the rows of the answer for its list. Fonts cannot be filled, and the design of the composition always stays as it is.
+- **Every value is checked** as if you had typed it into that field: the longest text, the range of a number, the choices, the shape of a color or a date, and a picture has to be a public `https` address. A number that arrives as text (`"12.50"`) or a day that arrives with a time is read as it is meant. A value that does not fit is left out and the field keeps the widget's own default, so one wrong cell does not blank a table.
+- **Limits:** at most 100 rows, and the whole mapped answer is held to 256 KiB.
+- **The call is frozen.** If the tool's inputs change later, live data pauses instead of running with arguments written for the old ones.
+
+## What visitors get
+
+<Warning>
+  Anyone who can load the embed sees the data you chose, signed in or not. Pick only fields that are meant to be public, and never map an email address, a token or anything private. The assistant asks you to confirm this before it turns live data on.
+</Warning>
+
+A visitor's browser gets the values of the fields you mapped, exactly as if you had typed them into the composition. It never gets the call, its arguments, the server, the tool, who set it up, or any credential. Live data is served where the composition itself may be shown, so the list of [allowed websites](/docs/api/embedding#allowed-domains) still applies. The saved composition is never changed: it is what visitors see when live data is paused or cannot be reached, so keep sensible content in it.
+
+## How fresh it is
+
+- **The refresh time** is 60 seconds unless you choose another, from 15 seconds to an hour. Widgetic calls your server at most once in that time, however many visitors there are, so a busy page cannot hammer your service, and never more than 240 times an hour for one composition.
+- **The first visit after the refresh time** still sees the previous data while the new data is fetched, and the next visit sees the new data.
+- **A browser keeps its own copies**: the answer of the lookup for up to 5 seconds, and the Embed SDK paints a repeat view of a page from a copy kept for up to 30 seconds, which it refreshes in the background. A repeat view in the same browser can therefore be about 35 seconds older than the refresh time.
+- **There is no push to an open page.** A page that is already open shows what it loaded, and the next load has newer data.
+
+## When something goes wrong
+
+Nothing here breaks a page: whatever goes wrong, the embed shows data or the saved content, never an error.
+
+| What happens | What visitors see | What to do |
+|--------------|-------------------|-----------|
+| Your server is slow on the very first load | The saved content after 2 seconds; the next load has the data | Nothing: the call goes on in the background |
+| Your server goes down after it worked | The last good data for up to 24 hours, then the saved content | Bring it back. Refreshes retry by themselves, waiting 30 seconds after the first failure and twice as long after each next one, up to 15 minutes |
+| The server asks you to sign in again | The last good data until a refresh finds out, then the saved content, because live data pauses | Press **Sign in** on the server under **Open MCPs**, then ask the assistant to turn the live data on again |
+| You remove the Open MCP | The saved content | Connect the server again and turn live data on again |
+| The member who turned it on leaves the workspace | The saved content, within one refresh time | Ask a member to turn it on again |
+| The tool changed its inputs, or you switched the tool off | The saved content | Switch the tool on, or ask the assistant to set it up again |
+| The answer no longer has the rows or the fields the mapping names | The last good data | Ask the assistant to check the call and the mapping again |
+| One value does not fit its field | The widget's default for that field; the other fields and rows show | Check the data and the field's limits |
+
+## Stop it
+
+- **Remove the Open MCP** under **Settings → Workspace settings → Open MCPs**. Live data pauses, and the composition shows its saved content again within moments (a browser that already has an answer can keep it for up to 35 seconds).
+- **Switch the tool off** under **Manage tools**. Live data pauses at its next refresh.
+
+## Use your Open MCPs in the widget chat
+
+The chat of the Widget Creator can read through your Open MCPs too, to build from what it reads: a design, a brief, a page of documentation. It reads, it does not write, and the model that writes the widget's code is the only one that sees what was read. Nothing that was read is stored.
+
+- **Pick the server with `@`** in your message (up to three), and the chat reads through it for that message, even if **Use in chats** is off for it. If it cannot read, the message ends with a sentence saying so, and no credits are taken.
+- **Or let the chat choose.** Switch **Use in chats** on in the server's row, and paste a web link in your message: the chat picks the server whose own description says it reads that kind of link. With no link, or with the switch off, nothing is read by itself, and naming a server in plain words, such as "use Supabase", does nothing.
+- **Reading is read-only.** Only tools you switched on, that the server does not declare as changing data, count for chats, which is stricter than live data. The credits for reading are part of the build's credits: there is no extra price.
+
+## Where you can use it
+
+| Where | Live MCP data |
+|-------|---------------|
+| The dashboard: **Settings → Workspace settings → Open MCPs** | Yes: add, sign in, switch tools on or off, test, remove |
+| The dashboard: the **Workflows** assistant | Yes: connect a server to a composition and turn live data on |
+| API and SDKs | No: connecting a server and turning live data on are not in the public API. The embed of a composition with live data is served like any other |
+| CLI | No |
+| Widgetic's MCP server | No: it builds and changes widgets, and does not manage Open MCPs |
+
+To fill a widget from your own server or page with code, use [Dynamic content](/docs/api/dynamic-content): the tag in your page, or `PUT /compositions/{id}/content` from the API, the SDKs, the CLI and the MCP tools.
+
+## What it does not do
+
+- **It does not write to your server.** Nothing here is built to change data: a tool marked destructive is refused, and for SQL anything but a plain read is refused. A tool the server does not mark as read-only can be switched on by its owner. That switch is the consent, and the plan card shows the exact call.
+- **It does not push to an open page.** The next load has the new data.
+- **It does not know which row a visitor clicks.** Showing a detail card for a clicked row is not part of live data yet.
+- **It is not a second data source.** A composition's [data source](/api-reference/compositions/set-composition-data-source), a public JSON address the widget reads by itself, is a different feature and is not touched.
+
+For a walkthrough in the dashboard, with no code, see the help article [Dynamic content: live data for your widgets](https://docs.superhuman.com/d/_dJUhPFY1kkc/_suUFHOQ3).
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Dynamic content" icon="bolt" href="/docs/api/dynamic-content">
+    Put your own values in a widget from your page or your server, with no composition
+  </Card>
+  <Card title="Embedding widgets" icon="code" href="/docs/api/embedding">
+    The script, the tag and every way a widget appears on a page
+  </Card>
+  <Card title="Compositions API" icon="layer-group" href="/docs/api/compositions">
+    The compositions your embeds point at
+  </Card>
+  <Card title="MCP tools" icon="plug" href="/docs/agents/tools">
+    Widgetic's own MCP server, for assistants that build widgets
+  </Card>
+</CardGroup>

@@ -1,0 +1,197 @@
+---
+title: Dynamic content
+description: Fill a widget with your own content and design when the page loads or while it is open, with no composition to create, or save new content for every visitor from your server
+---
+
+A **composition** keeps the content and the design of a widget for one place, saved in Widgetic. **Dynamic content** is the other way to fill a widget: the values come from you, at the moment the widget is shown, so it can show something different every time. A `<widgetic>` tag can carry its own texts, images, list and colors, and nothing has to be created or saved first.
+
+| Way | Use it when | The values live |
+|-----|-------------|-----------------|
+| [Values in the tag](#put-the-values-in-the-tag) | A page shows a published widget with its own texts, images or colors, and you do not want a composition for it | In your page |
+| [Change an open widget](#change-a-widget-that-is-open) | A counter, a price or a score changes while the page is open | In your page's JavaScript |
+| [Save content](#save-content-for-every-visitor) | New content should reach every visitor of a composition, from your server | In Widgetic |
+| [Live MCP data](/docs/api/live-mcp-data) | An MCP server you connect should fill a composition by itself, every time it loads, with no code | In your MCP server |
+| [Data source](/api-reference/compositions/set-composition-data-source) | The widget should read a public JSON address by itself, on load and again every few seconds | At that address |
+
+## Put the values in the tag
+
+Load the embed script as in [Embedding widgets](/docs/api/embedding#embed-code) and write the values on the `<widgetic>` tag. To show a widget with no composition, name it with `widget`:
+
+```html
+<script
+  src="https://cdn.widgetic.com/sdks/browser/embed-sdk.js?v=6"
+  data-api-url="https://api.widgetic.com"
+></script>
+<widgetic
+  widget="WIDGET_ID"
+  embed-target="site"
+  width="800"
+  height="450"
+  design-primary-color="#e11d48"
+  content-headline="Today's picks"
+>
+  <item title="Espresso" price="3.20">A short, strong coffee</item>
+  <item title="Flat white" price="3.80">Espresso with steamed milk</item>
+</widgetic>
+```
+
+The page shows the widget `WIDGET_ID` with a rose primary color, the headline and the two list entries you wrote. Everything you leave out stays as the widget starts. The page needs no API key, and Widgetic saves nothing.
+
+- **`widget`** is the id of a widget that is published and public ([Widgets](/docs/api/widgets)). The tag shows the widget as it is, with your values on top. Nothing is created for it, so use a composition when visitors' entries or saved settings matter.
+- **`composition-id`** works the same way. Write the same attributes on a tag that names a composition and your values go over what the composition saved. What the tag leaves out stays as saved. A tag that has both `widget` and `composition-id` shows the composition.
+- **The settings of the embed** (`embed-target`, `width`, `height` and the others in [Embed settings](/docs/api/embed-settings)) are never read as content or design.
+- **Everything in a tag is in the page source**, so a visitor can read it. Never put a secret in it, and when your server prints values into a page, escape them for the place they go: HTML for an attribute, and `<` as `\u003c` inside a JSON block.
+
+### How a value is named
+
+| In the tag | The widget gets |
+|------------|-----------------|
+| `design-primary-color="#e11d48"` | The design value `primaryColor`. A design value is always text. |
+| `content-headline="Today's picks"` | The content value `headline`. |
+| `content-show-captions="false"` | The content value `showCaptions` as the switch `false`. Only `true` and `false` become switches. |
+| `content-tags='["a","b"]'` | The content value `tags` as a list. Text that is JSON between `{ }` or `[ ]` is read as JSON. |
+| `content-row-count="3"` | The content value `rowCount` as the text `"3"`. A number in an attribute stays text: use `content='{"rowCount": 3}'` to send a number. |
+
+- **Names** are written in kebab-case in the tag and are camelCase in the widget: `primary-color` is `primaryColor`. The match with the widget's own names ignores case. To read the names a widget has, use the MCP tool `get_widget_customization_options`, or `GET /compositions/{id}/schema/content` and `GET /compositions/{id}/schema/design` ([Compositions](/docs/api/compositions#content-design-and-embed)).
+- **Use the prefixes.** A name with no prefix (`headline="Today's picks"`) is matched against the names the widget has: it goes to the content or to the design when only one of them has that name, and to both when the script cannot tell. A few names are the embed's own (`title`, `theme`, `mode`, `width`, `height` and more), and an attribute that starts with `on`, `aria-` or `data-widgetic-` is never read as a value, so a field called `title` is reached only as `content-title`.
+- **One attribute of JSON** holds several values: `content`, `design` and `values` each take a JSON object, for example `content='{"rowCount": 3, "showCaptions": false}'`. Numbers stay numbers in JSON.
+- **When a value is written more than once**, a single attribute (`content-headline`) beats the JSON attributes (`content`, `design`, `values`), and those beat a JSON block inside the tag.
+
+### A list
+
+Each child element of the tag is one entry of the widget's list. The example above has two. The attributes of a child are the fields of the entry (`price-label` is `priceLabel`), and the text inside it is the entry's `text` and `content`. An `id` attribute is the entry's id, and without one the entries are `item-1`, `item-2` and so on.
+
+- **Any element works** (`<item>`, `<li>`, or `<img src="https://example.com/a.jpg" alt="First">` for a gallery). The script hides them, so they never show in the page.
+- **A list written in the tag replaces the list as a whole.** Entries are never merged one by one, so send every entry you want to show.
+- **A list can also come from** the `content-items` attribute (a JSON array) or from `contentItems` in a JSON block. Child elements win over the attribute, and the attribute over the block.
+
+### One block of JSON
+
+When the data is already JSON, or is long, put it in a block inside the tag. It holds the design, the content and the list together:
+
+```html
+<widgetic widget="WIDGET_ID" embed-target="site" width="640" height="420">
+  <script type="application/json">
+    {
+      "design": { "primaryColor": "#e11d48" },
+      "content": { "headline": "Top supporters", "rowCount": 2 },
+      "contentItems": [
+        { "id": "ana", "name": "Ana", "amount": 1200 },
+        { "id": "ben", "name": "Ben", "amount": 950 }
+      ]
+    }
+  </script>
+</widgetic>
+```
+
+## Change a widget that is open
+
+Once the widget is shown, the script watches its tag. Change an attribute, a child entry or the JSON block and the widget updates, without reloading:
+
+```html
+<widgetic
+  id="people-online"
+  widget="WIDGET_ID"
+  embed-target="site"
+  width="480"
+  height="200"
+  content-headline="0 people online"
+></widgetic>
+
+<script>
+  const tag = document.getElementById('people-online');
+
+  // Write the value again each time it changes: the widget updates, it does not reload.
+  function showPeopleOnline(count) {
+    tag.setAttribute('content-headline', `${count} people online`);
+  }
+
+  showPeopleOnline(42);
+</script>
+```
+
+The tag also has the properties `content`, `design`, `contentItems` and `values`, once the script has found it. Setting one writes the matching attribute as JSON (`content`, `design`, `content-items` and `values`), so `tag.content = { headline: '42 people online' }` is the same as writing a `content` attribute, and a property reads back as that text. Use one way for each value: a single attribute such as `content-headline` beats the JSON that `content` holds.
+
+## Save content for every visitor
+
+To change what every visitor of a composition sees, save the new content on it with `PUT /compositions/{id}/content` ([reference](/api-reference/compositions/set-dynamic-content)). The call needs an `Idempotency-Key`, and a key that can change content: a key limited to reading is refused with `API_KEY_SCOPE_MISSING` ([Limit what a key can do](/docs/authentication#limit-what-a-key-can-do)). The body holds the content as the editor saves it, with the design in `design`, the settings of the widget in `content` and the list in `contentItems`. With `"partial": true` it merges objects key by key and replaces lists and plain values, so you can change one headline and leave everything else as it was:
+
+```bash
+curl -sS -X PUT "https://api.widgetic.com/v1/compositions/$COMPOSITION_ID/content" \
+  -H "Authorization: Bearer $WIDGETIC_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "content": { "content": { "headline": "42 people online" } },
+    "partial": true
+  }'
+```
+
+The same call from the TypeScript SDK:
+
+```typescript
+import { CompositionsApi } from '@widgetic/api-sdk-ts';
+import { randomUUID } from 'node:crypto';
+
+const compositions = new CompositionsApi(process.env.WIDGETIC_API_KEY!);
+const compositionId = process.env.COMPOSITION_ID!;
+
+// Change one headline and keep everything else the composition saved.
+const { data } = await compositions.setDynamicContent({
+  id: compositionId,
+  idempotencyKey: randomUUID(),
+  setDynamicContentRequest: {
+    content: { content: { headline: '42 people online' } },
+    partial: true
+  }
+});
+
+console.log(data);
+```
+
+From the command line:
+
+```bash
+widgetic api compositions set-dynamic-content \
+  --id "$COMPOSITION_ID" \
+  --partial \
+  --data '{"content": {"content": {"headline": "42 people online"}}}'
+```
+
+From an assistant, `get_widget_customization_options` lists every content field, list and design control of a widget with its limits, and `update_widget_customization` changes them: on a published widget the change applies at once and embeds show it ([MCP tools](/docs/agents/tools#customizing-and-embedding)).
+
+- **Values are checked before they are saved** (`validate`, on by default): a value that cannot be what its field holds, or a number outside its range, is refused and nothing is saved.
+- **Two people can save at the same moment.** Send the `contentVersion` you read in an `If-Match` header to refuse a stale save, as [Compositions](/docs/api/compositions#create-and-update) explains.
+- **A save is a write** and counts against your [rate limits](/docs/reference/rate-limits). For a value that changes every few seconds, put it in the tag, or let [Live MCP data](/docs/api/live-mcp-data) fetch it.
+
+## Example: the top 100 paying users, fresh on every load
+
+You want a table widget that always shows your 100 best customers, and you do not want to export a list, paste it in, and do it again tomorrow. Connect your Supabase project to your workspace as an Open MCP once, then ask the Workflows assistant: "Show me the top 100 paying users from the `customers` table, using Supabase". The assistant tries the query, shows you the rows, and after you approve it, the composition shows the answer of that query every time the page loads, as fresh as one minute. The tag in your page does not change. The steps, and what visitors can see, are in [Live MCP data](/docs/api/live-mcp-data#example-the-top-100-paying-users).
+
+## If the values do not show
+
+| What you see | Why | What to do |
+|--------------|-----|-----------|
+| The widget shows, but not your values | A name does not match a field of the widget | Read the names with `get_widget_customization_options` or the schema routes, and write them with the `design-` and `content-` prefixes |
+| A number or a switch does not behave | An attribute holds text: only `true`, `false` and JSON are typed | Send JSON: `content='{"rowCount": 3}'` |
+| The list shows only your entries | A list in the tag replaces the list as a whole | Send every entry |
+| A value does not change when you set a property | A single attribute such as `content-headline` beats the JSON that `content` holds | Use one way for each value |
+| The tag stays empty | The widget has no published version, is not public, or the id in `widget` is wrong | Publish the widget, and check the id |
+| Nothing shows, and the tag has `data-widgetic-refused="DOMAIN_NOT_ALLOWED"` | The website is not on your list of allowed websites | See [Allowed domains](/docs/api/embedding#allowed-domains) |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Live MCP data" icon="database" href="/docs/api/live-mcp-data">
+    Connect an MCP server and let a composition show what it returns, on every load
+  </Card>
+  <Card title="Embedding widgets" icon="code" href="/docs/api/embedding">
+    The script, the tag and every way a widget appears on a page
+  </Card>
+  <Card title="Compositions API" icon="layer-group" href="/docs/api/compositions">
+    Create, save and publish the compositions your embeds point at
+  </Card>
+  <Card title="MCP tools" icon="plug" href="/docs/agents/tools">
+    Let an assistant read and change what a widget shows
+  </Card>
+</CardGroup>

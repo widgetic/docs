@@ -99,6 +99,8 @@
               "docs/api/compositions",
               "docs/api/embedding",
               "docs/api/embed-settings",
+              "docs/api/dynamic-content",
+              "docs/api/live-mcp-data",
               "docs/api/embedding-workflows",
               "docs/api/canvases",
               "docs/reference/rate-limits",
