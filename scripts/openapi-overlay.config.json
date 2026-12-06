@@ -262,6 +262,13 @@
       "field": "description",
       "from": "Any active member can read the list.\n",
       "to": "Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n"
+    },
+    {
+      "why": "The Embed Editor is named with capital letters wherever a page names it",
+      "target": "$.paths['/managed-users/{id}/editor-sessions'].post",
+      "field": "description",
+      "from": "(the Embed editor)",
+      "to": "(the Embed Editor)"
     }
   ],
   "accessLevelFixes": [],

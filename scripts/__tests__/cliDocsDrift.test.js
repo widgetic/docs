@@ -600,6 +600,19 @@ describe('checkFindACommandPage', () => {
     ]);
   });
 
+  it('lets the one group that is spelled two ways land on the page of its own address, and no other group on it', () => {
+    // Mintlify writes the tag "A/B Testing" into an address as `ab-testing`; the group of the CLI is `a-b-testing`
+    const referencePages = { ...REFERENCE_PAGES, 'api-a-b-testing.mdx': '## `widgetic api a-b-testing list-workspace-ab-tests`' };
+    const abRow = '| `a-b-testing` | The A/B tests. | [A/B Testing](/api-reference/ab-testing/list-workspace-ab-tests) |';
+    const withRow = change(widgetsRow, `${abRow}\n${widgetsRow}`);
+    assert.deepEqual(checkFindACommandPage({ pageText: withRow, siteReferencePages: referencePages }), []);
+
+    const widgetsOnTheirPage = withRow.replace('(/api-reference/widgets/get-widgets)', '(/api-reference/ab-testing/list-workspace-ab-tests)');
+    assert.deepEqual(checkFindACommandPage({ pageText: widgetsOnTheirPage, siteReferencePages: referencePages }), [
+      'docs/cli/find-a-command.mdx links `widgets` to /api-reference/ab-testing/list-workspace-ab-tests, a page of the group `ab-testing`: the row has to land in its own group.',
+    ]);
+  });
+
   it('reports an example whose command is not the address read as a command, or is not a command', () => {
     assert.deepEqual(run(change('| `widgetic api widgets get-widgets` |', '| `widgetic api widgets create-widget` |')), [
       'docs/cli/find-a-command.mdx says the command of /api-reference/widgets/get-widgets is `widgetic api widgets create-widget`, and the last two parts of the address make `widgetic api widgets get-widgets`.',

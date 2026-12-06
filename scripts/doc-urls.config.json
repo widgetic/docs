@@ -11,6 +11,10 @@
     {
       "path": "Services/api-gateway-service/src/swagger/schemas.ts",
       "reason": "The ErrorResponse example uses a problem type URI (errors#validation) as an identifier in the private specification. No response carries it and no page is meant to open."
+    },
+    {
+      "path": "Frontend/site/src/lib/marketing/legalMarkup.ts",
+      "reason": "One line of the doc comment at the top of the file draws the link of the <api> tag with a placeholder: the address of the docs with an ellipsis where its path goes, which a catalog never holds. No code reads it and no page is meant to open. When the comment names a real address, or the ellipsis goes, delete this entry."
     }
   ]
 }

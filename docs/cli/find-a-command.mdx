@@ -16,6 +16,8 @@ The last two parts of the address of an endpoint page are the group and the comm
 | `/api-reference/widgets/get-widgets` | `widgetic api widgets get-widgets` |
 | `/api-reference/managed-users/create-managed-user` | `widgetic api managed-users create-managed-user` |
 
+One group is spelled two ways. The pages of the A/B tests are at `/api-reference/ab-testing/…`, with no dash between the A and the B, and their commands are `widgetic api a-b-testing …`: `/api-reference/ab-testing/list-workspace-ab-tests` is `widgetic api a-b-testing list-workspace-ab-tests`.
+
 ## How a command is named
 
 - **`widgetic api <group> <command>`** runs an endpoint. The command is the name the libraries give the call, written with dashes: `getWidgets`, `GetWidgets` and the other spellings of that name are all `get-widgets` ([how a call is named](/docs/sdks/api-classes#how-a-call-is-named)). A few commands also answer to a shorter name, such as `list` for `get-widgets`, and `--help` shows both as `get-widgets|list`.
@@ -47,7 +49,7 @@ Each row links to one endpoint of the group in the API reference. [Keys and work
 
 | Group | What it covers | In the API reference |
 | --- | --- | --- |
-| `a-b-testing` | The A/B tests of a project: create, edit, start, pause and stop them, and read their statistics. | [A/B Testing](/api-reference/a-b-testing/list-workspace-ab-tests) |
+| `a-b-testing` | The A/B tests of a project: create, edit, start, pause and stop them, and read their statistics. | [A/B Testing](/api-reference/ab-testing/list-workspace-ab-tests) |
 | `brand-kit` | Your Brand Kit: the colors, fonts, icons and notes that every new widget follows. | [Brand Kit](/api-reference/brand-kit/get-brand-kit) |
 | `canvases` | The canvases that hold your widgets. | [Canvases](/api-reference/canvases/get-all-canvases) |
 | `compositions` | What is made from a widget: its content, design, preview, versions, data and embed settings. | [Compositions](/api-reference/compositions/get-all-compositions) |

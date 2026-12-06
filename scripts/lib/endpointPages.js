@@ -11,7 +11,8 @@
  *
  * It also states the rule that `docs/cli/find-a-command.mdx` relies on: the CLI names a group after the tag and a command after the
  * `operationId`, in the same kebab case, so the last two parts of the address of an endpoint page are the group and the command of the
- * CLI (`/api-reference/widgets/get-widgets` is `widgetic api widgets get-widgets`). `endpointPages.test.js` checks it for every command.
+ * CLI (`/api-reference/widgets/get-widgets` is `widgetic api widgets get-widgets`), with one group spelled two ways
+ * (`CLI_GROUP_OF_ADDRESS_GROUP`). `endpointPages.test.js` checks it for every command.
  *
  * Everything here is pure except `readEndpointPages`, which reads `docs.json` and the specifications it names.
  */
@@ -33,6 +34,16 @@ const ENDPOINT_PAGE_DIRECTORY = 'api-reference';
 function toTagSegment(tagName) {
   return tagName.replace(/ /g, '-').replace(/[{}(),.'/]/g, '').toLowerCase();
 }
+
+/**
+ * The one group that the address and the CLI spell two ways. Mintlify writes the tag "A/B Testing" into an address with no dash between
+ * the A and the B (`ab-testing`: its preview served every page of the A/B test calls there on 2 Dec 2026 and answered 404 for `a-b`),
+ * and the CLI makes its group from the same tag by turning the slash into a dash (`a-b-testing`). The key is the group of the address,
+ * the value the group of the CLI. `docs/cli/find-a-command.mdx` says so to the reader; a third pair would be a mismatch the test and
+ * the drift check of the CLI pages report.
+ * @type {ReadonlyMap<string, string>}
+ */
+const CLI_GROUP_OF_ADDRESS_GROUP = new Map([['ab-testing', 'a-b-testing']]);
 
 /**
  * The part of the address that an `operationId` becomes: kebab case, with only ASCII letters and numbers kept (`getWidgets` is
@@ -154,6 +165,7 @@ function isEndpointPageAddress(pagePath, endpointPageSlugs) {
 }
 
 module.exports = {
+  CLI_GROUP_OF_ADDRESS_GROUP,
   ENDPOINT_PAGE_DIRECTORY,
   findOperationIdSpecSources,
   isEndpointPageAddress,
