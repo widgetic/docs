@@ -3,7 +3,7 @@ title: File Browser
 description: Let your customers browse, upload and pick files in your page, from Widgetic's media library or from your own
 ---
 
-The **File Browser** is a media library in your page: a customer browses their folders and files, filters them by kind, searches and sorts, uploads by dropping files, and picks the files your page needs (see it in [the gallery](/docs/partners/ui-components#the-pieces)). By default the files are the customer's own, kept in your own [storage](/docs/partners/storage). Or the files are **yours**: give it your own [media library](#show-your-own-media-library) and it lists, uploads, renames and deletes your files, with no Widgetic session at all.
+The **File Browser** is a media library in your page: a customer browses their folders and files, filters them by kind, searches and sorts, uploads by dropping files, and picks the files your page needs (see it in [the gallery](/docs/partners/ui-components#the-pieces)). By default the files are the customer's own, in the customer's project, kept in your own [storage](/docs/partners/storage). Or the files are **yours**: give it your own [media library](#show-your-own-media-library) and it lists, uploads, renames and deletes your files, with no Widgetic session at all.
 
 Like every piece, it is mounted with the [UI SDK](/docs/partners/ui-components#mount-a-piece). Its [editor session](/docs/partners/editor-sessions) needs the surface `files`, and nothing at all when you give it your own media library. Installing the SDK, tokens, the theme, the language and the Content Security Policy are the same for every piece, and are on [the UI Components page](/docs/partners/ui-components). This page covers what is specific to the File Browser.
 
@@ -28,6 +28,7 @@ Like every piece, it is mounted with the [UI SDK](/docs/partners/ui-components#m
 | `error` | `{ message, code?, fatal, action?, file? }` | As for every piece. When your own [media library](#show-your-own-media-library) fails, it adds `action` (what the customer was doing: `load`, `upload`, `rename` or `delete`) and, for an upload, `file` (its name). |
 
 - **One File Browser per page.** A second one is refused with a clear message. Unmount the first before you mount another.
+- **Which files it lists.** The editor session names the customer's project, so the File Browser lists the files of that project and files an upload in it. There is no project option to set, and a customer never sees the files of another customer.
 - **A file over 10 MB.** An editor session cannot use the resumable upload, so a file over 10 MB is refused with a message instead of being sent.
 
 ## Show your own media library

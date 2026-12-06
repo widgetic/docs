@@ -23,7 +23,7 @@ sequenceDiagram
     Page->>Api: The editor calls the API with the token
 ```
 
-A session belongs to one [managed user](/docs/partners/managed-users). Everything that session reads or makes is that managed user's: a composition, widget, canvas or file that was made for another of your customers answers `404`, exactly as if it did not exist.
+A session belongs to one [managed user](/docs/partners/managed-users). It works in that customer's own project (`projectId` of the managed user) and in no other, and everything it reads or makes is that managed user's: a composition, widget, canvas or file that was made for another of your customers answers `404`, exactly as if it did not exist.
 
 ## Make a session
 
@@ -96,7 +96,7 @@ The answer is `201`:
 
 - **The token is shown once.** It starts with `wgt_ses_`, and the answer is sent with `Cache-Control: no-store`. Widgetic keeps only a fingerprint of it, so a lost token cannot be read back: make another session.
 - **`sessionId` is not a credential.** It is only the handle you use to [end the session](#end-a-session).
-- **`workspaceId` is your partner workspace.** Your customers have no workspace of their own: everything they make is filed in the workspace of your partner account, and this is its id. It is the same in every session of your account. The [Workflows screen](/docs/partners/ui-components/workflows#mount-the-screen) takes it as its `workspaceId`, and a call of your own to a workspace address names it (`/v1/workspaces/{workspaceId}/workflows`). It is `null` only for an account that administers no partner.
+- **`workspaceId` is your partner workspace.** Your customers have no workspace of their own: everything they make is filed in the workspace of your partner account, each customer in a project of its own, and this is the id of the workspace. It is the same in every session of your account. The [Workflows screen](/docs/partners/ui-components/workflows#mount-the-screen) takes it as its `workspaceId`, and a call of your own to a workspace address names it (`/v1/workspaces/{workspaceId}/workflows`). It is `null` only for an account that administers no partner.
 - Each call makes a new session. It does not take an `Idempotency-Key`, because a retry cannot be given the token back.
 - A key that is limited to some scopes needs all of `partner:write`, `content:write` and `generate` to make a session, and is refused with `403` `API_KEY_SCOPE_MISSING` without them (see [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do)). A key with full access needs nothing more.
 - A session is made only while your account is in force and your [storage](/docs/partners/storage) works. A paused account is refused with `403` `PARTNER_SUSPENDED`, one stopped by an unpaid invoice with `PARTNER_PAYMENT_ARREARS`, and a partnership that has ended with `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED` (see [Ending a Partnership](/docs/partners/ending-a-partnership)). An account without a storage destination is refused with `409` `PARTNER_STORAGE_REQUIRED` (see [Every session needs your own storage](#every-session-needs-your-own-storage)).
@@ -165,7 +165,7 @@ Everything outside its surfaces is refused with `403` and the code `EDITOR_SESSI
 - delete a composition (create it yourself with your key, then open the editor on it);
 - make a widget public: what a customer builds stays private to your account (publishing a version of the widget is allowed while your partner agreement is in force, whatever plan your account is on, and it does not make it public);
 - make an A/B test or a translation: neither has a surface. Your server makes them for the customer, with your key and the customer's header (see [A/B Tests and Translations](/docs/partners/ab-tests-and-translations));
-- file anything under a project or an organization, or set a field the editors do not set. A body with such a field is refused with `403` and `EDITOR_SESSION_FIELD_NOT_ALLOWED`.
+- file anything under a project or an organization, or set a field the editors do not set: the session already names the customer's project. A body with such a field is refused with `403` and `EDITOR_SESSION_FIELD_NOT_ALLOWED`.
 
 <Note>
   This is the difference between a session and your API key. Your key reaches everything on your account, whoever it was filed under. A session reaches only its own customer's content.
@@ -329,7 +329,7 @@ The browser side of a session answers with these. The editors handle them for yo
 
 A workflow id that is not a UUID does not answer `404`: the session is refused with `403` `EDITOR_SESSION_ROUTE_NOT_ALLOWED` instead.
 
-Making a session can also answer: `400` (a surface that does not exist, `expiresInSeconds` or `maxCredits` out of range, or `allowedOrigin` that is not an origin), `403` (the caller is not a partner, or its account or partnership is not in force, as in the table above), `404` `MANAGED_USER_NOT_FOUND`, `409` `MANAGED_USER_INACTIVE` (switched off managed users get no sessions), `409` `PARTNER_STORAGE_REQUIRED` (the `files` surface, and no storage destination of your own), `429` `EDITOR_SESSION_LIMIT_REACHED`, `503` `STORAGE_DESTINATION_UNAVAILABLE` (the storage you set up cannot be used) and `503` `EDITOR_SESSIONS_DISABLED`.
+Making a session can also answer: `400` (a surface that does not exist, `expiresInSeconds` or `maxCredits` out of range, or `allowedOrigin` that is not an origin), `403` (the caller is not a partner, or its account or partnership is not in force, as in the table above), `404` `MANAGED_USER_NOT_FOUND`, `404` `MANAGED_USER_PROJECT_NOT_FOUND` (the customer has no project to work in yet, because your partner has no workspace for it), `409` `MANAGED_USER_INACTIVE` (switched off managed users get no sessions), `409` `PARTNER_STORAGE_REQUIRED` (the `files` surface, and no storage destination of your own), `429` `EDITOR_SESSION_LIMIT_REACHED`, `503` `STORAGE_DESTINATION_UNAVAILABLE` (the storage you set up cannot be used) and `503` `EDITOR_SESSIONS_DISABLED`.
 
 ## Security checklist
 

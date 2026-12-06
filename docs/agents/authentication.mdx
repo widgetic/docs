@@ -3,13 +3,13 @@ title: Authentication
 description: How an AI assistant signs in to Widgetic, which permissions it can hold, and how to revoke its access
 ---
 
-An assistant can connect to `https://mcp.widgetic.com` in two ways. Both work in one workspace, the one the connection is made for, and both need a workspace on a paid plan: a workspace still in its free trial cannot connect an assistant or make a key yet.
+An assistant can connect to `https://mcp.widgetic.com` in two ways. Both work in one workspace, the one the connection is made for, and in the projects of it that you allow. Both need a workspace on a paid plan: a workspace still in its free trial cannot connect an assistant or make a key yet.
 
 | | Sign in with Widgetic (OAuth) | API key |
 |---|---|---|
 | Best for | ChatGPT, Codex, Cursor, Claude Code, VS Code | Clients that cannot open a browser, scripts |
-| You do | Approve the connection once on a Widgetic page, and choose the workspace | Create a key in the workspace and put it in the client's settings |
-| Works in | The workspace you chose | The workspace the key was made for |
+| You do | Approve the connection once on a Widgetic page, and choose the workspace and its projects | Create a key in the workspace, for all projects or for selected ones, and put it in the client's settings |
+| Works in | The workspace you chose, in the projects you chose | The workspace the key was made for, in the projects it was made for |
 | Permissions | Exactly the ones you approve | All of them |
 | Ends when | You remove it, or Widgetic ends it for you | You delete or rotate the key |
 
@@ -22,14 +22,14 @@ The assistant starts the sign-in for you. You are taken to a Widgetic page, you 
     Your client registers itself with Widgetic automatically and opens your browser.
   </Step>
   <Step title="You review the request">
-    The page names the application, lists each permission in plain words and asks which of your workspaces the assistant may work in. A workspace that cannot connect (it is in its free trial, or has no plan) is listed with the reason. Nothing is granted until you choose **Allow**; **Cancel** refuses the request.
+    The page names the application, lists each permission in plain words and asks which of your workspaces the assistant may work in. A workspace that cannot connect (it is in its free trial, or has no plan) is listed with the reason. Once you have chosen the workspace, it asks which projects of it the assistant may use: **All my projects** (it follows the projects you are part of, now and later) or **Selected projects** (only the ones you tick). Only projects you are part of are listed. Nothing is granted until you choose **Allow**; **Cancel** refuses the request.
   </Step>
   <Step title="The assistant is connected">
     The client receives a short-lived access token and a way to renew it, and keeps itself signed in. You are not asked again until you remove the connection.
   </Step>
 </Steps>
 
-The connection works in the workspace you chose and does not follow the workspace you have open on widgetic.com later. To work in another workspace, connect again and choose it: you can have one connection for each of your workspaces.
+The connection works in the workspace you chose and does not follow the workspace you have open on widgetic.com later. To work in another workspace, connect again and choose it: you can have one connection for each of your workspaces. It works in the projects you chose, and never in more than you can: a project you leave stops being one it can use, and a project you join later is one it can use only when you chose **All my projects**. See [Projects](/docs/agents/tools#projects).
 
 <Warning>
   Only approve a request you started. Check that the page is on `widgetic.com` and that the application name is the one you are connecting.
@@ -54,13 +54,13 @@ Each tool needs one of the first four; the [tools reference](/docs/agents/tools)
 
 ## API keys
 
-Open the workspace you want the key for, create a key under [**Settings** > **API Keys**](https://widgetic.com/workspaces?settings=api-keys) in your Widgetic dashboard, then send it on every request. The key works in that workspace and in no other, whichever workspace you have open afterwards; a person with several workspaces makes a key in each of them.
+Open the workspace you want the key for, create a key under [**Settings** > **API Keys**](https://widgetic.com/workspaces?settings=api-keys) in your Widgetic dashboard, choose whether it works in all projects or in selected ones, then send it on every request. The key works in that workspace and in no other, whichever workspace you have open afterwards; a person with several workspaces makes a key in each of them.
 
 ```bash
 Authorization: Bearer wdg_org_your_api_key_here
 ```
 
-A workspace key (`wdg_org_`) works, as long as it was made with full access. You can [limit a key](/docs/authentication#limit-what-a-key-can-do) to some of what your workspace may do (Read only, Content or Custom), and the Widgetic MCP server refuses a key limited that way, because it hands an assistant every tool your workspace has. A workspace key acts as the workspace's owner: the widgets it makes, and the credits it spends, are theirs, in that workspace. A key that works carries all four permissions, and there is no way to narrow it, so prefer signing in with Widgetic wherever the client supports it. Keep keys out of shared files and public repositories; see [Authentication](/docs/authentication) for key handling in general.
+A workspace key (`wdg_org_`) works, as long as it was made with full access. You can [limit a key](/docs/authentication#limit-what-a-key-can-do) to some of what your workspace may do (Read only, Content or Custom), and the Widgetic MCP server refuses a key limited that way, because it hands an assistant every tool your workspace has. A key made with full access for **Selected projects** is accepted, and the assistant then works in those projects only (see [Limit which projects a key can use](/docs/authentication#limit-which-projects-a-key-can-use)). A workspace key acts as the workspace's owner: the widgets it makes, and the credits it spends, are theirs, in that workspace. A key that works carries all four permissions, and there is no way to narrow them, so prefer signing in with Widgetic wherever the client supports it. Keep keys out of shared files and public repositories; see [Authentication](/docs/authentication) for key handling in general.
 
 ## Revoking access
 
@@ -74,6 +74,8 @@ A workspace key (`wdg_org_`) works, as long as it was made with full access. You
 </Steps>
 
 Removing the server inside your assistant only makes the assistant forget it. To end the access itself, disconnect it at Widgetic as above. An API key is revoked by deleting it in the dashboard.
+
+The list of connected apps shows the projects each assistant may use: **All my projects**, or the ones chosen when it was connected. The projects of a connection are fixed when it is made: to change them, disconnect the app and connect it again.
 
 ### When Widgetic ends a connection for you
 
@@ -100,7 +102,7 @@ Only the plan of that workspace counts. Another workspace of the same person, pa
 
 ## When a request is refused
 
-A credential that is missing, expired or not valid is refused at the door with `401`, before any tool runs. A credential that is fine and may not use the server is refused with `403`: the workspace is in its free trial or has no plan with API access, the key was made with a limit, or the app is not open to Widgetic yet (`access_denied`). A tool called without a permission it needs is not an HTTP error: the tool answers with an error that carries a challenge, which is how ChatGPT knows to show its connect screen again, and the fix is to connect again and approve every permission.
+A credential that is missing, expired or not valid is refused at the door with `401`, before any tool runs. A credential that is fine and may not use the server is refused with `403`: the workspace is in its free trial or has no plan with API access, the key was limited to some of what the workspace may do (a key made with full access for selected projects is not one of those: it is accepted), or the app is not open to Widgetic yet (`access_denied`). A tool called without a permission it needs is not an HTTP error: the tool answers with an error that carries a challenge, which is how ChatGPT knows to show its connect screen again, and the fix is to connect again and approve every permission. A tool called with a project name that is not one of the connection's is not an HTTP error either: it answers with the names the connection can use.
 
 Every status, what it means and what to do about it, and how a tool error differs from an HTTP error, are in [Errors](/docs/agents/build-a-client#errors).
 

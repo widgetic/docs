@@ -15,14 +15,15 @@ Your server can make and manage both for your customers, for **one customer at a
 
 - **A partner key.** Every call on this page is made from your server with your `wgt_prt_` key (see [Partner API Key](/docs/partners/overview#partner-api-key)). Keep it there.
 - **A customer, and compositions filed under them.** A test compares the customer's compositions, and a translation starts from one of them. Make the managed user first and file their compositions under them (see [Filing Content Under a Managed User](/docs/partners/managed-users#filing-content-under-a-managed-user)).
-- **The id of your partner workspace.** Everything your customers make is filed in your partner workspace. Its id is the `{workspaceId}` of the A/B test calls and the `{orgId}` of the two calls that list and make translations (`$WIDGETIC_PARTNER_WORKSPACE_ID` below), and it is the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions#make-a-session) carries. The calls on one translation take no workspace.
+- **The id of your partner workspace.** Everything your customers make is filed in your partner workspace, each customer in a project of its own. Its id is the `{workspaceId}` of the A/B test calls and the `{orgId}` of the two calls that list and make translations (`$WIDGETIC_PARTNER_WORKSPACE_ID` below), and it is the `workspaceId` that the answer of an [editor session](/docs/partners/editor-sessions#make-a-session) carries. The calls on one translation take no workspace.
+- **A project for each customer.** It is made with the managed user (`projectId` of the managed user), and the header resolves to it: a call with the header works in that project and in no other, so you never name a project.
 
 ## Name the customer
 
 Send `X-Managed-User-Id` (Widgetic's id for the managed user) or `X-Managed-User-External-Id` (your own `externalId`), one of the two, on every call about a customer's test or translation.
 
 - **A list is the customer's.** With the header, `GET /workspaces/{workspaceId}/ab-tests` and `GET /organizations/{orgId}/translations` answer that customer's rows and no others. Without it, they answer everything in your partner workspace, and each row says whose it is in `managedUserId` and `managedUserExternalId` (both `null` for one that belongs to no customer in particular).
-- **What you make is the customer's.** A test or a translation made with the header is filed under that customer, at that moment, and for good: there is no field to name another customer, and no way to move it. A `managedUserId` in a body or a query is not read.
+- **What you make is the customer's.** A test or a translation made with the header is filed under that customer, in the customer's project, at that moment, and for good: there is no field to name another customer, and no way to move it. The copy a translation makes for each language is in that project too. A `managedUserId` in a body or a query is not read.
 - **What you change must be theirs.** A call on one test or translation with the header works only if it is filed under that customer.
 
 ## A/B tests
@@ -218,10 +219,10 @@ A test and a translation reach a visitor through the same script as any other em
 - **The workspace is your partner workspace.** The id of another workspace answers `404` with `RESOURCE_WORKSPACE_NOT_FOUND`, and a word where the id belongs (`me`, say) answers `403` with `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`.
 - **The customer must be yours, and the key a partner's.** An id that is not one of your managed users answers `404` with `MANAGED_USER_NOT_FOUND`, and so does any API key that is not a partner's. A call that is not made with an API key answers `403` with `MANAGED_USER_SCOPE_NOT_ALLOWED`, and an empty, repeated or malformed header is `400` with `MANAGED_USER_SCOPE_INVALID`.
 - **A customer you switched off** keeps its tests and translations, and you can still read and change them, but you cannot make a test or a translation for it, or add a language to one: `409` with `MANAGED_USER_INACTIVE`.
-- **Your account owns them all.** They run under your account and your agreement, as your compositions do. Deleting a managed user does not delete its tests and translations: they stay in your account and keep working on every page that shows them, and only the label that said whose they were is removed (see [Deleting Managed Users](/docs/partners/managed-users#deleting-managed-users)).
+- **Your account owns them all.** They run under your account and your agreement, as your compositions do. Deleting a managed user does not delete its tests and translations: they stay in the customer's project, which stays hidden, and keep working on every page that shows them, and only the label that said whose they were is removed (see [Deleting Managed Users](/docs/partners/managed-users#deleting-managed-users)).
 - **Other calls stay yours.** A call about A/B tests or translations that this page does not list is not about one customer's test or translation, and with either header it answers `403` with `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE`. The calls an embed makes for a visitor take no key and no header.
 
-Without the header, a call is your own account's, as it always was: it sees every customer's tests and translations next to yours, and what you make that way is yours, not a customer's.
+Without the header, a call is your own account's: it lists the tests and translations of your own projects and none of a customer's (a customer's are in the customer's project: send the header, or name that project with `projectId`), and what you make that way is yours, not a customer's. It is made in a project of yours: a test goes in the project of the compositions its versions show (they must all be in one project), a translation in the project of its original composition, and `projectId` names that project when you want to say it.
 
 ## Limits and cost
 
@@ -235,6 +236,8 @@ Without the header, a call is your own account's, as it always was: it sees ever
 |--------|------|---------|------------|
 | 400 | `MANAGED_USER_SCOPE_INVALID` | The customer header is empty, repeated or malformed | Send one of `X-Managed-User-Id` and `X-Managed-User-External-Id`, with a value |
 | 400 | `VALIDATION_FIELD_INVALID` or `VALIDATION_FIELD_REQUIRED` | A field is missing or has the wrong form: shares that do not add up to 100, a winner that is not one of the versions, a language that is not supported, or the `Idempotency-Key` of a write that needs one | Read `details` and fix the field |
+| 400 | `PROJECT_MISMATCH` | Without the header: the versions of a test are compositions of different projects, or a `projectId` names another project than the one the compositions are in | Use compositions of one project, and leave `projectId` out or name that project |
+| 403 | `PROJECT_OUT_OF_SCOPE` | With the header: a `projectId` names a project other than the customer's | Leave `projectId` out: the header already says which project |
 | 403 | `MANAGED_USER_SCOPE_ROUTE_NOT_AVAILABLE` | The call is not about one test or one translation of your partner workspace (or a word is where the workspace id belongs) | Use the id of your partner workspace, or leave the header out |
 | 403 | `MANAGED_USER_SCOPE_NOT_ALLOWED` | A customer header came with a credential that is not an API key | Send the header from your server, with your partner key |
 | 403 | `AUTHZ_PLAN_RESTRICTION` | The plan of the workspace does not include the feature | Both are part of a partner agreement: ask Widgetic why yours does not |
@@ -243,6 +246,7 @@ Without the header, a call is your own account's, as it always was: it sees ever
 | 404 | `RESOURCE_COMPOSITION_NOT_FOUND` | A version, or the original of a translation, is not a composition of this customer | File the composition under the customer (see [Filing Content Under a Managed User](/docs/partners/managed-users#filing-content-under-a-managed-user)) |
 | 404 | `RESOURCE_WORKSPACE_NOT_FOUND` | The workspace id in the path is not your partner workspace | Use the id of your partner workspace |
 | 404 | `MANAGED_USER_NOT_FOUND` | The customer in the header is not one of your managed users, or the key is not a partner's | Check the id or the `externalId`, and send your partner key |
+| 404 | `MANAGED_USER_PROJECT_NOT_FOUND` | The customer has no project to work in yet, because your partner has no workspace for it | Ask Widgetic to finish setting up your partner workspace |
 | 409 | `MANAGED_USER_INACTIVE` | You tried to make a test or a translation, or to add a language, for a customer you switched off | Switch the customer on, or make it without the header |
 | 409 | `BUSINESS_STATE_CONFLICT` | The test changed state while the call ran (`details.reason` is `status_changed`), or since the `revision` you sent (`revision_changed`) | Read it again and send the call again |
 | 422 | `BUSINESS_OPERATION_INVALID` | The customer already holds as many tests or translations as it may (`details.reason` is `too_many_ab_tests` or `too_many_translations`) | Delete one, or make it for yourself |

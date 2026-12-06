@@ -44,7 +44,7 @@ A partner key starts with `wgt_prt_` and acts as your partner. You make it yours
 
 A partner key reaches everything your account can (compositions, widgets, uploads and workflows) and the partner endpoints: your managed users, your contract, your invoices and your credits.
 
-A key does everything your account may do, unless you limit it when you make it. A server that only reads your invoices, for example, can hold a key that cannot create anything. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
+A key does everything your account may do, unless you limit it when you make it. A server that only reads your invoices, for example, can hold a key that cannot create anything. See [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do). A partner key works in all the projects of your workspace: the partner endpoints are about the whole workspace, so a key made for selected projects cannot call them (see [Limit which projects a key can use](/docs/authentication#limit-which-projects-a-key-can-use)).
 
 ## Your Account
 
@@ -81,7 +81,7 @@ The dotted line is the short-lived token your server gives the page, so the edit
 
 ### Managed Users
 
-A managed user is a record of one of your customers in your partner registry. It is not a login, and it does not own anything: everything you create through the API belongs to your partner's workspace. What you can do is file a composition, a widget or an upload under a managed user when you create it, and list your workspace's items by that managed user later, so each of your customers sees only their own. You create and manage managed users via the API. When one of your customers asks for help, your dashboard's **End users** page finds them by their id, name or email and opens everything they made (see [Dashboard](/docs/partners/dashboard#end-users)).
+A managed user is a record of one of your customers in your partner registry, and each one has a **project of its own** in your partner's workspace. It is not a login, and it does not own anything: everything you create through the API belongs to your partner's workspace. What you can do is file a composition, a widget or an upload under a managed user when you create it, and it is then in that customer's project (the managed user carries its `projectId`), so each of your customers sees only their own. You create and manage managed users via the API. The customer projects are hidden: they are not in your list of projects, and a key made for selected projects cannot name one. When one of your customers asks for help, your dashboard's **End users** page finds them by their id, name or email and opens their project, with everything they made (see [Dashboard](/docs/partners/dashboard#end-users)).
 
 ```bash
 curl -sS -X POST "https://api.widgetic.com/v1/managed-users" \
@@ -95,7 +95,7 @@ See [Managed Users](/docs/partners/managed-users) for the full picture.
 
 ### Editor Sessions
 
-An editor session is a short-lived token that your server makes for one managed user. Your page gives it to a Widgetic editor, which then reads and changes that customer's content and nothing else. Your API key never reaches the browser. See [Editor Sessions](/docs/partners/editor-sessions).
+An editor session is a short-lived token that your server makes for one managed user. Your page gives it to a Widgetic editor, which then reads and changes what is in that customer's project and nothing else. Your API key never reaches the browser. See [Editor Sessions](/docs/partners/editor-sessions).
 
 ### UI Components
 
