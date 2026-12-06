@@ -15,9 +15,9 @@ API keys are the recommended authentication method for server-side applications.
 Authorization: Bearer wdg_org_your_api_key_here
 ```
 
-You make a key in the dashboard: open the workspace, then **Settings → API keys** (the owner of a workspace opens that page). A key you make there is a **workspace key**. It starts with `wdg_org_` (`wgt_prt_` in your partner's home workspace: see [API keys](/docs/api-keys#what-makes-a-key-a-partner-key)), acts as that workspace and works in it only, and it does not follow the workspace you have open afterwards, so make one key for each workspace you work in. `GET /tokens/validate` says which workspace a key works in (`data.workspace`: its `id` and `name`).
+You make a key in the dashboard: open the workspace, then **Settings → API keys** (the owner of a workspace opens that page). A key you make there is a **workspace key**. It starts with `wdg_org_` (`wgt_prt_` in your partner's home workspace: see [API keys](/docs/api-keys#what-makes-a-key-a-partner-key)), acts as that workspace and works in it only, and it does not follow the workspace you have open afterwards, so make one key for each workspace you work in. `GET /tokens/validate` says which workspace a key works in (`data.workspace`: its `id` and `name`) and which projects it is limited to (`data.projects`).
 
-A key can be limited to what its application needs, a build server for example: see [Limit what a key can do](#limit-what-a-key-can-do). Only a person signed in on widgetic.com can make a key (a key cannot make another key), and the workspace needs a paid plan to hold keys (the home workspace of a [partner](/docs/partners/overview#partner-api-key) needs none: it pays by the invoices of its contract).
+A key can be limited to what its application needs, a build server for example (see [Limit what a key can do](#limit-what-a-key-can-do)), and to the projects it works in (see [Limit which projects a key can use](#limit-which-projects-a-key-can-use)). Only a person signed in on widgetic.com can make a key (a key cannot make another key), and the workspace needs a paid plan to hold keys (the home workspace of a [partner](/docs/partners/overview#partner-api-key) needs none: it pays by the invoices of its contract).
 
 ### Editor Sessions (For Customer Browsers)
 
@@ -80,7 +80,7 @@ When a preset is not enough, name the scopes you want:
 - **The limit is fixed when the key is made.** To widen it, make a new key and delete the old one.
 - **A limited key cannot make itself a bigger one.** No key can make a key: only a person signed in on widgetic.com can, and only that person can switch a key back on. A key with `account:read` can list the keys of its account, and renaming, switching off and deleting them needs full access.
 - **Changing the Brand Kit needs full access**, because a change reshapes every widget the account makes from then on. A key with `account:read` may look at it. See [Brand Kit](/docs/partners/brand-kit).
-- **The MCP server needs full access.** `https://mcp.widgetic.com` hands an assistant every tool your account has, so only a key made with full access opens it, and a limited key is refused with `403`. See [Authentication for AI assistants](/docs/agents/authentication#api-keys).
+- **The MCP server needs full access.** `https://mcp.widgetic.com` hands an assistant every tool your account has, so only a key made with full access opens it, and a key limited by its scopes is refused with `403`. A full access key made for selected projects opens it too, and the assistant then works in those projects only. See [Authentication for AI assistants](/docs/agents/authentication#api-keys).
 - **A partner's backend needs three scopes to start an editor session** for a managed user: `partner:write`, `content:write` and `generate` together. See [Editor Sessions](/docs/partners/editor-sessions#make-a-session).
 - **Moving an item to another managed user needs two scopes**: `partner:write` and `content:write`. See [Moving Content to Another Managed User](/docs/partners/managed-users#moving-content-to-another-managed-user).
 
@@ -103,6 +103,32 @@ A request outside the scopes of the key is refused with `403` and the code `API_
 <Note>
   These scopes belong to the key and last as long as it does. To give a customer's browser limited, short-lived access to only that customer's content, mint an [editor session](/docs/partners/editor-sessions) on your server instead.
 </Note>
+
+## Limit Which Projects a Key Can Use
+
+Files, A/B tests, translations and workflows belong to a project, so a key can be limited to the projects its application works in. A key made without a limit works in **all projects**: every project of its workspace that the person who made it may open, and so does every key made before projects could be chosen. You choose the projects when you make the key, in the dialog on **Settings → API keys**, which asks **Which projects may this key use?**: All projects, or Selected projects, from 1 to 50 of them.
+
+- **A key never reaches more than the person it acts for.** What a call may reach is the projects of that person, narrowed to the list. Choosing a project the person cannot open reaches nothing.
+- **The projects are fixed when the key is made.** To change them, make a new key and delete the old one. A partner's customer project cannot be chosen: see [Managed Users](/docs/partners/managed-users).
+- **A new widget, composition or file goes in a project of the list.** A key for one project files it there when the call names none. A key for several projects needs the call to name the project with `projectId`: without it the call is refused with `400` and the code `PROJECT_REQUIRED`.
+- **A key for selected projects cannot call what is about the whole workspace**: its people, billing, domains and keys, the AI calls and the partner endpoints. Use a key for all projects for those.
+- **The MCP server and the CLI accept a full access key for selected projects**, and then work in those projects only. See [Authentication for AI assistants](/docs/agents/authentication#api-keys) and [Which project a command works in](/docs/cli/keys-and-workspaces#which-project-a-command-works-in).
+
+A request outside the projects of the key is refused with `403` and the code `API_KEY_PROJECT_SCOPE`. `error.details.reason` is `workspace_wide` when the request is about the whole workspace and `outside_list` when it names a project that is not on the list, `error.details.projectIds` lists the projects the key covers, and `error.details.requestedProjectId` names the project the request asked for:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "API_KEY_PROJECT_SCOPE",
+    "message": "This API key is limited to one project, and this request is about the whole workspace. Use a key made for all projects, or a request that names one of the key's projects.",
+    "details": {
+      "reason": "workspace_wide",
+      "projectIds": ["b6c2a4f0-5d0e-4c53-8a58-0d3f6a5b7e11"]
+    }
+  }
+}
+```
 
 ## Keys and your workspace plan
 
@@ -141,12 +167,13 @@ Response:
     "scopes": ["content:read", "content:write"],
     "userId": "123e4567-e89b-12d3-a456-426614174000",
     "expiresAt": null,
-    "workspace": { "id": "5f1c1a6e-2f0c-4f3a-9d0f-6a2a3a1c9b7e", "name": "Studio" }
+    "workspace": { "id": "5f1c1a6e-2f0c-4f3a-9d0f-6a2a3a1c9b7e", "name": "Studio" },
+    "projects": [{ "id": "b6c2a4f0-5d0e-4c53-8a58-0d3f6a5b7e11", "name": "Spring campaign" }]
   }
 }
 ```
 
-`workspace` is the workspace the key works in. It is `null` for a credential that names none, such as a signed-in session. The answer does not say whether the key acts as a partner: for that, see [Check which key you hold](/docs/api-keys#check-which-key-you-hold).
+`workspace` is the workspace the key works in. It is `null` for a credential that names none, such as a signed-in session. `projects` lists the projects the key is limited to, in the order they were chosen, and a project's `name` is `null` when it could not be read just now. It is `null` for a key for all projects, and for any credential that is not limited to projects: it then reaches every project its person may use. The answer does not say whether the key acts as a partner: for that, see [Check which key you hold](/docs/api-keys#check-which-key-you-hold).
 
 ## Best Practices
 
@@ -161,6 +188,7 @@ Response:
   <Accordion title="Use Appropriate Key Types">
     - Make one workspace key (`wdg_org_`) for each workspace you work in, and one for each application
     - Limit a key to what its application needs: Read only for a report, Content for a build server
+    - Limit a key to the projects its application works in, so that a leaked key reaches nothing else
     - For a partner integration, make the key in your partner's home workspace: it is a partner key (`wgt_prt_`) and acts as your partner. Make one for each integration (the checkout server, the support tool), named after it, so that you can switch off or delete one without touching the others
   </Accordion>
   
@@ -180,6 +208,7 @@ When authentication fails, you'll receive one of these responses:
 | 401 | `AUTH_TOKEN_INVALID` | No key, or one that is not valid: mistyped, deleted or switched off |
 | 403 | `AUTHZ_INSUFFICIENT_PERMISSIONS` | The key is valid, but this endpoint needs another kind of key, such as a partner key. See [API keys](/docs/api-keys#when-a-call-is-refused) |
 | 403 | `API_KEY_SCOPE_MISSING` | The key was limited when it was made, and this call is outside the limit. See [Limit what a key can do](#limit-what-a-key-can-do) |
+| 403 | `API_KEY_PROJECT_SCOPE` | The key was made for selected projects, and this call is about the whole workspace or names a project that is not on the list. See [Limit which projects a key can use](#limit-which-projects-a-key-can-use) |
 | 403 | `WORKSPACE_LOCKED` | The key is valid, but its workspace has no plan. [Choose a plan](#keys-and-your-workspace-plan) and the same key works again |
 | 403 | `AUTHZ_PLAN_RESTRICTION` | The key is valid, but its workspace's plan does not include this: it is in its free trial, or its payment is overdue |
 

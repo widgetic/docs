@@ -18,6 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const {
+  CLI_GROUP_OF_ADDRESS_GROUP,
   ENDPOINT_PAGE_DIRECTORY,
   findOperationIdSpecSources,
   isEndpointPageAddress,
@@ -210,6 +211,10 @@ test('the last two parts of the address of an endpoint page are the group and th
       .map(([operationId]) => operationId),
   );
 
+  // One group is spelled two ways (`CLI_GROUP_OF_ADDRESS_GROUP`: `ab-testing` in the address, `a-b-testing` in the CLI), and the page
+  // docs/cli/find-a-command.mdx tells the reader so. Any other pair would be a mismatch this test reports.
+  assert.deepEqual([...CLI_GROUP_OF_ADDRESS_GROUP], [['ab-testing', 'a-b-testing']]);
+
   const mismatches = [];
   const withoutCommand = [];
   for (const page of pages) {
@@ -218,7 +223,7 @@ test('the last two parts of the address of an endpoint page are the group and th
       if (!operationsWithoutCliYet.has(page.operationId)) withoutCommand.push(page.tag);
       continue;
     }
-    const expectedCommandPath = `widgetic api ${page.group} ${page.command}`;
+    const expectedCommandPath = `widgetic api ${CLI_GROUP_OF_ADDRESS_GROUP.get(page.group) ?? page.group} ${page.command}`;
     if (command.commandPath !== expectedCommandPath) mismatches.push(`${page.slug}: the CLI says "${command.commandPath}", the address says "${expectedCommandPath}"`);
   }
 

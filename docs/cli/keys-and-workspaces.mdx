@@ -1,9 +1,9 @@
 ---
 title: 'Keys and workspaces'
-description: 'Which CLI commands need a partner key, which workspace a change goes to, and what happens when the workspace has no plan.'
+description: 'Which CLI commands need a partner key, which workspace a change goes to, which project a command works in, and what happens when the workspace has no plan.'
 ---
 
-The CLI has no door of its own. It sends your API key over REST and over MCP, so the rules that hold for the key everywhere else hold here: it opens what the key may open, in the workspace the key was made for.
+The CLI has no door of its own. It sends your API key over REST and over MCP, so the rules that hold for the key everywhere else hold here: it opens what the key may open, in the workspace and the projects the key was made for.
 
 ## Which commands need which key
 
@@ -11,8 +11,8 @@ The CLI does not decide who may do what. The API does, on every call, from the k
 
 | Commands | The key they need |
 |----------|-------------------|
-| Most of `widgetic api`, and every `widgetic mcp` command | Any API key. `widgetic mcp` needs one made with **full access**, because the MCP server refuses a key that is limited to some scopes. `widgetic api` works with a limited key, within its scopes. |
-| `widgetic api partners` (41 of 41 commands), `widgetic api entitlements` (2 of 2), `widgetic api invoices` (1 of 1) and `widgetic api managed-users` (16 of 18) | A **partner key** (`wgt_prt_…`), made in your partner's home workspace. Their help says `Needs a partner API key`. Any other key is refused with `403`. |
+| Most of `widgetic api`, and every `widgetic mcp` command | Any API key. `widgetic mcp` needs one made with **full access**, because the MCP server refuses a key that is limited to some scopes (a key with full access for selected projects works, in those projects only). `widgetic api` works with a limited key, within its scopes and its projects. |
+| `widgetic api partners` (41 of 41 commands), `widgetic api entitlements` (2 of 2), `widgetic api invoices` (1 of 1), `widgetic api managed-users` (18 of 18), and the two commands in each of `widgetic api compositions` (2 of 41), `widgetic api uploads` (2 of 7), `widgetic api widgets` (2 of 6) and `widgetic api workflows` (2 of 21) that give an item to one of your customers or take it back (`set-…-managed-user` and `remove-…-managed-user`) | A **partner key** (`wgt_prt_…`), made in your partner's home workspace. Their help says `Needs a partner API key`. Any other key is refused with `403`. |
 | The 10 `public-embed` operations, which `--help` does not list | None. Browsers call them, and `widgetic api call <operationId>` runs one without sending a key. |
 
 [API keys](/docs/api-keys) explains what makes a key a partner key. To check which one you hold from the CLI, `widgetic auth status` says what the key is and where it works, and `widgetic api partners get-my-partners` answers only a key that acts as a partner: an organisation key gets `403`, which is exit code `3`.
@@ -58,6 +58,43 @@ At a terminal, a command that publishes or changes something asks first, and the
 ```
 
 Once you say yes, the change is held to the workspace the question named, so a key that turns out to work elsewhere changes nothing. With `--yes` or `--json` nothing is asked and nothing is added, so a script gives `--expected-workspace` or sets the variable.
+
+## Which project a command works in
+
+Files, A/B tests, translations and workflows belong to a project. A key is made for **all projects** (the default) or for **selected projects**, a list that is fixed when the key is made (see [Choose which projects a key may use](/docs/api-keys#choose-which-projects-a-key-may-use)). A key made for selected projects may use only those. A call that names another project, and a call about the whole workspace (its people, billing, domains and keys, and the AI calls), is refused with `403` and the code `API_KEY_PROJECT_SCOPE`, the CLI exits with `3`, and nothing changes.
+
+To see which projects a key may use:
+
+- `widgetic auth login` and `widgetic auth status` say it on their `Projects` line.
+- `widgetic doctor` says it on its `Projects` line.
+- `widgetic mcp get-profile` lists the projects of the workspace that the key may use, the default one first, as `workspace.projects`.
+
+### Name the project
+
+The `widgetic mcp` commands that make or list something a project holds take `--project-name <name>`, the name of the project as the dashboard shows it. `widgetic schema mcp <command>` says whether a command takes it.
+
+```bash
+widgetic mcp list-media-library --project-name "Spring launch"
+widgetic mcp create-widget \
+  --project-name "Spring launch" \
+  --title "Launch countdown" \
+  --brief "A countdown to 14 March 2027"
+```
+
+A script can say it once for every command that takes a project:
+
+```bash
+export WIDGETIC_PROJECT="Spring launch"
+```
+
+- A flag, or a `project_name` key in `--input`, wins over `WIDGETIC_PROJECT` for that call.
+- It fills reads as well as changes, because a list of the wrong project's files is as wrong an answer as a change made in it. A command that takes no project, such as `widgetic mcp get-profile`, is left alone.
+- It holds nothing. Unlike `WIDGETIC_WORKSPACE`, it says where a call works, and the server decides whether the key may use that project.
+- A call that cannot be sent to its project is not sent anywhere else. With the variable set, the CLI stops with exit code `2`, and sends nothing, when the variable is empty (for a command that takes a project), when this version of the CLI was built from a tool contract that cannot name a project (run `widgetic update`), and when the command is one the CLI does not know (`widgetic mcp call <tool>`) and `--input` has no `project_name`.
+- The question before a delete or a publish names the project: `… in the project "Spring launch". Continue?`
+- Only `widgetic mcp` commands take it. The `widgetic api` commands take the project that the REST operation names (`--project-id`, or a key of `--data`).
+
+The sign-in from the browser makes a key for all projects. For a key for selected projects, make it under **Settings → API keys** and give it to the CLI with `widgetic auth login --with-key` or `WIDGETIC_API_KEY`.
 
 ## When the workspace has no plan
 

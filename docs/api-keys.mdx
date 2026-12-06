@@ -1,6 +1,6 @@
 ---
 title: API keys
-description: Organisation keys and partner keys, which one you need, what each can call, how much a key may do (full access, content, read only or custom), and how to tell which one you hold
+description: Organisation keys and partner keys, which one you need, what each can call, how much a key may do (full access, content, read only or custom), which projects it may use, and how to tell which one you hold
 ---
 
 import KeyAccess from '/snippets/key-access.mdx';
@@ -54,7 +54,7 @@ Every endpoint in the [API reference](/api-reference/introduction) has an access
 
 An endpoint that needs a partner key carries a **Partner key** label in the sidebar of the API reference, and an endpoint that takes no key carries **No key**. Every other endpoint takes either key.
 
-The table follows the access level of each endpoint. Other rules still apply on top of it: how much the key may do (see [Choose how much a key may do](#choose-how-much-a-key-may-do)), the plan, and the few calls that need a person signed in on widgetic.com, such as making a key.
+The table follows the access level of each endpoint. Other rules still apply on top of it: how much the key may do (see [Choose how much a key may do](#choose-how-much-a-key-may-do)), which projects it may use (see [Choose which projects a key may use](#choose-which-projects-a-key-may-use)), the plan, and the few calls that need a person signed in on widgetic.com, such as making a key.
 
 ## Choose how much a key may do
 
@@ -74,14 +74,30 @@ Whichever kind it is, a key also has an **access**, which you choose when you ma
 
 The scopes behind each choice, and what each one lets a key do, are in [Limit what a key can do](/docs/authentication#limit-what-a-key-can-do).
 
+## Choose which projects a key may use
+
+A key also has **projects**, which you choose when you make it. Files, A/B tests, translations and workflows belong to a project, so a key for one team's work, or for one customer's, can be limited to the projects that work lives in. The dialog **Create API key** asks **Which projects may this key use?** and offers two choices:
+
+| Choice | Where the key works |
+|--------|---------------------|
+| **All projects** | Every project the person who made the key may open in the workspace. |
+| **Selected projects** | Only the projects you tick: from 1 to 50 of them. |
+
+- **A key never reaches more than the person it acts for.** What a call may reach is the projects of that person, narrowed to the list.
+- **The projects are fixed when the key is made.** To give a key more or fewer, make a new key and delete the old one, as for its access: see [Make a key](#make-a-key). The projects of a key are the ones of one workspace, and a partner's customer project cannot be chosen.
+- **A call outside the projects is refused** with `403` and the code `API_KEY_PROJECT_SCOPE`: a request about the whole workspace (its people, billing, domains and keys, the AI calls and the partner endpoints) or one that names a project that is not on the list. `error.details.reason` says which one it was (`workspace_wide` or `outside_list`), `error.details.projectIds` lists the projects the key covers and `error.details.requestedProjectId` names the one the request asked for.
+- **A new widget, composition or file goes in a project of the list.** A key for exactly one project files it there when the call names none. A key for several projects needs the call to name one with `projectId`, and answers `400` with `PROJECT_REQUIRED` when it does not.
+- **The MCP server and `widgetic mcp` accept a full access key for selected projects**, and then work in those projects only. See [API keys](/docs/agents/authentication#api-keys) and [Which project a command works in](/docs/cli/keys-and-workspaces#which-project-a-command-works-in).
+- **The list of keys shows the projects of a key** as tags under its name. A key for all projects shows none.
+
 ## Check which key you hold
 
-Two calls tell you. `GET /tokens/validate` says what the key is, and `data.workspace` names the workspace it works in. `GET /partners/mine` answers only a key that acts as a partner: an organisation key is refused with `403`.
+Two calls tell you. `GET /tokens/validate` says what the key is: `data.workspace` names the workspace it works in, and `data.projects` lists the projects it is limited to (`null` for a key for all projects). `GET /partners/mine` answers only a key that acts as a partner: an organisation key is refused with `403`.
 
 <CodeGroup>
 
 ```bash cURL
-# What the key is, and the workspace it works in
+# What the key is, the workspace it works in and the projects it is limited to
 curl -sS "https://api.widgetic.com/v1/tokens/validate" \
   -H "Authorization: Bearer $WIDGETIC_API_KEY"
 
@@ -95,9 +111,10 @@ import { PartnersApi, ResponseError, TokensApi } from '@widgetic/api-sdk-ts';
 
 const apiKey = process.env.WIDGETIC_API_KEY!;
 
-// What the key is, and the workspace it works in
+// What the key is, the workspace it works in and the projects it is limited to
 const { data: token } = await new TokensApi(apiKey).validateToken();
 console.log(`Workspace: ${token.workspace?.name ?? 'unnamed'}`);
+console.log('Projects:', token.projects ?? 'all'); // the projects the key is limited to, each with its id and name
 
 // Does it act as a partner? Only a partner key is answered
 try {
@@ -121,6 +138,8 @@ Branch on `error.code` (see [Errors](/api-reference/errors)). These are the refu
 - **`401` `AUTH_TOKEN_INVALID`**: There is no key, or it is not one of ours: mistyped, deleted or switched off. Check the key, or make a new one.
 - **`403` `AUTHZ_INSUFFICIENT_PERMISSIONS`**: The endpoint needs a partner key and the key is an organisation key. Use a partner key: the owner of your partner's workspace makes one under **Settings → API keys**.
 - **`403` `API_KEY_SCOPE_MISSING`**: The key was limited when it was made, and this call is outside the limit. Make a new key that includes the scope (`error.details.missingScopes` lists what it needs).
+- **`403` `API_KEY_PROJECT_SCOPE`**: The key was made for selected projects, and this call is about the whole workspace or names a project that is not on the list. Use a project of the list, or make a new key for the projects you need (`error.details.projectIds` lists the projects the key covers).
+- **`400` `PROJECT_REQUIRED`**: The call makes something that belongs to a project, and the key covers several of them. Name the project with `projectId`.
 - **`403` `AUTHZ_PLAN_RESTRICTION` or `WORKSPACE_LOCKED`**: An organisation key's workspace is in its free trial, has no plan, or is overdue. Choose a plan or update billing, and the same key works again (see [Keys and your workspace plan](/docs/authentication#keys-and-your-workspace-plan)).
 - **`403` `PARTNER_INACTIVE`, `PARTNER_SUSPENDED` or `PARTNER_PAYMENT_ARREARS`**: A partner key whose account is not in force, on a call that makes something or starts work. See [Account Status](/docs/partners/account-status).
 - **`403` `PARTNER_WINDING_DOWN` or `PARTNER_CLOSED`**: The partnership has ended. During the 60-day wind-down a partner key can read and export but not make or change anything (`PARTNER_WINDING_DOWN`); after it every call is refused (`PARTNER_CLOSED`). See [Ending a Partnership](/docs/partners/ending-a-partnership).
@@ -133,14 +152,14 @@ Branch on `error.code` (see [Errors](/api-reference/errors)). These are the refu
     Sign in on widgetic.com and open the workspace the key is for. For a partner key, sign in with the owner login of your partner (the shared mailbox Widgetic sent the invitation to) and open your partner's workspace, the only one it has.
   </Step>
   <Step title="Make the key">
-    Open [**Settings → API keys**](https://widgetic.com/workspaces?settings=api-keys) (the owner of a workspace opens that page; the link opens the workspace you used last, or your first) and select **Create key**. Name the key after the integration it serves, such as "Checkout server" or "Support tool", so that you know which one to rotate or delete later, and choose what it may do: Full access, Content, Read only or Custom (see [Choose how much a key may do](#choose-how-much-a-key-may-do)). There is no kind to choose: in your partner's home workspace the key is a partner key, and anywhere else it is an organisation key. A key made here works for ten years.
+    Open [**Settings → API keys**](https://widgetic.com/workspaces?settings=api-keys) (the owner of a workspace opens that page; the link opens the workspace you used last, or your first) and select **Create key**. Name the key after the integration it serves, such as "Checkout server" or "Support tool", so that you know which one to rotate or delete later, and choose what it may do: Full access, Content, Read only or Custom (see [Choose how much a key may do](#choose-how-much-a-key-may-do)), and which projects it may use: All projects or Selected projects (see [Choose which projects a key may use](#choose-which-projects-a-key-may-use)). There is no kind to choose: in your partner's home workspace the key is a partner key, and anywhere else it is an organisation key. A key made here works for ten years.
   </Step>
   <Step title="Store the secret">
     The secret is shown once. Keep it in an environment variable or a secrets manager, never in client code or in git.
   </Step>
 </Steps>
 
-To rotate a key, make the new one, switch your servers over, then delete the old one. A key that is deleted or switched off is refused at once by the server that took the request, and within a minute by the others. The limit of a key cannot change once it is made, so widening or narrowing it is a rotation too.
+To rotate a key, make the new one, switch your servers over, then delete the old one. A key that is deleted or switched off is refused at once by the server that took the request, and within a minute by the others. The limit of a key, its access and its projects, cannot change once it is made, so widening or narrowing it is a rotation too.
 
 <Warning>
   Only a person signed in on widgetic.com can make a key. A request made with an API key is refused, so a leaked key cannot make a second one that outlives its revocation. If a key leaks, delete it in the dashboard and make a new one there.

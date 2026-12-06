@@ -1011,6 +1011,150 @@
       }
     },
     {
+      "target": "$.paths['/translations/supported-languages'].get",
+      "description": "getSupportedLanguages",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List supported languages"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/language-presets'].get",
+      "description": "getLanguagePresets",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List language presets"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}'].get",
+      "description": "getTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}'].delete",
+      "description": "deleteTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/languages'].post",
+      "description": "addLanguagesToTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add languages to a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/languages/{languageCode}'].delete",
+      "description": "removeLanguageFromTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a language from a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/retranslate'].post",
+      "description": "retranslateExperiment",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Retranslate a translation"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/status'].put",
+      "description": "updateTranslationStatus",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Change a translation's status"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/translations/{id}/analytics'].get",
+      "description": "getTranslationAnalytics",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get a translation's analytics"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/tokens/validate'].get",
       "description": "validateToken",
       "update": {
@@ -1605,6 +1749,86 @@
       }
     },
     {
+      "target": "$.paths['/organizations/{orgId}/api-keys'].get",
+      "description": "getOrganizationApiKeys",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List API keys"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys'].post",
+      "description": "createOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].put",
+      "description": "updateOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Update an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].delete",
+      "description": "deleteOrganizationApiKey",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Delete an API key"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}/logs'].get",
+      "description": "getOrganizationApiKeyUsageLogs",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Get API key usage logs"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/organizations/{orgId}/domains'].get",
       "description": "getOrganizationDomains",
       "update": {
@@ -1659,6 +1883,38 @@
         "x-mint": {
           "metadata": {
             "title": "Delete an allowed domain"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/translations'].get",
+      "description": "listOrganizationTranslations",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List translations"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/organizations/{orgId}/translations'].post",
+      "description": "createOrganizationTranslation",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a translation"
           }
         },
         "security": [
@@ -3072,262 +3328,6 @@
       }
     },
     {
-      "target": "$.paths['/translations/supported-languages'].get",
-      "description": "getSupportedLanguages",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List supported languages"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/language-presets'].get",
-      "description": "getLanguagePresets",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List language presets"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}'].get",
-      "description": "getTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Get a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}'].delete",
-      "description": "deleteTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Delete a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/languages'].post",
-      "description": "addLanguagesToTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Add languages to a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/languages/{languageCode}'].delete",
-      "description": "removeLanguageFromTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Remove a language from a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/retranslate'].post",
-      "description": "retranslateExperiment",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Retranslate a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/status'].put",
-      "description": "updateTranslationStatus",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Change a translation's status"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/translations/{id}/analytics'].get",
-      "description": "getTranslationAnalytics",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Get a translation's analytics"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys'].get",
-      "description": "getOrganizationApiKeys",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List API keys"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys'].post",
-      "description": "createOrganizationApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Create an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].put",
-      "description": "updateOrganizationApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Update an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}'].delete",
-      "description": "deleteOrganizationApiKey",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Delete an API key"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/api-keys/{keyId}/logs'].get",
-      "description": "getOrganizationApiKeyUsageLogs",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Get API key usage logs"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/translations'].get",
-      "description": "listOrganizationTranslations",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "List translations"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
-      "target": "$.paths['/organizations/{orgId}/translations'].post",
-      "description": "createOrganizationTranslation",
-      "update": {
-        "x-mint": {
-          "metadata": {
-            "title": "Create a translation"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      }
-    },
-    {
       "target": "$.paths['/metrics/available'].get",
       "description": "getAvailableMetrics",
       "update": {
@@ -3571,21 +3571,14 @@
       "target": "$.paths['/workspaces/{workspaceId}/workflows'].get",
       "description": "Reword the description: Only a partner has managed users, so the call says so where it names one, as the guides do",
       "update": {
-        "description": "Lists the workspace's workflows, newest first unless `sort` says otherwise. Archived workflows are left out\nunless `status` asks for them (`archived`, or `all`).\nThe workspace is named by its UUID. Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n"
+        "description": "Lists the workspace's workflows, newest first unless `sort` says otherwise. Archived workflows are left out\nunless `status` asks for them (`archived`, or `all`).\n\nA workflow is in one project, and every row says which (`projectId`). The list holds the workflows of the projects you\nare part of; name one with `projectId` to list only that project's. A project you are not part of is 404\n(`PROJECT_NOT_FOUND`), and a key or a connection that covers selected projects lists only those.\nThe workspace is named by its UUID. Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n\nPass `managedUserId` (Widgetic's id for one of your managed users) or `managedUserExternalId` (your own identifier for\nthe user) to list only the workflows made for that customer. Only a partner has managed users, so this needs an\nactive partner API key.\n"
       }
     },
     {
-      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[2]",
-      "description": "Reword the description: Only a partner has managed users, so a field that names one says who can send it, as the guides do",
+      "target": "$.paths['/managed-users/{id}/editor-sessions'].post",
+      "description": "Reword the description: The Embed Editor is named with capital letters wherever a page names it",
       "update": {
-        "description": "Only the workflows made for this customer of yours (a managed user, by Widgetic's id). Partners only, with an active partner API key. Not together with `managedUserExternalId`."
-      }
-    },
-    {
-      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[3]",
-      "description": "Reword the description: Only a partner has managed users, so a field that names one says who can send it, as the guides do",
-      "update": {
-        "description": "Only the workflows made for the customer you registered with this id of your own (a managed user's `externalId`). Partners only. Not together with `managedUserId`."
+        "description": "Makes a short-lived credential that lets the browser of ONE of your managed users use Widgetic's editor\npieces, such as the File Browser and the Composition Editor, without your API key ever reaching that\nbrowser. Call this from your server when the page that hosts the editor opens, and hand the `token` in\nthe answer to that page.\n\nThe token is shown once. It starts with `wgt_ses_` and the browser sends it as\n`Authorization: Bearer <token>`. It can do only what the `surfaces` you name allow, and only for this\nmanaged user:\n\n- `files`: upload a file (`uploadFile`) and list the files uploaded for this user (`listUploads`). Every\n  file is filed for this user and stored in your own storage destination, never in Widgetic's: a file a\n  customer uploads is yours to keep, and takes none of your storage allowance. Partner storage is not\n  optional, so no session, whatever its surfaces, can be made until you have set a destination\n  (`setPartnerStorageDestination`); until then it is refused with 409 and `PARTNER_STORAGE_REQUIRED`, and\n  when the destination cannot be used with 503 and `STORAGE_DESTINATION_UNAVAILABLE`. A destination you\n  remove after the session was made stops its uploads too (the same 409; the browser is only told that\n  the feature is not available right now). To keep a customer from uploading, leave `files` out of the\n  session and hand the editors your own media library instead (`mediaLibrary`).\n- `editor`: edit one of this user's compositions: read it (`getCompositionById`, its content, design,\n  embed settings and schemas), check a content change (`validateCompositionContent`), and change its\n  name, content, design and embed settings (`updateComposition`, `setDynamicContent`). For a widget that\n  answers visitors' questions from documents (the `ai-answers` adapter), it also lists those documents,\n  adds one as text or as a file (a text file or a picture; a PDF once PDFs are read), and removes one\n  (`getAiAnswersKnowledge`, `addAiAnswersKnowledgeDocument`, `addAiAnswersKnowledgeFile`,\n  `removeAiAnswersKnowledgeDocument`); adding costs no credits, and is limited for each of your users\n  separately. The embed options have a chat beside them too (the Embed Editor): the page sends the\n  messages itself (they are not an operation you call), and the assistant reads and sets only the embed\n  options of the composition that is open. Its messages use none of your credits (30 a minute for each\n  of your users). It can reach\n  only compositions you created for this managed user (tag them with `managedUserId` when you create\n  them); any other composition, including another of your users', answers 404.\n- `creator`: use Widgetic's Widget Creator for this user, including its AI. Draw on canvases and save\n  them (`getAllCanvases`, `getCanvas`, `createCanvas`, `updateCanvas`, `previewDeleteCanvas`,\n  `deleteCanvas`); make, change, copy and delete the widgets on them (`createWidget`, `getWidgets`,\n  `getWidgetsBatch`, `updateWidget`, `uploadWidgetThumbnail`, `duplicateWidget`, `deleteWidget`);\n  list and make the compositions of a widget it built (`getAllCompositions`, `createComposition`), which\n  is how it shows the widget with sample values; keep the\n  conversation of each widget (`getConversationsByWidgetId`, `createConversationForWidget`,\n  `updateConversation`, `getMessages`, `createMessage`, `updateMessage`, `restoreCheckpoint`); and read a\n  widget's schemas and give it its repository (`getWidgetContentSchema`, `getWidgetDesignSchema`,\n  `updateWidgetRepository`). The AI that builds a widget is part of it: list the models\n  (`listLlmModels`), open the widget's repository (`createRepository`,\n  `getRepository`), start a generation and follow or cancel it (`generateCode`,\n  `streamOperationUpdates`, `getOperation`, `cancelOperation`), build and preview the result\n  (`getWidgetRepositoryHead`, `buildWidgetFromRepo`, `previewWidgetVersion`), publish a\n  version of the widget and move between its versions (`publishBuiltWidget`,\n  `getWidgetPublishHistory`, `setWidgetPublishHistoryLive`, `renameWidgetPublishHistoryTitle`), and\n  turn a stroke or a sentence into a decision (`recognizeShape`, `resolveDesignProperty`). It can\n  also offer the customer your presets as starting points: read them and ask for a copy for this customer\n  (`listMyPresets`, `copyMyPreset`; you choose the presets with `setPartnerPreset`).\n  What the session makes is filed for this managed user, and the lists it reads hold only this user's\n  canvases, widgets and compositions. It can reach only canvases, widgets, compositions, repositories,\n  uploaded files and operations made for this managed user (tag the canvases and widgets you create\n  with `managedUserId`); any other canvas, widget, composition, conversation, message, repository, file\n  or operation, including another of your users', answers 404. The creator also saves the composition\n  it is editing (`updateComposition`, from the `editor` surface) and attaches pictures to its chat\n  (`uploadFile`, from the `files` surface), and the surfaces do not imply one another: to open the\n  whole creator for a user, ask for `creator`, `editor` and `files` together. A generation or a build\n  one user starts can be followed and cancelled by that user and by you, never by another of your\n  users. The AI is paid for by your account, as your own calls are: its credits and allowances are\n  yours. A session cannot make a widget public (publishing a version does not), file one under a\n  project or an organization, or set anything the creator does not set: a body with another field is\n  refused with 403 and `EDITOR_SESSION_FIELD_NOT_ALLOWED`.\n- `workflows`: use Widgetic's Workflows editor for this user. List their workflows and the compositions\n  a workflow of theirs can chain (`listWorkspaceWorkflows`, `listWorkspaceWorkflowCompositionOptions`);\n  list the starting points you offer them and make a workflow from one, which gives the user their own copy\n  of every widget it chains, a composition of their own on each copy, and a draft\n  (`listWorkspaceWorkflowPresets`, `createWorkspaceWorkflowFromPreset`; you offer them with\n  `setPartnerWorkflowPreset`);\n  make, open, change and delete one (`createWorkspaceWorkflow`, `getWorkspaceWorkflow`,\n  `saveWorkspaceWorkflow`, `deleteWorkspaceWorkflow`) and copy it (`duplicateWorkspaceWorkflow`); publish\n  it or discard the changes of its draft (`publishWorkspaceWorkflow`,\n  `discardWorkspaceWorkflowChanges`); read and restore its versions (`listWorkspaceWorkflowVersions`,\n  `getWorkspaceWorkflowVersion`, `restoreWorkspaceWorkflowVersion`); pause, resume, archive and unarchive it\n  (`pauseWorkspaceWorkflow`, `resumeWorkspaceWorkflow`, `archiveWorkspaceWorkflow`,\n  `unarchiveWorkspaceWorkflow`); and read its counts (`getWorkspaceWorkflowStats`). The editor's assistant\n  chat, beside the canvas, is part of this surface too: the page sends the messages itself (they are not an\n  operation you call), and it works for this managed user alone. It reads, tries and changes the draft of the\n  workflow that is open, from the compositions you made for this managed user, and it does not build widgets,\n  copy templates, make plans, read Open MCPs or suggest what to type next. Its messages use none of your\n  credits (30 a minute for each of your users), and a message that names a workflow, a composition or a file\n  that is not this managed user's answers 404. The workspace in each\n  path is your partner workspace, the `workspaceId` the session answers with: a session has no other, and a\n  path that names any other workspace (a team you belong to included) answers 404. What the\n  session makes is filed for this managed user (`managedUserId`), the lists hold only this user's workflows,\n  and it can reach only workflows made for this managed user; any other workflow, including one of yours\n  or of another of your users, answers 404. A workflow can chain only the compositions you made for this\n  managed user (tag them with `managedUserId`): one that belongs to anybody else is not available, and\n  publishing a workflow that uses it is refused. What a customer's session reads never says who published a\n  version. A session cannot set who a workflow belongs\n  to or which workspace it is in: a body with another field is refused with 403 and\n  `EDITOR_SESSION_FIELD_NOT_ALLOWED`.\n\nEverything else is refused with 403 and `EDITOR_SESSION_ROUTE_NOT_ALLOWED`: a session cannot read your\naccount, make more sessions, change your presets or delete a composition, and a session without the `creator` surface cannot\ncreate or list compositions. Create the composition yourself with your API key, then open the editor on it.\n\nA session ends at `expiresAt` (at most four hours), when you end it (`revokeManagedUserEditorSession`),\nor when the managed user is switched off or deleted. A managed user can have at most 100 live sessions at\nonce (`429 EDITOR_SESSION_LIMIT_REACHED`). A session that is bound to a web page (`allowedOrigin`) is\nrefused from any other origin.\n\nThe AI the session runs is paid for with your credits. Set `maxCredits` to hold the session to a number\nof them: once its generations have taken that many (a generation that fails is refunded and does not\ncount), the next one is refused with 402 and `EDITOR_SESSION_CREDIT_LIMIT_REACHED`, and the browser is told\nonly that the feature is not available right now. Without it, the limit Widgetic has set for your account\napplies when it has set one (the same limit for every session you make, and `maxCredits: null` asks for\nnone), and otherwise the credits of your account are the only ceiling. What each of your users' sessions\nhas spent is in `getManagedUserUsage`.\n\nEach call makes a new session. It does not take an `Idempotency-Key`: the answer holds the token, and\nthe token is never stored where a retry could read it back. The answer is sent with\n`Cache-Control: no-store`.\n"
       }
     },
     {

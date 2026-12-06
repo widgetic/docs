@@ -16,6 +16,8 @@ The last two parts of the address of an endpoint page are the group and the comm
 | `/api-reference/widgets/get-widgets` | `widgetic api widgets get-widgets` |
 | `/api-reference/managed-users/create-managed-user` | `widgetic api managed-users create-managed-user` |
 
+One group is spelled two ways. The pages of the A/B tests are at `/api-reference/ab-testing/…`, with no dash between the A and the B, and their commands are `widgetic api a-b-testing …`: `/api-reference/ab-testing/list-workspace-ab-tests` is `widgetic api a-b-testing list-workspace-ab-tests`.
+
 ## How a command is named
 
 - **`widgetic api <group> <command>`** runs an endpoint. The command is the name the libraries give the call, written with dashes: `getWidgets`, `GetWidgets` and the other spellings of that name are all `get-widgets` ([how a call is named](/docs/sdks/api-classes#how-a-call-is-named)). A few commands also answer to a shorter name, such as `list` for `get-widgets`, and `--help` shows both as `get-widgets|list`.
@@ -47,6 +49,7 @@ Each row links to one endpoint of the group in the API reference. [Keys and work
 
 | Group | What it covers | In the API reference |
 | --- | --- | --- |
+| `a-b-testing` | The A/B tests of a project: create, edit, start, pause and stop them, and read their statistics. | [A/B Testing](/api-reference/ab-testing/list-workspace-ab-tests) |
 | `brand-kit` | Your Brand Kit: the colors, fonts, icons and notes that every new widget follows. | [Brand Kit](/api-reference/brand-kit/get-brand-kit) |
 | `canvases` | The canvases that hold your widgets. | [Canvases](/api-reference/canvases/get-all-canvases) |
 | `compositions` | What is made from a widget: its content, design, preview, versions, data and embed settings. | [Compositions](/api-reference/compositions/get-all-compositions) |
@@ -55,10 +58,11 @@ Each row links to one endpoint of the group in the API reference. [Keys and work
 | `invoices` | A partner's invoices. | [Invoices](/api-reference/invoices/get-invoices-by-partner-id) |
 | `managed-users` | A partner's managed users: their limits, design defaults and editor sessions. | [Managed Users](/api-reference/managed-users/get-all-managed-users) |
 | `operations` | The status of work that goes on after the call that started it has answered. | [Operations](/api-reference/operations/get-operation) |
-| `organizations` | The websites a workspace allows to show its widgets. | [Organizations](/api-reference/organizations/get-organization-domains) |
+| `organizations` | A workspace's own settings: the websites it allows to show its widgets, its API keys and their usage logs, and its translations. | [Organizations](/api-reference/organizations/get-organization-domains) |
 | `partners` | A partner account: analytics, billing, presets, notifications, storage and data. | [Partners](/api-reference/partners/get-my-partners) |
-| `tokens` | Whether the key you send is valid. | [Tokens](/api-reference/tokens/validate-token) |
-| `uploads` | The files you upload, and the upload limits. | [Uploads](/api-reference/uploads/list-uploads) |
+| `tokens` | Whether the key you send is valid, and which workspace and projects it works in. | [Tokens](/api-reference/tokens/validate-token) |
+| `translations` | The translation experiments of a project: the languages on offer, adding, removing and retranslating languages, and their analytics. | [Translations](/api-reference/translations/get-supported-languages) |
+| `uploads` | The files of a project: upload, list and delete them, and the upload limits. | [Uploads](/api-reference/uploads/list-uploads) |
 | `users` | Your account: the keys of the services your widgets' adapters act through (adapter connections). | [Users](/api-reference/users/get-user-adapter-connections) |
 | `widgets` | Your library of widgets: list and create them, and start a composition from one. | [Widgets](/api-reference/widgets/get-widgets) |
-| `workflows` | Workflows: create, edit, publish, pause and archive them, and restore their versions. | [Workflows](/api-reference/workflows/list-workspace-workflows) |
+| `workflows` | The workflows of a project: create, edit, publish, pause and archive them, and restore their versions. | [Workflows](/api-reference/workflows/list-workspace-workflows) |

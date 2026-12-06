@@ -107,16 +107,6 @@
       "reason": "This page is generated from the license text of every Widgetic package (scripts/package-license/LICENSE in the gateway), word for word, and the text names the address in its last section. Change the license there, apply it to the packages, and the page follows."
     },
     {
-      "rule": "personal-workspace",
-      "file": "docs/cli/commands/api-workflows.mdx",
-      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), which is written from the gateway release the CLI was generated from, and that release still has a sentence about a workspace of one person in the text of the workspace option. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
-    },
-    {
-      "rule": "personal-workspace",
-      "file": "docs/cli/commands/api-widgets.mdx",
-      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), which is written from the gateway release the CLI was generated from, and that release still has the --workspace-type option, whose text speaks of a workspace of one person. When the CLI is generated from the corrected gateway and the page is synced, this allowance stops being used and the check asks for it to be removed."
-    },
-    {
       "rule": "organisation-key-as-partner",
       "file": "docs/cli/commands/api-entitlements.mdx",
       "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
@@ -134,6 +124,26 @@
     {
       "rule": "organisation-key-as-partner",
       "file": "docs/cli/commands/api-partners.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-compositions.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-uploads.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-widgets.mdx",
+      "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "organisation-key-as-partner",
+      "file": "docs/cli/commands/api-workflows.mdx",
       "reason": "This page is a copy of the CLI repository's own page (npm run sync-cli-docs), and the released CLI writes \"or a key made in a partner workspace\" in the help of every partner operation (src/rest/register.ts of the CLI). When the CLI says only a partner key, and the page is synced, this allowance stops being used and the check asks for it to be removed."
     },
     {
@@ -160,6 +170,16 @@
       "rule": "personal-workspace",
       "file": "openapi/widgetic-api-public.json",
       "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway words the workspaceType of an A/B test with the idea of a workspace of one person, which no longer exists. The API reference leaves the field out through the removals of scripts/openapi-overlay.config.json. When the gateway release no longer has the field and the file is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "ui-piece-names-in-lower-case",
+      "file": "openapi/widgetic-api-public.json",
+      "reason": "This file is the gateway's own description, copied word for word (npm run sync-openapi), and the released gateway writes the name of the Embed Editor with a small e in the description of createManagedUserEditorSession. The API reference says Embed Editor through the text fix of scripts/openapi-overlay.config.json. When the gateway has been changed at the source and the file is synced, this allowance stops being used and the check asks for it to be removed."
+    },
+    {
+      "rule": "ui-piece-names-in-lower-case",
+      "file": "scripts/openapi-overlay.config.json",
+      "reason": "The text fixes name the words of the gateway's description that the reference says in other words, and one of them is the lower-case name of the Embed Editor. The fix is removed once the gateway's description no longer has those words (the build says so), and this allowance with it."
     }
   ],
   "skip": {

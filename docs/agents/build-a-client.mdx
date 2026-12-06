@@ -23,7 +23,7 @@ curl -s https://mcp.widgetic.com/.well-known/widgetic-mcp-contract
 {
   "schemaVersion": 1,
   "server": "widgetic",
-  "contractVersion": "1.27.0",
+  "contractVersion": "1.29.0",
   "toolCount": 56,
   "tools": ["get_profile", "get_account_usage", "create_widget", "..."]
 }
@@ -145,7 +145,7 @@ The server checks the request in this order: the credential and the plan that go
 | Status | What it means | What to do |
 |---|---|---|
 | `401` | No credential, or one that is not a Bearer credential (`error` is `unauthorized`), or an access token that is expired or malformed, or an API key that is invalid or revoked (`error` is `invalid_token`). `WWW-Authenticate` names where the sign-in details are published, in `resource_metadata` | Renew the access token with its refresh token, or sign in again; for a key, check it |
-| `403` | The credential is fine and may not use the server: the workspace is in its free trial or its plan has no API access (the message says so), the key was made with a limit (the message says the endpoint needs a key made with full access), or the key names no account that can own widgets. See [Authentication](/docs/agents/authentication) | Choose a plan for the workspace, make a key with full access, or connect with OAuth |
+| `403` | The credential is fine and may not use the server: the workspace is in its free trial or its plan has no API access (the message says so), the key was limited to some of what the workspace may do (the message says the endpoint needs a key made with full access; a key with full access for selected projects is accepted), or the key names no account that can own widgets. See [Authentication](/docs/agents/authentication) | Choose a plan for the workspace, make a key with full access, or connect with OAuth |
 | `403` with `error` `access_denied` | Widgetic is switched off for the app you connect from, for the moment. The message reads "Widgetic is not available in this app right now." | Use another client, or try again later |
 | `400` | The body is not valid JSON (`-32700`) | Send valid JSON |
 | `405` | The server answers `POST` only. The body is `{ "error": "method_not_allowed" }` and `Allow` lists `POST, OPTIONS` | Send requests with `POST` |
@@ -183,6 +183,7 @@ Show the sentence to the person. Decide what to do from `isError` and from the t
 |---|---|---|
 | A permission the tool needs | The connection was approved without it. The result also carries a `WWW-Authenticate` challenge in `_meta["mcp/www_authenticate"]`, with `error="insufficient_scope"` and the missing permission in `scope`. That is how ChatGPT knows to show its connect screen again | Connect again and approve every permission |
 | The workspace's plan | The workspace has no plan, or one that does not include what the tool does. The sentence is the plan's own: see [When the workspace has no plan](/docs/agents/authentication#when-the-workspace-has-no-plan) | Choose a plan, or ask the workspace's owner |
+| A project the connection may not use | The tool was given a `project_name` that is not one of the connection's (the sentence lists the names it can use), or it is a tool for the whole workspace (`get_account_usage`, `get_brand_kit`, `update_brand_kit`) and the connection works in some projects only. Nothing was changed | Use one of the names, or use a connection that works in all your projects |
 | Too many calls | The tool has its own budget for the minute, and the sentence says how many calls were used. Starting a build has a smaller budget than reading | Wait a moment, and slow down |
 | A widget that changed | The `expected_revision` you passed is not the current one. Nothing was changed and no credits were used | Read the widget again, then decide: see [Several agents on one account](#several-agents-on-one-account) |
 | A build in progress, or one that was just stopped | The tool cannot act on the widget yet. Nothing was started, published or deleted | Wait for the build to finish, or try again in a few seconds |
@@ -191,7 +192,7 @@ Show the sentence to the person. Decide what to do from `isError` and from the t
 
 ## Several agents on one account
 
-Any number of clients can be connected to the same workspace at once: ChatGPT, two Cursor windows, Claude Code in a terminal, a script with an API key. Each connection is separate and has its own grant, which the person can revoke without touching the others. They all work as the same account in the same workspace, so they see the same widgets, the same media library, the same Brand Kit, the same workflows, A/B tests and translations, and they spend the same credits.
+Any number of clients can be connected to the same workspace at once: ChatGPT, two Cursor windows, Claude Code in a terminal, a script with an API key. Each connection is separate and has its own grant, which the person can revoke without touching the others. They all work as the same account in the same workspace, so they see the same widgets, the same media library, the same Brand Kit, the same workflows, A/B tests and translations, and they spend the same credits. A connection limited to selected projects sees what those projects hold and nothing else.
 
 There is no push between agents. One is not told when another changes something: it sees the change the next time it reads. The one notice that exists is [MCP events](/docs/webhooks/mcp-events), and it tells a subscribed app that a visitor sent an entry into a widget, not that another agent changed it. Reading entries (`list_widget_data`, `get_widget_data`) changes nothing, so several agents can do it at once.
 

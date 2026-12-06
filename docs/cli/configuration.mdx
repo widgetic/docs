@@ -44,8 +44,10 @@ WIDGETIC_PROFILE=acme-studio widgetic mcp list-widgets
 | `WIDGETIC_API_KEY` | The API key. It is used before any saved key, and it is the one secret. |
 | `WIDGETIC_PROFILE` | The profile of the saved key to use when `--profile` is not given. Default: `default`. |
 | `WIDGETIC_WORKSPACE` | The name of the workspace that every change made with `widgetic mcp` is held to. See [Which workspace a change goes to](/docs/cli/keys-and-workspaces#which-workspace-a-change-goes-to). |
+| `WIDGETIC_PROJECT` | The name of the project that the `widgetic mcp` commands which take a project work in. See [Which project a command works in](/docs/cli/keys-and-workspaces#which-project-a-command-works-in). |
 | `WIDGETIC_API_URL` | The REST address, to call another environment. It must be `https`, or `http` for `localhost`. Default: `https://api.widgetic.com/v1`. |
 | `WIDGETIC_MCP_URL` | The MCP address, with the same rule. Default: `https://mcp.widgetic.com/`. |
+| `WIDGETIC_MESSAGE_LANGUAGE` | The language the server writes its messages in for every call, such as an error (`ro`, `de`, `pt-BR`); `--message-language` wins. It is never taken from `LANG`, so a script reads English unless it asks. |
 | `WIDGETIC_CONFIG_DIR` | The folder of the CLI's own files. See [Files the CLI keeps](#files-the-cli-keeps). |
 | `WIDGETIC_DEBUG` | Set to `1` to print a stack trace with an unexpected error, and to say why the CLI did not look for a newer version. |
 | `NO_UPDATE_NOTIFIER`, `WIDGETIC_NO_UPDATE_CHECK` | Set to anything but `0`, `false`, `no` or `off`: the CLI never looks for a newer version and never asks about one. A CI job does the same without either (`CI` is set). |
@@ -66,7 +68,7 @@ The CLI keeps two files in one folder. The folder is `~/.config/widgetic` (`$XDG
 widgetic doctor
 ```
 
-`doctor` is the first thing to run when something does not work. It checks the CLI and Node, the contracts the CLI was built from, the key and where it comes from, the REST API, the MCP server (the tool contract it speaks and the tools it offers, compared with this CLI) and the workspace the key works in, with its plan. A check that cannot run says why, and does not fail the others. This is what it prints before any key is saved:
+`doctor` is the first thing to run when something does not work. It checks the CLI and Node, the contracts the CLI was built from, the key and where it comes from, the REST API, the MCP server (the tool contract it speaks and the tools it offers, compared with this CLI), the workspace the key works in, with its plan, and the projects the key may use. A check that cannot run says why, and does not fail the others. This is what it prints before any key is saved:
 
 ```text
 [ok]   CLI         @widgetic/cli/{{cliVersion}} on Node 22.14.0 (linux)
@@ -77,6 +79,7 @@ widgetic doctor
 [ok]   REST API    https://api.widgetic.com/v1 answers (HTTP 401 without a key, 397 ms)
 [ok]   MCP server  https://mcp.widgetic.com/ answers (HTTP 401 without a key, 148 ms)
 [skip] Workspace   Needs an API key: it asks the MCP server where the key works.
+[skip] Projects    Needs an API key: it asks the REST API which projects the key may use.
 
 Nothing is broken; 1 thing is worth a look.
 ```

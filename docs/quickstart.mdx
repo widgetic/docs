@@ -31,7 +31,7 @@ Copy a prompt into Claude Code, Cursor, Codex, VS Code or any coding agent. It i
          * VS Code: add a `widgetic` entry with `"type": "http"` and `"url": "https://mcp.widgetic.com"` to `servers` in `.vscode/mcp.json`
          * Any other client: tell me where it asks for an MCP server address, give me the address, and stop.
       2. Tell me what to click or run to finish the sign-in (a browser window opens, I sign in to Widgetic and choose Allow), then wait until I say it is done.
-      3. Call the `get_profile` tool and tell me which account and workspace are connected. If the connection is refused because the plan does not include API access, say so and stop.
+      3. Call the `get_profile` tool and tell me which account and workspace are connected, and which projects of it you can work in. If the connection is refused because the plan does not include API access, say so and stop.
     </Prompt>
 
     To do the same by hand, see [Connect your assistant](/docs/agents/connect).
@@ -62,7 +62,7 @@ Copy a prompt into Claude Code, Cursor, Codex, VS Code or any coding agent. It i
       - Add `--json` when you parse the output, and `--dry-run` before anything that changes the Widgetic account.
       - `widgetic mcp` builds and edits widgets and needs an API key made with full access. `widgetic api` is the REST API.
       - A build stays a draft unless you pass `--publish`. Publishing replaces what embeds show, so ask first.
-      - Before you create or change anything, say which workspace `widgetic doctor` reports.
+      - Before you create or change anything, say which workspace `widgetic doctor` reports, and which project you work in: `--project-name` or `WIDGETIC_PROJECT` names it.
       - Never put an API key in a command argument, in this repository or in the chat: it comes from `WIDGETIC_API_KEY` or `widgetic auth login`.
       ```
     </Prompt>
@@ -108,8 +108,8 @@ Before you begin, make sure you have:
 
 1. Log in to your [Widgetic dashboard](https://widgetic.com/workspaces)
 2. Open [**Settings** > **API Keys**](https://widgetic.com/workspaces?settings=api-keys) in the workspace you want the key for (the link opens the one you used last, or your first)
-3. Select **Create key**, name the key, and choose what it may do. **Full access** is the simplest way to start. **Content**, **Read only** and **Custom** limit a key to what its application needs: see [Choose how much a key may do](/docs/api-keys#choose-how-much-a-key-may-do)
-4. Copy your API key (it starts with `wdg_org_`: it is the key of the workspace you made it in, and works in that workspace only)
+3. Select **Create key**, name the key, and choose what it may do and which projects it may use. **Full access** and **All projects** are the simplest way to start. **Content**, **Read only** and **Custom** limit a key to what its application needs, and **Selected projects** limits it to the projects you tick: see [Choose how much a key may do](/docs/api-keys#choose-how-much-a-key-may-do) and [Choose which projects a key may use](/docs/api-keys#choose-which-projects-a-key-may-use)
+4. Copy your API key (it starts with `wdg_org_`: it is the key of the workspace you made it in, and works in that workspace only, in the projects you chose)
 
 <Warning>
   Keep your API key secure! Never expose it in client-side code or public repositories.
@@ -117,7 +117,7 @@ Before you begin, make sure you have:
 
 ## Step 2: Check Your Key
 
-Ask the API what the key is. The answer says the key is valid and which workspace it works in:
+Ask the API what the key is. The answer says the key is valid, which workspace it works in and which projects it is limited to:
 
 <CodeGroup>
 ```bash cURL
@@ -140,7 +140,7 @@ import { TokensApi } from '@widgetic/api-sdk-ts';
 
 const tokensApi = new TokensApi('YOUR_API_KEY');
 const check = await tokensApi.validateToken();
-console.log(check.data?.workspace);
+console.log(check.data?.workspace, check.data?.projects);
 ```
 </CodeGroup>
 
@@ -150,10 +150,13 @@ console.log(check.data?.workspace);
   "data": {
     "valid": true,
     "tokenType": "api_key",
-    "workspace": { "id": "5f1c1a6e-2f0c-4f3a-9d0f-6a2a3a1c9b7e", "name": "Studio" }
+    "workspace": { "id": "5f1c1a6e-2f0c-4f3a-9d0f-6a2a3a1c9b7e", "name": "Studio" },
+    "projects": null
   }
 }
 ```
+
+`projects` is `null` for a key made for all projects. A key made for selected projects lists them there, each with its `id` and `name`.
 
 A `401` means the key is wrong or was deleted. See [Errors](/api-reference/errors) for what else the API can say.
 

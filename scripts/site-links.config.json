@@ -72,8 +72,8 @@
       "what": "The terms of service."
     },
     {
-      "path": "/security",
-      "route": "src/routes/security/+page.svelte",
+      "path": "/legal/security",
+      "route": "src/routes/legal/security/+page.svelte",
       "what": "The security page, with the way to report a security problem."
     }
   ],

@@ -264,18 +264,11 @@
       "to": "Any active member can read the list. Only a partner has managed users, so `managedUserId` and `managedUserExternalId` need an active partner API key.\n"
     },
     {
-      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
-      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[2]",
+      "why": "The Embed Editor is named with capital letters wherever a page names it",
+      "target": "$.paths['/managed-users/{id}/editor-sessions'].post",
       "field": "description",
-      "from": "(a managed user, by Widgetic's id). Not together with",
-      "to": "(a managed user, by Widgetic's id). Partners only, with an active partner API key. Not together with"
-    },
-    {
-      "why": "Only a partner has managed users, so a field that names one says who can send it, as the guides do",
-      "target": "$.paths['/workspaces/{workspaceId}/workflows'].get.parameters[3]",
-      "field": "description",
-      "from": "(a managed user's `externalId`). Not together with",
-      "to": "(a managed user's `externalId`). Partners only. Not together with"
+      "from": "(the Embed editor)",
+      "to": "(the Embed Editor)"
     }
   ],
   "accessLevelFixes": [],

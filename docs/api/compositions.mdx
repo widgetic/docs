@@ -129,6 +129,7 @@ curl -sS -H "Authorization: Bearer $WIDGETIC_API_KEY" \
 - A schema lists the settings with their names, the kind of control that sets each one (`inputController.type`), defaults, limits, labels and help texts.
 - `POST /compositions/{id}/content/validate` checks a content payload against the widget's content schema without saving, and `PUT /compositions/{id}/content` runs the same check before saving when `validate` is `true` (the default). `PUT /compositions/{id}` stores `content` as you send it without running the schema validator.
 - A schema can change when Widgetic publishes a new version of a widget, so read it again when your editing screen opens.
+- To give a widget its content and design from your page, with no composition to create, see [Dynamic content](/docs/api/dynamic-content). To fill a composition from an MCP server every time it loads, see [Live MCP data](/docs/api/live-mcp-data).
 
 ## Batch Fetch Compositions
 

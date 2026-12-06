@@ -1148,6 +1148,7 @@
                   "name": "Customer rating page",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "createdAt": "2026-11-10T09:30:00.000Z"
                 }
               }
@@ -1243,6 +1244,7 @@
                   "name": "Customer rating page",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "contentVersion": 7,
                   "savedAt": "2026-11-10T09:45:00.000Z"
                 }
@@ -1338,6 +1340,7 @@
                   "name": "Customer rating widget",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "version": 1,
                   "publishedAt": "2026-11-10T09:30:00.000Z"
                 }
@@ -1436,6 +1439,7 @@
                   "address": "https://example.com/widgetic/uploads/logo.png",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "purpose": null,
                   "createdAt": "2026-11-10T09:30:00.000Z"
                 }
@@ -1528,6 +1532,7 @@
                 "partnerId": "7d5f3c1a-2b64-4c0e-9a51-6f1e2d3c4b5a",
                 "data": {
                   "compositionId": "11111111-1111-4111-8111-111111111111",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "table": "submissions",
                   "entryId": "1042",
                   "createdAt": "2026-11-10T09:30:00.000Z",
@@ -1628,6 +1633,7 @@
                   "name": "Welcome series",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "createdAt": "2026-11-10T09:30:00.000Z",
                   "presetKey": "welcome-series"
                 }
@@ -1723,6 +1729,7 @@
                   "name": "Welcome series",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "versionId": "66666666-6666-4666-8666-666666666666",
                   "versionNumber": 1,
                   "publishedAt": "2026-11-10T09:45:00.000Z"
@@ -1819,6 +1826,7 @@
                   "name": "Welcome series",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "action": "pause",
                   "previousStatus": "live",
                   "status": "paused",
@@ -1916,6 +1924,7 @@
                   "name": "Welcome series",
                   "managedUserId": "22222222-2222-4222-8222-222222222222",
                   "externalId": "customer-42",
+                  "projectId": "77777777-7777-4777-8777-777777777777",
                   "previousStatus": "paused",
                   "deletedAt": "2026-11-10T10:15:00.000Z"
                 }
@@ -2780,6 +2789,7 @@
           "name",
           "managedUserId",
           "externalId",
+          "projectId",
           "createdAt"
         ],
         "properties": {
@@ -2809,6 +2819,14 @@
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
           },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the composition is filed in (the customer's own project), or `null` when it is in none."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -2825,6 +2843,7 @@
           "name",
           "managedUserId",
           "externalId",
+          "projectId",
           "contentVersion",
           "savedAt"
         ],
@@ -2855,6 +2874,14 @@
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
           },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the composition is filed in (the customer's own project), or `null` when it is in none."
+          },
           "contentVersion": {
             "type": [
               "integer",
@@ -2877,6 +2904,7 @@
           "name",
           "managedUserId",
           "externalId",
+          "projectId",
           "version",
           "publishedAt"
         ],
@@ -2902,6 +2930,14 @@
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
           },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the widget is filed in (the customer's own project), or `null` when it is in none."
+          },
           "version": {
             "type": "integer",
             "description": "The version that was published."
@@ -2924,6 +2960,7 @@
           "address",
           "managedUserId",
           "externalId",
+          "projectId",
           "purpose",
           "createdAt"
         ],
@@ -2962,6 +2999,14 @@
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
           },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the file is filed in (the customer's own project), or `null` for a file that is in none, such as a visitor's upload."
+          },
           "purpose": {
             "type": [
               "string",
@@ -2981,6 +3026,7 @@
         "description": "Where an entry was saved. It carries none of the values the visitor entered.",
         "required": [
           "compositionId",
+          "projectId",
           "table",
           "entryId",
           "createdAt",
@@ -2991,6 +3037,14 @@
             "type": "string",
             "format": "uuid",
             "description": "The composition the entry was saved in."
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the composition is filed in (the customer's own project), or `null` when it is in none."
           },
           "table": {
             "type": "string",
@@ -3028,6 +3082,7 @@
           "name",
           "managedUserId",
           "externalId",
+          "projectId",
           "createdAt",
           "presetKey"
         ],
@@ -3053,6 +3108,14 @@
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
           },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the workflow is filed in (the customer's own project)."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time",
@@ -3075,6 +3138,7 @@
           "name",
           "managedUserId",
           "externalId",
+          "projectId",
           "versionId",
           "versionNumber",
           "publishedAt"
@@ -3101,6 +3165,14 @@
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
           },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the workflow is filed in (the customer's own project)."
+          },
           "versionId": {
             "type": "string",
             "format": "uuid",
@@ -3125,6 +3197,7 @@
           "name",
           "managedUserId",
           "externalId",
+          "projectId",
           "action",
           "previousStatus",
           "status",
@@ -3151,6 +3224,14 @@
               "null"
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
+          },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the workflow is filed in (the customer's own project)."
           },
           "action": {
             "type": "string",
@@ -3197,6 +3278,7 @@
           "name",
           "managedUserId",
           "externalId",
+          "projectId",
           "previousStatus",
           "deletedAt"
         ],
@@ -3222,6 +3304,14 @@
             ],
             "description": "The id you gave that managed user (`externalId`), or `null` when you gave none."
           },
+          "projectId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The project the workflow was filed in (the customer's own project), which it has left with the deletion."
+          },
           "previousStatus": {
             "type": "string",
             "enum": [
@@ -3245,6 +3335,10 @@
           "composition_id": {
             "type": "string",
             "description": "The widget the entry was sent to."
+          },
+          "project_id": {
+            "type": "string",
+            "description": "The project the widget is filed in, when it is in one."
           },
           "table": {
             "type": "string",

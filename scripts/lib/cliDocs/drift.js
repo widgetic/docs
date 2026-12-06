@@ -31,6 +31,7 @@ const { compareVersions } = require('../sdkDocs/versions');
 const { checkMentions, readCliReference } = require('../agentQuickstart');
 const { findStaleVariables, renderWithVariables } = require('../docsVariables');
 const { buildCliVariables } = require('./variables');
+const { CLI_GROUP_OF_ADDRESS_GROUP } = require('../endpointPages');
 const {
   OTHER_ENVIRONMENT_VARIABLES,
   collapseWhiteSpace,
@@ -395,7 +396,9 @@ function checkFindACommandPage({ pageText, siteReferencePages }) {
         problems.push(`${where} shows ${address} as the page of an endpoint, and that is not an address like /api-reference/<group>/<command>.`);
         continue;
       }
-      const [, group, commandName] = match;
+      const [, addressGroup, commandName] = match;
+      // The group of the address is the group of the CLI, but for the one group the two spell differently
+      const group = CLI_GROUP_OF_ADDRESS_GROUP.get(addressGroup) ?? addressGroup;
       if (command !== `widgetic api ${group} ${commandName}`) {
         problems.push(`${where} says the command of ${address} is \`${command}\`, and the last two parts of the address make \`widgetic api ${group} ${commandName}\`.`);
       } else if (!reference.groups.has(group) || !reference.groups.get(group).has(commandName)) {
@@ -428,7 +431,7 @@ function checkFindACommandPage({ pageText, siteReferencePages }) {
     const address = link === null ? null : ENDPOINT_PAGE_ADDRESS.exec(link[1]);
     if (address === null) {
       problems.push(`${where} has no link to an endpoint page of the API reference in the row of \`${group}\`, like [Widgets](/api-reference/widgets/get-widgets).`);
-    } else if (address[1] !== group) {
+    } else if ((CLI_GROUP_OF_ADDRESS_GROUP.get(address[1]) ?? address[1]) !== group) {
       problems.push(`${where} links \`${group}\` to ${link[1]}, a page of the group \`${address[1]}\`: the row has to land in its own group.`);
     } else if (!reference.groups.get(group).has(address[2])) {
       problems.push(`${where} links \`${group}\` to ${link[1]}, and \`widgetic api ${group}\` has no command ${address[2]} (the address of an endpoint page is its group and its command).`);
