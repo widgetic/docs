@@ -19,7 +19,10 @@
  * such an operation (or such a page, by the path of its file) under `notPublishedYet`, with the reason, and this check expects it to fail
  * (and fails when it does not: the entry is out of date). A package built from the gateway has to pass all of them.
  *
- * The compiler and the SDK are installed in `node_modules/.cache/code-samples-check` (the network is needed the first time).
+ * The compiler and the SDK are installed in `node_modules/.cache/code-samples-check` (the network is needed the first time). The folder
+ * remembers which version of the SDK it holds (`.installed-sdk-package`: `@widgetic/api-sdk-ts@latest => 3.2.1`), and every run asks the
+ * registry which version the spec means today and installs again when it is another one: `latest` moves with every release, and a folder
+ * made when it was 3.1.1 used to go on checking against 3.1.1. With no network the SDK that is installed is used, and the run says so.
  */
 
 const fs = require('fs');
