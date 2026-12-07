@@ -82,6 +82,7 @@
     "/support": "The site has no support page: write \"the support team\" and link it to /docs/introduction#need-help, which says where to find them.",
     "/privacy": "That address only redirects: use /legal/privacy.",
     "/terms": "That address only redirects: use /legal/terms.",
+    "/security": "That address has no page since 2 Dec 2026: use /legal/security.",
     "/app": "The dashboard is on widgetic.com itself: use /workspaces."
   },
   "allowed": [
