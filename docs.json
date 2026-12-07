@@ -795,7 +795,7 @@
     "phpSdkVersion": "1.11.151",
     "pythonSdkVersion": "1.11.151",
     "rubySdkVersion": "1.11.151",
-    "typescriptSdkVersion": "3.2.0",
+    "typescriptSdkVersion": "3.2.1",
     "uiSdkVersion": "0.1.22"
   }
 }

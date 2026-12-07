@@ -4,8 +4,8 @@
     "typescript": {
       "packageName": "@widgetic/api-sdk-ts",
       "registry": "npm",
-      "latest": "3.2.0",
-      "declaredRequirement": "Node.js 26.12.1 or later"
+      "latest": "3.2.1",
+      "declaredRequirement": "Node.js 18 or later"
     },
     "python": {
       "packageName": "api-sdk-py",
