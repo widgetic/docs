@@ -8,6 +8,7 @@
  * name of the endpoint it is for. This is what keeps the samples honest between releases of the SDK.
  */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -19,6 +20,10 @@ const { listSpecOperations } = require('../navigationCoverage');
 const TYPESCRIPT_PACKAGES = ['typescript@5', '@types/node@22'];
 /** The SDK, when nothing else is asked for: what `npm install @widgetic/api-sdk-ts` gives today. */
 const DEFAULT_SDK_PACKAGE = '@widgetic/api-sdk-ts@latest';
+/** The file of the scratch project that says which SDK is installed in it (`<spec> => <version>`, see `fingerprintSdkPackage`). */
+const INSTALL_MARKER_FILE = '.installed-sdk-package';
+/** How long the registry has to say which version a spec such as `@widgetic/api-sdk-ts@latest` means today. */
+const REGISTRY_LOOKUP_TIMEOUT_MS = 30000;
 
 const TSCONFIG = {
   compilerOptions: {
@@ -153,47 +158,160 @@ function judgeErrorsAgainstPublishedPackage({ errorsByOperation, notPublishedYet
 }
 
 /**
- * Type-checks the samples. Installs the compiler and the SDK in the scratch folder when they are not there yet (that needs the network).
+ * The version that an npm spec such as `@widgetic/api-sdk-ts@latest` means in the registry today, or null when the registry cannot be asked
+ * (no network, the lookup timed out, or the answer is not a version). A range answers with the highest version it matches.
  *
- * @param {{ samples: Array<{ operationId: string, source: string, reportedWindow?: { firstLine: number, lineShift: number } }>, workDirectory: string, sdkPackage?: string, log?: (message: string) => void }} input
+ * @param {string} sdkPackage an npm spec
+ * @param {{ runCommand?: typeof spawnSync, cwd?: string }} [options] `runCommand` is how a command is run (a test gives its own); `cwd`
+ *   is where npm runs, the scratch project, so that it reads the same configuration as the install that follows
+ * @returns {string | null}
+ */
+function resolveRegistryVersion(sdkPackage, { runCommand = spawnSync, cwd } = {}) {
+  const lookup = runCommand('npm', ['view', sdkPackage, 'version', '--json'], { cwd, encoding: 'utf8', timeout: REGISTRY_LOOKUP_TIMEOUT_MS });
+  if (lookup.status !== 0 || !lookup.stdout) return null;
+  try {
+    const answer = JSON.parse(lookup.stdout);
+    const versions = Array.isArray(answer) ? answer : [answer];
+    const newestVersion = versions[versions.length - 1];
+    return typeof newestVersion === 'string' && newestVersion !== '' ? newestVersion : null;
+  } catch (parseError) {
+    return null;
+  }
+}
+
+/** Whether the SDK is given as a package file built with `npm pack` (the check makes the path of a file absolute before it gets here). */
+function isPackageFile(sdkPackage) {
+  return path.isAbsolute(sdkPackage) && fs.existsSync(sdkPackage) && fs.statSync(sdkPackage).isFile();
+}
+
+/**
+ * What the marker file of the scratch project has to say for the SDK that is asked for, so that "the SDK that is there" can be told from
+ * "the SDK that is asked for today": the spec and what it means now.
+ *
+ * - A spec of the registry (`@widgetic/api-sdk-ts@latest`, a tag, a range) is `<spec> => <version>`, the version the registry gives it
+ *   today (`@widgetic/api-sdk-ts@latest => 3.2.1`). The spec alone cannot tell: `latest` moves with every release, and a scratch project
+ *   made when it meant 3.1.1 went on checking against 3.1.1 and failed 49 of 249 samples that 3.2.1 compiles (7 Dec 2026).
+ * - A package file (`--package ./api-sdk-ts-3.2.1.tgz`) is `<path> sha256:<hash of its content>`: a file that is built again keeps its
+ *   name and its version, and its content is what the samples are checked against.
+ * - null when the registry cannot be asked (no network, or a spec that is no name of the registry, such as a git address): the caller keeps
+ *   the SDK that was installed for this spec and says so.
+ *
+ * @param {string} sdkPackage an npm spec or the path of a package file
+ * @param {{ runCommand?: typeof spawnSync, cwd?: string }} [options] see `resolveRegistryVersion`
+ * @returns {string | null}
+ */
+function fingerprintSdkPackage(sdkPackage, options = {}) {
+  if (isPackageFile(sdkPackage)) {
+    return `${sdkPackage} sha256:${crypto.createHash('sha256').update(fs.readFileSync(sdkPackage)).digest('hex')}`;
+  }
+  const registryVersion = resolveRegistryVersion(sdkPackage, options);
+  return registryVersion === null ? null : `${sdkPackage} => ${registryVersion}`;
+}
+
+/**
+ * Whether the scratch project has to install the SDK (and the compiler) again, and what to tell the reader about it.
+ *
+ * - Nothing is installed yet: install.
+ * - The marker is what the SDK asked for means today: keep it. Any other marker (another version, another package file, or the bare spec
+ *   an older run wrote before the version was part of it): install, so the check never judges the samples against an SDK that is not the
+ *   one it names.
+ * - The registry cannot be asked: the SDK that was installed for this spec stays and the run says so; the check works with no network once
+ *   it has been installed. When none was installed for this spec, install, which fails with the npm error when there is no network.
+ *
+ * @param {{ installedMarker: string | null, fingerprint: string | null, sdkPackage: string, isInstalled: boolean }} input
+ *   `installedMarker` is what the marker file says (null: there is none), `fingerprint` what `fingerprintSdkPackage` says now (null: the
+ *   registry could not be asked) and `isInstalled` whether the compiler and the SDK are both in the scratch project
+ * @returns {{ install: boolean, reason?: string, notice?: string }}
+ */
+function decideSdkInstall({ installedMarker, fingerprint, sdkPackage, isInstalled }) {
+  if (!isInstalled) return { install: true, reason: 'the compiler or the SDK is not in the scratch project yet' };
+  if (fingerprint === null) {
+    const wasInstalledForThisSpec = installedMarker !== null && (installedMarker === sdkPackage || installedMarker.startsWith(`${sdkPackage} => `));
+    if (wasInstalledForThisSpec) return { install: false, notice: `Could not ask the registry which version ${sdkPackage} is now: checking against the SDK that is installed` };
+    return { install: true, reason: `no SDK was installed for ${sdkPackage}` };
+  }
+  if (installedMarker === fingerprint) return { install: false };
+  return {
+    install: true,
+    reason: installedMarker === null ? 'no SDK was installed by a check before' : `the scratch project has "${installedMarker}", the check asks for "${fingerprint}"`,
+  };
+}
+
+/**
+ * What the marker file says once npm has installed the SDK: the fingerprint, with the version npm actually installed for a spec of the
+ * registry (the registry may have moved since the lookup, and the next run then installs again).
+ *
+ * @param {{ sdkPackage: string, fingerprint: string | null, installedVersion: string }} input
+ * @returns {string}
+ */
+function markerOfInstalledSdk({ sdkPackage, fingerprint, installedVersion }) {
+  if (fingerprint === null) return sdkPackage;
+  if (isPackageFile(sdkPackage)) return fingerprint;
+  return `${sdkPackage} => ${installedVersion}`;
+}
+
+/** The version of the SDK that is in the scratch project, or 'unknown' when it is not there. */
+function readInstalledSdkVersion(sdkPackageJsonPath) {
+  return fs.existsSync(sdkPackageJsonPath) ? JSON.parse(fs.readFileSync(sdkPackageJsonPath, 'utf8')).version : 'unknown';
+}
+
+/**
+ * Type-checks the samples. Installs the compiler and the SDK in the scratch folder when they are not there yet, and again when the SDK that
+ * is there is not the one asked for today (`@latest` moves with every release): that needs the network, and so does the lookup of the
+ * version (`npm view`). With no network the SDK that is installed is used, and the run says so.
+ *
+ * @param {{ samples: Array<{ operationId: string, source: string, reportedWindow?: { firstLine: number, lineShift: number } }>, workDirectory: string, sdkPackage?: string, log?: (message: string) => void, runCommand?: typeof spawnSync }} input
+ *   `runCommand` is how `npm` and `tsc` are run: a test gives its own
  * @returns {{ errorsByOperation: Map<string, string[]>, sdkVersion: string, checkedCount: number }}
  */
-function typeCheckSamples({ samples, workDirectory, sdkPackage = DEFAULT_SDK_PACKAGE, log = () => {} }) {
+function typeCheckSamples({ samples, workDirectory, sdkPackage = DEFAULT_SDK_PACKAGE, log = () => {}, runCommand = spawnSync }) {
   fs.mkdirSync(path.join(workDirectory, 'samples'), { recursive: true });
   fs.writeFileSync(path.join(workDirectory, 'package.json'), JSON.stringify({ name: 'widgetic-code-samples-check', private: true, type: 'module' }, null, 2));
   fs.writeFileSync(path.join(workDirectory, 'tsconfig.json'), JSON.stringify(TSCONFIG, null, 2));
 
-  // Install again only when the SDK asked for is not the one that is there
-  const installMarkerPath = path.join(workDirectory, '.installed-sdk-package');
-  const installedPackage = fs.existsSync(installMarkerPath) ? fs.readFileSync(installMarkerPath, 'utf8') : null;
-  if (installedPackage !== sdkPackage || !fs.existsSync(path.join(workDirectory, 'node_modules/.bin/tsc'))) {
-    log(`Installing ${[...TYPESCRIPT_PACKAGES, sdkPackage].join(', ')} in ${workDirectory} ...`);
-    const installation = spawnSync('npm', ['install', '--no-audit', '--no-fund', '--silent', ...TYPESCRIPT_PACKAGES, sdkPackage], { cwd: workDirectory, encoding: 'utf8' });
+  // Install again when the SDK that is there is not the one asked for today. The marker names what npm installed (`<spec> => <version>`),
+  // not only what was asked for: `latest` moves with every release, so the spec alone cannot say (see `fingerprintSdkPackage`)
+  const sdkPackageJsonPath = path.join(workDirectory, 'node_modules/@widgetic/api-sdk-ts/package.json');
+  const installMarkerPath = path.join(workDirectory, INSTALL_MARKER_FILE);
+  const installedMarker = fs.existsSync(installMarkerPath) ? fs.readFileSync(installMarkerPath, 'utf8').trim() : null;
+  const fingerprint = fingerprintSdkPackage(sdkPackage, { runCommand, cwd: workDirectory });
+  const installDecision = decideSdkInstall({
+    installedMarker,
+    fingerprint,
+    sdkPackage,
+    isInstalled: fs.existsSync(path.join(workDirectory, 'node_modules/.bin/tsc')) && fs.existsSync(sdkPackageJsonPath),
+  });
+  if (installDecision.notice) log(`${installDecision.notice} (${readInstalledSdkVersion(sdkPackageJsonPath)})`);
+  if (installDecision.install) {
+    log(`Installing ${[...TYPESCRIPT_PACKAGES, sdkPackage].join(', ')} in ${workDirectory} (${installDecision.reason}) ...`);
+    const installation = runCommand('npm', ['install', '--no-audit', '--no-fund', '--silent', ...TYPESCRIPT_PACKAGES, sdkPackage], { cwd: workDirectory, encoding: 'utf8' });
     if (installation.status !== 0) throw new Error(`npm install failed:\n${installation.stderr || installation.stdout}`);
-    fs.writeFileSync(installMarkerPath, sdkPackage);
+    fs.writeFileSync(installMarkerPath, markerOfInstalledSdk({ sdkPackage, fingerprint, installedVersion: readInstalledSdkVersion(sdkPackageJsonPath) }));
   }
 
   // The samples of the last run go, so a removed endpoint leaves no file behind
   for (const fileName of fs.readdirSync(path.join(workDirectory, 'samples'))) fs.rmSync(path.join(workDirectory, 'samples', fileName));
   for (const sample of samples) fs.writeFileSync(path.join(workDirectory, 'samples', `${sample.operationId}.ts`), `${sample.source}\n`);
 
-  const compilation = spawnSync(path.join(workDirectory, 'node_modules/.bin/tsc'), ['-p', '.'], { cwd: workDirectory, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const compilation = runCommand(path.join(workDirectory, 'node_modules/.bin/tsc'), ['-p', '.'], { cwd: workDirectory, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   const windowsByOperation = new Map(samples.filter((sample) => sample.reportedWindow).map((sample) => [sample.operationId, sample.reportedWindow]));
   const errorsByOperation = groupCompilerErrors(`${compilation.stdout || ''}${compilation.stderr || ''}`, windowsByOperation);
   if (compilation.status !== 0 && errorsByOperation.size === 0) throw new Error(`tsc failed without a sample error:\n${compilation.stdout}${compilation.stderr}`);
 
-  const sdkPackageJsonPath = path.join(workDirectory, 'node_modules/@widgetic/api-sdk-ts/package.json');
-  const sdkVersion = fs.existsSync(sdkPackageJsonPath) ? JSON.parse(fs.readFileSync(sdkPackageJsonPath, 'utf8')).version : 'unknown';
-  return { errorsByOperation, sdkVersion, checkedCount: samples.length };
+  return { errorsByOperation, sdkVersion: readInstalledSdkVersion(sdkPackageJsonPath), checkedCount: samples.length };
 }
 
 module.exports = {
   DEFAULT_SDK_PACKAGE,
+  INSTALL_MARKER_FILE,
   MISSING_CALL_ERROR,
   TSCONFIG,
   TYPESCRIPT_PACKAGES,
   collectTypeScriptSamples,
+  decideSdkInstall,
+  fingerprintSdkPackage,
   groupCompilerErrors,
   judgeErrorsAgainstPublishedPackage,
+  resolveRegistryVersion,
   typeCheckSamples,
 };
