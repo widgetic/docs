@@ -3,10 +3,11 @@
 /**
  * Copies the logo and the favicon of the marketing site into `brand/`.
  *
- * The logo of this site is the one of the header and the footer of widgetic.com: the same two outlines (the mark and the word "widgetic",
- * from `Frontend/site/src/lib/components/marketing/Logo.svelte`) in the colours of the design system, one file for each mode. The favicon is
- * the favicon of the marketing site, byte for byte. Nothing here is drawn or exported by hand: when the marketing site changes its logo,
- * run this and commit `brand/`.
+ * The logo of this site is the one of the header and the footer of widgetic.com: the same two outlines (the word "widgetic" from
+ * `Frontend/site/src/lib/components/marketing/Logo.svelte`, and the mark, the cut of `Frontend/site/src/lib/brand/logo-mark` that the
+ * component draws at its height, in the place the component gives it) in the colours of the design system, one file for each mode. The
+ * favicon is the favicon of the marketing site, byte for byte. Nothing here is drawn or exported by hand: when the marketing site changes
+ * its logo, run this and commit `brand/`.
  *
  * Usage:
  *   npm run sync-brand-assets

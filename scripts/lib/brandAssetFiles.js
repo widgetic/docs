@@ -8,24 +8,35 @@
 const fs = require('fs');
 const path = require('path');
 
-const { DESIGN_TOKENS_FILE, SITE_FAVICON, SITE_LOGO_COMPONENT } = require('./siteLocation');
+const { DESIGN_TOKENS_FILE, SITE_FAVICON, SITE_LOGO_COMPONENT, SITE_LOGO_MARK_DIRECTORY } = require('./siteLocation');
 
 /** This repository: the folder that holds `docs.json` and `brand/`. */
 const DOCS_ROOT = path.resolve(__dirname, '../..');
 
+/** The text of every `logo-mark_*.svg` of the site's folder of the mark, keyed by its file name (the name says which sizes the cut is for). */
+function readLogoMarkFiles(directory) {
+  const logoMarkSvgByFileName = {};
+  for (const fileName of fs.readdirSync(directory).sort()) {
+    if (/^logo-mark_.*\.svg$/.test(fileName)) logoMarkSvgByFileName[fileName] = fs.readFileSync(path.join(directory, fileName), 'utf8');
+  }
+  return logoMarkSvgByFileName;
+}
+
 /**
- * The three files the brand assets are made from.
+ * The files the brand assets are made from: the marketing site's logo component and the folder of the mark it draws from, the design tokens
+ * and the favicon.
  *
- * @returns {{ sources?: { logoComponentSource: string, designTokensCss: string, siteFaviconBytes: Buffer }, missingFiles: string[] }}
+ * @returns {{ sources?: { logoComponentSource: string, logoMarkSvgByFileName: Record<string, string>, designTokensCss: string, siteFaviconBytes: Buffer }, missingFiles: string[] }}
  *   `sources` is undefined when one of them is not checked out (`missingFiles` lists them)
  */
 function readBrandSources() {
-  const missingFiles = [SITE_LOGO_COMPONENT, DESIGN_TOKENS_FILE, SITE_FAVICON].filter((filePath) => !fs.existsSync(filePath));
+  const missingFiles = [SITE_LOGO_COMPONENT, SITE_LOGO_MARK_DIRECTORY, DESIGN_TOKENS_FILE, SITE_FAVICON].filter((filePath) => !fs.existsSync(filePath));
   if (missingFiles.length > 0) return { missingFiles };
   return {
     missingFiles,
     sources: {
       logoComponentSource: fs.readFileSync(SITE_LOGO_COMPONENT, 'utf8'),
+      logoMarkSvgByFileName: readLogoMarkFiles(SITE_LOGO_MARK_DIRECTORY),
       designTokensCss: fs.readFileSync(DESIGN_TOKENS_FILE, 'utf8'),
       siteFaviconBytes: fs.readFileSync(SITE_FAVICON),
     },
