@@ -19,6 +19,13 @@ const DESIGN_SYSTEM_ROOT = process.env.DESIGN_SYSTEM_ROOT ? path.resolve(process
 /** The component that draws the logo of the header and the footer of the marketing site: the mark and the word "widgetic" as outlines. */
 const SITE_LOGO_COMPONENT = path.join(SITE_ROOT, 'src/lib/components/marketing/Logo.svelte');
 
+/**
+ * The folder of the marketing site that holds the drawing of the mark (7 Dec 2026): one `logo-mark_<cut>_<size range>.svg` for each optical cut
+ * of the logo family. `Logo.svelte` no longer holds a path of the mark; it draws the cut for its height from this folder, so the logo of this
+ * site is made from this folder and the component together.
+ */
+const SITE_LOGO_MARK_DIRECTORY = path.join(SITE_ROOT, 'src/lib/brand/logo-mark');
+
 /** The favicon of the marketing site (`app.html` links it next to a 48x48 `favicon.ico` made from the same drawing). */
 const SITE_FAVICON = path.join(SITE_ROOT, 'static/favicon.svg');
 
@@ -41,6 +48,7 @@ module.exports = {
   SITE_ROOT,
   DESIGN_SYSTEM_ROOT,
   SITE_LOGO_COMPONENT,
+  SITE_LOGO_MARK_DIRECTORY,
   SITE_FAVICON,
   DESIGN_TOKENS_FILE,
   SITE_EMBED_SCHEMA,

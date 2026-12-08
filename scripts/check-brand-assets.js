@@ -4,7 +4,8 @@
  * Fails when the logo or the favicon of this site is not the one of the marketing site.
  *
  * `brand/logo-light.svg`, `brand/logo-dark.svg` and `brand/favicon.svg` are made by `npm run sync-brand-assets` from the marketing site's
- * `Logo.svelte`, design tokens and `favicon.svg`. This makes the same files in memory and compares them, byte for byte, with the committed
+ * `Logo.svelte`, the folder of the mark it draws from (`src/lib/brand/logo-mark`), design tokens and `favicon.svg`. This makes the same
+ * files in memory and compares them, byte for byte, with the committed
  * ones; it also checks that `docs.json` points at them. It needs no network.
  *
  * The marketing site is read when it is checked out next to this repository (`Frontend/site` and `Frontend/design-system`, or `SITE_ROOT` and
