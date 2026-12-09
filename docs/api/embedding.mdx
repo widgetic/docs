@@ -30,6 +30,7 @@ After you publish a composition, the dashboard (or `get_embed_code` in MCP) give
 - **Values of your own.** Add `content-*` and `design-*` attributes to fill the widget from your page, or show a widget with no composition at all: see [Dynamic content](/docs/api/dynamic-content). To show data that an MCP server answers every time the page loads, see [Live MCP data](/docs/api/live-mcp-data).
 - **Every other attribute is an option** of the **Embed code** screen. Together they decide how the widget fits its place ([Size and layout](#size-and-layout)), where it appears ([Choose how the widget appears](#choose-how-the-widget-appears)) and when ([Choose when a pop-up opens](#choose-when-a-pop-up-opens)).
 - **Where the widget runs.** The script mounts the widget in the page when it can, and in an iframe of its own when it cannot. Add `render-mode="iframe"` to ask for the iframe from the start.
+- **Edits show up on their own.** On your own machine, and on any page whose tag says `live`, a widget that is open follows the edits you make to its composition, with no reload: see [Live updates](#live-updates).
 - **Allowed websites**: if you limited the websites that may show your widgets, the script shows nothing on other websites. Your own machine and Widgetic's own sites are always allowed, and so is a partner's platform website with all of its subdomains. See [Allowed domains](#allowed-domains).
 
 When you cannot load a script, use the frame instead:
@@ -314,6 +315,25 @@ getSDK();
 
 Load it in the browser only: it scans the page, and a server has no page. In React or Next.js, call it from an effect: `import('@widgetic/embed-sdk').then(({ getSDK }) => getSDK())`. The `<widgetic>` tag and its attributes are the same as above. For a page, a CMS or a template where you can add a `<script>` tag, the script from the CDN stays the supported way. It is published separately from the package, so it can be a different build from the version you installed.
 
+## Live updates
+
+An open widget follows your edits. Change the content or the design of a composition (in the dashboard, through MCP, with the CLI or with the REST API), or publish a new version of its widget, and the widget on the page shows it in about a second, with no reload. It is how you work on a widget with the page open beside the assistant that edits it.
+
+- **On your own machine it is on.** A page on `localhost`, `127.0.0.1`, `::1` or a `*.localhost` name keeps every embed current, with no attribute.
+- **On any other website, ask for it.** Add `live` to the tag. `live="off"` turns it off for that tag, on any page.
+
+```html
+<widgetic composition-id="COMPOSITION_ID" width="800" height="450" live></widgetic>
+```
+
+- **Off for the whole page.** Set `window.WIDGETIC_EMBED_LIVE = false` before the script loads, or add `data-live="off"` to the script tag. That wins over every tag on the page.
+- **What it opens.** One WebSocket to the API for each composition on the page (`wss://api.widgetic.com/embed/compositions/COMPOSITION_ID/live`). Your page sends nothing on it, and the API sends only a signal that something changed; the script then asks for the composition again, the way it did when the page loaded. A page that does not ask opens no socket.
+- **If your page sets a Content-Security-Policy**, add `wss://api.widgetic.com` to its `connect-src` for a live tag. Without it the browser blocks the socket and says so in the console.
+- **What your tag says stays on top.** The `content-*` and `design-*` attributes in your tag win over an edit, as they do when the page loads.
+- **When an edit needs a new build.** Taking a design setting away, or publishing the widget again, builds the widget again in its place, and the visitor sees it load once. Any other edit changes the widget where it stands.
+- **What is left out.** A tag that runs a workflow (`workflow-id`) and the widgets inside a workflow are not live.
+- **When it rests.** The socket closes when a visitor leaves the page, and a tab in the background catches up when it is shown again. If the connection fails the script tries again, a little later each time, and gives up if the API says it does not serve that composition.
+
 ## Allowed domains
 
 By default, a published widget can appear on any website. You can limit it:
@@ -366,6 +386,7 @@ document.addEventListener('widgetic:overlay-blocked', (event) => {
 | An Overlay embed shows nothing | By design: the tag stays hidden until its trigger opens it. `data-widgetic-overlay` is `pending` until the script has found the composition and `armed` after | Check the trigger. With **Manual**, call `Widgetic.show` |
 | A pop-up opened before and not any more | A view limit, **After close**, **After open** or another rule keeps it closed | Listen for `widgetic:overlay-blocked`. To try again, clear the site's data in the browser or use a private window |
 | The tag stays empty | The composition's widget has no published version (its public address answers `404`), or the id in the tag is wrong | Publish the widget, and check `composition-id` |
+| A live widget does not change after an edit | The tag says `live="off"`, the page switched live off, or the page's Content-Security-Policy blocks `wss://api.widgetic.com` (the console says so) | See [Live updates](#live-updates) |
 
 ## Related
 
