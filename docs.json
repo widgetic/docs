@@ -505,7 +505,11 @@
                   "GET /partners/{partnerId}/design-defaults",
                   "PUT /partners/{partnerId}/design-defaults",
                   "GET /managed-users/{id}/design-defaults",
-                  "PUT /managed-users/{id}/design-defaults"
+                  "PUT /managed-users/{id}/design-defaults",
+                  "GET /partners/{partnerId}/demo-content",
+                  "POST /partners/{partnerId}/demo-content",
+                  "PATCH /partners/{partnerId}/demo-content/{itemId}",
+                  "DELETE /partners/{partnerId}/demo-content/{itemId}"
                 ]
               },
               {
@@ -782,20 +786,20 @@
   },
   "variables": {
     "bashSdkVersion": "3.10.0",
-    "cliContractOperations": "203",
-    "cliContractsVersion": "3.9.0",
+    "cliContractOperations": "207",
+    "cliContractsVersion": "3.13.1",
     "cliMcpTools": "56",
-    "cliRestOperations": "193",
+    "cliRestOperations": "197",
     "cliToolContractVersion": "1.29.0",
-    "cliVersion": "0.1.19",
+    "cliVersion": "0.1.20",
     "csharpSdkVersion": "3.10.0",
-    "embedSdkVersion": "2.1.12",
+    "embedSdkVersion": "2.1.13",
     "goSdkVersion": "1.11.152",
     "javaSdkVersion": "3.10.0",
     "phpSdkVersion": "3.10.0",
     "pythonSdkVersion": "3.10.0",
     "rubySdkVersion": "3.10.0",
     "typescriptSdkVersion": "3.2.1",
-    "uiSdkVersion": "0.1.22"
+    "uiSdkVersion": "0.1.23"
   }
 }

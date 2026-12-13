@@ -4798,6 +4798,218 @@
       }
     },
     {
+      "target": "$.paths['/partners/{partnerId}/demo-content'].get",
+      "description": "listPartnerDemoContent",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/demo-content' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.listPartnerDemoContent({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.list_partner_demo_content(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.PartnersAPI.ListPartnerDemoContent(ctx, \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.listPartnerDemoContent(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar result = partnersApi.ListPartnerDemoContent(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.list_partner_demo_content('123e4567-e89b-12d3-a456-426614174000')\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$result = $partnersApi->listPartnerDemoContent(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners list-partner-demo-content --partner-id 123e4567-e89b-12d3-a456-426614174000"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/demo-content'].post",
+      "description": "addPartnerDemoContent",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/demo-content' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"label\": \"Example label\",\n  \"position\": 42\n}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.addPartnerDemoContent({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n  addPartnerDemoContentRequest: {\n    uploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    posterUploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    label: 'Example label',\n    position: 42,\n  },\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.add_partner_demo_content(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        add_partner_demo_content_request={\n            \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n            \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n            \"label\": \"Example label\",\n            \"position\": 42,\n        },\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\taddPartnerDemoContentRequestJSON := `{\n  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"label\": \"Example label\",\n  \"position\": 42\n}`\n\tvar addPartnerDemoContentRequest widgetic.AddPartnerDemoContentRequest\n\tif err := json.Unmarshal([]byte(addPartnerDemoContentRequestJSON), &addPartnerDemoContentRequest); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\tresult, _, err := client.PartnersAPI.AddPartnerDemoContent(ctx, \"123e4567-e89b-12d3-a456-426614174000\").\n\t\tAddPartnerDemoContentRequest(addPartnerDemoContentRequest).\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.PartnersApi;\nimport com.widgetic.api.model.AddPartnerDemoContentRequest;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        String addPartnerDemoContentRequestJson = \"\"\"\n                {\n                  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n                  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n                  \"label\": \"Example label\",\n                  \"position\": 42\n                }\n                \"\"\";\n        AddPartnerDemoContentRequest addPartnerDemoContentRequest = JSON.deserialize(addPartnerDemoContentRequestJson, AddPartnerDemoContentRequest.class);\n\n        var result = partnersApi.addPartnerDemoContent(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            addPartnerDemoContentRequest\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Newtonsoft.Json;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\nusing Widgetic.ApiSdk.Cs.Model;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar addPartnerDemoContentRequest = JsonConvert.DeserializeObject<AddPartnerDemoContentRequest>(\"\"\"\n    {\n      \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n      \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n      \"label\": \"Example label\",\n      \"position\": 42\n    }\n    \"\"\")!;\n\nvar result = partnersApi.AddPartnerDemoContent(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    addPartnerDemoContentRequest: addPartnerDemoContentRequest\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.add_partner_demo_content(\n  '123e4567-e89b-12d3-a456-426614174000',\n  {\n    uploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    posterUploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    label: 'Example label',\n    position: 42\n  }\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\nuse WidgeticApi\\Model\\AddPartnerDemoContentRequest;\nuse WidgeticApi\\ObjectSerializer;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$addPartnerDemoContentRequestJson = '{\n  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"label\": \"Example label\",\n  \"position\": 42\n}';\n$addPartnerDemoContentRequest = ObjectSerializer::deserialize(json_decode($addPartnerDemoContentRequestJson), AddPartnerDemoContentRequest::class);\n\n$result = $partnersApi->addPartnerDemoContent(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n    add_partner_demo_content_request: $addPartnerDemoContentRequest,\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners add-partner-demo-content \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --upload-id 3fa85f64-5717-4562-b3fc-2c963f66afa6 \\\n  --poster-upload-id 3fa85f64-5717-4562-b3fc-2c963f66afa6 \\\n  --label 'Example label' \\\n  --position 42"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/demo-content/{itemId}'].delete",
+      "description": "removePartnerDemoContent",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/demo-content/123e4567-e89b-12d3-a456-426614174000' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.removePartnerDemoContent({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n  itemId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.remove_partner_demo_content(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        item_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.PartnersAPI.RemovePartnerDemoContent(ctx, \"123e4567-e89b-12d3-a456-426614174000\", \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.removePartnerDemoContent(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar result = partnersApi.RemovePartnerDemoContent(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    itemId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.remove_partner_demo_content(\n  '123e4567-e89b-12d3-a456-426614174000',\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$result = $partnersApi->removePartnerDemoContent(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n    item_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners remove-partner-demo-content \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --item-id 123e4567-e89b-12d3-a456-426614174000"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/demo-content/{itemId}'].patch",
+      "description": "updatePartnerDemoContent",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request PATCH \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/demo-content/123e4567-e89b-12d3-a456-426614174000' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"label\": \"Example label\",\n  \"position\": 42\n}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.updatePartnerDemoContent({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n  itemId: '123e4567-e89b-12d3-a456-426614174000',\n  updatePartnerDemoContentRequest: {\n    uploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    posterUploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    label: 'Example label',\n    position: 42,\n  },\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.update_partner_demo_content(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        item_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        update_partner_demo_content_request={\n            \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n            \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n            \"label\": \"Example label\",\n            \"position\": 42,\n        },\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tupdatePartnerDemoContentRequestJSON := `{\n  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"label\": \"Example label\",\n  \"position\": 42\n}`\n\tvar updatePartnerDemoContentRequest widgetic.UpdatePartnerDemoContentRequest\n\tif err := json.Unmarshal([]byte(updatePartnerDemoContentRequestJSON), &updatePartnerDemoContentRequest); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\tresult, _, err := client.PartnersAPI.UpdatePartnerDemoContent(ctx, \"123e4567-e89b-12d3-a456-426614174000\", \"123e4567-e89b-12d3-a456-426614174000\").\n\t\tUpdatePartnerDemoContentRequest(updatePartnerDemoContentRequest).\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.PartnersApi;\nimport com.widgetic.api.model.UpdatePartnerDemoContentRequest;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        String updatePartnerDemoContentRequestJson = \"\"\"\n                {\n                  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n                  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n                  \"label\": \"Example label\",\n                  \"position\": 42\n                }\n                \"\"\";\n        UpdatePartnerDemoContentRequest updatePartnerDemoContentRequest = JSON.deserialize(updatePartnerDemoContentRequestJson, UpdatePartnerDemoContentRequest.class);\n\n        var result = partnersApi.updatePartnerDemoContent(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            updatePartnerDemoContentRequest\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Newtonsoft.Json;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\nusing Widgetic.ApiSdk.Cs.Model;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar updatePartnerDemoContentRequest = JsonConvert.DeserializeObject<UpdatePartnerDemoContentRequest>(\"\"\"\n    {\n      \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n      \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n      \"label\": \"Example label\",\n      \"position\": 42\n    }\n    \"\"\")!;\n\nvar result = partnersApi.UpdatePartnerDemoContent(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    itemId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    updatePartnerDemoContentRequest: updatePartnerDemoContentRequest\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.update_partner_demo_content(\n  '123e4567-e89b-12d3-a456-426614174000',\n  '123e4567-e89b-12d3-a456-426614174000',\n  {\n    uploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    posterUploadId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',\n    label: 'Example label',\n    position: 42\n  }\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\nuse WidgeticApi\\Model\\UpdatePartnerDemoContentRequest;\nuse WidgeticApi\\ObjectSerializer;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$updatePartnerDemoContentRequestJson = '{\n  \"uploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"posterUploadId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n  \"label\": \"Example label\",\n  \"position\": 42\n}';\n$updatePartnerDemoContentRequest = ObjectSerializer::deserialize(json_decode($updatePartnerDemoContentRequestJson), UpdatePartnerDemoContentRequest::class);\n\n$result = $partnersApi->updatePartnerDemoContent(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n    item_id: '123e4567-e89b-12d3-a456-426614174000',\n    update_partner_demo_content_request: $updatePartnerDemoContentRequest,\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners update-partner-demo-content \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --item-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --upload-id 3fa85f64-5717-4562-b3fc-2c963f66afa6 \\\n  --poster-upload-id 3fa85f64-5717-4562-b3fc-2c963f66afa6 \\\n  --label 'Example label' \\\n  --position 42"
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/partners/{partnerId}/data-database'].get",
       "description": "getPartnerDataDatabase",
       "update": {

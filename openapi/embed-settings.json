@@ -467,7 +467,37 @@
       "attributes": [
         "schedule-days"
       ],
-      "shownWhen": "embedTarget === 'overlay'"
+      "shownWhen": "embedTarget === 'overlay'",
+      "choices": [
+        {
+          "label": "Monday",
+          "value": "mon"
+        },
+        {
+          "label": "Tuesday",
+          "value": "tue"
+        },
+        {
+          "label": "Wednesday",
+          "value": "wed"
+        },
+        {
+          "label": "Thursday",
+          "value": "thu"
+        },
+        {
+          "label": "Friday",
+          "value": "fri"
+        },
+        {
+          "label": "Saturday",
+          "value": "sat"
+        },
+        {
+          "label": "Sunday",
+          "value": "sun"
+        }
+      ]
     },
     {
       "key": "scheduleTimeStart",

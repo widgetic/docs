@@ -114,7 +114,7 @@ When the pop-up may open, by the visitor's own clock. Overlay only. Every empty 
 |---------|------------------|---------|--------------|
 | Start date | `scheduleStartDate` → `schedule-start-date` | Empty | The first day, as `YYYY-MM-DD`. |
 | End date | `scheduleEndDate` → `schedule-end-date` | Empty | The last day, as `YYYY-MM-DD`. The whole day counts. |
-| Weekdays | `scheduleDaysOfWeek` → `schedule-days` | Empty | Names or numbers separated by commas: `mon,wed,fri` or `1,3,5`, where 0 is Sunday. Empty means every day. |
+| Weekdays | `scheduleDaysOfWeek` → `schedule-days` | Empty | The days the pop-up may open on, separated by commas. The panel offers `mon`, `tue`, `wed`, `thu`, `fri`, `sat` and `sun` (Monday to Sunday), for example `mon,wed,fri`; numbers work as well: `1,3,5`, where 0 is Sunday. Empty means every day. |
 | From time | `scheduleTimeStart` → `schedule-time-start` | Empty | The earliest time of day, as `HH:mm` on a 24-hour clock. |
 | Until time | `scheduleTimeEnd` → `schedule-time-end` | Empty | The latest time of day. When it is earlier than From time, the window runs past midnight: `22:00` to `06:00`. |
 
