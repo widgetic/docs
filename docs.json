@@ -785,21 +785,21 @@
     }
   },
   "variables": {
-    "bashSdkVersion": "3.10.0",
+    "bashSdkVersion": "3.13.3",
     "cliContractOperations": "207",
     "cliContractsVersion": "3.13.1",
     "cliMcpTools": "56",
     "cliRestOperations": "197",
     "cliToolContractVersion": "1.29.0",
     "cliVersion": "0.1.20",
-    "csharpSdkVersion": "3.10.0",
+    "csharpSdkVersion": "3.13.3",
     "embedSdkVersion": "2.1.13",
-    "goSdkVersion": "1.11.152",
+    "goSdkVersion": "1.11.153",
     "javaSdkVersion": "3.10.0",
-    "phpSdkVersion": "3.10.0",
-    "pythonSdkVersion": "3.10.0",
-    "rubySdkVersion": "3.10.0",
-    "typescriptSdkVersion": "3.2.1",
+    "phpSdkVersion": "3.13.3",
+    "pythonSdkVersion": "3.13.3",
+    "rubySdkVersion": "3.13.3",
+    "typescriptSdkVersion": "3.13.3",
     "uiSdkVersion": "0.1.23"
   }
 }
