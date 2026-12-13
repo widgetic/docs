@@ -1681,6 +1681,74 @@
       }
     },
     {
+      "target": "$.paths['/partners/{partnerId}/demo-content'].get",
+      "description": "listPartnerDemoContent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List demo content",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/demo-content'].post",
+      "description": "addPartnerDemoContent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Add a demo content file",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/demo-content/{itemId}'].delete",
+      "description": "removePartnerDemoContent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a demo content item",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/demo-content/{itemId}'].patch",
+      "description": "updatePartnerDemoContent",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Change a demo content item",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/partners/{partnerId}/data-database'].get",
       "description": "getPartnerDataDatabase",
       "update": {

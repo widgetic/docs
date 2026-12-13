@@ -10116,6 +10116,502 @@
         ]
       }
     },
+    "/partners/{partnerId}/demo-content": {
+      "get": {
+        "operationId": "listPartnerDemoContent",
+        "summary": "List the demo content a partner sets for its customers' widgets",
+        "description": "The files the widgets made in the partner's workspace are filled with when they are first built: images, videos, sounds and PDF\ndocuments. Set them before your customers start, the way you set your Brand kit.\n\nWidgetic has demo content of its own, and it is the fallback **for each kind**: a kind you have at least one item of that is on\nand has a file is served from your files alone, and a kind you have none of is served from Widgetic's. `kinds` says which, for each\nof the four kinds, and how many items you have of it.\n\nEvery kind is a series. Each customer's widgets walk it one step at a time: the first widget a customer makes is offered the\nseries from its first item, the second from the next, and so on, round to the first again. Each customer has a place of its own.\nOrder the series with `position`.\n\nThe caller must be the person who administers the partner (an API key of that account works), or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partner whose demo content to list"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The partner's demo content (every kind served from Widgetic's, and no items, when it has set none)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PartnerDemoContent"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The partner id is not an id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner (a partner that does not exist is refused the same way)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The partner has no workspace to keep demo content in (PARTNER_WORKSPACE_MISSING). Widgetic staff meet it for a partner that does not exist, too",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Demo content cannot be set on this server right now (DEMO_CONTENT_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "addPartnerDemoContent",
+        "summary": "Add a file to the demo content of a partner",
+        "description": "Adds a file you uploaded to your demo content. Upload it first with `uploadFile`, with your own key and without naming a\ncustomer, and send the id the upload answered with. The file stays in your own storage; nothing is copied. The kind of the item\n(image, video, audio or pdf) is the kind of the file and never changes.\n\nThe item is given a name that never changes, and widgets are given the address of that name\n(`https://api.widgetic.com/demo-media/<name>.<extension>`), which sends the browser to the file the item holds today. That is\nwhy a file can be replaced later (`updatePartnerDemoContent`) and every widget that already shows it follows.\n\nA video can have a poster, an image you uploaded the same way. A file is one item, and you can have 50 items of each kind\n(the ones that are off count). The file must be one of your workspace's own: a file uploaded for one of your customers, a file\nthat was removed and a file that was quarantined are refused like a file that does not exist.\n\nThe caller must be the person who administers the partner (an API key of that account works), or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partner whose demo content to add to"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPartnerDemoContentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The item that was added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "PartnerDemoItemResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PartnerDemoItem"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is malformed or not allowed, the file is not an image, a video, a sound or a PDF document (DEMO_CONTENT_FILE_TYPE_NOT_SUPPORTED), or a poster is not an image or is for something that is not a video (DEMO_CONTENT_POSTER_INVALID)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner (a partner that does not exist is refused the same way)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No usable file of the partner's workspace has the id (DEMO_CONTENT_FILE_NOT_FOUND; `error.param` says which field)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The file is an item already (DEMO_CONTENT_FILE_ALREADY_ADDED; `error.details.itemId` says which), the partner has as many items of the kind as it may (DEMO_CONTENT_LIMIT_REACHED), or the partner has no workspace to keep demo content in (PARTNER_WORKSPACE_MISSING)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Demo content cannot be set on this server right now (DEMO_CONTENT_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partners/{partnerId}/demo-content/{itemId}": {
+      "patch": {
+        "operationId": "updatePartnerDemoContent",
+        "summary": "Change an item of the demo content of a partner",
+        "description": "Gives an item another file, a poster, a label or another place in its series, or switches it on or off. Send the fields you\nwant to change; the rest of the item stays as it is.\n\nA new file (`uploadId`) must be of the same kind as the item: an item keeps its kind and its name for good, so a video is\nreplaced by a video. Every widget that already shows the item shows the new file within minutes, with no change to the widget.\nSwitch an item off (`active: false`) instead of removing it when you only want widgets to stop being offered it: its address\nkeeps working for the widgets that already show it.\n\nThe caller must be the person who administers the partner (an API key of that account works), or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partner whose demo content to change"
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The item to change"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePartnerDemoContentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The item as it is now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "PartnerDemoItemResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PartnerDemoItem"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No field was sent, a field is malformed or not allowed, the file is not an image, a video, a sound or a PDF document, or a poster is not an image or is for something that is not a video",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner (a partner that does not exist is refused the same way)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The partner has no such item (DEMO_CONTENT_NOT_FOUND), or no usable file of the partner's workspace has the id (DEMO_CONTENT_FILE_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The new file is of another kind than the item (DEMO_CONTENT_KIND_MISMATCH), the file is an item already (DEMO_CONTENT_FILE_ALREADY_ADDED), or the partner has no workspace to keep demo content in (PARTNER_WORKSPACE_MISSING)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Demo content cannot be set on this server right now (DEMO_CONTENT_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "removePartnerDemoContent",
+        "summary": "Remove an item from the demo content of a partner",
+        "description": "Removes the item from your demo content. The file it held is not touched: it stays in your storage and in your uploads.\n\n**The item's address stops working.** A widget that was made with this item and still shows its address finds nothing there. To\nstop widgets being offered an item and keep the widgets that already show it working, switch it off instead\n(`updatePartnerDemoContent` with `active: false`).\n\nThe caller must be the person who administers the partner (an API key of that account works), or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partner whose demo content to remove from"
+          },
+          {
+            "in": "path",
+            "name": "itemId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The item to remove"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item was removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PartnerDemoContentRemoval"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An id is not an id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner (a partner that does not exist is refused the same way)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The partner has no such item (DEMO_CONTENT_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The partner has no workspace to keep demo content in (PARTNER_WORKSPACE_MISSING)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Demo content cannot be set on this server right now (DEMO_CONTENT_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/partners/{partnerId}/data-database": {
       "put": {
         "operationId": "setPartnerDataDatabase",
@@ -27310,6 +27806,367 @@
         "example": {
           "signing": null,
           "secret": "Example secret"
+        }
+      },
+      "PartnerDemoFile": {
+        "type": "object",
+        "description": "The file an item holds today.",
+        "required": [
+          "uploadId",
+          "url",
+          "fileName",
+          "mimeType",
+          "sizeBytes"
+        ],
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The upload the file is."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the file is stored (your own bucket, for a file uploaded with your key)."
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "mimeType": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "example": {
+          "uploadId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "url": "Example url",
+          "fileName": "Example fileName",
+          "mimeType": "Example mimeType",
+          "sizeBytes": 42
+        }
+      },
+      "PartnerDemoPoster": {
+        "type": "object",
+        "description": "The image shown before a video plays.",
+        "required": [
+          "uploadId",
+          "url"
+        ],
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "example": {
+          "uploadId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "url": "Example url"
+        }
+      },
+      "PartnerDemoItem": {
+        "type": "object",
+        "description": "One file of your demo content, and where it stands in the series of its kind. Widgets are given its `address`, not the\naddress of the file, so giving the item another file changes what every widget that already shows it shows.\n",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "label",
+          "position",
+          "active",
+          "status",
+          "file",
+          "poster",
+          "address",
+          "posterAddress",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "pdf"
+            ],
+            "description": "What the file is. Read from the file and never changed."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name widgets are given for the item (`w_` and 16 letters and digits). Made when the item is added and never changed.",
+            "example": "w_k3m9x2p7qa4tb8nd"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "description": "A name for you to recognise the item by. Widgets never show it."
+          },
+          "position": {
+            "type": "integer",
+            "description": "Where it stands in the series of its kind. Smallest first; the same position is ordered by the day it was added."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether widgets are offered it. An item that is off stays in the library and its address keeps working."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "file_removed",
+              "file_unavailable"
+            ],
+            "description": "`ready`: widgets can be given the file. `file_removed`: the upload it held was deleted. `file_unavailable`: the file\nexists and must not be shown (it was quarantined or found infected). An item that is not `ready` is offered to no\nwidget until it is given a file.\n"
+          },
+          "file": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartnerDemoFile"
+              }
+            ],
+            "nullable": true,
+            "description": "Null unless `status` is `ready`."
+          },
+          "poster": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartnerDemoPoster"
+              }
+            ],
+            "nullable": true,
+            "description": "A video's poster image. Null for any other kind and for a video without one."
+          },
+          "address": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "The address widgets are given for the file (`<api>/demo-media/<name>.<extension>`). Null while the item has no file to show."
+          },
+          "posterAddress": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "The address widgets are given for the poster. Null without one."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "example": {
+          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "kind": "Example kind",
+          "name": "w_k3m9x2p7qa4tb8nd",
+          "label": "Example label",
+          "position": 42,
+          "active": true,
+          "status": "Example status",
+          "file": null,
+          "poster": null,
+          "address": "Example address",
+          "posterAddress": "Example posterAddress",
+          "createdAt": "2026-01-15T09:30:00.000Z",
+          "updatedAt": "2026-01-15T09:30:00.000Z"
+        }
+      },
+      "PartnerDemoKind": {
+        "type": "object",
+        "description": "Whose files widgets made in your workspace are given for one kind, and how much of it you have.",
+        "required": [
+          "kind",
+          "source",
+          "activeItems",
+          "totalItems",
+          "limit"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "pdf"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "partner",
+              "widgetic"
+            ],
+            "description": "`partner`: you have at least one item of this kind that is on and has a file, so widgets are given your files and\nWidgetic's of this kind are not offered. `widgetic`: widgets are given Widgetic's own demo content of this kind.\n"
+          },
+          "activeItems": {
+            "type": "integer",
+            "description": "Items of this kind that are on and have a file, the ones widgets are offered."
+          },
+          "totalItems": {
+            "type": "integer",
+            "description": "Every item of this kind, the ones that are off included. This is the number `limit` holds."
+          },
+          "limit": {
+            "type": "integer",
+            "description": "The most items of one kind you may have."
+          }
+        },
+        "example": {
+          "kind": "Example kind",
+          "source": "Example source",
+          "activeItems": 42,
+          "totalItems": 42,
+          "limit": 42
+        }
+      },
+      "PartnerDemoContent": {
+        "type": "object",
+        "required": [
+          "kinds",
+          "items"
+        ],
+        "properties": {
+          "kinds": {
+            "type": "array",
+            "description": "One entry for each of the four kinds.",
+            "items": {
+              "$ref": "#/components/schemas/PartnerDemoKind"
+            }
+          },
+          "items": {
+            "type": "array",
+            "description": "Your items, by kind and then by position.",
+            "items": {
+              "$ref": "#/components/schemas/PartnerDemoItem"
+            }
+          }
+        },
+        "example": {
+          "kinds": [
+            "Example PartnerDemoKind"
+          ],
+          "items": [
+            "Example PartnerDemoItem"
+          ]
+        }
+      },
+      "AddPartnerDemoContentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "uploadId"
+        ],
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A file you uploaded with your own key (`uploadFile`), without naming a customer: an image, a video, a sound or a PDF\ndocument. Its kind is the kind of the file.\n"
+          },
+          "posterUploadId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "An image you uploaded, shown before the video plays. For a video only."
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "A name for you to recognise the item by."
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999,
+            "description": "Where it stands in the series of its kind. Left out, it goes after the last item of its kind."
+          },
+          "active": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether widgets are offered it."
+          }
+        },
+        "example": {
+          "uploadId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "posterUploadId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "label": "Example label",
+          "position": 42,
+          "active": true
+        }
+      },
+      "UpdatePartnerDemoContentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Any of these, and the rest of the item stays as it is.",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Another file of the same kind. Every widget that shows the item shows it within minutes."
+          },
+          "posterUploadId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "A video's poster image. Null takes it away."
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Null takes it away."
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "example": {
+          "uploadId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "posterUploadId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "label": "Example label",
+          "position": 42,
+          "active": true
+        }
+      },
+      "PartnerDemoContentRemoval": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The item that was removed."
+          }
+        },
+        "example": {
+          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
         }
       },
       "PartnerDataDatabase": {
