@@ -367,6 +367,7 @@ Get Content Schema
 | `--id <uuid>` | uuid | yes | ID of the composition |
 | `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 | `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--locale <text>` | text |  | The language the page is showing, or the language a program should use for human-readable text, as a tag such as `de`, `pt-BR` or `zh-TW`; any spelling of a language Widgetic offers is read (`pt_br`, `es-MX`). |
 
 The whole description and the schemas: `widgetic schema api compositions get-composition-content-schema`.
 
@@ -450,6 +451,7 @@ Get Design Schema
 | `--id <uuid>` | uuid | yes | ID of the composition |
 | `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 | `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--locale <text>` | text |  | The language the page is showing, or the language a program should use for human-readable text, as a tag such as `de`, `pt-BR` or `zh-TW`; any spelling of a language Widgetic offers is read (`pt_br`, `es-MX`). |
 
 The whole description and the schemas: `widgetic schema api compositions get-composition-design-schema`.
 

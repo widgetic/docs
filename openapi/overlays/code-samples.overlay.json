@@ -8641,7 +8641,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.CompositionsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        CompositionsApi compositionsApi = new CompositionsApi(client);\n\n        var result = compositionsApi.getCompositionContentSchema(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.CompositionsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        CompositionsApi compositionsApi = new CompositionsApi(client);\n\n        var result = compositionsApi.getCompositionContentSchema(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -8694,7 +8694,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.CompositionsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        CompositionsApi compositionsApi = new CompositionsApi(client);\n\n        var result = compositionsApi.getCompositionDesignSchema(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.CompositionsApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        CompositionsApi compositionsApi = new CompositionsApi(client);\n\n        var result = compositionsApi.getCompositionDesignSchema(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
