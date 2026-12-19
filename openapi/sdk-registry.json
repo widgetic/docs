@@ -4,7 +4,7 @@
     "typescript": {
       "packageName": "@widgetic/api-sdk-ts",
       "registry": "npm",
-      "latest": "3.15.1",
+      "latest": "3.15.5",
       "declaredRequirement": "Node.js 18 or later"
     },
     "python": {
@@ -52,15 +52,15 @@
   },
   "toolPackages": {
     "@widgetic/embed-sdk": {
-      "latest": "2.1.13",
+      "latest": "2.1.14",
       "declaredRequirement": null
     },
     "@widgetic/ui-sdk": {
-      "latest": "0.1.24",
+      "latest": "0.1.25",
       "declaredRequirement": null
     },
     "@widgetic/cli": {
-      "latest": "0.1.21",
+      "latest": "0.1.23",
       "declaredRequirement": "Node.js 22.12.0 or later"
     }
   }

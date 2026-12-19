@@ -14354,6 +14354,764 @@
         }
       }
     },
+    "/partners/{partnerId}/instagram-feed/accounts": {
+      "get": {
+        "operationId": "getPartnerInstagramAccounts",
+        "summary": "See the Instagram accounts a partner has connected",
+        "description": "The Instagram accounts connected for the widgets of the customers the partner manages, with whether each still works. A widget that\nshows an Instagram feed (the `instagram-feed` adapter) shows the posts of the account its `username` setting names, chosen among\nthese. Connect one with `startPartnerInstagramConnection`, or send a customer a link made with\n`createPartnerInstagramConnectLink` so they connect their own.\n\nAn empty list with `available: false` means accounts cannot be connected on this server right now.\n\nThe caller must be the person who administers the partner (an API key of the partner works, with the `partner:read` scope), or a\nWidgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partner that keeps the accounts"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The connected accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "InstagramAccountsResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InstagramAccountsOverview"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The partner id is not a valid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\nconst { data: overview } = await partnersApi.getPartnerInstagramAccounts({ partnerId });\nconst stopped = overview.accounts.filter((account) => account.status === 'needs_reconnect');\nconsole.log(stopped.map((account) => account.username));\n"
+          }
+        ]
+      }
+    },
+    "/partners/{partnerId}/instagram-feed/connect": {
+      "post": {
+        "operationId": "startPartnerInstagramConnection",
+        "summary": "Begin connecting an Instagram account to a partner",
+        "description": "Returns the address of Instagram's consent screen. Open it in a browser where the account's owner is, or can be, signed in to\nInstagram. When they agree, Instagram sends the browser back to Widgetic, which keeps the access (encrypted) and shows a page that\nsays how it went. To have a customer connect their own account, make a link for them instead\n(`createPartnerInstagramConnectLink`).\n\nOnly a Business or Creator account can be connected: Instagram gives a personal account's posts to nobody. Connecting an account\nthat is already connected renews it.\n\nThis needs an API key with full access. The caller must be the person who administers the partner, or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The partner that will keep the Instagram account"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where to send the person",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "InstagramConnectionResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InstagramConnection"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The partner id is malformed, or a body was sent (this call takes none)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner, or the API key has not full access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The partner does not exist (HOLDER_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The partner has reached the number of Instagram accounts it may connect (TOO_MANY_ACCOUNTS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in a short time (try again after the Retry-After seconds)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Instagram accounts cannot be connected on this server right now (INSTAGRAM_FEED_UNAVAILABLE). Nothing was changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\nconst { data: connection } = await partnersApi.startPartnerInstagramConnection({ partnerId });\n// Open this address in a browser where the account's owner can sign in to Instagram.\nconsole.log(connection.authorizationUrl, connection.expiresInSeconds);\n"
+          }
+        ]
+      }
+    },
+    "/partners/{partnerId}/instagram-feed/accounts/{accountId}": {
+      "delete": {
+        "operationId": "removePartnerInstagramAccount",
+        "summary": "Disconnect an Instagram account from a partner",
+        "description": "Disconnects the account and erases what was kept of it: the access, the posts and the copies of its pictures. The widgets that\nshowed it then tell their visitors the feed is not available.\n\nThis needs an API key with full access. The caller must be the person who administers the partner, or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "accountId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The connection's id, from `getPartnerInstagramAccounts`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The account was disconnected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "InstagramAccountRemovalResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InstagramAccountRemoval"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A path value is malformed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner, or the API key has not full access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such account is connected to this partner (ACCOUNT_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in a short time (try again after the Retry-After seconds)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Instagram accounts cannot be changed on this server right now (INSTAGRAM_FEED_UNAVAILABLE). Nothing was changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\nconst { data: removal } = await partnersApi.removePartnerInstagramAccount({ partnerId, accountId });\nconsole.log(removal.removed);\n"
+          }
+        ]
+      }
+    },
+    "/partners/{partnerId}/instagram-feed/connect-links": {
+      "get": {
+        "operationId": "getPartnerInstagramConnectLinks",
+        "summary": "See the connect links a partner made",
+        "description": "The links the partner made for customers who have no Widgetic login, with their state. A link's address is not listed: it is shown\nonce, when the link is made.\n\nThe caller must be the person who administers the partner (an API key of the partner works, with the `partner:read` scope), or a\nWidgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The links, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "InstagramConnectLinksResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InstagramConnectLinksOverview"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The partner id is not a valid id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Wait a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\nconst { data: overview } = await partnersApi.getPartnerInstagramConnectLinks({ partnerId });\nconst waiting = overview.links.filter((link) => link.state === 'open');\nconsole.log(`${waiting.length} of ${overview.maxOpenLinks} links are open`);\n"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createPartnerInstagramConnectLink",
+        "summary": "Make a link a customer can open to connect their Instagram account",
+        "description": "Makes a link for a customer who has no Widgetic login: they open it, sign in to Instagram and agree, and the account is connected\nto the partner, so the widgets of the customers it manages can show its posts. The link works once, for 14 days, and can be\nrevoked before then. The answer carries the address to send; it is shown once.\n\nThe customer sees a page of Widgetic's that says what is asked of them and why, and how to take it back. A note you write is for\nyou only; the customer never sees it.\n\nThis needs an API key with full access. The caller must be the person who administers the partner, or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstagramConnectLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The link and its address",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "CreatedInstagramConnectLinkResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CreatedInstagramConnectLink"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The partner id or the body is malformed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner, or the API key has not full access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The partner does not exist (HOLDER_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The partner has too many links that are still open (TOO_MANY_LINKS)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The note is longer than 80 characters, or is not on one line (LABEL_INVALID)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in a short time (try again after the Retry-After seconds)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Connect links cannot be made on this server right now (INSTAGRAM_FEED_UNAVAILABLE). Nothing was changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\nconst { data: created } = await partnersApi.createPartnerInstagramConnectLink({\n  partnerId,\n  createInstagramConnectLinkRequest: { label: 'Acme Coffee, new account' },\n});\n// Send this address to the customer. It is shown once.\nconsole.log(created.url, created.link.expiresAt);\n"
+          }
+        ]
+      }
+    },
+    "/partners/{partnerId}/instagram-feed/connect-links/{linkId}": {
+      "delete": {
+        "operationId": "revokePartnerInstagramConnectLink",
+        "summary": "Revoke a connect link",
+        "description": "Takes a link back, so it can no longer be used. An account that was already connected through it stays connected.\n\nThis needs an API key with full access. The caller must be the person who administers the partner, or a Widgetic administrator.\n",
+        "tags": [
+          "Partners"
+        ],
+        "security": [
+          {
+            "apiKeyAuth": []
+          }
+        ],
+        "x-access-level": "partner",
+        "x-visibility": "public",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "partnerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The link's id, from `getPartnerInstagramConnectLinks`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The link can no longer be used",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "InstagramConnectLinkRemovalResponse",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InstagramConnectLinkRemoval"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A path value is malformed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller does not administer this partner, or the API key has not full access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link was made by this partner (LINK_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes in a short time (try again after the Retry-After seconds)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Connect links cannot be changed on this server right now (INSTAGRAM_FEED_UNAVAILABLE). Nothing was changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-code-samples": [
+          {
+            "lang": "TypeScript",
+            "label": "TypeScript SDK",
+            "source": "import { Configuration, PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(new Configuration({ apiKey: 'YOUR_API_KEY' }));\n\nconst { data: revoked } = await partnersApi.revokePartnerInstagramConnectLink({ partnerId, linkId });\nconsole.log(revoked.revoked);\n"
+          }
+        ]
+      }
+    },
     "/entitlements/partners/{partnerId}": {
       "get": {
         "operationId": "getPartnerEntitlements",
@@ -21709,7 +22467,7 @@
       "get": {
         "operationId": "getAvailableMetrics",
         "summary": "Get Available Success Metrics",
-        "description": "Lists the goals an A/B test can measure, from the one registry the API validates against: how each goal is\ncounted (`automatic`: the embed SDK recognises it by itself; `widget-event`: the widget has to report it),\nwhether a version can name the one element of its widget that counts (`supportsElementTarget`), and whether the\ngoal can be chosen at all (`available`, with the reason when it cannot). A test is created with one of the\navailable goals as its `primaryMetric`; the embed SDK counts that goal only.\n\nThe list is the same for everybody, so the call needs no key and takes no customer header. The goals are at\n`data.data`.\n",
+        "description": "Lists the goals an A/B test can measure, from the one registry the API validates against: how each goal is\ncounted (`automatic`: the embed SDK recognises it by itself; `widget-event`: the widget has to report it),\nwhether a version can name the one element of its widget that counts (`supportsElementTarget`), and whether the\ngoal can be chosen at all (`available`, with the reason when it cannot). A test is created with one of the\navailable goals as its `primaryMetric`; the embed SDK counts that goal only.\n\nThe list is the same for everybody, so the call needs no key and takes no customer header. The goals are the\narray at `data`.\n",
         "tags": [
           "A/B Testing"
         ],
@@ -21721,11 +22479,69 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetAvailableMetricsAnswerResponse"
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "Metric identifier",
+                            "example": "clicks"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Human-readable metric name",
+                            "example": "Clicks"
+                          },
+                          "description": {
+                            "type": "string",
+                            "description": "What counts as one conversion of this goal",
+                            "example": "A visitor clicks a button, a link or another clickable element of the widget"
+                          },
+                          "tracking": {
+                            "type": "string",
+                            "enum": [
+                              "automatic",
+                              "widget-event"
+                            ],
+                            "description": "automatic: recognised by the embed SDK from what visitors do. widget-event: counted only when the widget reports it.",
+                            "example": "automatic"
+                          },
+                          "supportsElementTarget": {
+                            "type": "boolean",
+                            "description": "Whether a version can name the element of its widget that counts (goal_target)",
+                            "example": true
+                          },
+                          "available": {
+                            "type": "boolean",
+                            "description": "Whether a test can be created with this goal",
+                            "example": true
+                          },
+                          "unavailableReason": {
+                            "type": "string",
+                            "description": "Why the goal cannot be chosen; present when available is false"
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/ResponseMeta"
+                    }
+                  },
+                  "required": [
+                    "success",
+                    "data"
+                  ]
                 }
               }
-            },
-            "x-response-envelope": "nested"
+            }
           },
           "500": {
             "description": "Internal server error",
@@ -29509,6 +30325,304 @@
           "updatedAt": "2026-01-15T09:30:00.000Z"
         }
       },
+      "InstagramAccount": {
+        "type": "object",
+        "description": "An Instagram account connected for the widgets that show a feed. Never carries the access Instagram gave, its id, or the posts.",
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "accountType",
+          "profilePictureUrl",
+          "status",
+          "statusReason",
+          "postsCount",
+          "postsReadAt",
+          "accessEndsAt",
+          "connectedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The connection's id here. Use it to disconnect the account"
+          },
+          "username": {
+            "type": "string",
+            "description": "The account's Instagram username, without the `@`. It is what a widget's `username` setting names",
+            "example": "acme.coffee"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "The name shown on the account's profile. Falls back to the username when the profile has none"
+          },
+          "accountType": {
+            "type": "string",
+            "enum": [
+              "business",
+              "creator"
+            ],
+            "description": "The kind of professional account. Personal accounts cannot be connected"
+          },
+          "profilePictureUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "The address of the account's picture as Instagram gave it. Null when it has none"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "needs_reconnect"
+            ],
+            "description": "`connected` means the feed is read. `needs_reconnect` means Instagram stopped accepting the access (the person removed the app, changed their password or let it run out): the widgets keep showing the last posts for a while, and the account has to be connected again by its owner"
+          },
+          "statusReason": {
+            "type": "string",
+            "enum": [
+              "token_invalid",
+              "permission",
+              "expired"
+            ],
+            "nullable": true,
+            "description": "Why the account needs to be connected again. Null while it is `connected`"
+          },
+          "postsCount": {
+            "type": "integer",
+            "description": "How many posts are kept for the widgets that show this account"
+          },
+          "postsReadAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the posts were last read from Instagram. Null before the first read"
+          },
+          "accessEndsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the access ends unless it is renewed. Widgetic renews it before then, by itself"
+          },
+          "connectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the account was connected"
+          }
+        },
+        "example": {
+          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "username": "acme.coffee",
+          "displayName": "Example displayName",
+          "accountType": "Example accountType",
+          "profilePictureUrl": "Example profilePictureUrl",
+          "status": "Example status",
+          "statusReason": "Example statusReason",
+          "postsCount": 42,
+          "postsReadAt": "2026-01-15T09:30:00.000Z",
+          "accessEndsAt": "2026-01-15T09:30:00.000Z",
+          "connectedAt": "2026-01-15T09:30:00.000Z"
+        }
+      },
+      "InstagramAccountsOverview": {
+        "type": "object",
+        "required": [
+          "available",
+          "maxAccounts",
+          "accounts"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "Whether accounts can be connected on this server right now. False when the feature is switched off or not set up here; the list is then empty and the connecting calls answer 503"
+          },
+          "maxAccounts": {
+            "type": "integer",
+            "description": "How many accounts this holder may keep connected"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstagramAccount"
+            }
+          }
+        },
+        "example": {
+          "available": true,
+          "maxAccounts": 42,
+          "accounts": [
+            "Example InstagramAccount"
+          ]
+        }
+      },
+      "InstagramConnection": {
+        "type": "object",
+        "required": [
+          "authorizationUrl",
+          "expiresInSeconds"
+        ],
+        "properties": {
+          "authorizationUrl": {
+            "type": "string",
+            "description": "The address of Instagram's consent screen. Open it in a browser where the account's owner is, or can be, signed in to Instagram. When they agree, Instagram sends the browser back to Widgetic, which connects the account"
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "description": "How long the address works. After that, ask for a new one"
+          }
+        },
+        "example": {
+          "authorizationUrl": "Example authorizationUrl",
+          "expiresInSeconds": 42
+        }
+      },
+      "InstagramAccountRemoval": {
+        "type": "object",
+        "required": [
+          "removed"
+        ],
+        "properties": {
+          "removed": {
+            "type": "boolean",
+            "description": "Always true. The account is disconnected and what was kept of it is erased"
+          }
+        },
+        "example": {
+          "removed": true
+        }
+      },
+      "InstagramConnectLink": {
+        "type": "object",
+        "description": "A link made for a client who has no Widgetic login. Never carries the link's secret, which is shown once, when it is made",
+        "required": [
+          "id",
+          "label",
+          "state",
+          "expiresAt",
+          "createdAt",
+          "accountUsername"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "description": "The note written when the link was made, to remember who it is for. Only the person who made the link sees it"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "used",
+              "revoked",
+              "expired"
+            ],
+            "description": "`open` can still be used. `used` was used to connect an account (a used link is never opened again). `revoked` was taken back. `expired` ran out of time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accountUsername": {
+            "type": "string",
+            "nullable": true,
+            "description": "The account connected through the link, while it is still connected. Null otherwise"
+          }
+        },
+        "example": {
+          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "label": "Example label",
+          "state": "Example state",
+          "expiresAt": "2026-01-15T09:30:00.000Z",
+          "createdAt": "2026-01-15T09:30:00.000Z",
+          "accountUsername": "Example accountUsername"
+        }
+      },
+      "InstagramConnectLinksOverview": {
+        "type": "object",
+        "required": [
+          "maxOpenLinks",
+          "validDays",
+          "links"
+        ],
+        "properties": {
+          "maxOpenLinks": {
+            "type": "integer",
+            "description": "How many links this holder may have open at once"
+          },
+          "validDays": {
+            "type": "integer",
+            "description": "How many days a new link works"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstagramConnectLink"
+            }
+          }
+        },
+        "example": {
+          "maxOpenLinks": 42,
+          "validDays": 42,
+          "links": [
+            "Example InstagramConnectLink"
+          ]
+        }
+      },
+      "CreateInstagramConnectLinkRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "A note to remember who the link is for, on one line, at most 80 characters. Shown only to the person who made the link, never to the client who opens it",
+            "example": "Acme Coffee, new account"
+          }
+        },
+        "example": {
+          "label": "Acme Coffee, new account"
+        }
+      },
+      "CreatedInstagramConnectLink": {
+        "type": "object",
+        "required": [
+          "link",
+          "url"
+        ],
+        "properties": {
+          "link": {
+            "$ref": "#/components/schemas/InstagramConnectLink"
+          },
+          "url": {
+            "type": "string",
+            "description": "The address to send to the client. It is shown once, here: only a hash of its secret is kept, so a lost link cannot be looked up again, only revoked and replaced"
+          }
+        },
+        "example": {
+          "link": null,
+          "url": "Example url"
+        }
+      },
+      "InstagramConnectLinkRemoval": {
+        "type": "object",
+        "required": [
+          "revoked"
+        ],
+        "properties": {
+          "revoked": {
+            "type": "boolean",
+            "description": "Always true. The link can no longer be used (revoking a link that was already used, revoked or expired changes nothing)"
+          }
+        },
+        "example": {
+          "revoked": true
+        }
+      },
       "Entitlement": {
         "type": "object",
         "description": "Feature entitlement for users, partners, or managed users",
@@ -35149,85 +36263,6 @@
           },
           "data": {
             "$ref": "#/components/schemas/Canvas"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/ResponseMeta"
-          }
-        }
-      },
-      "GetAvailableMetricsAnswer": {
-        "type": "object",
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "example": true
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "Metric identifier",
-                  "example": "clicks"
-                },
-                "name": {
-                  "type": "string",
-                  "description": "Human-readable metric name",
-                  "example": "Clicks"
-                },
-                "description": {
-                  "type": "string",
-                  "description": "What counts as one conversion of this goal",
-                  "example": "A visitor clicks a button, a link or another clickable element of the widget"
-                },
-                "tracking": {
-                  "type": "string",
-                  "enum": [
-                    "automatic",
-                    "widget-event"
-                  ],
-                  "description": "automatic: recognised by the embed SDK from what visitors do. widget-event: counted only when the widget reports it.",
-                  "example": "automatic"
-                },
-                "supportsElementTarget": {
-                  "type": "boolean",
-                  "description": "Whether a version can name the element of its widget that counts (goal_target)",
-                  "example": true
-                },
-                "available": {
-                  "type": "boolean",
-                  "description": "Whether a test can be created with this goal",
-                  "example": true
-                },
-                "unavailableReason": {
-                  "type": "string",
-                  "description": "Why the goal cannot be chosen; present when available is false"
-                }
-              }
-            }
-          }
-        },
-        "required": [
-          "success",
-          "data"
-        ]
-      },
-      "GetAvailableMetricsAnswerResponse": {
-        "type": "object",
-        "required": [
-          "success",
-          "data"
-        ],
-        "properties": {
-          "success": {
-            "type": "boolean",
-            "description": "Always `true` on a success.",
-            "example": true
-          },
-          "data": {
-            "$ref": "#/components/schemas/GetAvailableMetricsAnswer"
           },
           "meta": {
             "$ref": "#/components/schemas/ResponseMeta"

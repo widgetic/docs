@@ -2332,6 +2332,108 @@
       }
     },
     {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/accounts'].get",
+      "description": "getPartnerInstagramAccounts",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List connected Instagram accounts",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect'].post",
+      "description": "startPartnerInstagramConnection",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Start connecting an Instagram account",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/accounts/{accountId}'].delete",
+      "description": "removePartnerInstagramAccount",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove an Instagram account",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links'].get",
+      "description": "getPartnerInstagramConnectLinks",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "List connect links",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links'].post",
+      "description": "createPartnerInstagramConnectLink",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Create a connect link",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links/{linkId}'].delete",
+      "description": "revokePartnerInstagramConnectLink",
+      "update": {
+        "x-mint": {
+          "metadata": {
+            "title": "Remove a connect link",
+            "tag": "Partner key"
+          }
+        },
+        "security": [
+          {
+            "partnerAuth": []
+          }
+        ]
+      }
+    },
+    {
       "target": "$.paths['/entitlements/partners/{partnerId}'].get",
       "description": "getPartnerEntitlements",
       "update": {

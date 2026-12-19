@@ -37,7 +37,7 @@ How the box takes its place in the page.
 | Use iframe | `useIframe` | Off | On: the code is a plain `<iframe>` of the composition's frame page, with no script. It is the simplest and safest code, but the widget cannot follow the height of its content or hear events from your page, so only Width and Height remain. Off: the code is the script and the `<widgetic>` tag, and every other setting applies. |
 | Resize mode | `resizeMode` → `resize` | `fillWidth` | How the box takes its width. `fillWidth` (`fill-width`): as wide as the space the tag is in. `fixed`: the width and height of the tag, never wider than its space. `responsive`: as wide as its space, up to the Width. `custom`: the same box as `fixed`. A tag with no `resize`, or with any other value, is a fixed box. |
 | Width | `width` | 800, from 50 to 4096 | Pixels. With `responsive` it is the widest the box gets. A tag that gives no width is 400 pixels wide. |
-| Height | `height` | 600, from 50 to 4096 | Pixels. With Autoscale on, it is where the box starts. A tag that gives no height is 300 pixels tall. |
+| Height | `height` | 600, from 0 to 4096 | Pixels. With Autoscale on, it is where the box starts. A tag that gives no height is 300 pixels tall. |
 | Adaptive width | `responsive` → `adaptive` | 480, from 0 to 4096 | The breakpoint, in pixels. While the window is this narrow or narrower, the tag carries `data-widgetic-mobile="true"`, and it sends `widgetic:adaptive` each time the window crosses the breakpoint. The box itself does not change. Written into every code. |
 | Autoscale | `autoscale` | On | The box follows the height of the widget, so it never clips it or scrolls it. The code says `autoscale="on"` or `autoscale="off"`; `false`, `0` and `no` also mean off. |
 

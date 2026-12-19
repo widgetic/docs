@@ -556,7 +556,13 @@
                   "GET /partners/{partnerId}/adapter-connections",
                   "PUT /partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}",
                   "DELETE /partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}",
-                  "POST /partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}/confirm"
+                  "POST /partners/{partnerId}/adapter-connections/{adapterId}/{credentialKey}/confirm",
+                  "GET /partners/{partnerId}/instagram-feed/accounts",
+                  "POST /partners/{partnerId}/instagram-feed/connect",
+                  "DELETE /partners/{partnerId}/instagram-feed/accounts/{accountId}",
+                  "GET /partners/{partnerId}/instagram-feed/connect-links",
+                  "POST /partners/{partnerId}/instagram-feed/connect-links",
+                  "DELETE /partners/{partnerId}/instagram-feed/connect-links/{linkId}"
                 ]
               }
             ]
@@ -786,20 +792,20 @@
   },
   "variables": {
     "bashSdkVersion": "3.13.3",
-    "cliContractOperations": "207",
-    "cliContractsVersion": "3.15.1",
+    "cliContractOperations": "213",
+    "cliContractsVersion": "3.16.0",
     "cliMcpTools": "56",
-    "cliRestOperations": "197",
-    "cliToolContractVersion": "1.29.0",
-    "cliVersion": "0.1.21",
+    "cliRestOperations": "203",
+    "cliToolContractVersion": "2.0.0",
+    "cliVersion": "0.1.23",
     "csharpSdkVersion": "3.13.3",
-    "embedSdkVersion": "2.1.13",
+    "embedSdkVersion": "2.1.14",
     "goSdkVersion": "1.11.153",
     "javaSdkVersion": "3.10.0",
     "phpSdkVersion": "3.13.3",
     "pythonSdkVersion": "3.13.3",
     "rubySdkVersion": "3.13.3",
-    "typescriptSdkVersion": "3.15.1",
-    "uiSdkVersion": "0.1.24"
+    "typescriptSdkVersion": "3.15.5",
+    "uiSdkVersion": "0.1.25"
   }
 }

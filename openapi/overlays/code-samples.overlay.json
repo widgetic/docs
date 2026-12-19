@@ -137,6 +137,36 @@
       "remove": true
     },
     {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/accounts'].get['x-code-samples']",
+      "description": "getPartnerInstagramAccounts: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect'].post['x-code-samples']",
+      "description": "startPartnerInstagramConnection: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/accounts/{accountId}'].delete['x-code-samples']",
+      "description": "removePartnerInstagramAccount: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links'].get['x-code-samples']",
+      "description": "getPartnerInstagramConnectLinks: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links'].post['x-code-samples']",
+      "description": "createPartnerInstagramConnectLink: replace the samples written by hand",
+      "remove": true
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links/{linkId}'].delete['x-code-samples']",
+      "description": "revokePartnerInstagramConnectLink: replace the samples written by hand",
+      "remove": true
+    },
+    {
       "target": "$.paths['/entitlements/partners/{partnerId}'].get['x-code-samples']",
       "description": "getPartnerEntitlements: replace the samples written by hand",
       "remove": true
@@ -6860,6 +6890,324 @@
             "lang": "bash",
             "label": "CLI",
             "source": "widgetic api invoices get-invoices-by-partner-id \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --status draft \\\n  --limit 50"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/accounts'].get",
+      "description": "getPartnerInstagramAccounts",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/instagram-feed/accounts' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.getPartnerInstagramAccounts({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.get_partner_instagram_accounts(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.PartnersAPI.GetPartnerInstagramAccounts(ctx, \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.getPartnerInstagramAccounts(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar result = partnersApi.GetPartnerInstagramAccounts(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.get_partner_instagram_accounts(\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$result = $partnersApi->getPartnerInstagramAccounts(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners get-partner-instagram-accounts \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect'].post",
+      "description": "startPartnerInstagramConnection",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/instagram-feed/connect' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.startPartnerInstagramConnection({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.start_partner_instagram_connection(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.PartnersAPI.StartPartnerInstagramConnection(ctx, \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.startPartnerInstagramConnection(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar result = partnersApi.StartPartnerInstagramConnection(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.start_partner_instagram_connection(\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$result = $partnersApi->startPartnerInstagramConnection(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners start-partner-instagram-connection \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/accounts/{accountId}'].delete",
+      "description": "removePartnerInstagramAccount",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/instagram-feed/accounts/123e4567-e89b-12d3-a456-426614174000' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.removePartnerInstagramAccount({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n  accountId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.remove_partner_instagram_account(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        account_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.PartnersAPI.RemovePartnerInstagramAccount(ctx, \"123e4567-e89b-12d3-a456-426614174000\", \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.removePartnerInstagramAccount(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar result = partnersApi.RemovePartnerInstagramAccount(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    accountId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.remove_partner_instagram_account(\n  '123e4567-e89b-12d3-a456-426614174000',\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$result = $partnersApi->removePartnerInstagramAccount(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n    account_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners remove-partner-instagram-account \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --account-id 123e4567-e89b-12d3-a456-426614174000"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links'].get",
+      "description": "getPartnerInstagramConnectLinks",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request GET \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/instagram-feed/connect-links' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.getPartnerInstagramConnectLinks({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.get_partner_instagram_connect_links(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.PartnersAPI.GetPartnerInstagramConnectLinks(ctx, \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.getPartnerInstagramConnectLinks(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar result = partnersApi.GetPartnerInstagramConnectLinks(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.get_partner_instagram_connect_links(\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$result = $partnersApi->getPartnerInstagramConnectLinks(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners get-partner-instagram-connect-links \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links'].post",
+      "description": "createPartnerInstagramConnectLink",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request POST \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/instagram-feed/connect-links' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\" \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n  \"label\": \"Acme Coffee, new account\"\n}'"
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.createPartnerInstagramConnectLink({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n  createInstagramConnectLinkRequest: {\n    label: 'Acme Coffee, new account',\n  },\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.create_partner_instagram_connect_link(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        create_instagram_connect_link_request={\n            \"label\": \"Acme Coffee, new account\",\n        },\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"encoding/json\"\n\t\"fmt\"\n\t\"log\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tcreateInstagramConnectLinkRequestJSON := `{\n  \"label\": \"Acme Coffee, new account\"\n}`\n\tvar createInstagramConnectLinkRequest widgetic.CreateInstagramConnectLinkRequest\n\tif err := json.Unmarshal([]byte(createInstagramConnectLinkRequestJSON), &createInstagramConnectLinkRequest); err != nil {\n\t\tlog.Fatal(err)\n\t}\n\n\tresult, _, err := client.PartnersAPI.CreatePartnerInstagramConnectLink(ctx, \"123e4567-e89b-12d3-a456-426614174000\").\n\t\tCreateInstagramConnectLinkRequest(createInstagramConnectLinkRequest).\n\t\tExecute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.PartnersApi;\nimport com.widgetic.api.model.CreateInstagramConnectLinkRequest;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        String createInstagramConnectLinkRequestJson = \"\"\"\n                {\n                  \"label\": \"Acme Coffee, new account\"\n                }\n                \"\"\";\n        CreateInstagramConnectLinkRequest createInstagramConnectLinkRequest = JSON.deserialize(createInstagramConnectLinkRequestJson, CreateInstagramConnectLinkRequest.class);\n\n        var result = partnersApi.createPartnerInstagramConnectLink(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            createInstagramConnectLinkRequest\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Newtonsoft.Json;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\nusing Widgetic.ApiSdk.Cs.Model;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar createInstagramConnectLinkRequest = JsonConvert.DeserializeObject<CreateInstagramConnectLinkRequest>(\"\"\"\n    {\n      \"label\": \"Acme Coffee, new account\"\n    }\n    \"\"\")!;\n\nvar result = partnersApi.CreatePartnerInstagramConnectLink(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    createInstagramConnectLinkRequest: createInstagramConnectLinkRequest\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.create_partner_instagram_connect_link(\n  '123e4567-e89b-12d3-a456-426614174000',\n  create_instagram_connect_link_request: {\n    label: 'Acme Coffee, new account'\n  }\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\nuse WidgeticApi\\Model\\CreateInstagramConnectLinkRequest;\nuse WidgeticApi\\ObjectSerializer;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$createInstagramConnectLinkRequestJson = '{\n  \"label\": \"Acme Coffee, new account\"\n}';\n$createInstagramConnectLinkRequest = ObjectSerializer::deserialize(json_decode($createInstagramConnectLinkRequestJson), CreateInstagramConnectLinkRequest::class);\n\n$result = $partnersApi->createPartnerInstagramConnectLink(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n    create_instagram_connect_link_request: $createInstagramConnectLinkRequest,\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners create-partner-instagram-connect-link \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --label 'Acme Coffee, new account'"
+          }
+        ]
+      }
+    },
+    {
+      "target": "$.paths['/partners/{partnerId}/instagram-feed/connect-links/{linkId}'].delete",
+      "description": "revokePartnerInstagramConnectLink",
+      "update": {
+        "x-codeSamples": [
+          {
+            "lang": "bash",
+            "label": "cURL",
+            "source": "curl --request DELETE \\\n  --url 'https://api.widgetic.com/v1/partners/123e4567-e89b-12d3-a456-426614174000/instagram-feed/connect-links/123e4567-e89b-12d3-a456-426614174000' \\\n  --header \"Authorization: Bearer $WIDGETIC_API_KEY\""
+          },
+          {
+            "lang": "typescript",
+            "label": "TypeScript",
+            "source": "import { PartnersApi } from '@widgetic/api-sdk-ts';\n\nconst partnersApi = new PartnersApi(process.env.WIDGETIC_API_KEY!);\n\nconst result = await partnersApi.revokePartnerInstagramConnectLink({\n  partnerId: '123e4567-e89b-12d3-a456-426614174000',\n  linkId: '123e4567-e89b-12d3-a456-426614174000',\n});\nconsole.log(result);"
+          },
+          {
+            "lang": "python",
+            "label": "Python",
+            "source": "import os\n\nimport api_sdk_py\n\nconfiguration = api_sdk_py.Configuration(access_token=os.environ[\"WIDGETIC_API_KEY\"])\n\nwith api_sdk_py.ApiClient(configuration) as api_client:\n    partners_api = api_sdk_py.PartnersApi(api_client)\n    result = partners_api.revoke_partner_instagram_connect_link(\n        partner_id=\"123e4567-e89b-12d3-a456-426614174000\",\n        link_id=\"123e4567-e89b-12d3-a456-426614174000\",\n    )\n    print(result)"
+          },
+          {
+            "lang": "go",
+            "label": "Go",
+            "source": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"os\"\n\n\twidgetic \"github.com/widgetic/api-sdk-go\"\n)\n\nfunc main() {\n\tctx := context.WithValue(context.Background(), widgetic.ContextAccessToken, os.Getenv(\"WIDGETIC_API_KEY\"))\n\tclient := widgetic.NewAPIClient(widgetic.NewConfiguration())\n\n\tresult, _, err := client.PartnersAPI.RevokePartnerInstagramConnectLink(ctx, \"123e4567-e89b-12d3-a456-426614174000\", \"123e4567-e89b-12d3-a456-426614174000\").Execute()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tfmt.Println(result)\n}"
+          },
+          {
+            "lang": "java",
+            "label": "Java",
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.revokePartnerInstagramConnectLink(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+          },
+          {
+            "lang": "csharp",
+            "label": "C#",
+            "source": "using System;\nusing Widgetic.ApiSdk.Cs.Api;\nusing Widgetic.ApiSdk.Cs.Client;\n\nvar configuration = new Configuration\n{\n    AccessToken = Environment.GetEnvironmentVariable(\"WIDGETIC_API_KEY\")!,\n};\nvar partnersApi = new PartnersApi(configuration);\n\nvar result = partnersApi.RevokePartnerInstagramConnectLink(\n    partnerId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\"),\n    linkId: Guid.Parse(\"123e4567-e89b-12d3-a456-426614174000\")\n);\nConsole.WriteLine(result);"
+          },
+          {
+            "lang": "ruby",
+            "label": "Ruby",
+            "source": "require 'api-sdk-rb'\n\nApiSdkRb.configure do |config|\n  config.access_token = ENV['WIDGETIC_API_KEY']\nend\n\npartners_api = ApiSdkRb::PartnersApi.new\n\nresult = partners_api.revoke_partner_instagram_connect_link(\n  '123e4567-e89b-12d3-a456-426614174000',\n  '123e4567-e89b-12d3-a456-426614174000'\n)\nputs result"
+          },
+          {
+            "lang": "php",
+            "label": "PHP",
+            "source": "<?php\n\nrequire_once __DIR__ . '/vendor/autoload.php';\n\nuse WidgeticApi\\Api\\PartnersApi;\nuse WidgeticApi\\Configuration;\n\n$config = Configuration::getDefaultConfiguration()->setAccessToken(getenv('WIDGETIC_API_KEY'));\n$partnersApi = new PartnersApi(new GuzzleHttp\\Client(), $config);\n\n$result = $partnersApi->revokePartnerInstagramConnectLink(\n    partner_id: '123e4567-e89b-12d3-a456-426614174000',\n    link_id: '123e4567-e89b-12d3-a456-426614174000',\n);\nprint_r($result);"
+          },
+          {
+            "lang": "bash",
+            "label": "CLI",
+            "source": "widgetic api partners revoke-partner-instagram-connect-link \\\n  --partner-id 123e4567-e89b-12d3-a456-426614174000 \\\n  --link-id 123e4567-e89b-12d3-a456-426614174000"
           }
         ]
       }
