@@ -23,7 +23,7 @@ curl -s https://mcp.widgetic.com/.well-known/widgetic-mcp-contract
 {
   "schemaVersion": 1,
   "server": "widgetic",
-  "contractVersion": "1.29.0",
+  "contractVersion": "2.0.0",
   "toolCount": 56,
   "tools": ["get_profile", "get_account_usage", "create_widget", "..."]
 }
@@ -33,7 +33,7 @@ curl -s https://mcp.widgetic.com/.well-known/widgetic-mcp-contract
 |---|---|
 | `schemaVersion` | The shape of this document. It changes only when a program that reads it would have to change too |
 | `server` | The name the server gives itself, the `serverInfo.name` of `server/discover` and `initialize` |
-| `contractVersion` | The version of the tool contract as a whole, the `serverInfo.version` of those two calls. It goes up when the tools change: one is added, or the words or the inputs of one change |
+| `contractVersion` | The version of the tool contract as a whole, the `serverInfo.version` of those two calls. It goes up when the tools change: one is added, or the words or the inputs of one change. Its first number goes up when a tool is renamed or removed, so a client written for the earlier number has to change |
 | `toolCount` | How many tools there are, so that a program that cut the list short can tell |
 | `tools` | The names `tools/list` gives, in the contract's order |
 
@@ -198,7 +198,7 @@ There is no push between agents. One is not told when another changes something:
 
 ### What is protected
 
-A tool that changes a widget takes the `revision` the widget had when the agent read it, as `expected_revision`: `revise_widget`, `publish_widget`, `unpublish_widget`, `rename_widget`, `delete_widget`, `update_widget_customization`, `save_embed_settings`, `apply_embed_code` and `add_content_from_files`. `save_workflow` and `publish_workflow` do the same with a workflow's `revision`. When the token is no longer the current one, the tool does nothing, uses no credits and says the widget has changed, so the agent reads it again instead of writing over somebody else's change. Pass it whenever you read first. The details are in [Changing a widget that may have changed](/docs/agents/tools#changing-a-widget-that-may-have-changed).
+A tool that changes a widget takes the `revision` the widget had when the agent read it, as `expected_revision`: `revise_widget`, `publish_widget`, `unpublish_widget`, `rename_widget`, `delete_widget`, `update_widget_customization`, `update_embed_settings`, `apply_embed_code` and `add_content_from_files`. `save_workflow` and `publish_workflow` do the same with a workflow's `revision`. When the token is no longer the current one, the tool does nothing, uses no credits and says the widget has changed, so the agent reads it again instead of writing over somebody else's change. Pass it whenever you read first. The details are in [Changing a widget that may have changed](/docs/agents/tools#changing-a-widget-that-may-have-changed).
 
 A revision is a short opaque token, 16 hexadecimal characters. It moves when the widget is renamed, built, published, unpublished or set live, and not for a thumbnail or any change nobody would call a change of the widget. Copy it as it is.
 
@@ -211,7 +211,7 @@ A revision is a short opaque token, 16 hexadecimal characters. It moves when the
 - **Starting a build.** `create_widget` has a repeat guard, but a narrow one: the same title (capital letters ignored) from the same account within two minutes returns the widget already started, and charges nothing. Another title, or the same one two minutes later, starts another widget. The same holds for each entry of `create_widget_batch`, and it refuses a second batch within the same minute.
 - **Copies and new things.** `duplicate_composition` adds a copy at every call, up to 10 for a widget. `save_workflow` and `save_ab_test` without an id make another one at every call, and so does a retry after a timeout: check `list_workflows` or `list_ab_tests` first.
 - **The Brand Kit.** `update_brand_kit` has no revision. The later write wins, and `colors` replaces the whole palette, so an agent that read the palette before another one changed it, and sends it back, undoes the other's colors. Read it again with `get_brand_kit` before you write. The answer carries what each changed part was before, so nothing is lost for good.
-- **The media library.** `manage_media_library` renames and moves files without a lock, so the later of two renames of a file wins. `delete_media_file` is final for everyone.
+- **The media library.** `update_media_files` renames and moves files without a lock, so the later of two renames of a file wins. `delete_media_file` is final for everyone.
 - **Final for everyone.** `delete_widget`, a stop with `set_ab_test_state` and `cancel_widget_batch` cannot be undone, and an agent that is still waiting for what they ended finds it deleted, stopped or cancelled. The exact title or name the person confirmed protects against the wrong target, not against another agent that is still working on the right one. Pass `expected_revision` to `delete_widget` to refuse the delete when the widget has changed since you read it.
 - **Offline for everyone.** `unpublish_widget` takes a widget offline for every agent, until any agent publishes it again, or a revision that was not asked to stay a draft does.
 

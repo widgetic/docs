@@ -30,7 +30,7 @@ Your assistant chooses between the tools from their descriptions, so you rarely 
 | `add_content_from_files` | Puts files from your media library on a widget's content list: files with matching names (`video1`, `image1`) become one item; shows the plan first | `widgetic.write` | 0 |
 | `get_embed_code` | Returns the code or link to put a published widget on a website | `widgetic.read` | 0 |
 | `get_embed_settings` | Shows how a published widget is embedded (overlay, size, triggers, devices) and whether the values are the copy's own, the widget's defaults or not set yet | `widgetic.read` | 0 |
-| `save_embed_settings` | Saves how a copy of a widget is embedded; the settings also become the starting point of the widget's other copies | `widgetic.write` | 0 |
+| `update_embed_settings` | Saves how a copy of a widget is embedded; the settings also become the starting point of the widget's other copies | `widgetic.write` | 0 |
 | `apply_embed_code` | Copies the embed settings of a Widgetic embed code you paste onto another copy; only a genuine Widgetic code is accepted | `widgetic.write` | 0 |
 | `duplicate_composition` | Makes a second embeddable copy of a published widget | `widgetic.write` | 0 |
 | `list_widget_data` | Shows whether a published widget keeps what visitors send in (votes, RSVPs, form entries), how much, and which columns say where visitors are | `widgetic.read` | 0 |
@@ -39,7 +39,7 @@ Your assistant chooses between the tools from their descriptions, so you rarely 
 | `delete_widget` | Permanently deletes a widget, after you confirm its title | `widgetic.delete` | 0 |
 | `save_to_media_library` | Saves images (SVG too), videos, audio, PDFs or data files (CSV, JSON, Excel) you provide to a project's media library | `widgetic.write` | 0 |
 | `list_media_library` | Lists the files in the media library of every project this connection may use, or of one you name, and which widgets each was given to | `widgetic.read` | 0 |
-| `manage_media_library` | Renames files in a project's media library or moves them to another folder of it, up to 20 at a time; widgets already built keep working | `widgetic.write` | 0 |
+| `update_media_files` | Renames files in a project's media library or moves them to another folder of it, up to 20 at a time; widgets already built keep working | `widgetic.write` | 0 |
 | `delete_media_file` | Permanently deletes one file from a project's media library, after you confirm its name; a file that widgets use is refused unless you say you still want it gone | `widgetic.delete` | 0 |
 | `list_workflows` | Lists the workflows of every project this connection may use, or of one you name, a few at a time, with their state | `widgetic.read` | 0 |
 | `get_workflow_options` | Lists which of your published widgets a workflow can use, in every project this connection may use or in one you name, and what a visitor can do on each | `widgetic.read` | 0 |
@@ -67,7 +67,7 @@ Your assistant chooses between the tools from their descriptions, so you rarely 
 | `add_translation_languages` | Adds up to five more languages to a translation | `widgetic.write` | 0 |
 | `set_translation_state` | Activates or pauses a translation | `widgetic.write` | 0 |
 | `get_translation_automation` | Shows whether Always translate is on for a project, its languages, how translating the project's older widgets is going, and the languages you chose last | `widgetic.read` | 0 |
-| `save_translation_automation` | Turns Always translate on or off for a project, sets its languages (up to 20) and, when you ask, translates the project's widgets that have no translation yet | `widgetic.write` | 0 |
+| `update_translation_automation` | Turns Always translate on or off for a project, sets its languages (up to 20) and, when you ask, translates the project's widgets that have no translation yet | `widgetic.write` | 0 |
 | `refresh_translation` | Updates one translation now from its original; edits made by hand in its copies are lost | `widgetic.write` | 0 |
 
 Permissions are the scopes you approve when you sign in; see [Authentication](/docs/agents/authentication#permissions).
@@ -120,7 +120,7 @@ Files, A/B tests, translations and workflows belong to a project, and the tools 
 
 - **A list covers every project the connection may use**, and narrows to one when you name it. `list_workflows`, `get_workflow_options`, `list_ab_tests`, `get_ab_test_options`, `list_translations` and `list_media_library` take an optional `project_name`, and each item they return says which project it is in.
 - **A new file goes to one project.** `save_to_media_library` saves in the project you name, and in the connection's default project when you name none. The answer says which.
-- **A policy belongs to one project.** Always translate is on or off for a project (see [Translations](#translations)). `get_translation_automation`, `save_translation_automation` and `get_translation_options` take the project's name: it is needed when the connection may use more than one project, and not when it may use only one.
+- **A policy belongs to one project.** Always translate is on or off for a project (see [Translations](#translations)). `get_translation_automation`, `update_translation_automation` and `get_translation_options` take the project's name: it is needed when the connection may use more than one project, and not when it may use only one.
 - **A workflow, an A/B test or a translation is made in the project of the widgets it uses.** A workflow starts in the project of its first widget, an A/B test in the project of its versions and a translation in the project of the widget it translates, and a workflow or a test cannot mix widgets of two projects.
 - **A name that is not one of the connection's is refused**, with the names it can use. Only names are accepted, never an id.
 - **A connection limited to selected projects makes no new project**, and it is refused what belongs to the whole workspace: `get_account_usage`, `get_brand_kit` and `update_brand_kit`, because the credits, the storage and the Brand Kit are the workspace's and not a project's.
@@ -201,7 +201,7 @@ Each copy of a widget (composition) has the settings of the Embed tab on widgeti
   <Accordion title="get_embed_settings" icon="gear">
     The embed settings of one copy of a published widget, as the Embed tab shows them, and where they come from: saved on this copy, taken from the widget's defaults, or not set yet. It only reads.
   </Accordion>
-  <Accordion title="save_embed_settings" icon="sliders">
+  <Accordion title="update_embed_settings" icon="sliders">
     Saves the embed settings of one copy. The assistant sends the whole set the way `get_embed_settings` returned it; a setting that does not exist or has a value of the wrong kind is refused and named in the answer, and the rest is saved. The saved settings also become the widget's defaults, which a copy without settings of its own starts from. Saving the same settings again changes nothing.
   </Accordion>
   <Accordion title="apply_embed_code" icon="paste">
@@ -231,7 +231,7 @@ Each copy of a widget (composition) has the settings of the Embed tab on widgeti
 
 ## Changing a widget that may have changed
 
-A widget can change while an assistant is working on it: you edit it in the editor, a teammate publishes a new version, or another chat revises it. So that an assistant never writes over a change it did not see, every tool that shows a widget, one of its copies or the saved values of a draft returns a `revision`: a short token that changes whenever what is stored changes. The tools that change one of them take it back as an optional `expected_revision`: `revise_widget`, `publish_widget`, `unpublish_widget`, `rename_widget`, `delete_widget`, `update_widget_customization`, `save_embed_settings`, `apply_embed_code` and `add_content_from_files`.
+A widget can change while an assistant is working on it: you edit it in the editor, a teammate publishes a new version, or another chat revises it. So that an assistant never writes over a change it did not see, every tool that shows a widget, one of its copies or the saved values of a draft returns a `revision`: a short token that changes whenever what is stored changes. The tools that change one of them take it back as an optional `expected_revision`: `revise_widget`, `publish_widget`, `unpublish_widget`, `rename_widget`, `delete_widget`, `update_widget_customization`, `update_embed_settings`, `apply_embed_code` and `add_content_from_files`.
 
 When the token is still the current one, the tool does what you asked. When it is not, the tool does nothing: no build starts, no credits are used, and nothing is saved, published or deleted. It tells the assistant that the widget has changed, and the assistant reads it again, tells you what is different and asks before it goes on. A call without `expected_revision` behaves as it did before. The token is only meant to be handed back as it was given; its value says nothing else.
 
@@ -282,7 +282,7 @@ A workflow chains published widgets on one embed: a visitor sees the first, and 
   <Accordion title="list_media_library" icon="images">
     Browses what is already saved, in every project this connection may use or only in the one you name, as a carousel of thumbnails you can filter by folder, kind or name, and gives the file ids a widget can use. A file that widgets were given says which (how many, and the most recent few by name). Widgetic has recorded that only since it began keeping track, so a file without it may still be in use.
   </Accordion>
-  <Accordion title="manage_media_library" icon="folder-open">
+  <Accordion title="update_media_files" icon="folder-open">
     Renames files in your media library, moves them to another folder, or both: up to 20 changes in one call, each naming a file by the id `list_media_library` gave. A name keeps the file's extension, so the assistant sends it without one, and a folder is made by naming it. Only the name and the folder change: the file's address does not, so widgets that already use the file keep showing it. Each change stands alone: one that cannot be made (no such file, an empty name) is listed with its reason and the others are still made. The result shows each file as it is now and as it was, so a change can be put back, and a request that changes nothing writes nothing. It works on the files of the projects this connection may use and uses no credits.
   </Accordion>
   <Accordion title="delete_media_file" icon="trash-can">
@@ -358,7 +358,7 @@ A translation makes one of your widgets available in several languages on one em
   <Accordion title="get_translation_automation" icon="gear">
     Whether Always translate is on for a project, the language the widgets are written in and the languages they are translated into, how translating the project's widgets that had no translation is going (waiting, running, finished, cancelled or failed, with how many are done), how many of its widgets still have none, and the languages you chose last time (the language the widgets are written in included). The assistant names the project when the connection may use more than one. It only reads.
   </Accordion>
-  <Accordion title="save_translation_automation" icon="gears">
+  <Accordion title="update_translation_automation" icon="gears">
     Turns Always translate on or off for a project, sets its languages and, when you ask, also translates the widgets of that project that have no translation yet. While it is on, every new widget in the project is translated into those languages, and every change to an original updates all its translations: edits made by hand in a translated copy are replaced. Anyone who may change the project may turn it on, and the assistant names the project when the connection may use more than one. It takes at most 20 languages, and not the language the widgets are written in; that language is set with `original_language` (a code from `get_translation_options`). The widget's text is sent to a language model to be translated, so the assistant tells you before it calls. It uses no credits, and the same call again changes nothing.
   </Accordion>
   <Accordion title="refresh_translation" icon="arrows-rotate">
@@ -393,15 +393,15 @@ Each tool declares, for assistants that show a confirmation before acting, wheth
 | `revise_widget` | no | yes (the finished revision is published again and replaces what embeds show; every earlier version is kept) | yes (it publishes and takes the files you attach) |
 | `duplicate_composition` | no | no (it adds a copy) | no |
 | `cancel_widget_creation`, `cancel_widget_batch`, `update_widget_customization` | no | yes | no |
-| `rename_widget` | no | no (it only changes the name) | no |
+| `rename_widget` | no | yes (it replaces the widget's title and returns the previous one; its published copies keep their names and nothing is rebuilt) | no |
 | `delete_widget` | no | yes (it removes the widget for good) | no |
 | `publish_widget` | no | yes (it replaces what embeds show) | yes (it makes the widget publicly reachable) |
 | `unpublish_widget` | no | yes (it takes the widget offline: embeds stop showing it; nothing is deleted and `publish_widget` brings it back) | yes (it changes what embeds on the public internet show) |
 | `save_to_media_library` | no | no | yes (it fetches the links you give) |
-| `manage_media_library` | no | no (it changes a file's name or folder and returns what each was; the file's address does not change) | no |
+| `update_media_files` | no | yes (it replaces a file's name or folder and returns what each was, so a change can be put back; the file's address does not change) | no |
 | `delete_media_file` | no | yes (it removes the file for good) | no |
 | `list_workflows`, `get_workflow_options`, `get_workflow_guide`, `get_workflow`, `test_workflow` | yes | no | no |
-| `update_brand_kit` | no | no (it changes the saved colors, fonts, corner radius and style notes of this connection's workspace; what each was is returned, no widget is rebuilt and nothing leaves the workspace) | no |
+| `update_brand_kit` | no | yes (it replaces the saved colors, fonts, corner radius and style notes of this connection's workspace; what each was is returned, no widget is rebuilt and nothing leaves the workspace) | no |
 | `draft_workflow_from_widgets` | no | no (it adds a draft workflow and changes nothing that exists; what visitors see is not touched) | no |
 | `save_workflow` | no | yes (it replaces the draft; what visitors see is not touched, and a change made elsewhere since the revision the assistant read is never overwritten) | no |
 | `publish_workflow` | no | yes (it replaces the version visitors get; every earlier version is kept) | yes (it makes the workflow what embeds on the public internet show) |
@@ -411,7 +411,7 @@ Each tool declares, for assistants that show a confirmation before acting, wheth
 | `set_ab_test_state` | no | yes (it changes what visitors get on pages that carry the test's embed code; stopping cannot be undone) | yes (it changes what embeds on the public internet show) |
 | `create_translation`, `add_translation_languages` | no | no (they add language copies; what visitors see is not touched until the translation is activated) | no |
 | `set_translation_state` | no | yes (it changes what visitors get on pages that carry the translation's embed code; nothing is deleted and each action can be undone) | yes (it changes what embeds on the public internet show) |
-| `save_translation_automation` | no | yes (while Always translate is on, a change to an original replaces the edits made by hand in its translated copies; nothing is deleted) | no |
+| `update_translation_automation` | no | yes (while Always translate is on, a change to an original replaces the edits made by hand in its translated copies; nothing is deleted) | no |
 | `refresh_translation` | no | yes (it replaces the edits made by hand in the translation's language copies) | no |
-| `save_embed_settings`, `apply_embed_code` | no | no (they replace the embed settings of one copy, which can be changed again; the widget and its embed code are untouched) | no |
+| `update_embed_settings`, `apply_embed_code` | no | yes (they replace the embed settings of one copy, which can be changed again; the widget and its embed code are untouched) | no |
 | `add_content_from_files` | no | no (it adds files to the content list, and only a plan unless `apply` is true; no file is renamed or deleted) | no |
