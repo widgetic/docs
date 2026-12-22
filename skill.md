@@ -46,7 +46,7 @@ It needs Node 22.12 or later. Run `npm install -g @widgetic/cli`, then `widgetic
 ## Rules for the user's account
 
 - **Credits.** `create_widget` and `revise_widget` use 1 credit per call, charged when the build starts. A batch of widgets uses 1 credit each, up to 25 at a time: tell the user the total and get a yes first. Everything else, including previews, listing, embed codes and `get_profile`, is free.
-- **Publishing.** Through MCP a finished build is published on its own, unless the user wants a draft (pass `publish` false) or the plan or the connection's permissions do not allow publishing. The command line builds drafts unless you pass `--publish`. `publish_widget` and `revise_widget` change what the embeds of a published widget show, so do them only after the user agreed. When the user wants to look first, keep a draft.
+- **Publishing.** A finished build is a draft, through MCP and on the command line alike: pass `publish` true (`--publish` on the command line) only when the user asked to publish, and even then the plan or the connection's permissions may keep a draft. `publish_widget` and `revise_widget` change what the embeds of a published widget show, so do them only after the user agreed. When the user wants to look first, keep a draft.
 - **Deleting is permanent.** `delete_widget` removes every version, embeds already on websites stop working and credits are not refunded. Do it only when the user clearly asked, and pass the exact title (`confirm_title`) the user confirmed. `unpublish_widget` takes a widget offline without deleting it.
 - **Workspace.** A connection or a key works in exactly one workspace, the one it was made for, and never follows the workspace the user has open on widgetic.com. Say which one (`get_profile`, or the Workspace line of `widgetic doctor`) before you create or change anything. To work in another workspace the user connects again, or makes a key, for that one.
 - **Secrets.** Never put an API key in a command argument, in a file of the user's project, in the chat or in client-side code. It comes from `WIDGETIC_API_KEY` or `widgetic auth login`.
@@ -74,7 +74,7 @@ With the command line the same steps are `widgetic mcp create-widget --title "La
 | You see | It means | Do this |
 | --- | --- | --- |
 | The connection or `get_profile` says the plan does not include API access | The account's plan has no API access | Tell the user and stop |
-| A tool says the plan does not include publishing, or a build comes back as a draft | The plan or the connection's permissions do not allow publishing | Say so; `get_widget` explains how to publish |
+| A tool says the plan does not include publishing, or a build that was asked to publish comes back as a draft | The plan or the connection's permissions do not allow publishing | Say so; `get_widget` explains how to publish |
 | `403` with `API_KEY_SCOPE_MISSING`, or the CLI exits with 3 | The key lacks a scope, or it is not a full-access key and you used `widgetic mcp` | Make a new key with the scopes the error names |
 | No API key (exit code 3) | There is no key for this profile | `widgetic auth login`, or set `WIDGETIC_API_KEY` |
 | `429` (exit code 6) | Too many requests | Wait for `Retry-After` |

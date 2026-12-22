@@ -22,10 +22,10 @@ That address is the whole setup: every supported assistant uses the same one.
     "Make a countdown to our launch on March 3, in our brand green." The assistant starts the build and shows you the preview as it comes together.
   </Card>
   <Card title="Change" icon="pen">
-    "Make the numbers bigger and add a title." Changes that need new code are rebuilt, and the new version replaces the one your embeds show (ask for a draft to try it first); texts, images, colors, fonts and sizes of a published widget change at once.
+    "Make the numbers bigger and add a title." Changes that need new code are rebuilt as a draft, and the new version replaces the one your embeds show only when you publish it (or asked for it to be published when it finishes); texts, images, colors, fonts and sizes of a published widget change at once.
   </Card>
   <Card title="Publish and embed" icon="rocket">
-    "Give me the embed code for it." A finished widget is already published, so its embed code is ready: the standard JavaScript embed code you paste into your page, and a share link. Where a page cannot run a script, ask for an iframe instead. To look at a widget before it goes live, ask the assistant to keep it as a draft; publishing it later is a separate step.
+    "Publish it and give me the embed code." A finished widget is a draft until you say publish, so you look at it before it goes live. Once it is published, its embed code is ready: the standard JavaScript embed code you paste into your page, and a share link. Where a page cannot run a script, ask for an iframe instead. Ask for it to be published when it is built and the assistant publishes it as soon as the build finishes.
   </Card>
   <Card title="Find, reuse and manage" icon="images">
     "Show my drafts." "Save these logos to my media library and use the first one." "Go back to the previous version." "Copy this widget for the pricing page." The assistant can also rename or delete a widget (deleting asks you to confirm its title) and tell you how many credits you have left.
@@ -48,7 +48,7 @@ That address is the whole setup: every supported assistant uses the same one.
     `show_widget` displays the build progress and then the live preview (as a card in assistants that can show one, as text otherwise). Ask for changes with `revise_widget`.
   </Step>
   <Step title="Publish, or keep a draft">
-    A finished build is published for you, unless your plan does not include publishing, you approved the connection without the permission to publish, or you asked to keep it as a draft. `publish_widget` makes a kept draft live, or brings an earlier version back. It is only called after you agree, because it replaces what existing embeds show.
+    A finished build is a draft, unless you asked for it to be published when it finishes (and your plan includes publishing, and you approved the connection with the permission to publish). `publish_widget` makes a draft live, or brings an earlier version back. It is only called after you agree, because it replaces what existing embeds show.
   </Step>
   <Step title="Customize and embed">
     `update_widget_customization` changes the texts, images, colors, fonts and sizes of a published widget without rebuilding it, and `add_content_from_files` fills its content list from files in your media library. `get_embed_code` returns the code and a share link, and `update_embed_settings` and `apply_embed_code` set how it is embedded (see [Embed settings](/docs/agents/tools#embed-settings)).
