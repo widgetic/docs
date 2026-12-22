@@ -6922,7 +6922,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.getPartnerInstagramAccounts(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.getPartnerInstagramAccounts(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -6975,7 +6975,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.startPartnerInstagramConnection(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.startPartnerInstagramConnection(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -7028,7 +7028,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.removePartnerInstagramAccount(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.removePartnerInstagramAccount(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -7081,7 +7081,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.getPartnerInstagramConnectLinks(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.getPartnerInstagramConnectLinks(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -7134,7 +7134,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.PartnersApi;\nimport com.widgetic.api.model.CreateInstagramConnectLinkRequest;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        String createInstagramConnectLinkRequestJson = \"\"\"\n                {\n                  \"label\": \"Acme Coffee, new account\"\n                }\n                \"\"\";\n        CreateInstagramConnectLinkRequest createInstagramConnectLinkRequest = JSON.deserialize(createInstagramConnectLinkRequestJson, CreateInstagramConnectLinkRequest.class);\n\n        var result = partnersApi.createPartnerInstagramConnectLink(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            createInstagramConnectLinkRequest\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.JSON;\nimport com.widgetic.api.api.PartnersApi;\nimport com.widgetic.api.model.CreateInstagramConnectLinkRequest;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        String createInstagramConnectLinkRequestJson = \"\"\"\n                {\n                  \"label\": \"Acme Coffee, new account\"\n                }\n                \"\"\";\n        CreateInstagramConnectLinkRequest createInstagramConnectLinkRequest = JSON.deserialize(createInstagramConnectLinkRequestJson, CreateInstagramConnectLinkRequest.class);\n\n        var result = partnersApi.createPartnerInstagramConnectLink(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null,\n            createInstagramConnectLinkRequest\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",
@@ -7187,7 +7187,7 @@
           {
             "lang": "java",
             "label": "Java",
-            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.revokePartnerInstagramConnectLink(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\")\n        );\n        System.out.println(result);\n    }\n}"
+            "source": "import com.widgetic.api.ApiClient;\nimport com.widgetic.api.ApiException;\nimport com.widgetic.api.Configuration;\nimport com.widgetic.api.api.PartnersApi;\nimport java.util.UUID;\n\npublic class Example {\n    public static void main(String[] args) throws ApiException {\n        ApiClient client = Configuration.getDefaultApiClient();\n        client.setBearerToken(System.getenv(\"WIDGETIC_API_KEY\"));\n\n        PartnersApi partnersApi = new PartnersApi(client);\n\n        var result = partnersApi.revokePartnerInstagramConnectLink(\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            UUID.fromString(\"123e4567-e89b-12d3-a456-426614174000\"),\n            null,\n            null\n        );\n        System.out.println(result);\n    }\n}"
           },
           {
             "lang": "csharp",

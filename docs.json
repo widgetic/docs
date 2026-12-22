@@ -793,19 +793,19 @@
   "variables": {
     "bashSdkVersion": "3.13.3",
     "cliContractOperations": "213",
-    "cliContractsVersion": "3.16.0",
+    "cliContractsVersion": "3.18.1",
     "cliMcpTools": "56",
     "cliRestOperations": "203",
-    "cliToolContractVersion": "2.0.0",
-    "cliVersion": "0.1.23",
+    "cliToolContractVersion": "2.1.0",
+    "cliVersion": "0.1.25",
     "csharpSdkVersion": "3.13.3",
-    "embedSdkVersion": "2.1.14",
+    "embedSdkVersion": "2.1.16",
     "goSdkVersion": "1.11.153",
     "javaSdkVersion": "3.10.0",
     "phpSdkVersion": "3.13.3",
     "pythonSdkVersion": "3.13.3",
     "rubySdkVersion": "3.13.3",
-    "typescriptSdkVersion": "3.15.5",
-    "uiSdkVersion": "0.1.25"
+    "typescriptSdkVersion": "3.17.3",
+    "uiSdkVersion": "0.1.26"
   }
 }
