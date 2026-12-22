@@ -73,6 +73,8 @@ Make a link a customer can open to connect their Instagram account
 | Flag | Takes | Required | What it does |
 | --- | --- | --- | --- |
 | `--partner-id <uuid>` | uuid | yes |  |
+| `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 | `--label <text>` | text |  | A note to remember who the link is for, on one line, at most 80 characters. Shown only to the person who made the link, never to the client who opens it |
 | `--data <json\|@file\|->` | JSON, `@path` or `-` |  | The whole request document as JSON, `@path` to a file that holds it, or `-` for standard input. The flags above override its keys. |
 
@@ -289,6 +291,8 @@ See the Instagram accounts a partner has connected
 | Flag | Takes | Required | What it does |
 | --- | --- | --- | --- |
 | `--partner-id <uuid>` | uuid | yes | The partner that keeps the accounts |
+| `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 
 The whole description and the schemas: `widgetic schema api partners get-partner-instagram-accounts`.
 
@@ -303,6 +307,8 @@ See the connect links a partner made
 | Flag | Takes | Required | What it does |
 | --- | --- | --- | --- |
 | `--partner-id <uuid>` | uuid | yes |  |
+| `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 
 The whole description and the schemas: `widgetic schema api partners get-partner-instagram-connect-links`.
 
@@ -484,6 +490,8 @@ Disconnect an Instagram account from a partner
 | --- | --- | --- | --- |
 | `--partner-id <uuid>` | uuid | yes |  |
 | `--account-id <uuid>` | uuid | yes | The connection's id, from `getPartnerInstagramAccounts` |
+| `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 
 The whole description and the schemas: `widgetic schema api partners remove-partner-instagram-account`.
 
@@ -563,6 +571,8 @@ Revoke a connect link
 | --- | --- | --- | --- |
 | `--partner-id <uuid>` | uuid | yes |  |
 | `--link-id <uuid>` | uuid | yes | The link's id, from `getPartnerInstagramConnectLinks` |
+| `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 
 The whole description and the schemas: `widgetic schema api partners revoke-partner-instagram-connect-link`.
 
@@ -736,6 +746,8 @@ Begin connecting an Instagram account to a partner
 | Flag | Takes | Required | What it does |
 | --- | --- | --- | --- |
 | `--partner-id <uuid>` | uuid | yes | The partner that will keep the Instagram account |
+| `--managed-user-id <uuid>` | uuid |  | The id Widgetic gave the managed user (`POST /managed-users`). Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
+| `--managed-user-external-id <text>` | text |  | Your own id for the managed user (its `externalId`), when you do not keep Widgetic's. Makes this call for one of your managed users, so that a mistake in your own code cannot reach another customer's work. |
 
 The whole description and the schemas: `widgetic schema api partners start-partner-instagram-connection`.
 
